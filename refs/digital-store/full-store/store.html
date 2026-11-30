@@ -1,0 +1,153 @@
+<title>متجر شحنة الكامل</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=JetBrains+Mono:wght@700;800&display=swap">
+<style>
+/* Layout: brief on top, four phone screens side by side (scroll sideways on phones), then the image kit and the Malak CSS. Single committed dark look. */
+:root{--bg:#0B1116;--sf:#111B21;--sf2:#16242B;--line:#23423F;--acc:#34F0D6;--lime:#B6FF5C;--tx:#E8F6F5;--mut:#8AA3A6;--f:"IBM Plex Sans Arabic",Tahoma,sans-serif;--m:"JetBrains Mono",ui-monospace,monospace;color-scheme:dark}
+body{background:#070B0E;color:var(--tx);font-family:var(--f)}
+a{color:inherit;text-decoration:none}img{display:block}h1,h2,h3{margin:0;text-wrap:balance}
+.page{max-width:1500px;margin-inline:auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:34px}
+.top h1{font-size:clamp(26px,4vw,38px);font-weight:700}.top h1 i{font-style:normal;color:var(--acc)}
+.top p{color:var(--mut);max-width:75ch;line-height:1.8;margin:8px 0 0;font-size:15px}
+.ideas{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ideas span{font-size:12.5px;border:1px solid var(--line);background:var(--sf);border-radius:6px;padding:5px 10px}
+.sec-t{font:800 13px var(--m);letter-spacing:.18em;color:var(--acc);margin-bottom:12px}
+.screens{display:grid;grid-auto-flow:column;grid-auto-columns:390px;gap:22px;overflow-x:auto;padding-bottom:10px;align-items:start}
+.scr h2{font-size:16px;font-weight:700;margin-bottom:10px}
+.ph{width:390px;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.ann{background:var(--acc);color:var(--bg);font-size:12px;font-weight:700;text-align:center;padding:7px}
+.hd{display:flex;align-items:center;gap:6px;height:58px;padding-inline:12px;border-bottom:1px solid var(--line)}
+.ib{width:38px;height:38px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;font-size:15px;flex:none;position:relative}
+.logo{display:flex;align-items:center;gap:7px;margin-inline:auto;font-weight:700;font-size:20px}.logo i{width:30px;height:30px;border-radius:6px;background:var(--acc);color:var(--bg);display:grid;place-items:center;font-style:normal}
+.cart em{position:absolute;top:-6px;inset-inline-start:-6px;background:var(--lime);color:var(--bg);font:800 10px/16px var(--m);min-width:16px;border-radius:8px;font-style:normal;text-align:center}
+.sl{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 12px 0;scrollbar-width:none}.sl img{flex:0 0 90%;width:90%;border-radius:6px;scroll-snap-align:center}
+.dots{display:flex;gap:5px;justify-content:center;padding:8px 0 0}.dots i{width:16px;height:4px;background:var(--line)}.dots i.on{width:28px;background:var(--acc)}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 12px 0}.cats img{width:100%;border-radius:6px}.cats b{display:block;text-align:center;font-size:11.5px;font-weight:500;margin-top:5px}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px 12px 0}.feat div{background:var(--sf);border:1px solid var(--line);border-radius:6px;padding:10px 4px;text-align:center}.feat b{display:block;font:800 16px var(--m);color:var(--acc)}.feat span{font-size:11px;color:var(--mut)}
+.strip{width:calc(100% - 24px);margin:18px 12px 0;border-radius:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px 0}
+.pc{background:var(--sf);border:1px solid var(--line);border-radius:6px;padding:6px;display:flex;flex-direction:column;transition:transform .2s}.pc:hover{transform:translateY(-2px)}
+.pi{position:relative}.pi img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px}
+.hot{position:absolute;top:6px;inset-inline-start:6px;background:var(--lime);color:var(--bg);font-style:normal;font-size:10px;font-weight:700;border-radius:3px;padding:1px 6px}
+.pc h3{font-size:13px;font-weight:500;margin:8px 4px 0;line-height:1.5}.pr{font:800 14px var(--m);color:var(--acc);margin:2px 4px 0}
+.add{margin-top:8px;background:var(--acc);color:var(--bg);border-radius:6px;text-align:center;font-weight:700;font-size:12.5px;padding:9px}
+.rev,.blog,.faq{padding:20px 12px 0}.rev h2,.blog h2,.faq h2{font-size:17px;font-weight:700;margin-bottom:8px}.rev p{color:var(--mut);font-size:13px;margin:0;border:1px dashed var(--line);padding:12px;border-radius:6px}
+.bl{display:grid;grid-auto-flow:column;grid-auto-columns:75%;gap:8px;overflow-x:auto;scrollbar-width:none}.bl img{width:100%;border-radius:4px}
+.faq details{background:var(--sf);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13px;margin-top:6px}.faq summary{cursor:pointer;font-weight:500}.faq p{color:var(--mut);margin:6px 0 0}
+.ft{margin-top:20px;background:#070B0E;border-top:1px solid var(--line);padding:18px 14px 22px;display:grid;gap:10px;font-size:12px;color:var(--mut)}.ft .logo{margin:0;color:var(--tx)}
+.pay{display:flex;gap:6px}.pay span{width:52px;height:32px;background:#fff;border-radius:5px;display:grid;place-items:center}.pay img{max-width:36px;max-height:18px}
+.crumb{font-size:12px;color:var(--mut);padding:12px 12px 0}.ct{font-size:22px;font-weight:700;padding:6px 12px 0}
+.chips{display:flex;gap:6px;padding:12px 12px 0;overflow:hidden}.chips span{border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-size:12.5px;white-space:nowrap}.chips .on{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:700}
+.st{padding:16px 14px 22px}.chip{font:800 11px var(--m);letter-spacing:.12em;background:var(--acc);color:var(--bg);padding:3px 8px;border-radius:3px}.st h2{font-size:22px;margin-top:12px}
+.tl{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:0}.tl li{position:relative;padding:0 30px 18px 0;border-inline-start:0}
+.tl li:before{content:"";position:absolute;right:6px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
+.tl li:after{content:"";position:absolute;right:12px;top:20px;bottom:0;width:2px;background:var(--line)}.tl li:last-child:after{display:none}
+.tl li.ok:before{background:var(--acc);border-color:var(--acc)}.tl li.now:before{border-color:var(--lime);box-shadow:0 0 0 4px rgba(182,255,92,.18)}
+.tl b{display:block;font-size:14.5px}.tl span{font-size:12px;color:var(--mut)}
+.code{margin-top:6px;background:var(--sf);border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}.code span{grid-column:1/-1;font-size:12px;color:var(--mut)}.code b{font:800 17px var(--m);letter-spacing:.08em;direction:ltr;text-align:right}
+.code button{background:var(--acc);color:var(--bg);border:0;border-radius:6px;font:700 13px var(--f);padding:8px 14px;cursor:pointer}
+.again{display:block;margin-top:12px;text-align:center;border:1.5px solid var(--acc);color:var(--acc);border-radius:6px;padding:12px;font-weight:700;font-size:14px}
+.kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.k{margin:0;background:var(--sf);border:1px solid var(--line);border-radius:6px;overflow:hidden}.k.w{grid-column:span 2}.k img{width:100%}
+.k figcaption{padding:8px 10px;display:flex;justify-content:space-between;gap:8px;font-size:12px}.k figcaption span{color:var(--mut)}
+@media (max-width:420px){.k.w{grid-column:span 1}}
+.cssbox{background:var(--sf);border:1px solid var(--line);border-radius:6px}.cssbox .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.cssbox button{background:var(--acc);color:var(--bg);border:0;border-radius:6px;font:700 13px var(--f);padding:7px 14px;cursor:pointer}
+pre{margin:0;max-height:340px;overflow:auto;padding:12px;font:12px/1.6 var(--m);color:#BFE9E3;direction:ltr;text-align:left;white-space:pre}
+.how{display:grid;gap:8px;font-size:14px;line-height:1.8;color:var(--mut)}.how b{color:var(--tx)}
+@media (prefers-reduced-motion:reduce){.pc{transition:none}}
+</style>
+<div class="page" dir="rtl" lang="ar">
+<section class="top"><h1>متجر <i>شحنة</i> الكامل</h1><p>تصميم كامل على عناصر ثيم ملاك باتجاه «واجهة لعبة»، وفيه كل الأفكار اللي أخذناها من المنافسين. كل الصور تحت جاهزة للرفع، والـCSS في الآخر تلصقه في «CSS مخصص».</p>
+<div class="ideas"><span>أقسام حسب نوع الشحن</span><span>«الأكثر طلبًا» على المنتج</span><span>حزمة شدات + بطاقة</span><span>بطاقة رصيد المتجر</span><span>تنبيه النسخة العالمية</span><span>وين ألقى الآيدي</span><span>جدول كل الكميات</span><span>Apple Pay أول</span><span>صفحة حالة الطلب</span><span>نسخ الكود بضغطة</span><span>اشحن مرة ثانية</span><span>قناة عروض واتساب</span><span>مدونة SEO</span><span>تقييمات سلة الحقيقية</span><span>السجل التجاري في الفوتر</span></div></section>
+<section><div class="sec-t">SCREENS</div><div class="screens">
+<div class="scr"><h2>١ · الرئيسية</h2><div class="ph"><div class="ann">أكواد رسمية · تسليم آلي · <b>شحن ببجي خلال دقائق</b></div><header class="hd"><span class="ib">☰</span><span class="ib">⌕</span><a class="logo" href="#home"><i>⚡</i>شحنة</a><span class="ib">◉</span><span class="ib cart">🛒<em>0</em></span></header>
+<div class="sl"><img src="img/hero-pubg.webp" alt=""><img src="img/hero-cards.webp" alt=""><img src="img/hero-subs.webp" alt=""></div><div class="dots"><i class="on"></i><i></i><i></i></div>
+<div class="cats"><a href="#cat"><img src="img/c-topup.webp" alt=""><b>نشحنها لك</b></a><a href="#cat"><img src="img/c-codes.webp" alt=""><b>أكواد</b></a><a href="#cat"><img src="img/c-cards.webp" alt=""><b>بطاقات</b></a><a href="#cat"><img src="img/c-subs.webp" alt=""><b>اشتراكات</b></a></div>
+<div class="feat"><div><b>آلي</b><span>تسليم الكود</span></div><div><b>24/7</b><span>شحن ودعم</span></div><div><b>رسمي</b><span>أكواد مضمونة</span></div></div>
+<img class="strip" src="img/strip-pubg.webp" alt="شدات ببجي">
+<div class="grid"><a class="pc" href="#p"><span class="pi"><img src="img/uc-325.webp" alt="شحن 325 شدة بالآيدي"></span><h3>شحن 325 شدة بالآيدي</h3><div class="pr">— ر.س</div><span class="add">أضف إلى السلة</span></a><a class="pc" href="#p"><span class="pi"><img src="img/uc-660.webp" alt="شحن 660 شدة بالآيدي"><em class="hot">الأكثر طلبًا</em></span><h3>شحن 660 شدة بالآيدي</h3><div class="pr">— ر.س</div><span class="add">أضف إلى السلة</span></a><a class="pc" href="#p"><span class="pi"><img src="img/uc-1800.webp" alt="شحن 1,800 شدة بالآيدي"></span><h3>شحن 1,800 شدة بالآيدي</h3><div class="pr">— ر.س</div><span class="add">أضف إلى السلة</span></a><a class="pc" href="#p"><span class="pi"><img src="img/uc-bundle.webp" alt="660 شدة + آب ستور 25"><em class="hot">وفّر</em></span><h3>660 شدة + آب ستور 25</h3><div class="pr">— ر.س</div><span class="add">أضف إلى السلة</span></a></div>
+<img class="strip" src="img/strip-cards.webp" alt="البطاقات الرقمية">
+<div class="grid"><a class="pc" href="#p"><span class="pi"><img src="img/t-itunes.webp" alt="بطاقات آب ستور"></span><h3>بطاقات آب ستور</h3><div class="pr">يبدأ من — ر.س</div><span class="add">أضف إلى السلة</span></a><a class="pc" href="#p"><span class="pi"><img src="img/t-ps.webp" alt="بلايستيشن ستور"></span><h3>بلايستيشن ستور</h3><div class="pr">يبدأ من — ر.س</div><span class="add">أضف إلى السلة</span></a><a class="pc" href="#p"><span class="pi"><img src="img/t-gplay.webp" alt="قوقل بلاي"></span><h3>قوقل بلاي</h3><div class="pr">يبدأ من — ر.س</div><span class="add">أضف إلى السلة</span></a><a class="pc" href="#p"><span class="pi"><img src="img/t-steam.webp" alt="بطاقات ستيم"></span><h3>بطاقات ستيم</h3><div class="pr">يبدأ من — ر.س</div><span class="add">أضف إلى السلة</span></a></div>
+<img class="strip" src="img/hero-cards.webp" alt="" style="border-radius:6px">
+<img class="strip" src="img/strip-subs.webp" alt="الاشتراكات">
+<div class="grid"><a class="pc" href="#p"><span class="pi"><img src="img/t-netflix.webp" alt="بطاقة نتفلكس"></span><h3>بطاقة نتفلكس</h3><div class="pr">يبدأ من — ر.س</div><span class="add">أضف إلى السلة</span></a><a class="pc" href="#p"><span class="pi"><img src="img/t-giftcard.webp" alt="بطاقة رصيد شحنة"></span><h3>بطاقة رصيد شحنة</h3><div class="pr">من 25 ر.س</div><span class="add">أضف إلى السلة</span></a></div>
+<img class="strip" src="img/b-channel.webp" alt="عروض واتساب">
+<div class="rev"><h2>آراء العملاء</h2><p>تظهر هنا تقييمات سلة الحقيقية مع شارة «مشتري موثّق».</p></div>
+<div class="blog"><h2>المدونة</h2><div class="bl"><img src="img/blog-1.webp" alt=""><img src="img/blog-3.webp" alt=""><img src="img/blog-2.webp" alt=""></div></div>
+<div class="faq"><h2>الأسئلة الشائعة</h2><details open><summary>متى يوصلني الكود؟</summary><p>بعد الدفع مباشرة على الإيميل، وتلقاه في صفحة طلباتي.</p></details><details><summary>كيف أشحن الشدات؟</summary><p>تكتب الآيدي، ونشحنها بدون كلمة مرور.</p></details><details><summary>تشتغل على النسخة الكورية؟</summary><p>لا، الشحن للنسخة العالمية فقط.</p></details></div>
+<footer class="ft"><a class="logo" href="#home"><i>⚡</i>شحنة</a><span>شدات وبطاقات واشتراكات، كلها أكواد رسمية.</span><span>السجل التجاري أو وثيقة العمل الحر: يُضاف هنا</span><div class="pay"><span><img src="img/apple-pay.svg" alt="Apple Pay"></span><span><img src="img/visa.svg" alt="Visa"></span><span><img src="img/mastercard.svg" alt="Mastercard"></span></div></footer></div></div>
+<div class="scr" id="cat"><h2>٢ · صفحة القسم</h2><div class="ph"><header class="hd"><span class="ib">☰</span><span class="ib">⌕</span><a class="logo" href="#home"><i>⚡</i>شحنة</a><span class="ib">◉</span><span class="ib cart">🛒<em>0</em></span></header><div class="crumb">الرئيسية ‹ نشحنها لك</div><h2 class="ct">شدات ببجي بالآيدي</h2>
+<div class="chips"><span class="on">الكل</span><span>نشحنها لك</span><span>أكواد</span><span>عروض</span></div>
+<div class="grid"><a class="pc" href="#p"><span class="pi"><img src="img/uc-60.webp" alt="شحن 60 شدة"></span><h3>شحن 60 شدة</h3><div class="pr">— ر.س</div><span class="add">أضف إلى السلة</span></a><a class="pc" href="#p"><span class="pi"><img src="img/uc-325.webp" alt="شحن 325 شدة"></span><h3>شحن 325 شدة</h3><div class="pr">— ر.س</div><span class="add">أضف إلى السلة</span></a><a class="pc" href="#p"><span class="pi"><img src="img/uc-660.webp" alt="شحن 660 شدة"><em class="hot">الأكثر طلبًا</em></span><h3>شحن 660 شدة</h3><div class="pr">— ر.س</div><span class="add">أضف إلى السلة</span></a><a class="pc" href="#p"><span class="pi"><img src="img/uc-1800.webp" alt="شحن 1,800 شدة"></span><h3>شحن 1,800 شدة</h3><div class="pr">— ر.س</div><span class="add">أضف إلى السلة</span></a></div>
+<img class="strip" src="img/b-findid.webp" alt="وين ألقى الآيدي"></div></div>
+<div class="scr" id="p"><h2>٣ · صفحة المنتج</h2><div class="ph"><img src="img/product.webp" alt="صفحة منتج الشدات" style="width:100%;display:block"></div></div>
+<div class="scr"><h2>٤ · حالة الطلب</h2><div class="ph"><header class="hd"><span class="ib">☰</span><span class="ib">⌕</span><a class="logo" href="#home"><i>⚡</i>شحنة</a><span class="ib">◉</span><span class="ib cart">🛒<em>0</em></span></header><div class="st"><span class="chip">ORDER #10482</span><h2>جاري شحن طلبك</h2>
+<ol class="tl"><li class="ok"><b>تم الدفع</b><span>Apple Pay · 9:41 م</span></li><li class="ok"><b>تم التحقق من الآيدي</b><span>5123456789</span></li><li class="now"><b>جاري الشحن</b><span>عادة خلال دقيقتين</span></li><li><b>تم التسليم</b><span>يوصلك إشعار</span></li></ol>
+<div class="code"><span>كود آب ستور (مثال)</span><b>XXXX-XXXX-XXXX</b><button type="button">نسخ</button></div>
+<a class="again" href="#p">اشحن مرة ثانية بنفس الآيدي</a></div></div></div>
+</div></section>
+<section><div class="sec-t">IMAGE KIT · 27</div><div class="kit"><figure class="k w"><img src="img/hero-pubg.webp" alt="بنر سلايدر · 1200×480"><figcaption><b>بنر سلايدر · 1200×480</b><span>بنرات متحركة</span></figcaption></figure><figure class="k w"><img src="img/hero-cards.webp" alt="بنر سلايدر · 1200×480"><figcaption><b>بنر سلايدر · 1200×480</b><span>بنرات متحركة</span></figcaption></figure><figure class="k w"><img src="img/hero-subs.webp" alt="بنر سلايدر · 1200×480"><figcaption><b>بنر سلايدر · 1200×480</b><span>بنرات متحركة</span></figcaption></figure><figure class="k w"><img src="img/strip-pubg.webp" alt="عنوان قسم · 1200×240"><figcaption><b>عنوان قسم · 1200×240</b><span>بنر ثابت</span></figcaption></figure><figure class="k w"><img src="img/strip-cards.webp" alt="عنوان قسم · 1200×240"><figcaption><b>عنوان قسم · 1200×240</b><span>بنر ثابت</span></figcaption></figure><figure class="k w"><img src="img/strip-subs.webp" alt="عنوان قسم · 1200×240"><figcaption><b>عنوان قسم · 1200×240</b><span>بنر ثابت</span></figcaption></figure><figure class="k w"><img src="img/b-channel.webp" alt="بنر واتساب · 1200×300"><figcaption><b>بنر واتساب · 1200×300</b><span>بنر ثابت</span></figcaption></figure><figure class="k w"><img src="img/b-findid.webp" alt="وين ألقى الآيدي · 1200×480"><figcaption><b>وين ألقى الآيدي · 1200×480</b><span>بنر ثابت أو وصف المنتج</span></figcaption></figure><figure class="k"><img src="img/c-topup.webp" alt="قسم · 600×600"><figcaption><b>قسم · 600×600</b><span>صورة تصنيف</span></figcaption></figure><figure class="k"><img src="img/c-codes.webp" alt="قسم · 600×600"><figcaption><b>قسم · 600×600</b><span>صورة تصنيف</span></figcaption></figure><figure class="k"><img src="img/c-cards.webp" alt="قسم · 600×600"><figcaption><b>قسم · 600×600</b><span>صورة تصنيف</span></figcaption></figure><figure class="k"><img src="img/c-subs.webp" alt="قسم · 600×600"><figcaption><b>قسم · 600×600</b><span>صورة تصنيف</span></figcaption></figure><figure class="k"><img src="img/t-pubg.webp" alt="بطاقة · 600×600"><figcaption><b>بطاقة · 600×600</b><span>صورة منتج</span></figcaption></figure><figure class="k"><img src="img/t-itunes.webp" alt="بطاقة · 600×600"><figcaption><b>بطاقة · 600×600</b><span>صورة منتج</span></figcaption></figure><figure class="k"><img src="img/t-ps.webp" alt="بطاقة · 600×600"><figcaption><b>بطاقة · 600×600</b><span>صورة منتج</span></figcaption></figure><figure class="k"><img src="img/t-gplay.webp" alt="بطاقة · 600×600"><figcaption><b>بطاقة · 600×600</b><span>صورة منتج</span></figcaption></figure><figure class="k"><img src="img/t-steam.webp" alt="بطاقة · 600×600"><figcaption><b>بطاقة · 600×600</b><span>صورة منتج</span></figcaption></figure><figure class="k"><img src="img/t-netflix.webp" alt="بطاقة · 600×600"><figcaption><b>بطاقة · 600×600</b><span>صورة منتج</span></figcaption></figure><figure class="k"><img src="img/t-giftcard.webp" alt="بطاقة رصيد المتجر · 600×600"><figcaption><b>بطاقة رصيد المتجر · 600×600</b><span>صورة منتج</span></figcaption></figure><figure class="k"><img src="img/uc-60.webp" alt="شدات · 800×800"><figcaption><b>شدات · 800×800</b><span>صورة منتج</span></figcaption></figure><figure class="k"><img src="img/uc-325.webp" alt="شدات · 800×800"><figcaption><b>شدات · 800×800</b><span>صورة منتج</span></figcaption></figure><figure class="k"><img src="img/uc-660.webp" alt="شدات · 800×800"><figcaption><b>شدات · 800×800</b><span>صورة منتج</span></figcaption></figure><figure class="k"><img src="img/uc-1800.webp" alt="شدات · 800×800"><figcaption><b>شدات · 800×800</b><span>صورة منتج</span></figcaption></figure><figure class="k"><img src="img/uc-bundle.webp" alt="حزمة · 800×800"><figcaption><b>حزمة · 800×800</b><span>صورة منتج</span></figcaption></figure><figure class="k"><img src="img/blog-1.webp" alt="مقال · 800×450"><figcaption><b>مقال · 800×450</b><span>صورة مقال</span></figcaption></figure><figure class="k"><img src="img/blog-2.webp" alt="مقال · 800×450"><figcaption><b>مقال · 800×450</b><span>صورة مقال</span></figcaption></figure><figure class="k"><img src="img/blog-3.webp" alt="مقال · 800×450"><figcaption><b>مقال · 800×450</b><span>صورة مقال</span></figcaption></figure></div></section>
+<section><div class="sec-t">MALAK CSS</div><div class="cssbox"><div class="bar"><span>malak-shahna.css · الصقه في تصميم المتجر ← CSS مخصص</span><button type="button" id="cp">نسخ</button></div><pre id="css">/* شحنة · اتجاه «واجهة لعبة» على ثيم ملاك
+   الصقه في: تصميم المتجر ← CSS مخصص. يعتمد على كلاسات ملاك الأصلية فقط. */
+@import url(&#x27;https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&amp;family=JetBrains+Mono:wght@700;800&amp;display=swap&#x27;);
+:root{--sh-bg:#0B1116;--sh-sf:#111B21;--sh-sf2:#16242B;--sh-line:#23423F;--sh-acc:#34F0D6;--sh-lime:#B6FF5C;--sh-tx:#E8F6F5;--sh-mut:#8AA3A6}
+body,.app-inner{background:var(--sh-bg)!important;color:var(--sh-tx)!important;font-family:&quot;IBM Plex Sans Arabic&quot;,system-ui,sans-serif!important}
+/* الهيدر وشريط الإعلان */
+.store-header .main-nav-container,.store-header .header-inner{background:rgba(11,17,22,.92)!important;backdrop-filter:blur(10px);border-bottom:1px solid var(--sh-line)!important}
+.angel-ad{background:var(--sh-acc)!important;color:var(--sh-bg)!important}
+.angel-ad__content,.angel-ad__icon{color:var(--sh-bg)!important;font-weight:700}
+/* البنرات */
+.s-block--fixed-banner .banner{border-radius:6px!important;border:1px solid var(--sh-line)}
+/* المميزات */
+.s-block--features .p--features__item{background:var(--sh-sf)!important;border:1px solid var(--sh-line);border-radius:6px!important;position:relative}
+.s-block--features .p--features__item h2,.s-block--features .p--features__item h3,.s-block--features .p--features__item strong{font-family:&quot;JetBrains Mono&quot;,monospace!important;color:var(--sh-acc)!important}
+/* عناوين أقسام المنتجات */
+.angel-products-title h2{font-weight:700!important;color:var(--sh-tx)!important}
+.angel-products-title p{color:var(--sh-mut)!important}
+/* كروت المنتجات */
+custom-salla-product-card.s-product-card-entry{background:var(--sh-sf)!important;border:1px solid var(--sh-line)!important;border-radius:6px!important}
+.s-product-card-image img,.s-product-card-image-cover{border-radius:4px!important}
+.s-product-card-content-title,.s-product-card-content-title a{color:var(--sh-tx)!important;font-weight:500}
+.s-product-card-price,.s-product-card-sale-price h4,.s-product-card-price-value{color:var(--sh-acc)!important;font-family:&quot;JetBrains Mono&quot;,monospace!important}
+.s-product-card-rating{background:rgba(11,17,22,.8)!important;border-radius:4px!important}
+/* الأزرار */
+.s-button-primary,.s-button-solid.s-button-primary{background:var(--sh-acc)!important;color:var(--sh-bg)!important;border-radius:6px!important;font-weight:700!important}
+.s-button-primary:hover{background:var(--sh-lime)!important}
+/* الأسئلة والآراء */
+.s-block--faqs details,.s-block--faqs .faq-item,.s-block--testimonials .s-testimonial,.s-block--testimonials [class*=&quot;card&quot;]{background:var(--sh-sf)!important;border:1px solid var(--sh-line)!important;border-radius:6px!important}
+/* الفوتر */
+.store-footer{background:#070B0E!important;color:var(--sh-mut)!important;border-top:1px solid var(--sh-line)}
+.s-block--fixed-banner,.s-block--fixed-banner .banner,.s-block--fixed-banner picture{height:auto!important;min-height:0!important;aspect-ratio:auto!important}
+.s-block--fixed-banner img{height:auto!important;object-fit:contain!important;position:static!important}
+.s-button-primary,.s-button-solid.s-button-primary,custom-salla-product-card .s-button-primary{background-image:none!important}
+body .s-block--fixed-banner .banner img{height:auto!important;max-height:none!important;object-fit:contain!important}
+body custom-salla-product-card.s-product-card-entry .s-button-element.s-button-primary,body .s-button-element.s-button-primary{background:var(--sh-acc)!important;background-image:none!important;color:var(--sh-bg)!important}
+html body#app .s-button-primary:not(.s-button-outline):not(.sticky-product-bar *),html body#app.product-single .sticky-product-bar salla-add-product-button button.s-button-primary{background:var(--sh-acc)!important;color:var(--sh-bg)!important;border-radius:6px!important}
+.s-block--features .p--features__item i,.s-block--features .p--features__item svg{color:var(--sh-acc)!important;fill:currentColor}
+
+/* ===== صفحة المنتج ===== */
+body#app.product-single .main-content{background:var(--sh-bg)!important}
+.product-single h1{color:var(--sh-tx)!important;font-weight:700!important}
+.product-single .total-price,.product-single .price,.product-single .total{color:var(--sh-acc)!important;font-family:&quot;JetBrains Mono&quot;,monospace!important}
+.product-single .before-price{color:var(--sh-mut)!important}
+.s-product-options-grid-mode .s-product-options-option-label,.s-product-options-option-label{background:var(--sh-sf)!important;border:1.5px solid var(--sh-line)!important;border-radius:6px!important;color:var(--sh-tx)!important}
+.s-product-options-grid-mode input:checked+.s-product-options-option-label,.s-product-options-option-label.is-selected,.s-product-options-option input:checked~label{border-color:var(--sh-acc)!important;box-shadow:0 0 0 1px var(--sh-acc) inset!important;color:var(--sh-acc)!important}
+.product-single .s-form-control,.product-single input[type=text],.product-single textarea{background:var(--sh-sf)!important;border:1.5px solid var(--sh-line)!important;border-radius:6px!important;color:var(--sh-tx)!important}
+.product-single .s-form-control:focus{border-color:var(--sh-acc)!important}
+.full-description{color:var(--sh-tx)!important}
+.full-description h3{color:var(--sh-acc)!important;font-family:&quot;JetBrains Mono&quot;,&quot;IBM Plex Sans Arabic&quot;,monospace!important}
+.full-description table{width:100%;border-collapse:collapse}
+.full-description td{border-bottom:1px solid var(--sh-line);padding:8px}
+.sticky-product-bar{background:rgba(11,17,22,.96)!important;border-top:1px solid var(--sh-line)!important}
+</pre></div></section>
+<section class="how"><div class="sec-t">SETUP</div>
+<div><b>١. الألوان والخط:</b> الصق الـCSS. يغيّر الهيدر، والشريط، والكروت، والأزرار، وصفحة المنتج، والفوتر على كلاسات ملاك الأصلية.</div>
+<div><b>٢. الرئيسية:</b> بنرات متحركة (3 بنرات) ← صور الأقسام الأربعة ← المميزات ← لكل قسم بنر عنوان ثم «منتجات مختارة».</div>
+<div><b>٣. صفحة المنتج:</b> صورة الشدات، وخيار الكمية أزرار، وحقل نص للآيدي، والوصف فيه التنبيه وجدول الكميات وصورة «وين ألقى الآيدي».</div>
+<div><b>٤. حالة الطلب ونسخ الكود:</b> من تطبيق تسليم أكواد في سلة أو من المورد عبر الـAPI. الشاشة تصوّر الشكل المطلوب.</div>
+<div><b>قبل الإطلاق:</b> الأسعار «— ر.س» لين تحددها. اسم «شحنة» مقترح وما تأكدت إنه متاح. التقييمات من سلة فقط. الشعارات الرسمية لوصف المنتج فقط.</div></section>
+</div>
+<script>
+document.getElementById('cp').addEventListener('click',e=>{const t=document.getElementById('css').textContent;const b=e.currentTarget;navigator.clipboard.writeText(t).then(()=>{b.textContent='انسخ ✓'}).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('css'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='حدّد ونسخ'})});
+document.querySelectorAll('.code button').forEach(b=>b.addEventListener('click',()=>{b.textContent='تم النسخ'}));
+</script>

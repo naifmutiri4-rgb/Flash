@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بنرات متجر الأسهم والتحليلات</title>
+<style>
+@font-face{font-family:Tajawal;font-weight:500;src:url(fonts/tajawal-arabic-500-normal.woff2),url(fonts/tajawal-latin-500-normal.woff2)}
+@font-face{font-family:Tajawal;font-weight:700;src:url(fonts/tajawal-arabic-700-normal.woff2),url(fonts/tajawal-latin-700-normal.woff2)}
+@font-face{font-family:Tajawal;font-weight:800;src:url(fonts/tajawal-arabic-800-normal.woff2),url(fonts/tajawal-latin-800-normal.woff2)}
+:root{--bg:#0B0B0D;--card:#151518;--gold:#FC9E01;--gold2:#FFC04D;--tx:#fff;--tx2:#A1A1AA;--line:#29292E;--up:#2BD47D;--dn:#FF5A5F}
+*{box-sizing:border-box}
+body{margin:0;background:#333;font-family:Tajawal,sans-serif;color:var(--tx);display:flex;flex-direction:column;gap:40px;padding:40px;align-items:flex-start}
+.b{position:relative;overflow:hidden;background:
+  radial-gradient(ellipse at 15% 20%,rgba(252,158,1,.20),transparent 55%),
+  radial-gradient(ellipse at 90% 110%,rgba(252,158,1,.10),transparent 50%),var(--bg)}
+.b::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at 30% 50%,#000 30%,transparent 80%)}
+.b>*{position:relative}
+.logo{font-weight:800;color:var(--gold);letter-spacing:1px;direction:ltr}
+.logo small{color:#fff;font-weight:500;margin-left:.35em;font-size:.6em}
+.kick{display:inline-flex;align-items:center;gap:.5em;color:var(--gold2);background:rgba(252,158,1,.12);border:1px solid rgba(252,158,1,.4);border-radius:99px;padding:.3em 1em;font-weight:700}
+.kick i{width:.55em;height:.55em;border-radius:50%;background:var(--up);box-shadow:0 0 12px var(--up)}
+h1,h2{margin:0;font-weight:800;line-height:1.2}
+.g{background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cta{display:inline-block;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#000;font-weight:800;border-radius:.6em;padding:.55em 1.4em;box-shadow:0 10px 30px rgba(252,158,1,.35)}
+.mut{color:var(--tx2)}
+.card{background:rgba(21,21,24,.88);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 60px rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+.ic{display:grid;place-items:center;border-radius:.4em;background:rgba(252,158,1,.13);border:1px solid rgba(252,158,1,.35);color:var(--gold2)}
+.disc{position:absolute;color:#6b6b73;font-size:15px}
+.pill{display:inline-flex;align-items:center;gap:.4em;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:.35em .9em;font-weight:700}
+.up{color:var(--up)}.dn{color:var(--dn)}
+svg{display:block}
+
+/* 1) هيرو 1920×640 */
+#hero{width:1920px;height:640px;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0 120px;gap:60px}
+#hero .txt{display:flex;flex-direction:column;gap:26px;align-items:flex-start}
+#hero .kick{font-size:22px}
+#hero h1{font-size:76px}
+#hero p{font-size:27px;margin:0;max-width:30ch;line-height:1.6}
+#hero .cta{font-size:28px}
+#hero .row{display:flex;gap:22px;align-items:center}
+#hero .logo{position:absolute;top:40px;left:120px;font-size:30px}
+#hero .disc{bottom:26px;right:120px}
+#hero .dash{padding:26px;height:470px;display:flex;flex-direction:column;gap:16px}
+.dh{display:flex;justify-content:space-between;align-items:center;font-size:20px}
+.chips{display:flex;gap:10px;font-size:17px}
+.chips .on{background:var(--gold);color:#000;border-color:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{background:#0f0f12;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile small{display:block;color:var(--tx2);font-size:15px}
+.tile b{font-size:22px}
+.float{position:absolute;padding:14px 18px;display:flex;gap:12px;align-items:center;font-size:18px}
+.float .ic{width:46px;height:46px;font-size:24px}
+.float small{display:block;color:var(--tx2);font-size:14px}
+
+/* 2) شريط 1200×400 */
+#strip{width:1200px;height:400px;padding:0 70px;display:flex;align-items:center;gap:50px}
+#strip .txt{flex:1;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+#strip .kick{font-size:17px}
+#strip h2{font-size:44px}
+#strip p{margin:0;font-size:21px}
+#strip .cta{font-size:22px}
+#strip .logo{position:absolute;top:24px;right:70px;font-size:20px}
+#strip .disc{bottom:14px;right:70px;font-size:13px}
+.wl{width:470px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.wl .r{display:grid;grid-template-columns:1fr 110px 90px;align-items:center;gap:12px;background:#0f0f12;border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:18px}
+.wl .r span{font-weight:700}
+.tag{font-size:14px;border-radius:8px;padding:3px 8px;text-align:center;font-weight:700}
+.tag.buy{background:rgba(43,212,125,.13);color:var(--up)}
+.tag.watch{background:rgba(252,158,1,.13);color:var(--gold2)}
+.tag.risk{background:rgba(255,90,95,.13);color:var(--dn)}
+
+/* 3) مربع 1080×1080 */
+#sq{width:1080px;height:1080px;padding:80px;display:flex;flex-direction:column;gap:30px}
+#sq .top{display:flex;justify-content:space-between;align-items:center}
+#sq .logo{font-size:32px}
+#sq .kick{font-size:22px}
+#sq h2{font-size:84px}
+#sq p{margin:0;font-size:28px;line-height:1.6}
+#sq .chart{padding:24px;flex:1;display:flex;flex-direction:column;gap:12px}
+#sq .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+#sq .feat div{display:flex;gap:12px;align-items:center;font-size:22px;font-weight:700}
+#sq .feat .ic{width:52px;height:52px;font-size:26px;flex:none}
+#sq .disc{bottom:28px;right:80px;font-size:17px}
+
+/* 4) ستوري/عمودي 1080×1350 */
+#pt{width:1080px;height:1350px;padding:64px 80px 90px;display:flex;flex-direction:column;gap:22px;align-items:center;text-align:center}
+#pt .logo{font-size:36px}
+#pt .kick{font-size:24px}
+#pt h2{font-size:80px}
+#pt p{margin:0;font-size:30px;line-height:1.6;max-width:28ch}
+#pt .gauges{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:100%}
+#pt .gz{padding:18px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#pt .gz b{font-size:26px}
+#pt .gz small{font-size:20px;color:var(--tx2)}
+#pt .cta{font-size:32px;margin-top:4px}
+#pt .disc{bottom:34px;left:0;right:0;font-size:18px}
+</style>
+</head>
+<body>
+
+<!-- 1) الهيرو الرئيسي -->
+<section class="b" id="hero">
+  <div class="logo">FLASH<small>STOCKS</small></div>
+  <div class="txt">
+    <span class="kick"><i></i>تحليلات الأسهم اليومية</span>
+    <h1>اقرأ السوق بوضوح<br><span class="g">وقرّر بثقة</span></h1>
+    <p class="mut">تقارير فنية يومية، قوائم مراقبة جاهزة، ومستويات دعم ومقاومة — في مكان واحد.</p>
+    <div class="row"><span class="cta">اشترك الآن</span><span class="pill" style="font-size:20px">📊 السوق السعودي والأمريكي</span></div>
+  </div>
+  <div style="position:relative">
+    <div class="card dash">
+      <div class="dh"><b>لوحة التحليل</b><div class="chips"><span class="pill">1س</span><span class="pill on">يومي</span><span class="pill">أسبوعي</span></div></div>
+      <div data-chart="candles" data-w="760" data-h="250" data-seed="7" data-n="34"></div>
+      <div class="tiles">
+        <div class="tile"><small>مؤشر RSI</small><b class="g">زخم إيجابي</b></div>
+        <div class="tile"><small>MACD</small><b class="up">تقاطع صاعد</b></div>
+        <div class="tile"><small>الاتجاه العام</small><b>جانبي ↗</b></div>
+      </div>
+    </div>
+    <div class="card float" style="top:170px;left:-50px"><span class="ic">🔔</span><div><b>تنبيه اختراق</b><small>وصل السعر لمستوى المقاومة</small></div></div>
+    <div class="card float" style="bottom:-26px;right:-30px"><span class="ic">🎯</span><div><b>مستويات واضحة</b><small>دعم · مقاومة · وقف خسارة</small></div></div>
+  </div>
+  <div class="disc">المحتوى تحليلي وتعليمي وليس توصية بالشراء أو البيع.</div>
+</section>
+
+<!-- 2) شريط عرض قائمة المراقبة -->
+<section class="b" id="strip">
+  <div class="logo">FLASH<small>STOCKS</small></div>
+  <div class="txt">
+    <span class="kick"><i></i>قبل افتتاح السوق</span>
+    <h2>قائمة المراقبة <span class="g">تصلك يومياً</span></h2>
+    <p class="mut">أسهم مختارة مع سبب المتابعة ومستويات الدخول والخروج.</p>
+    <span class="cta">اختر باقتك</span>
+  </div>
+  <div class="card wl">
+    <div class="dh" style="font-size:17px"><b>قائمة اليوم</b><span class="mut">مثال توضيحي</span></div>
+    <div class="r"><span>سهم قطاع البنوك</span><div data-chart="spark" data-w="110" data-h="34" data-seed="3" data-dir="1"></div><span class="tag buy">اختراق</span></div>
+    <div class="r"><span>سهم قطاع الطاقة</span><div data-chart="spark" data-w="110" data-h="34" data-seed="11" data-dir="0"></div><span class="tag watch">مراقبة</span></div>
+    <div class="r"><span>سهم قطاع التقنية</span><div data-chart="spark" data-w="110" data-h="34" data-seed="5" data-dir="1"></div><span class="tag buy">ارتداد</span></div>
+    <div class="r"><span>سهم قطاع التجزئة</span><div data-chart="spark" data-w="110" data-h="34" data-seed="21" data-dir="-1"></div><span class="tag risk">حذر</span></div>
+  </div>
+  <div class="disc">ليست توصية استثمارية.</div>
+</section>
+
+<!-- 3) مربع لمنصات التواصل -->
+<section class="b" id="sq">
+  <div class="top"><div class="logo">FLASH<small>STOCKS</small></div><span class="kick"><i></i>يومياً قبل الافتتاح</span></div>
+  <h2>تقرير السوق<br><span class="g">اليومي</span></h2>
+  <p class="mut">ملخص حركة السوق، القطاعات النشطة، والأسهم الأقرب للاختراق.</p>
+  <div class="card chart">
+    <div class="dh" style="font-size:22px"><b>التحليل الفني</b><span class="pill" style="font-size:18px">يومي</span></div>
+    <div data-chart="candles" data-w="870" data-h="350" data-seed="19" data-n="40"></div>
+  </div>
+  <div class="feat">
+    <div><span class="ic">📈</span>مؤشرات فنية</div>
+    <div><span class="ic">🎯</span>دعم ومقاومة</div>
+    <div><span class="ic">🧭</span>قراءة القطاعات</div>
+  </div>
+  <div class="disc">المحتوى تحليلي وتعليمي وليس توصية بالشراء أو البيع.</div>
+</section>
+
+<!-- 4) عمودي / ستوري -->
+<section class="b" id="pt">
+  <div class="logo">FLASH<small>STOCKS</small></div>
+  <span class="kick"><i></i>أدوات المتداول الذكي</span>
+  <h2>حلّل <span class="g">قبل</span><br>أن تتداول</h2>
+  <p class="mut">مؤشرات فنية مبسّطة تساعدك تفهم حركة السهم وتدير مخاطرك.</p>
+  <div class="card" style="width:100%;padding:26px"><div data-chart="candles" data-w="860" data-h="240" data-seed="42" data-n="36"></div></div>
+  <div class="gauges">
+    <div class="card gz"><div data-chart="gauge" data-v="0.68"></div><b>قوة الزخم</b><small>مؤشر RSI</small></div>
+    <div class="card gz"><div data-chart="gauge" data-v="0.35"></div><b>مستوى المخاطرة</b><small>إدارة رأس المال</small></div>
+  </div>
+  <span class="cta">ابدأ اشتراكك</span>
+  <div class="disc">المحتوى تحليلي وتعليمي وليس توصية بالشراء أو البيع.</div>
+</section>
+
+<script>
+function rng(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+function series(seed,n,drift){const r=rng(seed);let p=100,out=[];for(let i=0;i<n;i++){const o=p;const c=o+(r()-0.45+drift)*6;const h=Math.max(o,c)+r()*3;const l=Math.min(o,c)-r()*3;out.push({o,c,h,l});p=c}return out}
+const NS='http://www.w3.org/2000/svg';
+function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e}
+document.querySelectorAll('[data-chart=candles]').forEach(d=>{
+  const W=+d.dataset.w,H=+d.dataset.h,n=+d.dataset.n,data=series(+d.dataset.seed,n,0.12);
+  const mn=Math.min(...data.map(x=>x.l)),mx=Math.max(...data.map(x=>x.h));const pad=14;
+  const y=v=>pad+(mx-v)/(mx-mn)*(H-pad*2);const cw=W/n;
+  const s=el('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`});
+  const defs=el('defs',{});const lg=el('linearGradient',{id:'ar'+d.dataset.seed,x1:0,y1:0,x2:0,y2:1});
+  lg.append(el('stop',{offset:0,'stop-color':'#FC9E01','stop-opacity':.28}),el('stop',{offset:1,'stop-color':'#FC9E01','stop-opacity':0}));defs.append(lg);s.append(defs);
+  for(let i=1;i<4;i++)s.append(el('line',{x1:0,x2:W,y1:H*i/4,y2:H*i/4,stroke:'#29292E','stroke-dasharray':'4 6'}));
+  // متوسط متحرك
+  const ma=data.map((_,i)=>{const sl=data.slice(Math.max(0,i-5),i+1);return sl.reduce((a,b)=>a+b.c,0)/sl.length});
+  const pts=ma.map((v,i)=>`${i*cw+cw/2},${y(v)}`);
+  s.append(el('path',{d:`M${pts.join('L')}L${(n-1)*cw+cw/2},${H}L${cw/2},${H}Z`,fill:`url(#ar${d.dataset.seed})`}));
+  data.forEach((k,i)=>{const up=k.c>=k.o,col=up?'#2BD47D':'#FF5A5F',x=i*cw+cw/2;
+    s.append(el('line',{x1:x,x2:x,y1:y(k.h),y2:y(k.l),stroke:col,'stroke-width':1.6}));
+    const t=y(Math.max(k.o,k.c)),b=y(Math.min(k.o,k.c));
+    s.append(el('rect',{x:x-cw*0.32,y:t,width:cw*0.64,height:Math.max(2,b-t),rx:2,fill:col}))});
+  s.append(el('path',{d:'M'+pts.join('L'),fill:'none',stroke:'#FFC04D','stroke-width':3,'stroke-linejoin':'round'}));
+  // خط مقاومة
+  const res=y(mx-(mx-mn)*0.08);
+  s.append(el('line',{x1:0,x2:W,y1:res,y2:res,stroke:'#FC9E01','stroke-width':1.5,'stroke-dasharray':'10 6',opacity:.8}));
+  const lx=el('text',{x:W*0.6,y:res-8,fill:'#FFC04D','font-size':16,'font-family':'Tajawal','font-weight':700});lx.textContent='مقاومة';s.append(lx);
+  const last=data[n-1];const ly=y(last.c);
+  s.append(el('circle',{cx:(n-1)*cw+cw/2,cy:ly,r:7,fill:'#FFC04D',stroke:'#0B0B0D','stroke-width':3}));
+  d.append(s)});
+document.querySelectorAll('[data-chart=spark]').forEach(d=>{
+  const W=+d.dataset.w,H=+d.dataset.h,dir=+d.dataset.dir,data=series(+d.dataset.seed,18,dir*0.25);
+  const v=data.map(x=>x.c),mn=Math.min(...v),mx=Math.max(...v);
+  const pts=v.map((p,i)=>`${i*W/(v.length-1)},${3+(mx-p)/(mx-mn)*(H-6)}`);
+  const col=dir>0?'#2BD47D':dir<0?'#FF5A5F':'#FFC04D';
+  const s=el('svg',{width:W,height:H});s.append(el('path',{d:'M'+pts.join('L'),fill:'none',stroke:col,'stroke-width':2.4,'stroke-linejoin':'round'}));d.append(s)});
+document.querySelectorAll('[data-chart=gauge]').forEach(d=>{
+  const v=+d.dataset.v,W=260,H=150,cx=130,cy=135,R=110;
+  const s=el('svg',{width:W,height:H});
+  const arc=(a0,a1)=>{const p=a=>[cx-R*Math.cos(a*Math.PI),cy-R*Math.sin(a*Math.PI)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return`M${x0},${y0}A${R},${R} 0 0 1 ${x1},${y1}`};
+  s.append(el('path',{d:arc(0,1),stroke:'#29292E','stroke-width':22,fill:'none','stroke-linecap':'round'}));
+  const lg=el('linearGradient',{id:'gg'+v});lg.append(el('stop',{offset:0,'stop-color':'#FC9E01'}),el('stop',{offset:1,'stop-color':'#FFC04D'}));s.append(lg);
+  s.append(el('path',{d:arc(0,v),stroke:`url(#gg${v})`,'stroke-width':22,fill:'none','stroke-linecap':'round'}));
+  const a=v*Math.PI;s.append(el('line',{x1:cx,y1:cy,x2:cx-(R-30)*Math.cos(a),y2:cy-(R-30)*Math.sin(a),stroke:'#fff','stroke-width':5,'stroke-linecap':'round'}));
+  s.append(el('circle',{cx,cy,r:10,fill:'#fff'}));d.append(s)});
+</script>
+</body>
+</html>

@@ -10,15 +10,17 @@ extension Notification.Name {
 }
 
 enum Theme {
-    static let bg = Color(red: 8/255, green: 17/255, blue: 15/255)
-    static let card = Color(red: 15/255, green: 28/255, blue: 25/255)
-    static let field = Color(red: 20/255, green: 36/255, blue: 32/255)
+    static let bg = Color(red: 10/255, green: 14/255, blue: 21/255)
+    static let card = Color(red: 18/255, green: 24/255, blue: 36/255)
+    static let field = Color(red: 24/255, green: 32/255, blue: 48/255)
     static let line = Color.white.opacity(0.08)
-    static let brand = Color(red: 34/255, green: 194/255, blue: 142/255)
-    static let brandDeep = Color(red: 10/255, green: 90/255, blue: 66/255)
-    static let muted = Color(red: 143/255, green: 166/255, blue: 159/255)
-    static let danger = Color(red: 1, green: 107/255, blue: 107/255)
-    static let uiBg = UIColor(red: 8/255, green: 17/255, blue: 15/255, alpha: 1)
+    static let brand = Color(red: 210/255, green: 74/255, blue: 124/255)
+    static let brandDeep = Color(red: 150/255, green: 52/255, blue: 92/255)
+    static let muted = Color(red: 123/255, green: 134/255, blue: 152/255)
+    static let danger = Color(red: 229/255, green: 72/255, blue: 77/255)
+    static let ok = Color(red: 59/255, green: 174/255, blue: 134/255)
+    static let warn = Color(red: 201/255, green: 154/255, blue: 69/255)
+    static let uiBg = UIColor(red: 10/255, green: 14/255, blue: 21/255, alpha: 1)
 }
 
 @main
@@ -382,16 +384,66 @@ struct BrandMark: View {
             Image(systemName: "bolt.fill").font(.system(size: size * 0.44, weight: .bold)).foregroundColor(.white)
         }
         .frame(width: size, height: size)
-        .shadow(color: Theme.brand.opacity(0.35), radius: 18, y: 8)
         .accessibilityHidden(true)
     }
 }
 
 struct Glow: View {
     var body: some View {
-        RadialGradient(colors: [Theme.brand.opacity(0.22), .clear], center: .top, startRadius: 10, endRadius: 420)
+        LinearGradient(colors: [Color.white.opacity(0.035), .clear], startPoint: .top, endPoint: .center)
             .ignoresSafeArea()
             .allowsHitTesting(false)
+    }
+}
+
+
+/* Flash mascot: eyes follow what you type, hands cover them on the password */
+struct Mascot: View {
+    var look: CGFloat = 0
+    var cover = false
+    var peek = false
+    var happy = false
+    @State private var blink = false
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 30, style: .continuous)
+                .fill(LinearGradient(colors: [Theme.brand, Theme.brandDeep], startPoint: .top, endPoint: .bottom))
+                .frame(width: 96, height: 96)
+            Image(systemName: "bolt.fill").font(.system(size: 15, weight: .bold)).foregroundColor(.white.opacity(0.85)).offset(y: -32)
+            HStack(spacing: 18) { eye; eye }.offset(y: -2)
+            Capsule().fill(Color.white.opacity(0.9))
+                .frame(width: happy ? 26 : 16, height: happy ? 8 : 4)
+                .offset(y: 26)
+            HStack(spacing: peek ? 30 : 4) {
+                hand.rotationEffect(.degrees(cover ? -12 : 0))
+                hand.rotationEffect(.degrees(cover ? 12 : 0)).offset(y: peek ? 16 : 0)
+            }
+            .offset(y: cover ? -2 : 70)
+            .opacity(cover ? 1 : 0)
+        }
+        .frame(width: 120, height: 110)
+        .clipShape(Rectangle())
+        .animation(.spring(response: 0.38, dampingFraction: 0.72), value: cover)
+        .animation(.spring(response: 0.38, dampingFraction: 0.72), value: peek)
+        .animation(.easeOut(duration: 0.18), value: look)
+        .onAppear { Timer.scheduledTimer(withTimeInterval: 3.4, repeats: true) { _ in
+            withAnimation(.easeInOut(duration: 0.1)) { blink = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) { withAnimation(.easeInOut(duration: 0.1)) { blink = false } }
+        } }
+        .accessibilityHidden(true)
+    }
+    private var eye: some View {
+        ZStack {
+            Circle().fill(Color.white).frame(width: 24, height: 24)
+            Circle().fill(Theme.bg).frame(width: 11, height: 11).offset(x: look * 5, y: look == 0 ? 0 : 3)
+        }
+        .scaleEffect(x: 1, y: blink ? 0.1 : 1)
+    }
+    private var hand: some View {
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .fill(Color(red: 245/255, green: 225/255, blue: 233/255))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.brandDeep.opacity(0.4), lineWidth: 1))
+            .frame(width: 40, height: 34)
     }
 }
 
@@ -415,6 +467,18 @@ struct AuthView: View {
          ("فيها حرف", password.rangeOfCharacter(from: .letters) != nil),
          ("فيها رقم", password.rangeOfCharacter(from: .decimalDigits) != nil)]
     }
+    private var lookX: CGFloat {
+        guard focus == .email || focus == .name else { return 0 }
+        let n = CGFloat((focus == .email ? email : name).count)
+        return 1 - min(2, n / 14)
+    }
+    private var strength: Int {
+        var n = rules.filter { $0.1 }.count
+        if password.count >= 12 || password.rangeOfCharacter(from: CharacterSet.alphanumerics.inverted) != nil { n += 1 }
+        return min(4, password.isEmpty ? 0 : max(1, n))
+    }
+    private var strengthColor: Color { [Theme.danger, Theme.danger, Theme.warn, Theme.ok, Theme.ok][strength] }
+    private var strengthLabel: String { ["", "كلمة سر ضعيفة", "تحتاج تقوية", "كلمة سر جيدة", "كلمة سر قوية"][strength] }
     private var canSubmit: Bool {
         if busy || !emailOk { return false }
         if signup { return !name.trimmingCharacters(in: .whitespaces).isEmpty && rules.allSatisfy { $0.1 } }
@@ -427,7 +491,11 @@ struct AuthView: View {
             Glow()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    BrandMark(size: 64).padding(.top, 48)
+                    Mascot(look: lookX,
+                           cover: focus == .password && !showPass,
+                           peek: focus == .password && showPass,
+                           happy: canSubmit)
+                        .frame(maxWidth: .infinity).padding(.top, 36)
                     Text(signup ? "حساب جديد" : "أهلًا من جديد")
                         .font(.system(size: 30, weight: .heavy)).foregroundColor(.white).padding(.top, 22)
                     Text(signup ? "سوّ حسابك واربط متجرك في سلة خلال دقيقة." : "سجّل دخولك وشوف أرباح متجرك.")
@@ -447,20 +515,27 @@ struct AuthView: View {
                     }
                     .padding(.top, 18)
 
-                    if signup {
-                        VStack(alignment: .leading, spacing: 8) {
+                    if signup && !password.isEmpty {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack(spacing: 6) {
+                                ForEach(0..<4, id: \.self) { i in
+                                    Capsule().fill(i < strength ? strengthColor : Theme.line).frame(height: 5)
+                                }
+                            }
+                            Text(strengthLabel).font(.system(size: 13, weight: .bold)).foregroundColor(strengthColor)
                             ForEach(0..<rules.count, id: \.self) { i in
                                 let r = rules[i]
                                 HStack(spacing: 8) {
                                     Image(systemName: r.1 ? "checkmark.circle.fill" : "circle")
-                                        .foregroundColor(r.1 ? Theme.brand : Theme.muted.opacity(0.6))
+                                        .foregroundColor(r.1 ? Theme.ok : Theme.muted.opacity(0.6))
                                     Text(r.0).font(.system(size: 13, weight: .medium))
                                         .foregroundColor(r.1 ? .white : Theme.muted)
                                 }
-                                .animation(.easeOut(duration: 0.2), value: r.1)
                             }
                         }
+                        .animation(.easeOut(duration: 0.22), value: strength)
                         .padding(.top, 14)
+                        .transition(.opacity)
                         .accessibilityElement(children: .combine)
                     }
 
@@ -482,10 +557,9 @@ struct AuthView: View {
                         .frame(maxWidth: .infinity, minHeight: 54)
                         .background(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(LinearGradient(colors: [Theme.brand, Color(red: 23/255, green: 165/255, blue: 119/255)], startPoint: .top, endPoint: .bottom))
+                                .fill(Theme.brand)
                         )
-                        .shadow(color: Theme.brand.opacity(canSubmit ? 0.45 : 0), radius: 16, y: 6)
-                        .opacity(canSubmit ? 1 : 0.45)
+                                                .opacity(canSubmit ? 1 : 0.45)
                     }
                     .disabled(!canSubmit)
                     .padding(.top, 22)
@@ -608,6 +682,8 @@ struct LockView: View {
     @State private var lockedUntil = Date.distantPast
     @State private var shake: CGFloat = 0
     @State private var triedBio = false
+    @State private var ok = false
+    @State private var stacked = false
 
     /* phone-keypad order: 1 2 3 left to right, whatever the language */
     private let keys: [[String]] = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["bio", "0", "del"]]
@@ -639,26 +715,36 @@ struct LockView: View {
             Glow()
             VStack(spacing: 0) {
                 Spacer(minLength: 8)
-                BrandMark(size: small ? 52 : 64)
+                Mascot(cover: !message.isEmpty && !ok, happy: ok).scaleEffect(small ? 0.75 : 1).frame(height: small ? 84 : 110)
                 Text(title).font(.system(size: small ? 22 : 26, weight: .heavy)).foregroundColor(.white).padding(.top, small ? 14 : 22)
                 Text(subtitle).font(.system(size: 15)).foregroundColor(Theme.muted).padding(.top, 6)
                 HStack(spacing: 12) {
                     ForEach(0..<4, id: \.self) { i in
-                        let filled = i < entry.count, current = i == entry.count
+                        let filled = i < entry.count || ok, current = i == entry.count && !ok
+                        let w: CGFloat = small ? 50 : 56
+                        let bad = !message.isEmpty
+                        let tint = ok ? Theme.ok : bad ? Theme.danger : (current || filled ? Theme.brand : Theme.line)
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Theme.field)
-                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .stroke(message.isEmpty ? (current || filled ? Theme.brand : Theme.line) : Theme.danger, lineWidth: current ? 2 : 1))
-                            .overlay(Circle().fill(Color.white).frame(width: 12, height: 12).scaleEffect(filled ? 1 : 0.01).opacity(filled ? 1 : 0))
-                            .frame(width: small ? 50 : 56, height: small ? 56 : 64)
+                            .fill(ok ? Theme.ok.opacity(0.16) : bad ? Theme.danger.opacity(0.12) : Theme.field)
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(tint, lineWidth: current || ok ? 2 : 1))
+                            .overlay(Group {
+                                if ok { Image(systemName: "checkmark").font(.system(size: 20, weight: .bold)).foregroundColor(Theme.ok).opacity(stacked && i != 3 ? 0 : 1) }
+                                else { Circle().fill(bad ? Theme.danger : Color.white).frame(width: 12, height: 12).scaleEffect(filled ? 1 : 0.01).opacity(filled ? 1 : 0) }
+                            })
+                            .frame(width: w, height: small ? 56 : 64)
+                            .offset(x: stackX(i, w), y: stacked ? CGFloat(i - 3) * 3 : 0)
+                            .rotationEffect(.degrees(stacked ? Double(i - 3) * 4 : 0))
+                            .zIndex(Double(i))
                             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: entry.count)
+                            .animation(.spring(response: 0.45, dampingFraction: 0.75).delay(Double(i) * 0.04), value: stacked)
+                            .animation(.easeOut(duration: 0.2).delay(Double(i) * 0.06), value: ok)
                     }
                 }
                 .environment(\.layoutDirection, .leftToRight)
                 .modifier(Shake(amount: shake))
                 .padding(.top, small ? 18 : 28)
                 .accessibilityElement().accessibilityLabel("أدخلت \(entry.count) من ٤")
-                Text(message.isEmpty ? " " : message).font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.danger)
+                Text(ok ? "تم التحقق" : (message.isEmpty ? " " : message)).font(.system(size: 14, weight: .semibold)).foregroundColor(ok ? Theme.ok : Theme.danger)
                     .frame(height: 22).padding(.top, 10)
                 VStack(spacing: small ? 10 : 14) {
                     ForEach(keys, id: \.self) { row in
@@ -702,7 +788,8 @@ struct LockView: View {
     }
 
     private func tap(_ k: String) {
-        message = ""
+        if ok { return }
+        if !message.isEmpty { message = ""; entry = "" }
         if k == "del" { if !entry.isEmpty { entry.removeLast() }; return }
         guard entry.count < 4 else { return }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -710,11 +797,24 @@ struct LockView: View {
         if entry.count == 4 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { submit() } }
     }
 
+    private func stackX(_ i: Int, _ w: CGFloat) -> CGFloat {
+        guard stacked else { return 0 }
+        let fi = CGFloat(i)
+        return (1.5 - fi) * (w + 12) + (fi - 3) * 4
+    }
+
+    private func success() {
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        ok = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { stacked = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.95) { onUnlock() }
+    }
+
     private func fail(_ m: String) {
         UINotificationFeedbackGenerator().notificationOccurred(.error)
         message = m
         withAnimation(.linear(duration: 0.4)) { shake += 1 }
-        entry = ""
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { entry = "" }
     }
 
     private func bio() {
@@ -728,7 +828,7 @@ struct LockView: View {
         if PinStore.exists {
             if Date() < lockedUntil { fail("انتظر شوي وجرّب"); return }
             if PinStore.check(entry) {
-                UINotificationFeedbackGenerator().notificationOccurred(.success); onUnlock()
+                success()
             } else {
                 fails += 1
                 if fails >= 5 { lockedUntil = Date().addingTimeInterval(30); fails = 0; fail("محاولات كثيرة، انتظر ٣٠ ثانية") }
@@ -737,7 +837,7 @@ struct LockView: View {
         } else if firstEntry == nil {
             firstEntry = entry; entry = ""
         } else if firstEntry == entry {
-            PinStore.save(entry); UINotificationFeedbackGenerator().notificationOccurred(.success); onUnlock()
+            PinStore.save(entry); success()
         } else {
             firstEntry = nil; fail("الرمزين ما تطابقوا، جرّب من جديد")
         }

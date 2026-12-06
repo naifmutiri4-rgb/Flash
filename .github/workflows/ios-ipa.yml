@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir -p Sources/Fonts
           if [ -n "$FONT_KEY" ]; then
-            printf %s "$FONT_KEY" | tr -d " \n\r\t" > /tmp/fk
+            printf %s "$FONT_KEY" | tr -d " \n\r\t-" | tr a-z A-Z > /tmp/fk
             # OpenSSL 3 (the system one on macOS is LibreSSL, which reads this file differently)
             OSSL="$(brew --prefix openssl@3 2>/dev/null)/bin/openssl"; [ -x "$OSSL" ] || OSSL=openssl
             if "$OSSL" enc -d -aes-256-cbc -pbkdf2 -in fonts.enc -pass file:/tmp/fk -out /tmp/fonts.tgz && tar xzf /tmp/fonts.tgz -C Sources/Fonts; then

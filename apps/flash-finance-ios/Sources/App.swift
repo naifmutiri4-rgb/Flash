@@ -28,8 +28,9 @@ enum Cfg {
     static func set(_ k: String, _ v: String) {
         UserDefaults.standard.set(v.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "cfg." + k)
     }
+    static let defaultApi = "https://flash-platform.naifmutiri1.workers.dev"
     static var apiBase: String {
-        get { get("apiBase") }
+        get { let v = get("apiBase"); return v.isEmpty ? defaultApi : v }
         set { set("apiBase", newValue.trimmingCharacters(in: CharacterSet(charactersIn: "/ \n"))) }
     }
     static var token: String { get { get("token") } set { set("token", newValue) } }
@@ -392,7 +393,6 @@ struct AuthView: View {
                     if signup { box("الاسم", $name) }
                     box("الإيميل", $email, keyboard: .emailAddress)
                     box("كلمة السر", $password, secure: true)
-                    box("رابط السيرفر (مرة وحدة)", $server, keyboard: .URL)
                     Text(message).font(.system(size: 14)).foregroundColor(Theme.pink).multilineTextAlignment(.center)
                     Button(action: go) {
                         Text(busy ? "لحظة…" : (signup ? "إنشاء الحساب" : "دخول")).font(.system(size: 18, weight: .bold)).foregroundColor(.white)

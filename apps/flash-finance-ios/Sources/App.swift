@@ -4,6 +4,7 @@ import CryptoKit
 
 extension Notification.Name {
     static let ffReload = Notification.Name("ff.reload")
+    static let ffLogout = Notification.Name("ff.logout")
 }
 
 enum Theme {
@@ -27,6 +28,13 @@ enum Cfg {
     static func set(_ k: String, _ v: String) {
         UserDefaults.standard.set(v.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "cfg." + k)
     }
+    static var apiBase: String {
+        get { get("apiBase") }
+        set { set("apiBase", newValue.trimmingCharacters(in: CharacterSet(charactersIn: "/ \n"))) }
+    }
+    static var token: String { get { get("token") } set { set("token", newValue) } }
+    static var userName: String { get { get("userName") } set { set("userName", newValue) } }
+    static var directSalla: Bool { !get("sallaAccess").isEmpty }
     static var configured: Bool { !get("sallaAccess").isEmpty || !get("tiktokToken").isEmpty || !get("supUrl").isEmpty }
 }
 
@@ -45,6 +53,32 @@ enum PinStore {
         guard let s = UserDefaults.standard.string(forKey: key) else { return false }
         let parts = s.components(separatedBy: ":")
         return parts.count == 2 && hash(pin, salt: parts[0]) == parts[1]
+    }
+}
+
+// MARK: - Flash platform account (login, signup, webhook info)
+
+enum Platform {
+    struct Failure: Error { let message: String }
+
+    static func call(_ method: String, _ path: String, _ body: [String: Any]? = nil, auth: Bool = false) async throws -> [String: Any] {
+        guard let url = URL(string: Cfg.apiBase + path), !Cfg.apiBase.isEmpty else { throw Failure(message: "اكتب رابط السيرفر أول") }
+        var r = URLRequest(url: url)
+        r.httpMethod = method
+        r.timeoutInterval = 25
+        if auth { r.setValue("Bearer " + Cfg.token, forHTTPHeaderField: "Authorization") }
+        if let b = body {
+            r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            r.httpBody = try? JSONSerialization.data(withJSONObject: b)
+        }
+        let data: Data, resp: URLResponse
+        do { (data, resp) = try await URLSession.shared.data(for: r) }
+        catch { throw Failure(message: "ما وصلت للسيرفر، تأكد من النت والرابط") }
+        let j = (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        if code == 401 && auth { NotificationCenter.default.post(name: .ffLogout, object: nil) }
+        if code >= 400 || (j["ok"] as? Bool) == false { throw Failure(message: (j["message"] as? String) ?? "صار خطأ (\(code))") }
+        return j
     }
 }
 
@@ -70,6 +104,10 @@ final class ApiBridge: NSObject, WKScriptMessageHandlerWithReply {
                                replyHandler: @escaping (Any?, String?) -> Void) {
         guard let b = message.body as? [String: Any], let svc = b["svc"] as? String else {
             replyHandler(nil, "bad message"); return
+        }
+        if svc == "auth-expired" {
+            NotificationCenter.default.post(name: .ffLogout, object: nil)
+            replyHandler("{}", nil); return
         }
         Task {
             let out = await ApiBridge.perform(svc: svc, body: b)
@@ -204,11 +242,12 @@ struct RootView: View {
     @State private var started = false
     @State private var leftAt: Date? = nil
     @State private var showSettings = false
+    @State private var signedIn = !Cfg.token.isEmpty
 
     var body: some View {
         ZStack {
             Theme.bg.ignoresSafeArea()
-            if started {
+            if started && signedIn {
                 FinanceWebView()
                 VStack {
                     Spacer()
@@ -226,15 +265,19 @@ struct RootView: View {
                     }
                 }
             }
-            if !unlocked {
+            if !signedIn {
+                AuthView(onDone: { signedIn = true; unlocked = false; started = false })
+            } else if !unlocked {
                 LockView(onUnlock: {
                     started = true
                     unlocked = true
-                    if !Cfg.configured { showSettings = true }
                 })
             }
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
+        .onReceive(NotificationCenter.default.publisher(for: .ffLogout)) { _ in
+            Cfg.token = ""; try? FileManager.default.removeItem(at: LocalStore.fileURL); started = false; unlocked = false; showSettings = false; signedIn = false
+        }
         .onChange(of: phase) { newPhase in
             if newPhase == .background {
                 leftAt = Date()
@@ -249,11 +292,31 @@ struct RootView: View {
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var v: [String: String] = Dictionary(uniqueKeysWithValues: Cfg.keys.map { ($0, Cfg.get($0)) })
+    @State private var hook = ""
+    @State private var info = ""
+    @State private var hookSecret = ""
+    @State private var copied = false
 
     var body: some View {
         NavigationView {
             Form {
-                Section(header: Text("سلة"), footer: Text("المفاتيح تنحفظ على جوالك فقط. ما ترسل لأي أحد غير سلة نفسها.")) {
+                Section(header: Text("حسابي: \(Cfg.userName)")) {
+                    Button("تسجيل الخروج", role: .destructive) {
+                        Task { _ = try? await Platform.call("POST", "/api/logout", [:], auth: true) }
+                        NotificationCenter.default.post(name: .ffLogout, object: nil)
+                    }
+                }
+                Section(header: Text("ويب هوك سلة (الأسهل)"),
+                        footer: Text("في سلة: التطبيقات ← ويب هوك ← أضف رابط. الصق الرابط واختر أحداث الطلبات (order.created وغيرها). الطلبات تنحفظ هنا وتطلع في الأرقام.")) {
+                    Text(hook.isEmpty ? "جاري التحميل…" : hook).font(.system(size: 12, design: .monospaced)).textSelection(.enabled)
+                    Button(copied ? "تم النسخ ✓" : "نسخ الرابط") {
+                        UIPasteboard.general.string = hook; copied = true
+                    }.disabled(hook.isEmpty)
+                    SecureField("السر / التوكن حق الويب هوك (اختياري)", text: $hookSecret)
+                        .textInputAutocapitalization(.never).disableAutocorrection(true)
+                    if !info.isEmpty { Text(info).font(.caption).foregroundColor(.gray) }
+                }
+                Section(header: Text("سلة (ربط مباشر، اختياري)"), footer: Text("لو حطيت Access Token ما يستخدم الويب هوك. المفاتيح تنحفظ على جوالك فقط.")) {
                     field("Access Token", "sallaAccess", secure: true)
                     field("Refresh Token (للتجديد التلقائي)", "sallaRefresh", secure: true)
                     field("Client ID", "sallaClientId", secure: false)
@@ -268,10 +331,20 @@ struct SettingsView: View {
                 Section {
                     Button("حفظ وتحديث الأرقام") {
                         for k in Cfg.keys { Cfg.set(k, v[k] ?? "") }
+                        if !hookSecret.isEmpty { Task { _ = try? await Platform.call("PUT", "/api/webhook-secret", ["secret": hookSecret], auth: true) } }
                         NotificationCenter.default.post(name: .ffReload, object: nil)
                         dismiss()
                     }
                     .font(.system(size: 17, weight: .bold))
+                }
+            }
+            .task {
+                if let me = try? await Platform.call("GET", "/api/me", nil, auth: true) {
+                    hook = (me["webhook"] as? String) ?? ""
+                    let n = (me["orders"] as? Int) ?? 0
+                    let last = (me["lastHook"] as? [String: Any])?["event"] as? String
+                    info = "طلبات واصلة: \(n)" + (last.map { " · آخر حدث: \($0)" } ?? " · ما وصل شي للحين")
+                    if (me["hasSecret"] as? Bool) == true { hookSecret = "" }
                 }
             }
             .navigationTitle("الربط")
@@ -294,6 +367,68 @@ struct SettingsView: View {
                 TextField("الصقه هنا", text: binding)
                     .textInputAutocapitalization(.never).disableAutocorrection(true)
             }
+        }
+    }
+}
+
+struct AuthView: View {
+    let onDone: () -> Void
+    @State private var signup = false
+    @State private var name = ""
+    @State private var email = ""
+    @State private var password = ""
+    @State private var server = Cfg.apiBase
+    @State private var busy = false
+    @State private var message = ""
+
+    var body: some View {
+        ZStack {
+            Theme.bg.ignoresSafeArea()
+            ScrollView {
+                VStack(spacing: 14) {
+                    Image("Logo").resizable().scaledToFit().frame(width: 84, height: 84).clipShape(RoundedRectangle(cornerRadius: 20)).padding(.top, 40)
+                    Text("فلاش ستور المالية").font(.system(size: 24, weight: .heavy))
+                    Text(signup ? "سوّ حسابك وابدأ" : "سجّل دخول").font(.system(size: 17, weight: .bold)).foregroundColor(.gray)
+                    if signup { box("الاسم", $name) }
+                    box("الإيميل", $email, keyboard: .emailAddress)
+                    box("كلمة السر", $password, secure: true)
+                    box("رابط السيرفر (مرة وحدة)", $server, keyboard: .URL)
+                    Text(message).font(.system(size: 14)).foregroundColor(Theme.pink).multilineTextAlignment(.center)
+                    Button(action: go) {
+                        Text(busy ? "لحظة…" : (signup ? "إنشاء الحساب" : "دخول")).font(.system(size: 18, weight: .bold)).foregroundColor(.white)
+                            .frame(maxWidth: .infinity).padding(.vertical, 14).background(Theme.pink).clipShape(RoundedRectangle(cornerRadius: 14))
+                    }.disabled(busy)
+                    Button(signup ? "عندي حساب، دخول" : "مستخدم جديد؟ سوّ حساب") { signup.toggle(); message = "" }
+                        .font(.system(size: 15)).foregroundColor(Theme.teal)
+                }
+                .padding(.horizontal, 22)
+                .environment(\.layoutDirection, .rightToLeft)
+            }
+        }
+    }
+
+    private func box(_ title: String, _ text: Binding<String>, secure: Bool = false, keyboard: UIKeyboardType = .default) -> some View {
+        Group {
+            if secure { SecureField(title, text: text) } else { TextField(title, text: text).keyboardType(keyboard) }
+        }
+        .textInputAutocapitalization(.never).disableAutocorrection(true)
+        .padding(14).background(Color.white.opacity(0.08)).clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func go() {
+        message = ""
+        Cfg.apiBase = server
+        busy = true
+        Task {
+            defer { busy = false }
+            do {
+                let body: [String: Any] = signup ? ["name": name, "email": email, "password": password] : ["email": email, "password": password]
+                let r = try await Platform.call("POST", signup ? "/api/signup" : "/api/login", body)
+                Cfg.token = (r["token"] as? String) ?? ""
+                Cfg.userName = (r["name"] as? String) ?? ""
+                onDone()
+            } catch let e as Platform.Failure { message = e.message }
+            catch { message = "صار خطأ" }
         }
     }
 }
@@ -412,6 +547,10 @@ struct FinanceWebView: UIViewRepresentable {
         cfg.allowsInlineMediaPlayback = true
         cfg.userContentController.addScriptMessageHandler(LocalStore(), contentWorld: .page, name: "store")
         cfg.userContentController.addScriptMessageHandler(ApiBridge(), contentWorld: .page, name: "api")
+        let ff: [String: Any] = ["api": Cfg.apiBase, "token": Cfg.token, "directSalla": Cfg.directSalla]
+        if let d = try? JSONSerialization.data(withJSONObject: ff), let js = String(data: d, encoding: .utf8) {
+            cfg.userContentController.addUserScript(WKUserScript(source: "window.__FF=" + js + ";", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         let web = WKWebView(frame: .zero, configuration: cfg)
         web.isOpaque = false
         let bg = UIColor(red: 11/255, green: 10/255, blue: 18/255, alpha: 1)

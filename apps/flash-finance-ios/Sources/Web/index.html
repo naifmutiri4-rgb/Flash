@@ -4,17 +4,23 @@
   try { sessionStorage.setItem("ff-in","1"); } catch(e){}
   try { const st = document.createElement("style"); st.textContent = "#gate{display:none!important}"; (document.head || document.documentElement).appendChild(st); } catch(e){}
   const native = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.store;
+  const FF = window.__FF || {};
+  const plat = !!(FF.api && FF.token);
+  const pf = async (path, opt) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), (opt && opt.timeout) || 8000);
+    try { const r = await fetch(FF.api + path, Object.assign({}, opt, { signal: c.signal, headers: Object.assign({ authorization: "Bearer " + FF.token }, opt && opt.headers) })); return r; } finally { clearTimeout(t); } };
   let docs = null, loading = null, timer = null;
   const subs = new Set();
   const clone = v => JSON.parse(JSON.stringify(v));
   const load = () => loading || (loading = (async () => {
     let raw = null;
-    try { raw = native ? await Promise.race([native.postMessage({op:"get"}), new Promise(r => setTimeout(() => r(null), 3000))]) : localStorage.getItem("ff-local-db"); } catch(e){}
+    if(plat){ try { const r = await pf("/api/db"); if(r.status === 401){ try { native && native.postMessage({op:"set", data:"{}"}); window.webkit.messageHandlers.api.postMessage({svc:"auth-expired"}); } catch(e){} } else if(r.ok){ raw = await r.text(); } } catch(e){} }
+    if(raw === null || raw === "{}"){ try { const loc = native ? await Promise.race([native.postMessage({op:"get"}), new Promise(r => setTimeout(() => r(null), 3000))]) : localStorage.getItem("ff-local-db"); if(loc && (raw === null || raw === "{}")) raw = loc; } catch(e){} }
     try { docs = raw ? JSON.parse(raw) : {}; } catch(e){ docs = {}; }
   })());
   const flush = () => { clearTimeout(timer); timer = setTimeout(() => {
     const s = JSON.stringify(docs);
     try { native ? native.postMessage({op:"set", data:s}) : localStorage.setItem("ff-local-db", s); } catch(e){}
+    if(plat){ pf("/api/db", { method:"PUT", headers:{ "content-type":"application/json" }, body:s }).catch(() => {}); }
   }, 300); };
   const parent = p => p.split("/").slice(0,-1).join("/");
   const idOf = p => p.split("/").pop();
@@ -79,8 +85,13 @@
     if(res.structuredContent) return res.structuredContent;
     try { return JSON.parse(res.content[0].text); } catch(e){ throw err("tool_error", "رد غير مفهوم من الموصل"); }
   };
+  const pj = async path => { let r; try { r = await pf(path); } catch(e){ throw err("server_unavailable", "ما وصلت للسيرفر"); } if(r.status === 401) throw err("needs_reauth", "سجّل دخول من جديد"); if(!r.ok) throw err("tool_error", "السيرفر رد " + r.status); return r.json(); };
+  const sallaPlat = {
+    orders_list: a => pj("/api/orders?from=" + encodeURIComponent((a.from_date || "").slice(0,10)) + "&to=" + encodeURIComponent((a.to_date || "").slice(0,10))),
+    orders_get: async a => ({ order: await pj("/api/orders/" + encodeURIComponent(a.order_id)) }),
+  };
   const tools = {
-    [SALLA]: {
+    [SALLA]: (plat && !FF.directSalla) ? sallaPlat : {
       orders_list: async a => body(await api({svc:"salla", path:"/orders", query:{from_date:a.from_date, to_date:a.to_date, page:a.page || 1, per_page:60}})),
       orders_get: async a => ({order: body(await api({svc:"salla", path:"/orders/" + a.order_id}))}),
       orders_invoices_list: async a => body(await api({svc:"salla", path:"/orders/invoices", query:{order_id:a.order_id}})),

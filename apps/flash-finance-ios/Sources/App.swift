@@ -4,6 +4,7 @@ import CryptoKit
 import LocalAuthentication
 import BackgroundTasks
 import UserNotifications
+import WidgetKit
 
 extension Notification.Name {
     static let ffReload = Notification.Name("ff.reload")
@@ -172,6 +173,32 @@ enum Notifier {
     }
 }
 
+enum Shared { static let group = "group.com.flashstore.finance" }
+
+/* HTML report → A4 PDF → share sheet (save to Files, WhatsApp, mail…) */
+enum PDFExport {
+    static func share(html: String, name: String) {
+        let fmt = UIMarkupTextPrintFormatter(markupText: html)
+        let r = UIPrintPageRenderer()
+        r.addPrintFormatter(fmt, startingAtPageAt: 0)
+        let page = CGRect(x: 0, y: 0, width: 595.2, height: 841.8)
+        r.setValue(page, forKey: "paperRect")
+        r.setValue(page.insetBy(dx: 28, dy: 32), forKey: "printableRect")
+        let data = NSMutableData()
+        UIGraphicsBeginPDFContextToData(data, page, nil)
+        for i in 0..<max(1, r.numberOfPages) { UIGraphicsBeginPDFPage(); r.drawPage(at: i, in: UIGraphicsGetPDFContextBounds()) }
+        UIGraphicsEndPDFContext()
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name + ".pdf")
+        try? data.write(to: url)
+        guard let top = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first?.rootViewController else { return }
+        var vc = top; while let p = vc.presentedViewController { vc = p }
+        let a = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        a.popoverPresentationController?.sourceView = vc.view
+        a.popoverPresentationController?.sourceRect = CGRect(x: vc.view.bounds.midX, y: vc.view.bounds.maxY - 40, width: 1, height: 1)
+        vc.present(a, animated: true)
+    }
+}
+
 // MARK: - Direct connections (Salla, TikTok, suppliers). Keys never reach the web page.
 
 actor Refresher {
@@ -197,6 +224,19 @@ final class ApiBridge: NSObject, WKScriptMessageHandlerWithReply {
         }
         if svc == "open-settings" {
             NotificationCenter.default.post(name: .ffOpenSettings, object: nil)
+            replyHandler("{}", nil); return
+        }
+        if svc == "snapshot" {
+            if let v = b["data"] as? String {
+                UserDefaults(suiteName: Shared.group)?.set(v, forKey: "snap")
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+            replyHandler("{}", nil); return
+        }
+        if svc == "pdf" {
+            let html = b["html"] as? String ?? ""
+            let name = (b["name"] as? String ?? "flash-report").replacingOccurrences(of: "/", with: "-")
+            DispatchQueue.main.async { PDFExport.share(html: html, name: name) }
             replyHandler("{}", nil); return
         }
         if svc == "prefs" {
@@ -643,6 +683,7 @@ struct AuthView: View {
     @State private var depth: CGFloat = 1.35
     @State private var shown = false
     @State private var shake: CGFloat = 0
+    @State private var showForgot = false
     @FocusState private var focus: Field?
 
     private var emailOk: Bool { email.range(of: #"^[^\s@]+@[^\s@]+\.[^\s@]+$"#, options: .regularExpression) != nil }
@@ -675,6 +716,14 @@ struct AuthView: View {
                 }
                 .scrollDismissesKeyboardIfAvailable()
                 .background(Curtain(depth: depth))
+            }
+        }
+        .sheet(isPresented: $showForgot) {
+            ForgotView(email: email) { tok, nm in
+                Cfg.token = tok; Cfg.userName = nm; showForgot = false
+                withAnimation(.easeIn(duration: 0.25)) { shown = false }
+                withAnimation(.timingCurve(0.7, 0, 0.2, 1, duration: 0.8)) { depth = 1.35 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) { onDone() }
             }
         }
         .environment(\.layoutDirection, .rightToLeft)
@@ -710,6 +759,12 @@ struct AuthView: View {
                 .textContentType(.emailAddress)
             FlashField(label: "كلمة السر", placeholder: "••••••••", text: $password, secure: true, focus: $focus, me: .password, onSubmit: { if canSubmit { go() } })
                 .textContentType(signup ? .newPassword : .password)
+            if !signup {
+                Button("نسيت كلمة السر؟") { showForgot = true }
+                    .font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.muted)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.top, -6)
+            }
             if signup { strengthBlock.transition(.opacity.combined(with: .move(edge: .top))) }
             if !message.isEmpty {
                 Label(message, systemImage: "exclamationmark.circle.fill")
@@ -788,6 +843,79 @@ struct AuthView: View {
                 withAnimation(.linear(duration: 0.4)) { shake += 1 }
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
             }
+        }
+    }
+}
+
+/* email → 6-digit code → new password */
+struct ForgotView: View {
+    @State var email: String
+    let onDone: (String, String) -> Void
+    enum F { case email, code, pass }
+    @State private var step = 0
+    @State private var code = ""
+    @State private var pass = ""
+    @State private var busy = false
+    @State private var msg = ""
+    @FocusState private var focus: F?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            Theme.bg.ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text(step == 0 ? "نسيت كلمة السر" : "رمز التحقق").font(.system(size: 26, weight: .bold)).foregroundColor(Theme.ink)
+                    Spacer()
+                    Button(action: { dismiss() }) { Image(systemName: "xmark").foregroundColor(Theme.muted).frame(width: 44, height: 44) }
+                        .accessibilityLabel("إغلاق")
+                }
+                Text(step == 0 ? "اكتب إيميلك ونرسل لك رمز من ٦ أرقام." : "أرسلنا الرمز لـ \(email). اكتبه مع كلمة السر الجديدة.")
+                    .font(.system(size: 14)).foregroundColor(Theme.muted)
+                if step == 0 {
+                    FlashField(label: "الإيميل", placeholder: "name@mail.com", text: $email, keyboard: .emailAddress, focus: $focus, me: .email, onSubmit: send)
+                } else {
+                    FlashField(label: "الرمز", placeholder: "123456", text: $code, keyboard: .numberPad, focus: $focus, me: .code)
+                        .textContentType(.oneTimeCode)
+                    FlashField(label: "كلمة السر الجديدة", placeholder: "٨ أحرف أو أكثر", text: $pass, secure: true, focus: $focus, me: .pass, onSubmit: reset)
+                        .textContentType(.newPassword)
+                }
+                if !msg.isEmpty {
+                    Label(msg, systemImage: "exclamationmark.circle.fill").font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.danger)
+                }
+                MorphButton(title: step == 0 ? "أرسل الرمز" : "غيّر كلمة السر", busy: busy,
+                            enabled: step == 0 ? email.contains("@") : (code.count == 6 && pass.count >= 8),
+                            action: step == 0 ? send : reset)
+                if step == 1 {
+                    Button("ما وصلني، أرسل مرة ثانية") { step = 0; msg = "" }
+                        .font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.brand).frame(maxWidth: .infinity)
+                }
+                Spacer()
+            }
+            .padding(24)
+        }
+        .environment(\.layoutDirection, .rightToLeft)
+        .preferredColorScheme(.dark)
+    }
+
+    private func send() {
+        busy = true; msg = ""
+        Task {
+            do {
+                _ = try await Platform.call("POST", "/api/forgot", ["email": email.trimmingCharacters(in: .whitespaces).lowercased()])
+                withAnimation { step = 1 }; focus = .code
+            } catch { msg = (error as? Platform.Failure)?.message ?? "صار خطأ" }
+            busy = false
+        }
+    }
+    private func reset() {
+        busy = true; msg = ""
+        Task {
+            do {
+                let r = try await Platform.call("POST", "/api/reset", ["email": email.trimmingCharacters(in: .whitespaces).lowercased(), "code": code, "password": pass])
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                onDone((r["token"] as? String) ?? "", (r["name"] as? String) ?? "")
+            } catch { msg = (error as? Platform.Failure)?.message ?? "صار خطأ"; busy = false }
         }
     }
 }

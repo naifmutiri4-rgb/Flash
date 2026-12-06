@@ -20,6 +20,7 @@ function init(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS stores(user_id TEXT PRIMARY KEY, hook_key TEXT UNIQUE, hook_secret TEXT DEFAULT '', data TEXT DEFAULT '{}', updated INTEGER)"),
     db.prepare("CREATE TABLE IF NOT EXISTS orders(user_id TEXT, order_id TEXT, created TEXT, body TEXT, updated INTEGER, PRIMARY KEY(user_id, order_id))"),
     db.prepare("CREATE TABLE IF NOT EXISTS hook_log(user_id TEXT, at INTEGER, event TEXT, ok INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS resets(email TEXT PRIMARY KEY, code_hash TEXT, exp INTEGER, tries INTEGER)"),
   ]).catch(e => { ready = null; throw e; }));
 }
 
@@ -114,6 +115,59 @@ export default {
         const h = await pbkdf2(String(b.password || ""), u ? u.salt : "0".repeat(32));
         if (!u || !same(h, u.hash)) return fail(401, "الإيميل أو كلمة السر غلط");
         return json({ ok: true, token: await newSession(db, u.id), name: u.name });
+      }
+
+      // ---- forgotten password: a 6-digit code by email (needs RESEND_API_KEY) ----
+      if (p === "/api/forgot" && req.method === "POST") {
+        if (!env.RESEND_API_KEY) return fail(503, "استرجاع كلمة السر مو مفعّل للحين");
+        const b = await body(req);
+        const email = String(b.email || "").trim().toLowerCase();
+        if (!validEmail(email)) return fail(400, "الإيميل غير صحيح");
+        const u = await db.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
+        if (u) {
+          const old = await db.prepare("SELECT exp FROM resets WHERE email=?").bind(email).first();
+          // one code per minute at most
+          if (old && old.exp - 14 * 60000 > Date.now()) return json({ ok: true });
+          const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+          await db.prepare("INSERT INTO resets VALUES(?,?,?,0) ON CONFLICT(email) DO UPDATE SET code_hash=excluded.code_hash, exp=excluded.exp, tries=0")
+            .bind(email, await sha(email + ":" + code), Date.now() + 15 * 60000).run();
+          const r = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
+            body: JSON.stringify({
+              from: env.MAIL_FROM || "Flash <onboarding@resend.dev>",
+              to: [email],
+              subject: "رمز استرجاع كلمة السر: " + code,
+              html: `<div dir="rtl" style="font-family:sans-serif"><p>رمز استرجاع كلمة السر في فلاش المالية:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>صالح ١٥ دقيقة. إذا ما طلبته تجاهل الرسالة.</p></div>`,
+            }),
+          });
+          if (!r.ok) return fail(502, "ما قدرت أرسل الإيميل، جرّب بعد شوي");
+        }
+        // same answer whether the account exists or not
+        return json({ ok: true });
+      }
+      if (p === "/api/reset" && req.method === "POST") {
+        const b = await body(req);
+        const email = String(b.email || "").trim().toLowerCase();
+        const code = String(b.code || "").trim();
+        const password = String(b.password || "");
+        if (password.length < 8) return fail(400, "كلمة السر لازم ٨ أحرف أو أكثر");
+        const r = await db.prepare("SELECT code_hash,exp,tries FROM resets WHERE email=?").bind(email).first();
+        if (!r || r.exp < Date.now() || r.tries >= 5) return fail(400, "الرمز انتهى، اطلب رمز جديد");
+        if (!same(await sha(email + ":" + code), r.code_hash)) {
+          await db.prepare("UPDATE resets SET tries=tries+1 WHERE email=?").bind(email).run();
+          return fail(400, "الرمز غلط");
+        }
+        const u = await db.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
+        if (!u) return fail(400, "الرمز غلط");
+        const salt = rand(16);
+        await db.batch([
+          db.prepare("UPDATE users SET salt=?, hash=? WHERE id=?").bind(salt, await pbkdf2(password, salt), u.id),
+          db.prepare("DELETE FROM sessions WHERE user_id=?").bind(u.id),
+          db.prepare("DELETE FROM resets WHERE email=?").bind(email),
+        ]);
+        const n = await db.prepare("SELECT name FROM users WHERE id=?").bind(u.id).first();
+        return json({ ok: true, token: await newSession(db, u.id), name: n.name });
       }
 
       // ---- everything below needs a session ----

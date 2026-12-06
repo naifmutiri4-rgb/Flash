@@ -9,9 +9,16 @@ targets:
     platform: iOS
     sources:
       - path: Sources
-        excludes: ["Web", "Info.plist"]
+        excludes: ["Web", "Info.plist", "*.entitlements"]
       - path: Sources/Web/index.html
         buildPhase: resources
+    dependencies:
+      - target: FlashWidget
+        embed: true
+    entitlements:
+      path: Sources/FlashFinance.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.flashstore.finance]
     info:
       path: Sources/Info.plist
       properties:
@@ -39,3 +46,29 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
+  FlashWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+        excludes: ["Info.plist", "*.entitlements"]
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: "فلاش المالية"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widget/FlashWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.flashstore.finance]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.flashstore.finance.widget
+        PRODUCT_NAME: FlashWidget
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES

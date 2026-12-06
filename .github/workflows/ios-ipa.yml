@@ -1,0 +1,45 @@
+name: Build finance IPA
+on:
+  push:
+    paths:
+      - "apps/flash-finance-ios/**"
+      - ".github/workflows/ios-ipa.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Xcode project
+        working-directory: apps/flash-finance-ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build unsigned app
+        working-directory: apps/flash-finance-ios
+        run: |
+          xcodebuild -project FlashFinance.xcodeproj -scheme FlashFinance \
+            -configuration Release -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package IPA
+        working-directory: apps/flash-finance-ios
+        run: |
+          rm -rf Payload FlashFinance.ipa
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/FlashFinance.app Payload/
+          zip -qr FlashFinance.ipa Payload
+          ls -la FlashFinance.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlashFinance-ipa
+          path: apps/flash-finance-ios/FlashFinance.ipa
+      - name: Publish release link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete finance-ios --cleanup-tag --yes || true
+          gh release create finance-ios apps/flash-finance-ios/FlashFinance.ipa \
+            --target "$GITHUB_SHA" --title "Flash Finance iOS" \
+            --notes "Unsigned IPA. Sign it with your own installer app."

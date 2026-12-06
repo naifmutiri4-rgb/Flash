@@ -1,15 +1,151 @@
 import SwiftUI
 import WebKit
+import CryptoKit
+
+enum Theme {
+    static let bg = Color(red: 11/255, green: 10/255, blue: 18/255)
+    static let pink = Color(red: 1.0, green: 61/255, blue: 127/255)
+    static let teal = Color(red: 0, green: 229/255, blue: 212/255)
+}
 
 @main
 struct FinanceApp: App {
     var body: some Scene {
-        WindowGroup {
-            ZStack {
-                Color(red: 11/255, green: 10/255, blue: 18/255).ignoresSafeArea()
-                FinanceWebView()
+        WindowGroup { RootView().preferredColorScheme(.dark) }
+    }
+}
+
+/// The PIN lives on this device only (salted hash).
+enum PinStore {
+    private static let key = "finance.pin.v1"
+    static var exists: Bool { UserDefaults.standard.string(forKey: key) != nil }
+    private static func hash(_ pin: String, salt: String) -> String {
+        SHA256.hash(data: Data((salt + ":" + pin).utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+    static func save(_ pin: String) {
+        let salt = UUID().uuidString
+        UserDefaults.standard.set(salt + ":" + hash(pin, salt: salt), forKey: key)
+    }
+    static func check(_ pin: String) -> Bool {
+        guard let s = UserDefaults.standard.string(forKey: key) else { return false }
+        let parts = s.components(separatedBy: ":")
+        return parts.count == 2 && hash(pin, salt: parts[0]) == parts[1]
+    }
+}
+
+struct RootView: View {
+    @Environment(\.scenePhase) private var phase
+    @State private var unlocked = false
+    @State private var started = false
+    @State private var leftAt: Date? = nil
+
+    var body: some View {
+        ZStack {
+            Theme.bg.ignoresSafeArea()
+            if started { FinanceWebView() }
+            if !unlocked {
+                LockView(onUnlock: { started = true; unlocked = true })
             }
-            .preferredColorScheme(.dark)
+        }
+        .onChange(of: phase) { newPhase in
+            if newPhase == .background {
+                leftAt = Date()
+            } else if newPhase == .active {
+                if let t = leftAt, Date().timeIntervalSince(t) > 120 { unlocked = false }
+                leftAt = nil
+            }
+        }
+    }
+}
+
+struct LockView: View {
+    let onUnlock: () -> Void
+    @State private var entry = ""
+    @State private var firstEntry: String? = nil
+    @State private var message = ""
+    @State private var fails = 0
+    @State private var lockedUntil = Date.distantPast
+
+    private let keys: [[String]] = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["", "0", "⌫"]]
+
+    private var title: String {
+        if PinStore.exists { return "أهلًا فيك!" }
+        return firstEntry == nil ? "اختر رمزك السري" : "أعد كتابة الرمز"
+    }
+    private var subtitle: String {
+        PinStore.exists ? "ادخل رمزك عشان تكمل" : "٤ أرقام، تحميك بس على هذا الجهاز"
+    }
+
+    var body: some View {
+        ZStack {
+            Theme.bg.ignoresSafeArea()
+            VStack(spacing: 18) {
+                Spacer(minLength: 20)
+                Image("Logo").resizable().scaledToFit().frame(width: 96, height: 96)
+                    .clipShape(RoundedRectangle(cornerRadius: 22))
+                Text("فلاش ستور المالية").font(.system(size: 26, weight: .heavy))
+                Text(title).font(.system(size: 20, weight: .bold)).padding(.top, 6)
+                Text(subtitle).font(.system(size: 14)).foregroundColor(.gray)
+                HStack(spacing: 14) {
+                    ForEach(0..<4, id: \.self) { i in
+                        Circle().fill(i < entry.count ? Theme.pink : Color.white.opacity(0.15))
+                            .frame(width: 16, height: 16)
+                    }
+                }.padding(.vertical, 8)
+                Text(message).font(.system(size: 14)).foregroundColor(Theme.pink).frame(height: 20)
+                VStack(spacing: 12) {
+                    ForEach(keys, id: \.self) { row in
+                        HStack(spacing: 18) {
+                            ForEach(row, id: \.self) { k in keyButton(k) }
+                        }
+                    }
+                }
+                Spacer(minLength: 20)
+            }
+            .environment(\.layoutDirection, .rightToLeft)
+        }
+    }
+
+    @ViewBuilder private func keyButton(_ k: String) -> some View {
+        if k.isEmpty {
+            Color.clear.frame(width: 76, height: 76)
+        } else {
+            Button(action: { tap(k) }) {
+                Text(k).font(.system(size: 28, weight: .semibold)).foregroundColor(.white)
+                    .frame(width: 76, height: 76)
+                    .background(Color.white.opacity(0.08)).clipShape(Circle())
+            }
+        }
+    }
+
+    private func tap(_ k: String) {
+        message = ""
+        if k == "⌫" { if !entry.isEmpty { entry.removeLast() }; return }
+        guard entry.count < 4 else { return }
+        entry += k
+        if entry.count == 4 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { submit() } }
+    }
+
+    private func submit() {
+        let haptic = UINotificationFeedbackGenerator()
+        if PinStore.exists {
+            if Date() < lockedUntil {
+                message = "انتظر شوي وجرّب"; entry = ""; return
+            }
+            if PinStore.check(entry) {
+                haptic.notificationOccurred(.success); onUnlock()
+            } else {
+                haptic.notificationOccurred(.error); fails += 1
+                if fails >= 5 { lockedUntil = Date().addingTimeInterval(30); fails = 0; message = "محاولات كثيرة، انتظر ٣٠ ثانية" }
+                else { message = "الرمز غلط" }
+            }
+            entry = ""
+        } else if firstEntry == nil {
+            firstEntry = entry; entry = ""
+        } else if firstEntry == entry {
+            PinStore.save(entry); haptic.notificationOccurred(.success); onUnlock()
+        } else {
+            message = "الرمزين ما تطابقوا، جرّب من جديد"; firstEntry = nil; entry = ""
         }
     }
 }
@@ -73,6 +209,9 @@ struct FinanceWebView: UIViewRepresentable {
         cfg.websiteDataStore = .default()   // keeps the Claude login between launches
         cfg.applicationNameForUserAgent = "Version/17.0 Mobile/15E148 Safari/604.1"
         cfg.userContentController.addScriptMessageHandler(LocalStore(), contentWorld: .page, name: "store")
+        // The app already has its own PIN, so skip the page's second PIN screen.
+        let skip = WKUserScript(source: "try{sessionStorage.setItem('ff-in','1')}catch(e){}", injectionTime: .atDocumentStart, forMainFrameOnly: false)
+        cfg.userContentController.addUserScript(skip)
         let web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = context.coordinator
         web.uiDelegate = context.coordinator

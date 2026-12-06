@@ -10,17 +10,17 @@ extension Notification.Name {
 }
 
 enum Theme {
-    static let bg = Color(red: 10/255, green: 14/255, blue: 21/255)
-    static let card = Color(red: 18/255, green: 24/255, blue: 36/255)
-    static let field = Color(red: 24/255, green: 32/255, blue: 48/255)
-    static let line = Color.white.opacity(0.08)
-    static let brand = Color(red: 210/255, green: 74/255, blue: 124/255)
-    static let brandDeep = Color(red: 150/255, green: 52/255, blue: 92/255)
-    static let muted = Color(red: 123/255, green: 134/255, blue: 152/255)
-    static let danger = Color(red: 229/255, green: 72/255, blue: 77/255)
-    static let ok = Color(red: 59/255, green: 174/255, blue: 134/255)
-    static let warn = Color(red: 201/255, green: 154/255, blue: 69/255)
-    static let uiBg = UIColor(red: 10/255, green: 14/255, blue: 21/255, alpha: 1)
+    static let bg = Color.black
+    static let card = Color(red: 28/255, green: 28/255, blue: 30/255)
+    static let field = Color(red: 28/255, green: 28/255, blue: 30/255)
+    static let line = Color(red: 84/255, green: 84/255, blue: 88/255).opacity(0.5)
+    static let brand = Color(red: 224/255, green: 69/255, blue: 123/255)
+    static let brandDeep = Color(red: 190/255, green: 52/255, blue: 100/255)
+    static let muted = Color(red: 142/255, green: 142/255, blue: 147/255)
+    static let danger = Color(red: 1, green: 69/255, blue: 58/255)
+    static let ok = Color(red: 48/255, green: 209/255, blue: 88/255)
+    static let warn = Color(red: 1, green: 159/255, blue: 10/255)
+    static let uiBg = UIColor.black
 }
 
 @main
@@ -380,7 +380,7 @@ struct BrandMark: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                .fill(LinearGradient(colors: [Theme.brand, Theme.brandDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .fill(Theme.brand)
             Image(systemName: "bolt.fill").font(.system(size: size * 0.44, weight: .bold)).foregroundColor(.white)
         }
         .frame(width: size, height: size)
@@ -491,13 +491,9 @@ struct AuthView: View {
             Glow()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Mascot(look: lookX,
-                           cover: focus == .password && !showPass,
-                           peek: focus == .password && showPass,
-                           happy: canSubmit)
-                        .frame(maxWidth: .infinity).padding(.top, 36)
+                    BrandMark(size: 64).padding(.top, 40)
                     Text(signup ? "حساب جديد" : "أهلًا من جديد")
-                        .font(.system(size: 30, weight: .heavy)).foregroundColor(.white).padding(.top, 22)
+                        .font(.system(size: 34, weight: .bold)).foregroundColor(.white).padding(.top, 20)
                     Text(signup ? "سوّ حسابك واربط متجرك في سلة خلال دقيقة." : "سجّل دخولك وشوف أرباح متجرك.")
                         .font(.system(size: 15)).foregroundColor(Theme.muted).padding(.top, 6)
 
@@ -556,7 +552,7 @@ struct AuthView: View {
                         .font(.system(size: 17, weight: .bold)).foregroundColor(.white)
                         .frame(maxWidth: .infinity, minHeight: 54)
                         .background(
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .fill(Theme.brand)
                         )
                                                 .opacity(canSubmit ? 1 : 0.45)
@@ -618,8 +614,8 @@ struct AuthView: View {
                 .foregroundColor(.white)
         }
         .padding(.horizontal, 16).frame(minHeight: 54)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.field))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(focus == field ? Theme.brand : Theme.line, lineWidth: focus == field ? 1.5 : 1))
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.field))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(focus == field ? Theme.brand : Theme.line, lineWidth: focus == field ? 1.5 : 1))
         .animation(.easeOut(duration: 0.15), value: focus)
     }
 
@@ -641,8 +637,8 @@ struct AuthView: View {
             .accessibilityLabel(showPass ? "إخفاء كلمة السر" : "إظهار كلمة السر")
         }
         .padding(.leading, 16).padding(.trailing, 4).frame(minHeight: 54)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.field))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(focus == .password ? Theme.brand : Theme.line, lineWidth: focus == .password ? 1.5 : 1))
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.field))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(focus == .password ? Theme.brand : Theme.line, lineWidth: focus == .password ? 1.5 : 1))
         .animation(.easeOut(duration: 0.15), value: focus)
     }
 
@@ -715,8 +711,8 @@ struct LockView: View {
             Glow()
             VStack(spacing: 0) {
                 Spacer(minLength: 8)
-                Mascot(cover: !message.isEmpty && !ok, happy: ok).scaleEffect(small ? 0.75 : 1).frame(height: small ? 84 : 110)
-                Text(title).font(.system(size: small ? 22 : 26, weight: .heavy)).foregroundColor(.white).padding(.top, small ? 14 : 22)
+                BrandMark(size: small ? 52 : 64)
+                Text(title).font(.system(size: small ? 22 : 26, weight: .bold)).foregroundColor(.white).padding(.top, small ? 14 : 22)
                 Text(subtitle).font(.system(size: 15)).foregroundColor(Theme.muted).padding(.top, 6)
                 HStack(spacing: 12) {
                     ForEach(0..<4, id: \.self) { i in

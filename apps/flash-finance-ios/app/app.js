@@ -174,8 +174,9 @@ function curve(p,pp){const cur=netByDay(p.a,p.b),prv=netByDay(pp.a,pp.b);const n
   const pc=cur.map((x,i)=>[+X(i).toFixed(1),+Y(x.v).toFixed(1)]),pv=prv.slice(0,n).map((x,i)=>[+X(i).toFixed(1),+Y(x.v).toFixed(1)]);
   const hi=cur.reduce((m,x,i)=>x.v>cur[m].v?i:m,0),t=pc[hi];
   return`<div class="curve"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D24A7C" stop-opacity=".4"/><stop offset="1" stop-color="#D24A7C" stop-opacity="0"/></linearGradient></defs>
-   <path class="fill" d="${smooth(pc)} L${W},${H} L0,${H} Z"/><path class="prevl" d="${smooth(pv)}"/><path class="line" d="${smooth(pc)}"/></svg>
-   <div class="pts"><span class="vline" style="left:${t[0]/W*100}%;top:${t[1]/H*100}%"></span><span class="pt" style="left:${t[0]/W*100}%;top:${t[1]/H*100}%"><em>${esc(dLabel(cur[hi].d))}<b class="n">${fmt(cur[hi].v,2)}</b></em></span></div></div>`}
+   ${[0,1,2,3].map(g=>`<line class="grid" x1="0" x2="${W}" y1="${6+(H-12)*g/3}" y2="${6+(H-12)*g/3}"/>`).join("")}<path class="fill" d="${smooth(pc)} L${W},${H} L0,${H} Z"/><path class="prevl" d="${smooth(pv)}"/><path class="line" d="${smooth(pc)}"/></svg>
+   <div class="pts"><span class="vline" style="left:${t[0]/W*100}%;top:${t[1]/H*100}%"></span><span class="pt" style="left:${t[0]/W*100}%;top:${t[1]/H*100}%"><em>${esc(dLabel(cur[hi].d))}<b class="n">${fmt(cur[hi].v,2)}</b></em></span>${[0,1,2,3].map(g=>`<span class="ylab n" style="top:${(6+(H-12)*g/3)/H*100}%">${fmt(mx-(mx-mn)*g/3)}</span>`).join("")}</div></div>
+   <div class="axis">${[0,Math.floor((n-1)/2),n-1].map(i=>`<span>${esc(dLabel(cur[i].d))}</span>`).join("")}</div><div class="legend2"><span><i></i>الصافي</span><span><i class="d"></i>الفترة السابقة</span></div>`}
 function bars(days,vals,sel,lab){const mx=Math.max(1,...vals);let on=days.indexOf(sel);if(on<0)on=vals.lastIndexOf(Math.max(...vals));
   return`<div class="bars">${days.map((d,i)=>`<button type="button" class="bar${i===on?" on":""}" aria-label="${esc(lab(d,i))}: ${fmt(vals[i])}"><span class="tip"><span class="n">${fmt(vals[i])}</span></span><i style="height:${Math.max(3,vals[i]/mx*100)}%"></i><small>${esc(lab(d,i))}</small></button>`).join("")}</div>`}
 function donut(parts,center,sub){const tot=parts.reduce((s,p)=>s+Math.max(0,p[1]),0),C=2*Math.PI*44;let off=0;
@@ -277,7 +278,7 @@ function scrAnalytics(){
     const wd=[0,0,0,0,0,0,0];R.os.forEach(o=>wd[weekday(o.day)]+=o.amount);const hr=Array(24).fill(0);R.os.forEach(o=>hr[+o.time.slice(0,2)||0]++);
     const pay={};R.os.forEach(o=>{const k=o.pay||"غير محدد";pay[k]=(pay[k]||0)+o.amount});
     body=`<div class="card"><div class="card-h"><h3>من المبيعات للصافي</h3><span class="sub">${esc(p.label)}</span></div>
-     <div class="wf">${col(R.rev,"linear-gradient(#D24A7C,#5B6BC9)","مبيعات")}${col(R.cost,"#5B6BC9","تكلفة")}${col(R.fees,"#A3ADE6","رسوم")}${col(R.ads,"#C99A45","إعلان")}${col(R.other,"#8792D8","مصاريف")}${col(Math.max(0,R.net),"#3BAE86","صافي",1)}</div></div>
+     <div class="wf">${col(R.rev,"#E0457B","مبيعات")}${col(R.cost,"#5B6BC9","تكلفة")}${col(R.fees,"#A3ADE6","رسوم")}${col(R.ads,"#C99A45","إعلان")}${col(R.other,"#8792D8","مصاريف")}${col(Math.max(0,R.net),"#3BAE86","صافي",1)}</div></div>
      <div class="card"><div class="kv"><span>المبيعات</span><b class="n">${fmt(R.rev,2)}</b></div><div class="kv"><span>تكلفة المنتجات</span><b class="n neg">${minus(R.cost)}</b></div><div class="kv"><span>رسوم الدفع (${fmt(num(S.db.settings.fee),1)}%)</span><b class="n neg">${minus(R.fees)}</b></div><div class="kv"><span>الإعلانات</span><b class="n neg">${minus(R.ads)}</b></div><div class="kv"><span>مصاريف واشتراكات</span><b class="n neg">${minus(R.other)}</b></div>
       <div class="kv total"><span>الصافي</span><b class="n ${R.net<0?"neg":"pos"}">${fmt(R.net,2)} ر.س</b></div>
       <p class="note">هامش الربح <b class="n">${isFinite(R.margin)?fmt(R.margin*100,1)+"%":"—"}</b>${R.unknown?" (فيه منتجات بدون تكلفة)":""} · الفترة السابقة <b class="n">${fmt(Pv.net,2)}</b> ${delta(R.net,Pv.net)}</p></div>

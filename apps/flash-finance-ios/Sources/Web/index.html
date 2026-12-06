@@ -203,6 +203,140 @@ main{padding:4px 16px calc(env(safe-area-inset-bottom) + 112px);max-width:760px;
 .skel{height:14px;border-radius:8px;background:linear-gradient(90deg,var(--card-2),var(--line-2),var(--card-2));background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== native iOS layer: real-app look (system greys, grouped lists, hairlines, standard bars) ===== */
+:root{--bg:#000;--solid:#1C1C1E;--card:#1C1C1E;--card-2:#2C2C2E;--line:rgba(84,84,88,.48);--line-2:rgba(84,84,88,.75);
+ --ink:#fff;--ink-2:rgba(235,235,245,.62);--ink-3:rgba(235,235,245,.38);
+ --pink:#E0457B;--pink-2:#FF6482;--vio:#5E5CE6;--vio-2:#A5A4F3;--teal:#30D158;--amber:#FF9F0A;
+ --pink-a:rgba(224,69,123,.16);--vio-a:rgba(94,92,230,.18);--teal-a:rgba(48,209,88,.16);--amber-a:rgba(255,159,10,.16);
+ --grad:#E0457B;--grad-t:#30D158;--f:-apple-system,"SF Pro Text","SF Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}
+body{background:#000!important;background-image:none!important;font-size:17px;letter-spacing:-.01em}
+.pos{color:#30D158}.neg{color:#FF453A}
+.top{background:rgba(0,0,0,.82);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border-bottom:.5px solid var(--line);padding-bottom:10px}
+.top h1{font-size:32px;font-weight:700;letter-spacing:-.02em}
+.me b{font-size:20px;font-weight:700}.me b span{color:inherit}.me small{font-size:13px}
+.avatar{width:40px;height:40px;border-radius:50%;background:#3A3A3C;font-size:16px;font-weight:600;box-shadow:none}
+.icon-btn{width:36px;height:36px;border-radius:50%;background:#1C1C1E;border:0;color:var(--pink);backdrop-filter:none}
+.icon-btn .dot{top:6px;right:7px;background:#FF453A;box-shadow:0 0 0 2px #1C1C1E}
+.back{color:var(--pink);font-weight:400;font-size:17px}
+main{padding-top:10px}
+.screen{gap:18px}
+/* standard tab bar */
+.tabbar{left:0;right:0;bottom:0;max-width:none;border-radius:0;padding:6px 4px calc(env(safe-area-inset-bottom) + 4px);background:rgba(22,22,24,.88);border:0;border-top:.5px solid var(--line);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px)}
+.tabbar a{font-size:10px;font-weight:500;color:#8E8E93;min-height:44px}
+.tabbar a.on{color:var(--pink)}
+.fab{width:44px;height:44px;border-radius:50%;margin-top:0;background:var(--pink);box-shadow:none}
+.fab svg.i{width:22px;height:22px}
+main{padding-bottom:calc(env(safe-area-inset-bottom) + 90px)}
+/* surfaces */
+.card,.hero,.k,.pc,.mi,.qa,.promo,.ask{background:#1C1C1E!important;border:0!important;border-radius:14px!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card{padding:14px 16px}
+.card-h h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.card-h .sub,.sub{font-size:13px;color:var(--ink-3)}
+.link{color:var(--pink);font-weight:400;font-size:15px}
+/* hero = balance card like a bank app */
+.hero{padding:16px 16px 12px}
+.hero-top span{font-size:15px;color:var(--ink-2);font-weight:500}
+.hero-val{font-size:40px;font-weight:700;letter-spacing:-.03em}
+.hero-val small{font-size:17px;font-weight:500;color:var(--ink-2)}
+.say{font-size:15px;color:var(--ink-2)}.say b{font-weight:600}
+.curve{height:150px;margin:44px 0 0}
+.curve .line{stroke:var(--pink);stroke-width:2.2;filter:none}
+.curve .prevl{stroke:#636366;stroke-width:1.2;opacity:1;stroke-dasharray:3 4}
+.curve .grid{stroke:rgba(84,84,88,.45);stroke-width:1;vector-effect:non-scaling-stroke}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);margin-top:6px;direction:ltr}
+.ylab{position:absolute;left:0;font-size:10.5px;color:var(--ink-3);transform:translateY(-110%);direction:ltr}
+.vline{border-left:1px dashed rgba(235,235,245,.3);box-shadow:none}
+.pt::before{box-shadow:none!important}
+.pt em{background:#2C2C2E;border:0;border-radius:8px;font-size:12px}
+.legend2{display:flex;gap:14px;font-size:12px;color:var(--ink-3);margin-top:8px}.legend2 i{display:inline-block;width:14px;height:2px;background:var(--pink);vertical-align:middle;margin-inline-end:5px}.legend2 i.d{background:none;border-top:1.5px dashed #8E8E93}
+.mini{gap:0;border-top:.5px solid var(--line);margin-top:14px;padding-top:12px}
+.mini div{background:none!important;border:0!important;padding:0 4px;border-inline-start:.5px solid var(--line)!important;border-radius:0!important}
+.mini div:first-child{border-inline-start:0!important}
+.mini small{font-size:12px}.mini b{font-size:17px;font-weight:600}
+/* pills = iOS badges */
+.pill{border-radius:6px;font-weight:600;font-size:12px;padding:2px 6px;box-shadow:none}
+.pill.up,.pill.g{background:rgba(48,209,88,.16);color:#30D158}
+.pill.dn,.pill.r{background:rgba(255,69,58,.16);color:#FF453A}
+.pill.y{background:rgba(255,159,10,.16);color:#FF9F0A}
+.pill.eq{background:#2C2C2E;color:var(--ink-2)}
+/* period = segmented control */
+.periods{background:#1C1C1E;border-radius:9px;padding:2px;gap:0;overflow-x:auto}
+.periods .chip{border:0;border-radius:7px;background:none;color:#fff;font-size:13px;font-weight:500;padding:6px 10px;min-height:30px;flex:1 0 auto;box-shadow:none}
+.periods .chip.on{background:#636366;color:#fff}
+.chips .chip{border:0;background:#1C1C1E;color:#fff;font-weight:500;font-size:14px;border-radius:999px}
+.chips .chip.on{background:#fff;color:#000}
+.seg{background:#1C1C1E;border:0;border-radius:9px;padding:2px}.seg button{border-radius:7px;font-weight:500;font-size:13px;min-height:32px}.seg button.on{background:#636366;color:#fff;box-shadow:none}
+/* ask = search field */
+.ask{border-radius:10px!important;padding:2px 4px 2px 10px;min-height:40px}
+.ask input{font-size:17px}
+.ask button{background:var(--pink);border-radius:8px;width:32px;height:32px;box-shadow:none}
+.sug button{background:#1C1C1E;border:0;color:var(--pink);font-size:14px;border-radius:999px}
+.answer{background:#1C1C1E;border:0;border-radius:14px;font-size:15px}
+.search{background:#1C1C1E;border:0;border-radius:10px;min-height:40px}
+/* KPI widgets */
+.k{width:150px;padding:12px}
+.k small{font-size:13px;color:var(--ink-2)}.k b{font-size:24px;font-weight:700}
+.ico{width:30px;height:30px;border-radius:8px;box-shadow:none}
+.ico.p{background:var(--pink)!important;color:#fff!important}.ico.v{background:#5E5CE6!important;color:#fff!important}.ico.t{background:#30D158!important;color:#fff!important}.ico.y{background:#FF9F0A!important;color:#fff!important}
+.ico svg.i{width:17px;height:17px}
+.ln{height:4px;background:#2C2C2E}.ln i{background:var(--pink);box-shadow:none}.ln.v i{background:#5E5CE6}.ln.t i,.ln.g i{background:#30D158}.ln.y i{background:#FF9F0A}
+/* bars */
+.bar i{background:#3A3A3C;border:0;border-radius:4px 4px 2px 2px}
+.bar.on i{background:var(--pink);box-shadow:none}
+.bar small{color:var(--ink-3);font-size:11px}.bar.on small{color:#fff}
+.tip{background:#2C2C2E;color:#fff}
+/* calendar */
+.cal button{background:none;border:0;border-radius:10px;color:var(--ink-2)}
+.cal button b{color:#fff;font-weight:500}
+.cal button.on{background:var(--pink);color:#fff;box-shadow:none}
+.cal button.has::after{background:var(--ink-3)}
+/* tip card */
+.promo{border-inline-start:0!important;padding:14px 16px}
+.promo .tg{background:none;color:var(--amber);padding:0;font-size:13px;font-weight:600}
+.promo b{font-size:15px;font-weight:500;margin:6px 0 2px}
+.promo a{background:none;border:0;color:var(--pink);padding:0;font-weight:400;font-size:15px}
+.dots button{background:#3A3A3C}.dots button.on{background:#8E8E93}
+/* donut + goal */
+.goal-p{font-size:32px;font-weight:700}
+.donut svg circle{stroke-linecap:butt}
+/* product cards */
+.pc{padding:12px}.pc.warn{outline:0;background:#1C1C1E!important}
+.ring{border-width:0;background:#2C2C2E;color:#fff}
+.pc .inp{background:#2C2C2E;border:0}
+.pc.add{background:none!important;border:1px dashed #3A3A3C!important;color:var(--pink)}
+.pc.add i{background:none;color:var(--pink)}
+/* grouped list rows */
+.row{padding:11px 0;border-bottom:.5px solid var(--line)}
+.row-main b{font-size:16px;font-weight:400}.row-main small{font-size:13px;color:var(--ink-3)}
+.row-end b{font-size:16px;font-weight:500}
+.oico{width:36px;height:36px;border-radius:50%;background:#2C2C2E!important;color:#fff!important;font-weight:600}
+.tl-bar{width:8px;height:8px;border-radius:50%;align-self:center;box-shadow:none}
+/* settings-style rows and icons */
+.qa{padding:10px 14px;min-height:56px}
+.qa b{font-size:16px;font-weight:400}.qa small{font-size:13px;color:var(--ink-3)}
+.tile{width:30px;height:30px;border-radius:7px;box-shadow:none}.tile svg.i{width:18px;height:18px}
+.tile{background:var(--pink)}.tile.t{background:#30D158}.tile.y{background:#FF9F0A}.tile.v{background:#5E5CE6}.tile.r{background:#FF453A}.tile.c{background:#0A84FF}
+.chev{color:#5A5A5E}
+.mgrid{gap:10px}.mi{padding:14px}.mi b{font-size:16px;font-weight:600}.mi small{color:var(--ink-3)}
+/* tables, values, waterfall */
+.kv{border-bottom:.5px solid var(--line);font-size:16px}.kv span{color:var(--ink-2)}
+.kv.total{border-top:0}.kv.total b{font-size:20px}
+.wf i{border-radius:4px 4px 0 0!important;box-shadow:none!important}
+.tbl th{color:var(--ink-3);font-weight:500;font-size:12px}.tbl td{border-bottom:.5px solid var(--line)}
+/* forms */
+.field label{font-size:13px;color:var(--ink-3);font-weight:400;text-transform:none}
+.inp{background:#2C2C2E;border:0;border-radius:10px;min-height:44px;font-size:17px}
+.inp:focus{box-shadow:0 0 0 2px var(--pink)}
+.cats button{background:#2C2C2E;border:0;border-radius:999px;font-weight:500;color:#fff}
+.cats button.on{background:var(--pink);color:#fff;box-shadow:none}
+.btn{border-radius:12px;min-height:50px;font-size:17px;font-weight:600;box-shadow:none}
+.btn.pri{background:var(--pink)!important;color:#fff}
+.btn.ghost{background:#2C2C2E;border:0;color:var(--pink)}
+.sheet{background:#1C1C1E;border:0;border-radius:12px 12px 0 0}.sheet .hero{background:#2C2C2E!important}
+.grab{background:#48484A}
+.toast{background:#2C2C2E;color:#fff}
+.empty svg.i{color:#48484A}
 </style></head><body><div id="app"></div><script>/* فلاش المالية: new app screen layer. Data: platform API (orders from the Salla webhook + a JSON store),
    optional native bridges for TikTok and the suppliers connector. */
 (function(){
@@ -379,8 +513,9 @@ function curve(p,pp){const cur=netByDay(p.a,p.b),prv=netByDay(pp.a,pp.b);const n
   const pc=cur.map((x,i)=>[+X(i).toFixed(1),+Y(x.v).toFixed(1)]),pv=prv.slice(0,n).map((x,i)=>[+X(i).toFixed(1),+Y(x.v).toFixed(1)]);
   const hi=cur.reduce((m,x,i)=>x.v>cur[m].v?i:m,0),t=pc[hi];
   return`<div class="curve"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D24A7C" stop-opacity=".4"/><stop offset="1" stop-color="#D24A7C" stop-opacity="0"/></linearGradient></defs>
-   <path class="fill" d="${smooth(pc)} L${W},${H} L0,${H} Z"/><path class="prevl" d="${smooth(pv)}"/><path class="line" d="${smooth(pc)}"/></svg>
-   <div class="pts"><span class="vline" style="left:${t[0]/W*100}%;top:${t[1]/H*100}%"></span><span class="pt" style="left:${t[0]/W*100}%;top:${t[1]/H*100}%"><em>${esc(dLabel(cur[hi].d))}<b class="n">${fmt(cur[hi].v,2)}</b></em></span></div></div>`}
+   ${[0,1,2,3].map(g=>`<line class="grid" x1="0" x2="${W}" y1="${6+(H-12)*g/3}" y2="${6+(H-12)*g/3}"/>`).join("")}<path class="fill" d="${smooth(pc)} L${W},${H} L0,${H} Z"/><path class="prevl" d="${smooth(pv)}"/><path class="line" d="${smooth(pc)}"/></svg>
+   <div class="pts"><span class="vline" style="left:${t[0]/W*100}%;top:${t[1]/H*100}%"></span><span class="pt" style="left:${t[0]/W*100}%;top:${t[1]/H*100}%"><em>${esc(dLabel(cur[hi].d))}<b class="n">${fmt(cur[hi].v,2)}</b></em></span>${[0,1,2,3].map(g=>`<span class="ylab n" style="top:${(6+(H-12)*g/3)/H*100}%">${fmt(mx-(mx-mn)*g/3)}</span>`).join("")}</div></div>
+   <div class="axis">${[0,Math.floor((n-1)/2),n-1].map(i=>`<span>${esc(dLabel(cur[i].d))}</span>`).join("")}</div><div class="legend2"><span><i></i>الصافي</span><span><i class="d"></i>الفترة السابقة</span></div>`}
 function bars(days,vals,sel,lab){const mx=Math.max(1,...vals);let on=days.indexOf(sel);if(on<0)on=vals.lastIndexOf(Math.max(...vals));
   return`<div class="bars">${days.map((d,i)=>`<button type="button" class="bar${i===on?" on":""}" aria-label="${esc(lab(d,i))}: ${fmt(vals[i])}"><span class="tip"><span class="n">${fmt(vals[i])}</span></span><i style="height:${Math.max(3,vals[i]/mx*100)}%"></i><small>${esc(lab(d,i))}</small></button>`).join("")}</div>`}
 function donut(parts,center,sub){const tot=parts.reduce((s,p)=>s+Math.max(0,p[1]),0),C=2*Math.PI*44;let off=0;
@@ -482,7 +617,7 @@ function scrAnalytics(){
     const wd=[0,0,0,0,0,0,0];R.os.forEach(o=>wd[weekday(o.day)]+=o.amount);const hr=Array(24).fill(0);R.os.forEach(o=>hr[+o.time.slice(0,2)||0]++);
     const pay={};R.os.forEach(o=>{const k=o.pay||"غير محدد";pay[k]=(pay[k]||0)+o.amount});
     body=`<div class="card"><div class="card-h"><h3>من المبيعات للصافي</h3><span class="sub">${esc(p.label)}</span></div>
-     <div class="wf">${col(R.rev,"linear-gradient(#D24A7C,#5B6BC9)","مبيعات")}${col(R.cost,"#5B6BC9","تكلفة")}${col(R.fees,"#A3ADE6","رسوم")}${col(R.ads,"#C99A45","إعلان")}${col(R.other,"#8792D8","مصاريف")}${col(Math.max(0,R.net),"#3BAE86","صافي",1)}</div></div>
+     <div class="wf">${col(R.rev,"#E0457B","مبيعات")}${col(R.cost,"#5B6BC9","تكلفة")}${col(R.fees,"#A3ADE6","رسوم")}${col(R.ads,"#C99A45","إعلان")}${col(R.other,"#8792D8","مصاريف")}${col(Math.max(0,R.net),"#3BAE86","صافي",1)}</div></div>
      <div class="card"><div class="kv"><span>المبيعات</span><b class="n">${fmt(R.rev,2)}</b></div><div class="kv"><span>تكلفة المنتجات</span><b class="n neg">${minus(R.cost)}</b></div><div class="kv"><span>رسوم الدفع (${fmt(num(S.db.settings.fee),1)}%)</span><b class="n neg">${minus(R.fees)}</b></div><div class="kv"><span>الإعلانات</span><b class="n neg">${minus(R.ads)}</b></div><div class="kv"><span>مصاريف واشتراكات</span><b class="n neg">${minus(R.other)}</b></div>
       <div class="kv total"><span>الصافي</span><b class="n ${R.net<0?"neg":"pos"}">${fmt(R.net,2)} ر.س</b></div>
       <p class="note">هامش الربح <b class="n">${isFinite(R.margin)?fmt(R.margin*100,1)+"%":"—"}</b>${R.unknown?" (فيه منتجات بدون تكلفة)":""} · الفترة السابقة <b class="n">${fmt(Pv.net,2)}</b> ${delta(R.net,Pv.net)}</p></div>

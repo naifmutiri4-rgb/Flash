@@ -77,14 +77,20 @@ struct LockView: View {
     }
 
     var body: some View {
+        GeometryReader { geo in
+            content(small: geo.size.height < 700)
+        }
+    }
+
+    private func content(small: Bool) -> some View {
         ZStack {
             Theme.bg.ignoresSafeArea()
-            VStack(spacing: 18) {
-                Spacer(minLength: 20)
-                Image("Logo").resizable().scaledToFit().frame(width: 96, height: 96)
+            VStack(spacing: small ? 8 : 18) {
+                Spacer(minLength: 4)
+                Image("Logo").resizable().scaledToFit().frame(width: small ? 56 : 96, height: small ? 56 : 96)
                     .clipShape(RoundedRectangle(cornerRadius: 22))
-                Text("فلاش ستور المالية").font(.system(size: 26, weight: .heavy))
-                Text(title).font(.system(size: 20, weight: .bold)).padding(.top, 6)
+                Text("فلاش ستور المالية").font(.system(size: small ? 20 : 26, weight: .heavy))
+                Text(title).font(.system(size: small ? 16 : 20, weight: .bold)).padding(.top, small ? 0 : 6)
                 Text(subtitle).font(.system(size: 14)).foregroundColor(.gray)
                 HStack(spacing: 14) {
                     ForEach(0..<4, id: \.self) { i in
@@ -93,26 +99,26 @@ struct LockView: View {
                     }
                 }.padding(.vertical, 8)
                 Text(message).font(.system(size: 14)).foregroundColor(Theme.pink).frame(height: 20)
-                VStack(spacing: 12) {
+                VStack(spacing: small ? 8 : 12) {
                     ForEach(keys, id: \.self) { row in
-                        HStack(spacing: 18) {
-                            ForEach(row, id: \.self) { k in keyButton(k) }
+                        HStack(spacing: small ? 14 : 18) {
+                            ForEach(row, id: \.self) { k in keyButton(k, size: small ? 54 : 76) }
                         }
                     }
                 }
-                Spacer(minLength: 20)
+                Spacer(minLength: 4)
             }
             .environment(\.layoutDirection, .rightToLeft)
         }
     }
 
-    @ViewBuilder private func keyButton(_ k: String) -> some View {
+    @ViewBuilder private func keyButton(_ k: String, size: CGFloat) -> some View {
         if k.isEmpty {
-            Color.clear.frame(width: 76, height: 76)
+            Color.clear.frame(width: size, height: size)
         } else {
             Button(action: { tap(k) }) {
-                Text(k).font(.system(size: 28, weight: .semibold)).foregroundColor(.white)
-                    .frame(width: 76, height: 76)
+                Text(k).font(.system(size: size * 0.37, weight: .semibold)).foregroundColor(.white)
+                    .frame(width: size, height: size)
                     .background(Color.white.opacity(0.08)).clipShape(Circle())
             }
         }

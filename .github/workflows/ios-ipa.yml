@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - "apps/flash-finance-ios/**"
+      - "apps/flash-finance/index.html"
       - ".github/workflows/ios-ipa.yml"
   workflow_dispatch:
 permissions:
@@ -12,6 +13,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Build web bundle
+        run: python3 apps/flash-finance-ios/make_bundle.py
       - name: Generate Xcode project
         working-directory: apps/flash-finance-ios
         run: |
@@ -35,6 +38,14 @@ jobs:
         with:
           name: FlashFinance-ipa
           path: apps/flash-finance-ios/FlashFinance.ipa
+      - name: Keep direct link file up to date
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git pull --rebase origin "$GITHUB_REF_NAME" || true
+          git add -f apps/flash-finance-ios/FlashFinance.ipa apps/flash-finance-ios/Sources/Web/index.html
+          git commit -m "Update built IPA" || echo "no change"
+          git push origin "HEAD:$GITHUB_REF_NAME"
       - name: Publish release link
         env:
           GH_TOKEN: ${{ github.token }}

@@ -9,9 +9,13 @@ targets:
     platform: iOS
     sources:
       - path: Sources
-        excludes: ["Web", "Info.plist", "*.entitlements"]
+        excludes: ["Web", "Fonts", "Info.plist", "*.entitlements"]
       - path: Sources/Web/index.html
         buildPhase: resources
+      - path: Sources/Fonts
+        type: folder
+        buildPhase: resources
+        optional: true
     dependencies:
       - target: FlashWidget
         embed: true

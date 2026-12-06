@@ -1,3 +1,8 @@
+@font-face{font-family:"thmanyah sans";src:url("Fonts/thmanyahsans-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"thmanyah sans";src:url("Fonts/thmanyahsans-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"thmanyah sans";src:url("Fonts/thmanyahsans-Bold.woff2") format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"thmanyah sans";src:url("Fonts/thmanyahsans-Black.woff2") format("woff2");font-weight:800 900;font-display:swap}
+@font-face{font-family:"thmanyah serif display";src:url("Fonts/thmanyahserifdisplay-Bold.woff2") format("woff2");font-weight:400 900;font-display:swap}
 /* فلاش المالية — merged design from the user's references, Flash Store colours (pink + violet on near-black) */
 :root{
   --bg:#0A0E15;--solid:#121824;--card:#121824;--card-2:rgba(255,255,255,.045);--line:rgba(255,255,255,.07);--line-2:rgba(255,255,255,.13);
@@ -374,3 +379,9 @@ select.inp{appearance:none;-webkit-appearance:none;padding:0 12px;width:100%;col
 .rise>svg{width:18px;height:18px;color:#FF5C7A;flex:none;margin-top:2px}
 .rise div{flex:1}.rise b{display:block;font-size:13px}.rise small{display:block;font-size:12px;color:var(--ink-2);margin-top:3px;line-height:1.6}
 .lrow.on{background:rgba(255,61,127,.12)}
+
+/* thmanyah: sans for the interface, serif display for screen titles */
+:root{--f:"thmanyah sans",-apple-system,"SF Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--fd:"thmanyah serif display","thmanyah sans",-apple-system,"SF Arabic",serif}
+html,body,button,input,select,textarea{font-family:var(--f)}
+.top h1{font-family:var(--fd);font-weight:700;letter-spacing:0}
+.hero-val{letter-spacing:0}

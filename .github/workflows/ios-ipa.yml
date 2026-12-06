@@ -12,6 +12,19 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unpack licensed fonts (kept encrypted in the repo)
+        env:
+          FONT_KEY: ${{ secrets.FONT_KEY }}
+        working-directory: apps/flash-finance-ios
+        run: |
+          mkdir -p Sources/Fonts
+          if [ -n "$FONT_KEY" ]; then
+            printf %s "$FONT_KEY" > /tmp/fk
+            openssl enc -d -aes-256-cbc -pbkdf2 -in fonts.enc -pass file:/tmp/fk | tar xz -C Sources/Fonts
+            rm -f /tmp/fk; ls Sources/Fonts
+          else
+            echo "FONT_KEY not set, building with the system font"
+          fi
       - name: Build web bundle
         run: python3 apps/flash-finance-ios/make_bundle.py
       - name: Generate Xcode project

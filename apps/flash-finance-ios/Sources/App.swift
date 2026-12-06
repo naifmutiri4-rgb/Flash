@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreText
 import WebKit
 import CryptoKit
 import LocalAuthentication
@@ -27,11 +28,40 @@ enum Theme {
     static let ok = Color(red: 0, green: 229/255, blue: 212/255)
     static let warn = Color(red: 242/255, green: 181/255, blue: 68/255)
     static let uiBg = UIColor(red: 11/255, green: 10/255, blue: 18/255, alpha: 1)
+
+    /* thmanyah sans for the interface, thmanyah serif display for big titles.
+       Falls back to the system font when the licensed files are not in the build. */
+    static func f(_ size: CGFloat, _ w: Font.Weight = .regular) -> Font {
+        let name: String
+        switch w {
+        case .black, .heavy: name = "thmanyahsans-Black"
+        case .bold, .semibold: name = "thmanyahsans-Bold"
+        case .medium: name = "thmanyahsans-Medium"
+        default: name = "thmanyahsans-Regular"
+        }
+        return Fonts.ok ? .custom(name, size: size) : .system(size: size, weight: w)
+    }
+    static func title(_ size: CGFloat) -> Font {
+        Fonts.ok ? .custom("thmanyahserifdisplay-Bold", size: size) : .system(size: size, weight: .bold)
+    }
+}
+
+/* registers the bundled font files at launch */
+enum Fonts {
+    static var ok = false
+    static func register() {
+        guard let dir = Bundle.main.url(forResource: "Fonts", withExtension: nil),
+              let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
+        for u in files where u.pathExtension == "otf" {
+            CTFontManagerRegisterFontsForURL(u as CFURL, .process, nil)
+        }
+        ok = UIFont(name: "thmanyahsans-Regular", size: 12) != nil
+    }
 }
 
 @main
 struct FinanceApp: App {
-    init() { Notifier.register() }
+    init() { Fonts.register(); Notifier.register() }
     var body: some Scene {
         WindowGroup { RootView().preferredColorScheme(.dark) }
     }
@@ -472,7 +502,7 @@ struct SettingsView: View {
                         NotificationCenter.default.post(name: .ffReload, object: nil)
                         dismiss()
                     }
-                    .font(.system(size: 17, weight: .bold))
+                    .font(Theme.f(17, .bold))
                 }
             }
             .task {
@@ -576,7 +606,7 @@ struct SplashView: View {
                     .scaleEffect(shown ? 1 : 0.86)
                     .blur(radius: shown ? 0 : 8)
                 Text("كل أرباح متجرك في مكان واحد")
-                    .font(.system(size: 13, weight: .medium)).kerning(0.6)
+                    .font(Theme.f(13, .medium)).kerning(0.6)
                     .foregroundColor(Theme.ink.opacity(0.7))
                     .offset(y: shown ? 0 : 8)
             }
@@ -603,7 +633,7 @@ struct MorphButton: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                Text(title).font(.system(size: 17, weight: .bold)).opacity(busy ? 0 : 1)
+                Text(title).font(Theme.f(17, .bold)).opacity(busy ? 0 : 1)
                 HStack(spacing: 6) {
                     ForEach(0..<3, id: \.self) { i in
                         Circle().fill(Color.white).frame(width: 8, height: 8)
@@ -642,7 +672,7 @@ struct FlashField<F: Hashable>: View {
     var body: some View {
         let on = focus.wrappedValue == me
         VStack(alignment: .leading, spacing: 7) {
-            Text(label).font(.system(size: 13, weight: .semibold)).foregroundColor(on ? Theme.ink : Theme.muted)
+            Text(label).font(Theme.f(13, .semibold)).foregroundColor(on ? Theme.ink : Theme.muted)
             HStack(spacing: 10) {
                 Group {
                     if secure && !show { SecureField(placeholder, text: $text) }
@@ -652,7 +682,7 @@ struct FlashField<F: Hashable>: View {
                 .focused(focus, equals: me)
                 .onSubmit(onSubmit)
                 .foregroundColor(Theme.ink)
-                .font(.system(size: 16))
+                .font(Theme.f(16, .regular))
                 if secure {
                     Button(action: { show.toggle() }) {
                         Image(systemName: show ? "eye.slash" : "eye").foregroundColor(Theme.muted).frame(width: 40, height: 44)
@@ -738,7 +768,7 @@ struct AuthView: View {
         VStack(alignment: .leading, spacing: 6) {
             Image("Wordmark").resizable().scaledToFit().frame(height: 40)
             Text(signup ? "أهلًا فيك! سوّ حسابك في دقيقة" : "أهلًا من جديد! سجّل دخولك وكمّل")
-                .font(.system(size: 13, weight: .medium)).foregroundColor(Theme.ink.opacity(0.8))
+                .font(Theme.f(13, .medium)).foregroundColor(Theme.ink.opacity(0.8))
                 .id(signup).transition(.opacity)
         }
         .padding(.top, 34)
@@ -748,7 +778,7 @@ struct AuthView: View {
     private var form: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(signup ? "حساب جديد" : "دخول")
-                .font(.system(size: 30, weight: .bold)).foregroundColor(Theme.ink)
+                .font(Theme.title(30)).foregroundColor(Theme.ink)
                 .id("t\(signup)").transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
             if signup {
                 FlashField(label: "الاسم", placeholder: "اسمك", text: $name, focus: $focus, me: .name, onSubmit: { focus = .email })
@@ -761,14 +791,14 @@ struct AuthView: View {
                 .textContentType(signup ? .newPassword : .password)
             if !signup {
                 Button("نسيت كلمة السر؟") { showForgot = true }
-                    .font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.muted)
+                    .font(Theme.f(14, .semibold)).foregroundColor(Theme.muted)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.top, -6)
             }
             if signup { strengthBlock.transition(.opacity.combined(with: .move(edge: .top))) }
             if !message.isEmpty {
                 Label(message, systemImage: "exclamationmark.circle.fill")
-                    .font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.danger)
+                    .font(Theme.f(14, .semibold)).foregroundColor(Theme.danger)
                     .transition(.opacity)
             }
             MorphButton(title: signup ? "إنشاء الحساب" : "دخول", busy: busy, enabled: canSubmit, action: go)
@@ -777,7 +807,7 @@ struct AuthView: View {
                 Text(signup ? "عندك حساب؟" : "ما عندك حساب؟").foregroundColor(Theme.muted)
                 Button(signup ? "سجّل دخول" : "سوّ حساب") { switchMode(!signup) }.foregroundColor(Theme.brand)
             }
-            .font(.system(size: 15, weight: .semibold))
+            .font(Theme.f(15, .semibold))
             .frame(maxWidth: .infinity).padding(.top, 8).padding(.bottom, 30)
         }
         .modifier(Shake(amount: shake))
@@ -795,7 +825,7 @@ struct AuthView: View {
                         .animation(.spring(response: 0.35, dampingFraction: 0.7).delay(Double(i) * 0.04), value: score)
                 }
             }
-            Text(meterLabel).font(.system(size: 13, weight: .bold)).foregroundColor(score == 0 ? Theme.muted : meterColor)
+            Text(meterLabel).font(Theme.f(13, .bold)).foregroundColor(score == 0 ? Theme.muted : meterColor)
             ForEach(0..<checks.count, id: \.self) { i in
                 let c = checks[i]
                 HStack(spacing: 8) {
@@ -803,13 +833,13 @@ struct AuthView: View {
                         .font(.system(size: c.1 ? 12 : 5, weight: .bold))
                         .foregroundColor(c.1 ? Theme.ok : Theme.muted)
                         .frame(width: 14)
-                    Text(c.0).font(.system(size: 13, weight: .medium)).foregroundColor(c.1 ? Theme.ink : Theme.muted)
+                    Text(c.0).font(Theme.f(13, .medium)).foregroundColor(c.1 ? Theme.ink : Theme.muted)
                 }
                 .animation(.spring(response: 0.3, dampingFraction: 0.6), value: c.1)
             }
             if score == 4 {
                 Text("كلمة السر جاهزة وقوية")
-                    .font(.system(size: 12, weight: .bold)).foregroundColor(Theme.bg)
+                    .font(Theme.f(12, .bold)).foregroundColor(Theme.bg)
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background(Capsule().fill(Theme.ok))
                     .transition(.scale.combined(with: .opacity))
@@ -865,13 +895,13 @@ struct ForgotView: View {
             Theme.bg.ignoresSafeArea()
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    Text(step == 0 ? "نسيت كلمة السر" : "رمز التحقق").font(.system(size: 26, weight: .bold)).foregroundColor(Theme.ink)
+                    Text(step == 0 ? "نسيت كلمة السر" : "رمز التحقق").font(Theme.title(26)).foregroundColor(Theme.ink)
                     Spacer()
                     Button(action: { dismiss() }) { Image(systemName: "xmark").foregroundColor(Theme.muted).frame(width: 44, height: 44) }
                         .accessibilityLabel("إغلاق")
                 }
                 Text(step == 0 ? "اكتب إيميلك ونرسل لك رمز من ٦ أرقام." : "أرسلنا الرمز لـ \(email). اكتبه مع كلمة السر الجديدة.")
-                    .font(.system(size: 14)).foregroundColor(Theme.muted)
+                    .font(Theme.f(14, .regular)).foregroundColor(Theme.muted)
                 if step == 0 {
                     FlashField(label: "الإيميل", placeholder: "name@mail.com", text: $email, keyboard: .emailAddress, focus: $focus, me: .email, onSubmit: send)
                 } else {
@@ -881,14 +911,14 @@ struct ForgotView: View {
                         .textContentType(.newPassword)
                 }
                 if !msg.isEmpty {
-                    Label(msg, systemImage: "exclamationmark.circle.fill").font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.danger)
+                    Label(msg, systemImage: "exclamationmark.circle.fill").font(Theme.f(14, .semibold)).foregroundColor(Theme.danger)
                 }
                 MorphButton(title: step == 0 ? "أرسل الرمز" : "غيّر كلمة السر", busy: busy,
                             enabled: step == 0 ? email.contains("@") : (code.count == 6 && pass.count >= 8),
                             action: step == 0 ? send : reset)
                 if step == 1 {
                     Button("ما وصلني، أرسل مرة ثانية") { step = 0; msg = "" }
-                        .font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.brand).frame(maxWidth: .infinity)
+                        .font(Theme.f(14, .semibold)).foregroundColor(Theme.brand).frame(maxWidth: .infinity)
                 }
                 Spacer()
             }
@@ -977,12 +1007,12 @@ struct LockView: View {
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 6) {
                     Image("Wordmark").resizable().scaledToFit().frame(height: 36)
-                    Text(subtitle).font(.system(size: 13, weight: .medium)).foregroundColor(Theme.ink.opacity(0.8))
+                    Text(subtitle).font(Theme.f(13, .medium)).foregroundColor(Theme.ink.opacity(0.8))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 30)
                 .frame(height: h * 0.28, alignment: .top)
-                Text(title).font(.system(size: small ? 26 : 30, weight: .bold)).foregroundColor(Theme.ink)
+                Text(title).font(Theme.title(small ? 26 : 30)).foregroundColor(Theme.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 12) {
                     ForEach(0..<4, id: \.self) { i in
@@ -1011,7 +1041,7 @@ struct LockView: View {
                 .modifier(Shake(amount: shake))
                 .padding(.top, small ? 16 : 24)
                 .accessibilityElement().accessibilityLabel("أدخلت \(entry.count) من ٤")
-                Text(ok ? "تم التحقق" : (message.isEmpty ? " " : message)).font(.system(size: 14, weight: .semibold)).foregroundColor(ok ? Theme.ok : Theme.danger)
+                Text(ok ? "تم التحقق" : (message.isEmpty ? " " : message)).font(Theme.f(14, .semibold)).foregroundColor(ok ? Theme.ok : Theme.danger)
                     .frame(height: 22).padding(.top, 10)
                 Spacer(minLength: 4)
                 VStack(spacing: small ? 10 : 14) {
@@ -1047,7 +1077,7 @@ struct LockView: View {
             .accessibilityLabel("حذف").opacity(entry.isEmpty ? 0.35 : 1).disabled(entry.isEmpty)
         default:
             Button(action: { tap(k) }) {
-                Text(k).font(.system(size: size * 0.38, weight: .semibold, design: .rounded)).foregroundColor(Theme.ink)
+                Text(k).font(Theme.f(size * 0.38, .semibold)).foregroundColor(Theme.ink)
                     .frame(width: size, height: size)
                     .background(Circle().fill(Theme.field))
                     .overlay(Circle().stroke(Theme.line))

@@ -3,7 +3,6 @@ on:
   push:
     paths:
       - "apps/flash-finance-ios/**"
-      - "apps/flash-finance/index.html"
       - ".github/workflows/ios-ipa.yml"
   workflow_dispatch:
 permissions:

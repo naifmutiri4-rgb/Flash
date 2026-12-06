@@ -17,6 +17,7 @@ targets:
       properties:
         CFBundleDisplayName: "فلاش المالية"
         UILaunchStoryboardName: LaunchScreen
+        NSFaceIDUsageDescription: "تفتح التطبيق ببصمة الوجه بدل الرمز"
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

@@ -1,16 +1,24 @@
 import SwiftUI
 import WebKit
 import CryptoKit
+import LocalAuthentication
 
 extension Notification.Name {
     static let ffReload = Notification.Name("ff.reload")
     static let ffLogout = Notification.Name("ff.logout")
+    static let ffOpenSettings = Notification.Name("ff.open-settings")
 }
 
 enum Theme {
-    static let bg = Color(red: 11/255, green: 10/255, blue: 18/255)
-    static let pink = Color(red: 1.0, green: 61/255, blue: 127/255)
-    static let teal = Color(red: 0, green: 229/255, blue: 212/255)
+    static let bg = Color(red: 8/255, green: 17/255, blue: 15/255)
+    static let card = Color(red: 15/255, green: 28/255, blue: 25/255)
+    static let field = Color(red: 20/255, green: 36/255, blue: 32/255)
+    static let line = Color.white.opacity(0.08)
+    static let brand = Color(red: 34/255, green: 194/255, blue: 142/255)
+    static let brandDeep = Color(red: 10/255, green: 90/255, blue: 66/255)
+    static let muted = Color(red: 143/255, green: 166/255, blue: 159/255)
+    static let danger = Color(red: 1, green: 107/255, blue: 107/255)
+    static let uiBg = UIColor(red: 8/255, green: 17/255, blue: 15/255, alpha: 1)
 }
 
 @main
@@ -105,6 +113,10 @@ final class ApiBridge: NSObject, WKScriptMessageHandlerWithReply {
                                replyHandler: @escaping (Any?, String?) -> Void) {
         guard let b = message.body as? [String: Any], let svc = b["svc"] as? String else {
             replyHandler(nil, "bad message"); return
+        }
+        if svc == "open-settings" {
+            NotificationCenter.default.post(name: .ffOpenSettings, object: nil)
+            replyHandler("{}", nil); return
         }
         if svc == "auth-expired" {
             NotificationCenter.default.post(name: .ffLogout, object: nil)
@@ -249,22 +261,7 @@ struct RootView: View {
         ZStack {
             Theme.bg.ignoresSafeArea()
             if started && signedIn {
-                FinanceWebView()
-                VStack {
-                    Spacer()
-                    HStack {
-                        Button(action: { showSettings = true }) {
-                            Image(systemName: "link")
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundColor(.white)
-                                .frame(width: 40, height: 40)
-                                .background(Color.white.opacity(0.14))
-                                .clipShape(Circle())
-                        }
-                        .padding(14)
-                        Spacer()
-                    }
-                }
+                FinanceWebView().ignoresSafeArea(.container, edges: .bottom)
             }
             if !signedIn {
                 AuthView(onDone: { signedIn = true; unlocked = false; started = false })
@@ -276,6 +273,7 @@ struct RootView: View {
             }
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
+        .onReceive(NotificationCenter.default.publisher(for: .ffOpenSettings)) { _ in showSettings = true }
         .onReceive(NotificationCenter.default.publisher(for: .ffLogout)) { _ in
             Cfg.token = ""; try? FileManager.default.removeItem(at: LocalStore.fileURL); started = false; unlocked = false; showSettings = false; signedIn = false
         }
@@ -355,6 +353,7 @@ struct SettingsView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .tint(Theme.brand)
     }
 
     private func field(_ title: String, _ key: String, secure: Bool) -> some View {
@@ -372,66 +371,233 @@ struct SettingsView: View {
     }
 }
 
+// MARK: - Shared brand pieces
+
+struct BrandMark: View {
+    var size: CGFloat = 72
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+                .fill(LinearGradient(colors: [Theme.brand, Theme.brandDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
+            Image(systemName: "bolt.fill").font(.system(size: size * 0.44, weight: .bold)).foregroundColor(.white)
+        }
+        .frame(width: size, height: size)
+        .shadow(color: Theme.brand.opacity(0.35), radius: 18, y: 8)
+        .accessibilityHidden(true)
+    }
+}
+
+struct Glow: View {
+    var body: some View {
+        RadialGradient(colors: [Theme.brand.opacity(0.22), .clear], center: .top, startRadius: 10, endRadius: 420)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+    }
+}
+
+// MARK: - Sign in / sign up
+
 struct AuthView: View {
     let onDone: () -> Void
+    enum Field { case name, email, password }
     @State private var signup = false
     @State private var name = ""
     @State private var email = ""
     @State private var password = ""
-    @State private var server = Cfg.apiBase
+    @State private var showPass = false
     @State private var busy = false
     @State private var message = ""
+    @FocusState private var focus: Field?
+
+    private var emailOk: Bool { email.range(of: #"^[^\s@]+@[^\s@]+\.[^\s@]+$"#, options: .regularExpression) != nil }
+    private var rules: [(String, Bool)] {
+        [("٨ أحرف أو أكثر", password.count >= 8),
+         ("فيها حرف", password.rangeOfCharacter(from: .letters) != nil),
+         ("فيها رقم", password.rangeOfCharacter(from: .decimalDigits) != nil)]
+    }
+    private var canSubmit: Bool {
+        if busy || !emailOk { return false }
+        if signup { return !name.trimmingCharacters(in: .whitespaces).isEmpty && rules.allSatisfy { $0.1 } }
+        return !password.isEmpty
+    }
 
     var body: some View {
         ZStack {
             Theme.bg.ignoresSafeArea()
+            Glow()
             ScrollView {
-                VStack(spacing: 14) {
-                    Image("Logo").resizable().scaledToFit().frame(width: 84, height: 84).clipShape(RoundedRectangle(cornerRadius: 20)).padding(.top, 40)
-                    Text("فلاش ستور المالية").font(.system(size: 24, weight: .heavy))
-                    Text(signup ? "سوّ حسابك وابدأ" : "سجّل دخول").font(.system(size: 17, weight: .bold)).foregroundColor(.gray)
-                    if signup { box("الاسم", $name) }
-                    box("الإيميل", $email, keyboard: .emailAddress)
-                    box("كلمة السر", $password, secure: true)
-                    Text(message).font(.system(size: 14)).foregroundColor(Theme.pink).multilineTextAlignment(.center)
+                VStack(alignment: .leading, spacing: 0) {
+                    BrandMark(size: 64).padding(.top, 48)
+                    Text(signup ? "حساب جديد" : "أهلًا من جديد")
+                        .font(.system(size: 30, weight: .heavy)).foregroundColor(.white).padding(.top, 22)
+                    Text(signup ? "سوّ حسابك واربط متجرك في سلة خلال دقيقة." : "سجّل دخولك وشوف أرباح متجرك.")
+                        .font(.system(size: 15)).foregroundColor(Theme.muted).padding(.top, 6)
+
+                    segmented.padding(.top, 26)
+
+                    VStack(spacing: 12) {
+                        if signup {
+                            input(icon: "person", placeholder: "الاسم", text: $name, field: .name)
+                                .textContentType(.name)
+                                .transition(.move(edge: .top).combined(with: .opacity))
+                        }
+                        input(icon: "envelope", placeholder: "الإيميل", text: $email, field: .email, keyboard: .emailAddress)
+                            .textContentType(.emailAddress)
+                        passwordInput
+                    }
+                    .padding(.top, 18)
+
+                    if signup {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(0..<rules.count, id: \.self) { i in
+                                let r = rules[i]
+                                HStack(spacing: 8) {
+                                    Image(systemName: r.1 ? "checkmark.circle.fill" : "circle")
+                                        .foregroundColor(r.1 ? Theme.brand : Theme.muted.opacity(0.6))
+                                    Text(r.0).font(.system(size: 13, weight: .medium))
+                                        .foregroundColor(r.1 ? .white : Theme.muted)
+                                }
+                                .animation(.easeOut(duration: 0.2), value: r.1)
+                            }
+                        }
+                        .padding(.top, 14)
+                        .accessibilityElement(children: .combine)
+                    }
+
+                    if !message.isEmpty {
+                        HStack(spacing: 8) {
+                            Image(systemName: "exclamationmark.circle.fill")
+                            Text(message)
+                        }
+                        .font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.danger)
+                        .padding(.top, 14)
+                    }
+
                     Button(action: go) {
-                        Text(busy ? "لحظة…" : (signup ? "إنشاء الحساب" : "دخول")).font(.system(size: 18, weight: .bold)).foregroundColor(.white)
-                            .frame(maxWidth: .infinity).padding(.vertical, 14).background(Theme.pink).clipShape(RoundedRectangle(cornerRadius: 14))
-                    }.disabled(busy)
-                    Button(signup ? "عندي حساب، دخول" : "مستخدم جديد؟ سوّ حساب") { signup.toggle(); message = "" }
-                        .font(.system(size: 15)).foregroundColor(Theme.teal)
+                        HStack(spacing: 8) {
+                            if busy { ProgressView().tint(.white) }
+                            Text(busy ? "لحظة…" : (signup ? "إنشاء الحساب" : "دخول"))
+                        }
+                        .font(.system(size: 17, weight: .bold)).foregroundColor(.white)
+                        .frame(maxWidth: .infinity, minHeight: 54)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .fill(LinearGradient(colors: [Theme.brand, Color(red: 23/255, green: 165/255, blue: 119/255)], startPoint: .top, endPoint: .bottom))
+                        )
+                        .shadow(color: Theme.brand.opacity(canSubmit ? 0.45 : 0), radius: 16, y: 6)
+                        .opacity(canSubmit ? 1 : 0.45)
+                    }
+                    .disabled(!canSubmit)
+                    .padding(.top, 22)
+
+                    HStack(spacing: 4) {
+                        Text(signup ? "عندك حساب؟" : "أول مرة؟").foregroundColor(Theme.muted)
+                        Button(signup ? "سجّل دخول" : "سوّ حساب") { switchMode(!signup) }
+                            .foregroundColor(Theme.brand)
+                    }
+                    .font(.system(size: 15, weight: .semibold))
+                    .frame(maxWidth: .infinity).padding(.top, 18).padding(.bottom, 30)
                 }
-                .padding(.horizontal, 22)
-                .environment(\.layoutDirection, .rightToLeft)
+                .padding(.horizontal, 24)
+                .frame(maxWidth: 460)
+                .frame(maxWidth: .infinity)
             }
+            .scrollDismissesKeyboardIfAvailable()
         }
+        .environment(\.layoutDirection, .rightToLeft)
+        .preferredColorScheme(.dark)
     }
 
-    private func box(_ title: String, _ text: Binding<String>, secure: Bool = false, keyboard: UIKeyboardType = .default) -> some View {
-        Group {
-            if secure { SecureField(title, text: text) } else { TextField(title, text: text).keyboardType(keyboard) }
+    private var segmented: some View {
+        HStack(spacing: 4) {
+            segButton("دخول", on: !signup) { switchMode(false) }
+            segButton("حساب جديد", on: signup) { switchMode(true) }
         }
-        .textInputAutocapitalization(.never).disableAutocorrection(true)
-        .padding(14).background(Color.white.opacity(0.08)).clipShape(RoundedRectangle(cornerRadius: 12))
+        .padding(4)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.line))
+    }
+
+    private func segButton(_ t: String, on: Bool, _ act: @escaping () -> Void) -> some View {
+        Button(action: act) {
+            Text(t).font(.system(size: 15, weight: .bold))
+                .foregroundColor(on ? .white : Theme.muted)
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(on ? Theme.field : .clear))
+        }
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func switchMode(_ v: Bool) {
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { signup = v; message = "" }
+    }
+
+    private func input(icon: String, placeholder: String, text: Binding<String>, field: Field, keyboard: UIKeyboardType = .default) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).foregroundColor(focus == field ? Theme.brand : Theme.muted).frame(width: 22)
+            TextField(placeholder, text: text)
+                .keyboardType(keyboard)
+                .textInputAutocapitalization(.never).disableAutocorrection(true)
+                .focused($focus, equals: field)
+                .submitLabel(.next)
+                .onSubmit { focus = field == .name ? .email : .password }
+                .foregroundColor(.white)
+        }
+        .padding(.horizontal, 16).frame(minHeight: 54)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.field))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(focus == field ? Theme.brand : Theme.line, lineWidth: focus == field ? 1.5 : 1))
+        .animation(.easeOut(duration: 0.15), value: focus)
+    }
+
+    private var passwordInput: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "lock").foregroundColor(focus == .password ? Theme.brand : Theme.muted).frame(width: 22)
+            Group {
+                if showPass { TextField("كلمة السر", text: $password) } else { SecureField("كلمة السر", text: $password) }
+            }
+            .textInputAutocapitalization(.never).disableAutocorrection(true)
+            .textContentType(signup ? .newPassword : .password)
+            .focused($focus, equals: .password)
+            .submitLabel(.go)
+            .onSubmit { if canSubmit { go() } }
+            .foregroundColor(.white)
+            Button(action: { showPass.toggle() }) {
+                Image(systemName: showPass ? "eye.slash" : "eye").foregroundColor(Theme.muted).frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(showPass ? "إخفاء كلمة السر" : "إظهار كلمة السر")
+        }
+        .padding(.leading, 16).padding(.trailing, 4).frame(minHeight: 54)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.field))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(focus == .password ? Theme.brand : Theme.line, lineWidth: focus == .password ? 1.5 : 1))
+        .animation(.easeOut(duration: 0.15), value: focus)
     }
 
     private func go() {
-        message = ""
-        Cfg.apiBase = server
-        busy = true
+        guard canSubmit else { return }
+        message = ""; focus = nil; busy = true
         Task {
             defer { busy = false }
             do {
-                let body: [String: Any] = signup ? ["name": name, "email": email, "password": password] : ["email": email, "password": password]
+                let em = email.trimmingCharacters(in: .whitespaces).lowercased()
+                let body: [String: Any] = signup ? ["name": name.trimmingCharacters(in: .whitespaces), "email": em, "password": password] : ["email": em, "password": password]
                 let r = try await Platform.call("POST", signup ? "/api/signup" : "/api/login", body)
                 Cfg.token = (r["token"] as? String) ?? ""
                 Cfg.userName = (r["name"] as? String) ?? ""
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
                 onDone()
-            } catch let e as Platform.Failure { message = e.message }
-            catch { message = "صار خطأ" }
+            } catch let e as Platform.Failure { message = e.message; UINotificationFeedbackGenerator().notificationOccurred(.error) }
+            catch { message = "ما قدرت أوصل للسيرفر، تأكد من النت" }
         }
     }
 }
+
+extension View {
+    @ViewBuilder func scrollDismissesKeyboardIfAvailable() -> some View {
+        if #available(iOS 16.0, *) { self.scrollDismissesKeyboard(.interactively) } else { self }
+    }
+}
+
+// MARK: - PIN lock
 
 struct LockView: View {
     let onUnlock: () -> Void
@@ -440,94 +606,158 @@ struct LockView: View {
     @State private var message = ""
     @State private var fails = 0
     @State private var lockedUntil = Date.distantPast
+    @State private var shake: CGFloat = 0
+    @State private var triedBio = false
 
-    private let keys: [[String]] = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["", "0", "⌫"]]
+    /* phone-keypad order: 1 2 3 left to right, whatever the language */
+    private let keys: [[String]] = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["bio", "0", "del"]]
+
+    private var bioType: LABiometryType {
+        let c = LAContext(); var e: NSError?
+        return c.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &e) ? c.biometryType : .none
+    }
+    private var bioIcon: String { bioType == .faceID ? "faceid" : "touchid" }
+    private var canBio: Bool { PinStore.exists && bioType != .none }
 
     private var title: String {
-        if PinStore.exists { return "أهلًا فيك!" }
-        return firstEntry == nil ? "اختر رمزك السري" : "أعد كتابة الرمز"
+        if PinStore.exists { return Cfg.userName.isEmpty ? "أهلًا فيك" : "أهلًا \(Cfg.userName.split(separator: " ").first.map(String.init) ?? "")" }
+        return firstEntry == nil ? "اختر رمزك السري" : "أكّد الرمز"
     }
     private var subtitle: String {
-        PinStore.exists ? "ادخل رمزك عشان تكمل" : "٤ أرقام، تحميك بس على هذا الجهاز"
+        PinStore.exists ? "ادخل رمزك عشان تكمل" : (firstEntry == nil ? "٤ أرقام تحمي بياناتك على هذا الجهاز" : "اكتب نفس الرمز مرة ثانية")
     }
 
     var body: some View {
-        GeometryReader { geo in
-            content(small: geo.size.height < 700)
-        }
+        GeometryReader { geo in content(small: geo.size.height < 700) }
+            .onAppear { if canBio && !triedBio { triedBio = true; DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { bio() } } }
     }
 
     private func content(small: Bool) -> some View {
-        ZStack {
+        let key: CGFloat = small ? 64 : 78
+        return ZStack {
             Theme.bg.ignoresSafeArea()
-            VStack(spacing: small ? 8 : 18) {
-                Spacer(minLength: 4)
-                Image("Logo").resizable().scaledToFit().frame(width: small ? 56 : 96, height: small ? 56 : 96)
-                    .clipShape(RoundedRectangle(cornerRadius: 22))
-                Text("فلاش ستور المالية").font(.system(size: small ? 20 : 26, weight: .heavy))
-                Text(title).font(.system(size: small ? 16 : 20, weight: .bold)).padding(.top, small ? 0 : 6)
-                Text(subtitle).font(.system(size: 14)).foregroundColor(.gray)
-                HStack(spacing: 14) {
+            Glow()
+            VStack(spacing: 0) {
+                Spacer(minLength: 8)
+                BrandMark(size: small ? 52 : 64)
+                Text(title).font(.system(size: small ? 22 : 26, weight: .heavy)).foregroundColor(.white).padding(.top, small ? 14 : 22)
+                Text(subtitle).font(.system(size: 15)).foregroundColor(Theme.muted).padding(.top, 6)
+                HStack(spacing: 12) {
                     ForEach(0..<4, id: \.self) { i in
-                        Circle().fill(i < entry.count ? Theme.pink : Color.white.opacity(0.15))
-                            .frame(width: 16, height: 16)
+                        let filled = i < entry.count, current = i == entry.count
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(Theme.field)
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(message.isEmpty ? (current || filled ? Theme.brand : Theme.line) : Theme.danger, lineWidth: current ? 2 : 1))
+                            .overlay(Circle().fill(Color.white).frame(width: 12, height: 12).scaleEffect(filled ? 1 : 0.01).opacity(filled ? 1 : 0))
+                            .frame(width: small ? 50 : 56, height: small ? 56 : 64)
+                            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: entry.count)
                     }
-                }.padding(.vertical, 8)
-                Text(message).font(.system(size: 14)).foregroundColor(Theme.pink).frame(height: 20)
-                VStack(spacing: small ? 8 : 12) {
+                }
+                .environment(\.layoutDirection, .leftToRight)
+                .modifier(Shake(amount: shake))
+                .padding(.top, small ? 18 : 28)
+                .accessibilityElement().accessibilityLabel("أدخلت \(entry.count) من ٤")
+                Text(message.isEmpty ? " " : message).font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.danger)
+                    .frame(height: 22).padding(.top, 10)
+                VStack(spacing: small ? 10 : 14) {
                     ForEach(keys, id: \.self) { row in
-                        HStack(spacing: small ? 14 : 18) {
-                            ForEach(row, id: \.self) { k in keyButton(k, size: small ? 54 : 76) }
+                        HStack(spacing: small ? 22 : 28) {
+                            ForEach(row, id: \.self) { k in keyButton(k, size: key) }
                         }
                     }
                 }
-                Spacer(minLength: 4)
+                .environment(\.layoutDirection, .leftToRight)
+                .padding(.top, small ? 6 : 14)
+                Spacer(minLength: 8)
             }
-            .environment(\.layoutDirection, .rightToLeft)
+            .padding(.horizontal, 20)
         }
+        .environment(\.layoutDirection, .rightToLeft)
+        .preferredColorScheme(.dark)
     }
 
     @ViewBuilder private func keyButton(_ k: String, size: CGFloat) -> some View {
-        if k.isEmpty {
-            Color.clear.frame(width: size, height: size)
-        } else {
-            Button(action: { tap(k) }) {
-                Text(k).font(.system(size: size * 0.37, weight: .semibold)).foregroundColor(.white)
-                    .frame(width: size, height: size)
-                    .background(Color.white.opacity(0.08)).clipShape(Circle())
+        switch k {
+        case "bio":
+            if canBio {
+                Button(action: bio) {
+                    Image(systemName: bioIcon).font(.system(size: size * 0.36)).foregroundColor(Theme.brand).frame(width: size, height: size)
+                }.accessibilityLabel(bioType == .faceID ? "فتح ببصمة الوجه" : "فتح بالبصمة")
+            } else { Color.clear.frame(width: size, height: size) }
+        case "del":
+            Button(action: { tap("del") }) {
+                Image(systemName: "delete.left").font(.system(size: size * 0.3, weight: .medium)).foregroundColor(.white).frame(width: size, height: size)
             }
+            .accessibilityLabel("حذف").opacity(entry.isEmpty ? 0.35 : 1).disabled(entry.isEmpty)
+        default:
+            Button(action: { tap(k) }) {
+                Text(k).font(.system(size: size * 0.38, weight: .semibold, design: .rounded)).foregroundColor(.white)
+                    .frame(width: size, height: size)
+                    .background(Circle().fill(Theme.card))
+                    .overlay(Circle().stroke(Theme.line))
+            }
+            .buttonStyle(KeyStyle())
         }
     }
 
     private func tap(_ k: String) {
         message = ""
-        if k == "⌫" { if !entry.isEmpty { entry.removeLast() }; return }
+        if k == "del" { if !entry.isEmpty { entry.removeLast() }; return }
         guard entry.count < 4 else { return }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
         entry += k
-        if entry.count == 4 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { submit() } }
+        if entry.count == 4 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { submit() } }
+    }
+
+    private func fail(_ m: String) {
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
+        message = m
+        withAnimation(.linear(duration: 0.4)) { shake += 1 }
+        entry = ""
+    }
+
+    private func bio() {
+        let c = LAContext(); c.localizedFallbackTitle = "استخدم الرمز"
+        c.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "افتح فلاش المالية") { ok, _ in
+            DispatchQueue.main.async { if ok { onUnlock() } }
+        }
     }
 
     private func submit() {
-        let haptic = UINotificationFeedbackGenerator()
         if PinStore.exists {
-            if Date() < lockedUntil {
-                message = "انتظر شوي وجرّب"; entry = ""; return
-            }
+            if Date() < lockedUntil { fail("انتظر شوي وجرّب"); return }
             if PinStore.check(entry) {
-                haptic.notificationOccurred(.success); onUnlock()
+                UINotificationFeedbackGenerator().notificationOccurred(.success); onUnlock()
             } else {
-                haptic.notificationOccurred(.error); fails += 1
-                if fails >= 5 { lockedUntil = Date().addingTimeInterval(30); fails = 0; message = "محاولات كثيرة، انتظر ٣٠ ثانية" }
-                else { message = "الرمز غلط" }
+                fails += 1
+                if fails >= 5 { lockedUntil = Date().addingTimeInterval(30); fails = 0; fail("محاولات كثيرة، انتظر ٣٠ ثانية") }
+                else { fail("الرمز غلط") }
             }
-            entry = ""
         } else if firstEntry == nil {
             firstEntry = entry; entry = ""
         } else if firstEntry == entry {
-            PinStore.save(entry); haptic.notificationOccurred(.success); onUnlock()
+            PinStore.save(entry); UINotificationFeedbackGenerator().notificationOccurred(.success); onUnlock()
         } else {
-            message = "الرمزين ما تطابقوا، جرّب من جديد"; firstEntry = nil; entry = ""
+            firstEntry = nil; fail("الرمزين ما تطابقوا، جرّب من جديد")
         }
+    }
+}
+
+struct KeyStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .brightness(configuration.isPressed ? 0.08 : 0)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+struct Shake: GeometryEffect {
+    var amount: CGFloat
+    var animatableData: CGFloat { get { amount } set { amount = newValue } }
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: 10 * sin(amount * .pi * 6), y: 0))
     }
 }
 
@@ -547,13 +777,13 @@ struct FinanceWebView: UIViewRepresentable {
         cfg.allowsInlineMediaPlayback = true
         cfg.userContentController.addScriptMessageHandler(LocalStore(), contentWorld: .page, name: "store")
         cfg.userContentController.addScriptMessageHandler(ApiBridge(), contentWorld: .page, name: "api")
-        let ff: [String: Any] = ["api": Cfg.apiBase, "token": Cfg.token, "directSalla": Cfg.directSalla]
+        let ff: [String: Any] = ["api": Cfg.apiBase, "token": Cfg.token, "directSalla": Cfg.directSalla, "name": Cfg.userName]
         if let d = try? JSONSerialization.data(withJSONObject: ff), let js = String(data: d, encoding: .utf8) {
             cfg.userContentController.addUserScript(WKUserScript(source: "window.__FF=" + js + ";", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
         let web = WKWebView(frame: .zero, configuration: cfg)
         web.isOpaque = false
-        let bg = UIColor(red: 11/255, green: 10/255, blue: 18/255, alpha: 1)
+        let bg = Theme.uiBg
         web.backgroundColor = bg
         web.scrollView.backgroundColor = bg
         context.coordinator.web = web

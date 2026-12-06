@@ -218,6 +218,21 @@ struct FinanceWebView: UIViewRepresentable {
         // The app already has its own PIN, so skip the page's second PIN screen.
         let skip = WKUserScript(source: "try{sessionStorage.setItem('ff-in','1')}catch(e){}", injectionTime: .atDocumentStart, forMainFrameOnly: false)
         cfg.userContentController.addUserScript(skip)
+        // Cover Claude's toolbar: show only the finance page itself.
+        let fullscreen = WKUserScript(source: """
+(function(){
+  function fit(){
+    if(location.pathname.indexOf('/artifact/')!==0)return;
+    var fs=[].slice.call(document.querySelectorAll('iframe')).sort(function(a,b){return b.offsetWidth*b.offsetHeight-a.offsetWidth*a.offsetHeight});
+    var f=fs[0]; if(!f||f.getAttribute('data-ff-fit')==='1')return;
+    f.setAttribute('data-ff-fit','1');
+    f.style.cssText+=';position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;z-index:2147483647!important;border:0!important;background:#0B0A12!important';
+  }
+  new MutationObserver(fit).observe(document.documentElement,{childList:true,subtree:true});
+  setInterval(fit,1000); fit();
+})();
+""", injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+        cfg.userContentController.addUserScript(fullscreen)
         let web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = context.coordinator
         web.uiDelegate = context.coordinator

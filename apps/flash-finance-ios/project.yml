@@ -16,7 +16,7 @@ targets:
       path: Sources/Info.plist
       properties:
         CFBundleDisplayName: "فلاش المالية"
-        UILaunchScreen: {}
+        UILaunchStoryboardName: LaunchScreen
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

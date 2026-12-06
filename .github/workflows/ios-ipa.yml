@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir -p Sources/Fonts
           if [ -n "$FONT_KEY" ]; then
-            printf %s "$FONT_KEY" > /tmp/fk
+            printf %s "$FONT_KEY" | tr -d " \n\r\t" > /tmp/fk
             openssl enc -d -aes-256-cbc -pbkdf2 -in fonts.enc -pass file:/tmp/fk | tar xz -C Sources/Fonts
             rm -f /tmp/fk; ls Sources/Fonts
           else

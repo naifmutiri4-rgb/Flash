@@ -157,7 +157,7 @@ function prev(p){const n=dayList(p.a,p.b).length;return{a:addDays(p.a,-n),b:addD
 
 /* ---------- ui helpers ---------- */
 const badge=(a,b,inv)=>{if(!isFinite(a)||!isFinite(b)||b===0)return`<span class="badge eq">—</span>`;const c=(a-b)/Math.abs(b),up=c>=0,good=inv?!up:up;return`<span class="badge ${Math.abs(c)<.005?"eq":good?"up":"dn"}">${up?"▲":"▼"} <span class="n">${fmt(Math.abs(c)*100,0)}%</span></span>`};
-const stat=(ic,tone,lbl,v,unit,dec,cur,pv,inv)=>`<div class="stat"><div class="stat-top"><span class="ico ${tone}">${I(ic)}</span>${badge(cur,pv,inv)}</div><div class="lbl">${esc(lbl)}</div><div class="val"><span class="n">${isFinite(v)?fmt(v,dec):"—"}</span>${unit?`<small>${esc(unit)}</small>`:""}</div></div>`;
+const stat=(ic,tone,lbl,v,unit,dec,cur,pv,inv,pg)=>`<div class="stat ${tone}"><div class="stat-top"><span class="ico ${tone}">${I(ic)}</span>${badge(cur,pv,inv)}</div><div class="lbl">${esc(lbl)}</div><div class="val"><span class="n">${isFinite(v)?fmt(v,dec):"—"}</span>${unit?`<small>${esc(unit)}</small>`:""}</div>${pg!=null?`<div class="prog"><i style="width:${Math.max(3,Math.min(100,(isFinite(pg)?pg:0)*100)).toFixed(0)}%"></i></div>`:""}</div>`;
 const empty=(ic,t,s)=>`<div class="empty">${I(ic)}<b>${esc(t)}</b><span>${esc(s)}</span></div>`;
 function bars(R,key="rev"){const last=R.days.slice(-14);const vals=last.map(d=>R.D[d][key]),mx=Math.max(1,...vals);const t=today();let on=last.indexOf(t);if(on<0)on=vals.indexOf(Math.max(...vals));
   return`<div class="bars">${last.map((d,i)=>`<button type="button" class="bar${i===on?" on":""}" aria-label="${esc(dLabel(d))}: ${esc(fmt(vals[i]))}"><span class="tip n">${fmt(vals[i])}</span><i style="height:${Math.max(3,vals[i]/mx*100)}%"></i><small class="n">${+d.slice(8)}</small></button>`).join("")}</div>`}
@@ -174,32 +174,71 @@ function alerts(R,T){const a=[];const t=today(),TD=calc(t,t);
 
 /* ---------- screens ---------- */
 function hello(){const h=riyadhNow().h;return h<12?"صباح الخير":"مساء الخير"}
+/* smooth path through points (catmull-rom -> bezier) */
+function smooth(pts){if(pts.length<2)return"";let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+  d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]},${p2[1]}`}return d}
+function series(a,b){const days=dayList(a,b);if(days.length>1)return{labels:days.map(d=>+d.slice(8)),vals:days.map(d=>calcDay(d))};
+  const h=Array(24).fill(0);S.orders.forEach(o=>{if(o.day===a&&!cancelled(o))h[+o.time.slice(0,2)||0]+=o.amount});let c=0;return{labels:h.map((_,i)=>i),vals:h.map(v=>c+=v),hourly:true}}
+function calcDay(d){let s=0;for(const o of S.orders)if(o.day===d&&!cancelled(o))s+=o.amount;return s}
+function area(p,pp){const cur=series(p.a,p.b),prv=series(pp.a,pp.b);const n=cur.vals.length,W=320,H=150,T=14,B=20;
+  const mx=Math.max(1,...cur.vals,...prv.vals.slice(0,n));const X=i=>n<2?W/2:(i/(n-1))*W,Y=v=>T+(H-T-B)*(1-v/mx);
+  const pc=cur.vals.map((v,i)=>[+X(i).toFixed(1),+Y(v).toFixed(1)]),pv=prv.vals.slice(0,n).map((v,i)=>[+X(i).toFixed(1),+Y(v).toFixed(1)]);
+  let hi=cur.vals.indexOf(Math.max(...cur.vals));const last=pc[pc.length-1],top=pc[hi];
+  const ticks=[0,Math.floor((n-1)/2),n-1].filter((v,i,a)=>a.indexOf(v)===i);
+  return`<svg class="area" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="منحنى المبيعات"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".38"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0"/></linearGradient></defs>
+   ${[0,.33,.66].map(f=>`<line class="grid" x1="0" x2="${W}" y1="${(T+(H-T-B)*f).toFixed(1)}" y2="${(T+(H-T-B)*f).toFixed(1)}"/>`).join("")}
+   <path class="prev" d="${smooth(pv)}"/><path class="fill" d="${smooth(pc)} L${W},${H-B} L0,${H-B} Z"/><path class="line" d="${smooth(pc)}"/></svg>
+   <div class="area-pts">${top&&cur.vals[hi]>0?`<span class="pt" style="left:${top[0]/W*100}%;top:${top[1]/H*100}%"><em class="n">${fmt(cur.vals[hi])}</em></span>`:""}<span class="pt live" style="left:${last[0]/W*100}%;top:${last[1]/H*100}%"></span></div>
+   <div class="area-x n">${ticks.map(i=>`<span>${cur.hourly?cur.labels[i]+":00":cur.labels[i]}</span>`).join("")}</div>`}
+function donut(parts,center,sub){const tot=parts.reduce((s,p)=>s+Math.max(0,p[1]),0);const C=2*Math.PI*42;let off=0;
+  const segs=tot?parts.filter(p=>p[1]>0).map(p=>{const len=p[1]/tot*C;const s=`<circle r="42" cx="60" cy="60" stroke="${p[2]}" stroke-dasharray="${Math.max(0,len-3).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;off+=len;return s}).join(""):"";
+  return`<div class="donut"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" r="42" cx="60" cy="60"/>${segs}</svg><div class="donut-c"><b class="n">${center}</b><small>${esc(sub)}</small></div></div>
+   <div class="legend">${parts.map(p=>`<div><i style="background:${p[2]}"></i><span>${esc(p[0])}</span><b class="n">${fmt(p[1])}</b></div>`).join("")}</div>`}
 function scrHome(){
   const p=period(),R=calc(p.a,p.b),pp=prev(p),Pv=calc(pp.a,pp.b),t=today(),TD=calc(t,t),M=calc(mStart(t),t);
-  const goal=num(S.db.goals.monthly),gp=goal?M.rev/goal:0,dn=+t.slice(8),proj=M.rev/dn*daysIn(t),first=(FF.name||"").split(" ")[0];
+  const goal=num(S.db.goals.monthly),gp=goal?M.rev/goal:0,dn=+t.slice(8),proj=M.rev/dn*daysIn(t);
+  const wd=[0,0,0,0,0,0,0];R.os.forEach(o=>wd[weekday(o.day)]+=o.amount);const wmx=Math.max(1,...wd),tw=weekday(t);
+  const al=alerts(R);
+  const feed=[...al.map(([tone,ic,tx])=>({tone,ic,t:tx,s:"تنبيه"})),...R.os.slice(0,4).map(o=>({tone:cancelled(o)?"r":"g",ic:"bag",t:`طلب #${o.ref} · ${o.items.map(i=>i.name).join("، ")||"طلب"}`,s:`${dLabel(o.day)} · ${o.time}`,amt:o.amount,id:o.id}))];
   return`<div class="screen">
-   <div class="hello"><h2>${hello()}${first?`، <b>${esc(first)}</b>`:""}</h2><p>${esc(p.label)} · ${esc(AR_D[weekday(t)])} ${esc(dLabel(t))}</p></div>
-   <div class="hero ${R.net<0?"neg":""}"><div class="hero-top"><span>صافي الأرباح</span>${badge(R.net,Pv.net)}</div>
+   <section class="hero ${R.net<0?"neg":""}">
+    <div class="hero-top"><span class="hero-lbl">${I("wallet")} صافي الأرباح</span>${badge(R.net,Pv.net)}</div>
     <div class="hero-val"><span class="n">${fmt(R.net,2)}</span><small>ر.س</small></div>
-    <div class="hero-split"><div><small>المبيعات</small><b class="n">${fmt(R.rev)}</b></div><div><small>التكلفة</small><b class="n">${fmt(R.cost+R.fees)}</b></div><div><small>الإعلان</small><b class="n">${fmt(R.ads)}</b></div><div><small>مصاريف</small><b class="n">${fmt(R.other)}</b></div></div></div>
-   <div class="stats">${stat("cash","g","المبيعات",R.rev,"ر.س",0,R.rev,Pv.rev)}${stat("bag","b","الطلبات",R.orders,"",0,R.orders,Pv.orders)}${stat("mega","y","صرف الإعلان",R.ads,"ر.س",0,R.ads,Pv.ads,true)}${stat("trend","v","العائد على الإعلان",R.roas,"x",2,R.roas,Pv.roas)}</div>
-   <div class="card"><div class="card-h"><h3>المبيعات اليومية</h3><span class="sub">آخر ${Math.min(14,R.days.length)} يوم</span></div>
-    <div class="big"><span class="n">${fmt(R.rev)}</span><small>ر.س</small> ${badge(R.rev,Pv.rev)}</div>
-    ${R.rev?bars(R):empty("chart","ما فيه مبيعات في الفترة","أول ما توصل طلبات تطلع هنا.")}</div>
-   <div class="two">
-    <div class="card"><div class="card-h"><h3>هدف ${esc(mLabel(t))}</h3><a class="link" href="#goals">تعديل</a></div>
-     <div class="gauge-wrap">${gauge(gp)}<div class="gauge-v"><b class="n">${fmt(Math.min(999,gp*100))}%</b><small><span class="n">${fmt(M.rev)}</span> من <span class="n">${fmt(goal)}</span></small></div></div>
-     <p class="note" style="text-align:center">المتوقع آخر الشهر <b class="n">${fmt(proj)}</b> ر.س</p></div>
-    <div class="card"><div class="card-h"><h3>اليوم</h3><span class="sub">${esc(dLabel(t))}</span></div>
-     <div class="kv"><span>صافي اليوم</span><b class="n ${TD.net<0?"neg":""}">${fmt(TD.net,2)}</b></div>
-     <div class="kv"><span>المبيعات</span><b class="n">${fmt(TD.rev,2)}</b></div>
-     <div class="kv"><span>الطلبات</span><b class="n">${fmt(TD.orders)}</b></div>
-     <div class="kv"><span>الإعلان</span><b class="n">${fmt(TD.ads,2)}</b></div>
-     <div class="kv"><span>المطلوب يوميًا للهدف</span><b class="n">${fmt(Math.max(0,(goal-M.rev)/Math.max(1,daysIn(t)-dn+1)))}</b></div></div>
+    <p class="hero-note">${esc(p.label)} · الفترة السابقة <b class="n">${fmt(Pv.net,2)}</b></p>
+    <div class="mini">
+     <div><small>المبيعات</small><b class="n">${fmt(R.rev)}</b></div>
+     <div><small>التكاليف</small><b class="n">${fmt(R.cost+R.fees+R.other)}</b></div>
+     <div><small>الإعلان</small><b class="n">${fmt(R.ads)}</b></div>
+    </div>
+   </section>
+   <div class="stats">
+    ${stat("cash","g","المبيعات",R.rev,"ر.س",0,R.rev,Pv.rev,false,goal?M.rev/goal:0)}
+    ${stat("bag","b","الطلبات",R.orders,"",0,R.orders,Pv.orders,false,Pv.orders?R.orders/Pv.orders/2:R.orders?.5:0)}
+    ${stat("mega","y","صرف الإعلان",R.ads,"ر.س",0,R.ads,Pv.ads,true,R.rev?R.ads/R.rev:0)}
+    ${stat("trend","v","العائد على الإعلان",R.roas,"x",2,R.roas,Pv.roas,false,isFinite(R.roas)?R.roas/5:0)}
    </div>
-   <div class="card"><div class="card-h"><h3>آخر الطلبات</h3><a class="link" href="#orders">عرض الكل</a></div>
-    ${R.os.length?R.os.slice(0,5).map(orderRow).join(""):empty("bag","ما فيه طلبات","الطلبات توصل تلقائي من سلة عن طريق الويب هوك.")}</div>
-   <div class="card"><div class="card-h"><h3>التنبيهات</h3></div><div class="feed">${alerts(R).map(([tone,ic,tx])=>`<div class="row"><span class="ico ${tone}">${I(ic)}</span><p>${esc(tx)}</p></div>`).join("")||`<div class="row"><span class="ico g">${I("ok")}</span><p>كل شي تمام.</p></div>`}</div></div>
+   <div class="card glass">
+    <div class="card-h"><div><h3>تدفق المبيعات</h3><span class="sub">${esc(p.label)}</span></div><div class="key"><span><i class="k1"></i>الحالية</span><span><i class="k2"></i>السابقة</span></div></div>
+    <div class="big"><span class="n">${fmt(R.rev,2)}</span><small>ر.س</small> ${badge(R.rev,Pv.rev)}</div>
+    <div class="area-wrap">${area(p,pp)}</div>
+   </div>
+   <div class="two">
+    <div class="card glass"><div class="card-h"><h3>هدف ${esc(AR_M[+t.slice(5,7)-1])}</h3><a class="link" href="#goals">تعديل</a></div>
+     <div class="gauge-wrap">${gauge(gp)}<div class="gauge-v"><b class="n">${fmt(Math.min(999,gp*100))}%</b><small><span class="n">${fmt(M.rev)}</span> من <span class="n">${fmt(goal)}</span></small></div></div>
+     <div class="kv"><span>المتوقع آخر الشهر</span><b class="n">${fmt(proj)}</b></div>
+     <div class="kv"><span>المطلوب يوميًا</span><b class="n">${fmt(Math.max(0,(goal-M.rev)/Math.max(1,daysIn(t)-dn+1)))}</b></div></div>
+    <div class="card glass"><div class="card-h"><h3>وين تروح الفلوس</h3><span class="sub">${esc(p.label)}</span></div>
+     ${R.rev?donut([["تكلفة المنتجات",R.cost,"var(--blue)"],["الإعلان",R.ads,"var(--amber)"],["رسوم ومصاريف",R.fees+R.other,"var(--violet)"],["الصافي",Math.max(0,R.net),"var(--brand)"]],isFinite(R.margin)?fmt(R.margin*100,0)+"%":"—","هامش الربح"):empty("chart","ما فيه مبيعات","")}</div>
+   </div>
+   <div class="card glass"><div class="card-h"><div><h3>المبيعات حسب اليوم</h3><span class="sub">اليوم مميّز</span></div></div>
+    <div class="bars week">${[0,1,2,3,4,5,6].map(i=>`<button type="button" class="bar${i===tw?" on":""}" aria-label="${AR_D[i]}: ${fmt(wd[i])}"><span class="tip n">${fmt(wd[i])}</span><i style="height:${Math.max(4,wd[i]/wmx*100)}%"></i><small>${AR_D[i].replace("ال","")}${i===tw?" ·":""}</small></button>`).join("")}</div></div>
+   <div class="actions">
+    <a href="#expenses" class="action"><span class="tile">${I("plus")}</span><div><b>سجّل مصروف</b><small>إعلان، اشتراك، شحن مورد</small></div>${I("chev","chev")}</a>
+    <a href="#products" class="action"><span class="tile alt">${I("box")}</span><div><b>تكلفة المنتجات</b><small>${R.unknown?`${R.unknown} بدون تكلفة`:"كلها محددة"}</small></div>${I("chev","chev")}</a>
+   </div>
+   <div class="card glass"><div class="card-h"><h3>النشاط الأخير</h3><a class="link" href="#orders">عرض الكل</a></div>
+    <div class="tl">${feed.length?feed.map(f=>`<${f.id?`button type="button" data-order="${esc(f.id)}"`:"div"} class="tl-row ${f.tone}"><span class="tl-bar"></span><div class="row-main"><b>${esc(f.t)}</b><small class="n">${esc(f.s)}</small></div>${f.amt!=null?`<b class="n">${fmt(f.amt,2)}</b>`:""}</${f.id?"button":"div"}>`).join(""):empty("bag","ما فيه نشاط","الطلبات توصل تلقائي من سلة.")}</div></div>
+   <div class="today"><div><small>صافي اليوم</small><b class="n ${TD.net<0?"neg":""}">${fmt(TD.net,2)}</b></div><div><small>طلبات اليوم</small><b class="n">${fmt(TD.orders)}</b></div><div><small>إعلان اليوم</small><b class="n">${fmt(TD.ads,2)}</b></div></div>
   </div>`}
 
 function scrOrders(){
@@ -315,8 +354,8 @@ function render(){
   const r=ROUTES[S.route]?S.route:"home";const [title,fn]=ROUTES[r];
   const tab=TABS.some(t=>t[0]===r)?r:"more";
   const light=document.documentElement.dataset.theme==="light";
-  $("#app").innerHTML=`<header class="top"><div class="top-row"><h1>${esc(title)}</h1>
-     <button type="button" class="icon-btn" data-act="sync" aria-label="تحديث">${I("refresh")}</button>
+  $("#app").innerHTML=`<header class="top"><div class="top-row">${r==="home"?`<div class="me"><span class="avatar">${esc((FF.name||"ف").trim().charAt(0))}</span><div><small>${hello()}</small><b>${esc((FF.name||"").split(" ")[0]||"فلاش ستور")}</b></div></div>`:`<h1>${esc(title)}</h1>`}
+     <button type="button" class="icon-btn" data-act="sync" aria-label="تحديث">${I("refresh")}</button>${r==="home"?`<a class="icon-btn bell" href="#orders" aria-label="الطلبات">${I("bell")}${S.err||calc(today(),today()).orders?`<i class="dot"></i>`:""}</a>`:""}
      <button type="button" class="icon-btn" data-act="theme" aria-label="${light?"الوضع الداكن":"الوضع الفاتح"}">${I(light?"moon":"sun")}</button></div>
     ${NO_PERIOD.has(r)?"":`<div class="periods" role="tablist" aria-label="الفترة">${PERIODS.map(([k,l])=>`<button type="button" class="chip ${S.period===k?"on":""}" data-period="${k}" role="tab" aria-selected="${S.period===k}">${l}</button>`).join("")}</div>
     <div class="custom ${S.period==="custom"?"on":""}"><input class="inp" type="date" id="cFrom" value="${esc(S.from||mStart(today()))}" aria-label="من"><input class="inp" type="date" id="cTo" value="${esc(S.to||today())}" aria-label="إلى"></div>`}</header>

@@ -173,7 +173,7 @@ function curve(p,pp){const cur=netByDay(p.a,p.b),prv=netByDay(pp.a,pp.b);const n
   const X=i=>i/(n-1)*W,Y=v=>6+(H-12)*(1-(v-mn)/(mx-mn||1));
   const pc=cur.map((x,i)=>[+X(i).toFixed(1),+Y(x.v).toFixed(1)]),pv=prv.slice(0,n).map((x,i)=>[+X(i).toFixed(1),+Y(x.v).toFixed(1)]);
   const hi=cur.reduce((m,x,i)=>x.v>cur[m].v?i:m,0),t=pc[hi];
-  return`<div class="curve"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF3D7F" stop-opacity=".4"/><stop offset="1" stop-color="#FF3D7F" stop-opacity="0"/></linearGradient></defs>
+  return`<div class="curve"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D24A7C" stop-opacity=".4"/><stop offset="1" stop-color="#D24A7C" stop-opacity="0"/></linearGradient></defs>
    <path class="fill" d="${smooth(pc)} L${W},${H} L0,${H} Z"/><path class="prevl" d="${smooth(pv)}"/><path class="line" d="${smooth(pc)}"/></svg>
    <div class="pts"><span class="vline" style="left:${t[0]/W*100}%;top:${t[1]/H*100}%"></span><span class="pt" style="left:${t[0]/W*100}%;top:${t[1]/H*100}%"><em>${esc(dLabel(cur[hi].d))}<b class="n">${fmt(cur[hi].v,2)}</b></em></span></div></div>`}
 function bars(days,vals,sel,lab){const mx=Math.max(1,...vals);let on=days.indexOf(sel);if(on<0)on=vals.lastIndexOf(Math.max(...vals));
@@ -240,7 +240,7 @@ function scrHome(){
    ${tip?`<div class="promo"><span class="tg">${S.err?"تنبيه":"نصيحة اليوم"}</span><b>${esc(tip[2])}</b>${tip[3]?`<a href="${tip[3]}">${esc(tip[4])}</a>`:""}${al.length>1?`<div class="dots">${al.map((_,i)=>`<button type="button" class="${i===S.tip%al.length?"on":""}" data-tip="${i}" aria-label="نصيحة ${i+1}"></button>`).join("")}</div>`:""}</div>`:""}
    <div class="two">
     <div class="card"><div class="card-h"><h3>وين تروح الفلوس</h3></div>
-     ${R.rev?donut([["تكلفة المنتجات",R.cost,"#7C6BFF"],["الإعلان",R.ads,"#F2B544"],["رسوم ومصاريف",R.fees+R.other,"#FF7AA6"],["الصافي",Math.max(0,R.net),"#00E5D4"]],isFinite(R.margin)?fmt(R.margin*100,0)+"%":"—","هامش الربح"):empty("chart","ما فيه مبيعات","")}</div>
+     ${R.rev?donut([["تكلفة المنتجات",R.cost,"#5B6BC9"],["الإعلان",R.ads,"#C99A45"],["رسوم ومصاريف",R.fees+R.other,"#E07FA2"],["الصافي",Math.max(0,R.net),"#3BAE86"]],isFinite(R.margin)?fmt(R.margin*100,0)+"%":"—","هامش الربح"):empty("chart","ما فيه مبيعات","")}</div>
     <div class="card"><div class="card-h"><h3>هدف الشهر</h3><a class="link" href="#goals">تعديل</a></div>
      <div class="goal-p n">${fmt(Math.min(999,gp*100))}%</div><div class="goal-s"><span class="n">${fmt(M.rev)}</span> من <span class="n">${fmt(goal)}</span></div>
      <div class="ln g" style="margin-top:12px"><i style="width:${Math.min(100,gp*100).toFixed(0)}%"></i></div>
@@ -277,7 +277,7 @@ function scrAnalytics(){
     const wd=[0,0,0,0,0,0,0];R.os.forEach(o=>wd[weekday(o.day)]+=o.amount);const hr=Array(24).fill(0);R.os.forEach(o=>hr[+o.time.slice(0,2)||0]++);
     const pay={};R.os.forEach(o=>{const k=o.pay||"غير محدد";pay[k]=(pay[k]||0)+o.amount});
     body=`<div class="card"><div class="card-h"><h3>من المبيعات للصافي</h3><span class="sub">${esc(p.label)}</span></div>
-     <div class="wf">${col(R.rev,"linear-gradient(#FF3D7F,#7C6BFF)","مبيعات")}${col(R.cost,"#7C6BFF","تكلفة")}${col(R.fees,"#B9AFFF","رسوم")}${col(R.ads,"#F2B544","إعلان")}${col(R.other,"#9B8CFF","مصاريف")}${col(Math.max(0,R.net),"#00E5D4","صافي",1)}</div></div>
+     <div class="wf">${col(R.rev,"linear-gradient(#D24A7C,#5B6BC9)","مبيعات")}${col(R.cost,"#5B6BC9","تكلفة")}${col(R.fees,"#A3ADE6","رسوم")}${col(R.ads,"#C99A45","إعلان")}${col(R.other,"#8792D8","مصاريف")}${col(Math.max(0,R.net),"#3BAE86","صافي",1)}</div></div>
      <div class="card"><div class="kv"><span>المبيعات</span><b class="n">${fmt(R.rev,2)}</b></div><div class="kv"><span>تكلفة المنتجات</span><b class="n neg">${minus(R.cost)}</b></div><div class="kv"><span>رسوم الدفع (${fmt(num(S.db.settings.fee),1)}%)</span><b class="n neg">${minus(R.fees)}</b></div><div class="kv"><span>الإعلانات</span><b class="n neg">${minus(R.ads)}</b></div><div class="kv"><span>مصاريف واشتراكات</span><b class="n neg">${minus(R.other)}</b></div>
       <div class="kv total"><span>الصافي</span><b class="n ${R.net<0?"neg":"pos"}">${fmt(R.net,2)} ر.س</b></div>
       <p class="note">هامش الربح <b class="n">${isFinite(R.margin)?fmt(R.margin*100,1)+"%":"—"}</b>${R.unknown?" (فيه منتجات بدون تكلفة)":""} · الفترة السابقة <b class="n">${fmt(Pv.net,2)}</b> ${delta(R.net,Pv.net)}</p></div>

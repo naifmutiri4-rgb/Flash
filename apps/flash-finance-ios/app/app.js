@@ -252,7 +252,7 @@ function scrHome(){
   </div>`}
 
 function scrSummary(){const p=period(),R=calc(p.a,p.b),pp=prev(p),Pv=calc(pp.a,pp.b);const k=R.rev?100/R.rev:0;
-  const parts=[["تكلفة المنتجات",R.cost,"#5E5CE6"],["الإعلان",R.ads,"#FF9F0A"],["رسوم الدفع",R.fees,"#64D2FF"],["مصاريف واشتراكات",R.other,"#BF5AF2"],["الصافي",Math.max(0,R.net),"#30D158"]];
+  const parts=[["تكلفة المنتجات",R.cost,"#7C6BFF"],["الإعلان",R.ads,"#F2B544"],["رسوم الدفع",R.fees,"#3EA8FF"],["مصاريف واشتراكات",R.other,"#A792E6"],["الصافي",Math.max(0,R.net),"#00E5D4"]];
   return`<div class="screen">
    ${card("وين راحت كل ريال",R.rev?donut(parts,isFinite(R.margin)?fmt(R.margin*100,0)+"%":"—","هامش الربح")+`<p class="note">من كل <b class="n">100</b> ر.س مبيعات: <span class="n">${fmt(R.cost*k)}</span> للمورد، <span class="n">${fmt(R.ads*k)}</span> للإعلان، <span class="n">${fmt((R.fees+R.other)*k)}</span> رسوم ومصاريف، ويبقى لك <b class="n">${fmt(R.net*k)}</b>.</p>`:empty("chart","ما فيه مبيعات بالفترة",""),"",esc(p.label))}
    ${card("المؤشرات",[
@@ -298,7 +298,7 @@ function scrPnl(){const p=period(),R=calc(p.a,p.b),pp=prev(p),Pv=calc(pp.a,pp.b)
   return`<div class="screen">
    ${card("قائمة الأرباح والخسائر",`<div class="tblw"><table class="tbl"><thead><tr><th>البند</th><th class="n">${esc(p.label)}</th><th class="n">السابقة</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r[3]==="total"||r[3]==="sum"?"tot":""}"><td>${r[0]}</td><td class="n ${r[3]==="neg"?"neg":r[3]==="total"?(r[1]<0?"neg":"pos"):""}">${fmt(r[1],2)}</td><td class="n">${fmt(r[2],2)}</td></tr>`).join("")}</tbody></table></div>
     <p class="note">هامش الربح <b class="n">${pctTxt(R.margin)}</b>${R.unknown?` · فيه <span class="n">${R.unknown}</span> منتج بدون تكلفة، الصافي أعلى من الحقيقة.`:""}</p>`)}
-   ${card("من المبيعات للصافي",`<div class="wf">${col(R.rev,"#E0457B","مبيعات")}${col(R.cost,"#5E5CE6","تكلفة")}${col(R.fees,"#64D2FF","رسوم")}${col(R.ads,"#FF9F0A","إعلان")}${col(R.other,"#BF5AF2","مصاريف")}${col(Math.max(0,R.net),"#30D158","صافي")}</div>`)}
+   ${card("من المبيعات للصافي",`<div class="wf">${col(R.rev,"#FF3D7F","مبيعات")}${col(R.cost,"#7C6BFF","تكلفة")}${col(R.fees,"#3EA8FF","رسوم")}${col(R.ads,"#F2B544","إعلان")}${col(R.other,"#A792E6","مصاريف")}${col(Math.max(0,R.net),"#00E5D4","صافي")}</div>`)}
    ${forecastCard()}
   </div>`}
 
@@ -459,6 +459,19 @@ function render(){
     <a href="#pnl" class="${tab==="pnl"?"on":""}">${I("chart")}<span>الأرباح</span></a>
     <a href="#more" class="${tab==="more"?"on":""}">${I("grid")}<span>المزيد</span></a></nav>`;
   if(keep){const n=document.getElementById(keep);if(n&&n.tagName==="INPUT"){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
+  if(S.loaded&&!S.intro&&r==="home"){S.intro=1;intro()}
+}
+/* first look at the dashboard: blocks rise in turn, the big number counts up */
+function intro(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const m=$("#main"),kids=m.querySelectorAll(".screen > *");
+  kids.forEach((k,i)=>{k.classList.add("rise");k.style.animationDelay=(i*70)+"ms"});
+  $(".tabbar").classList.add("pop");
+  const v=m.querySelector(".hero-val");if(!v||!v.firstChild)return;
+  const txt=v.firstChild.textContent,target=parseFloat(txt.replace(/[^\d.\-]/g,""));if(!isFinite(target))return;
+  const t0=performance.now(),D=1100;
+  (function step(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);
+    v.firstChild.textContent=k<1?fmt(target*e,2)+" ":txt;if(k<1)requestAnimationFrame(step)})(t0);
 }
 
 /* ---------- sheet + toast ---------- */

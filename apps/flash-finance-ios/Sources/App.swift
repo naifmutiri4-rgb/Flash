@@ -10,17 +10,20 @@ extension Notification.Name {
 }
 
 enum Theme {
-    static let bg = Color.black
-    static let card = Color(red: 28/255, green: 28/255, blue: 30/255)
-    static let field = Color(red: 28/255, green: 28/255, blue: 30/255)
-    static let line = Color(red: 84/255, green: 84/255, blue: 88/255).opacity(0.5)
-    static let brand = Color(red: 224/255, green: 69/255, blue: 123/255)
-    static let brandDeep = Color(red: 190/255, green: 52/255, blue: 100/255)
-    static let muted = Color(red: 142/255, green: 142/255, blue: 147/255)
-    static let danger = Color(red: 1, green: 69/255, blue: 58/255)
-    static let ok = Color(red: 48/255, green: 209/255, blue: 88/255)
-    static let warn = Color(red: 1, green: 159/255, blue: 10/255)
-    static let uiBg = UIColor.black
+    /* the old Flash palette */
+    static let bg = Color(red: 11/255, green: 10/255, blue: 18/255)
+    static let card = Color(red: 22/255, green: 20/255, blue: 42/255)
+    static let field = Color(red: 28/255, green: 25/255, blue: 54/255)
+    static let line = Color(red: 42/255, green: 37/255, blue: 80/255)
+    static let ink = Color(red: 238/255, green: 235/255, blue: 1)
+    static let brand = Color(red: 1, green: 61/255, blue: 127/255)
+    static let brandDeep = Color(red: 217/255, green: 42/255, blue: 102/255)
+    static let violet = Color(red: 124/255, green: 107/255, blue: 1)
+    static let muted = Color(red: 142/255, green: 137/255, blue: 179/255)
+    static let danger = Color(red: 1, green: 92/255, blue: 122/255)
+    static let ok = Color(red: 0, green: 229/255, blue: 212/255)
+    static let warn = Color(red: 242/255, green: 181/255, blue: 68/255)
+    static let uiBg = UIColor(red: 11/255, green: 10/255, blue: 18/255, alpha: 1)
 }
 
 @main
@@ -258,6 +261,8 @@ struct RootView: View {
     @State private var leftAt: Date? = nil
     @State private var showSettings = false
     @State private var signedIn = !Cfg.token.isEmpty
+    @State private var splash = true
+    @State private var veil = false
 
     var body: some View {
         ZStack {
@@ -265,14 +270,22 @@ struct RootView: View {
             if started && signedIn {
                 FinanceWebView().ignoresSafeArea(.container, edges: .bottom)
             }
-            if !signedIn {
+            if splash {
+                SplashView(onDone: { splash = false })
+            } else if !signedIn {
                 AuthView(onDone: { signedIn = true; unlocked = false; started = false })
             } else if !unlocked {
                 LockView(onUnlock: {
+                    veil = true
                     started = true
                     unlocked = true
+                    /* the curtain lifts once the dashboard has had a moment to draw */
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        withAnimation(.easeOut(duration: 0.55)) { veil = false }
+                    }
                 })
             }
+            if veil { FlashFill().ignoresSafeArea().transition(.opacity).allowsHitTesting(false) }
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
         .onReceive(NotificationCenter.default.publisher(for: .ffOpenSettings)) { _ in showSettings = true }
@@ -375,75 +388,161 @@ struct SettingsView: View {
 
 // MARK: - Shared brand pieces
 
-struct BrandMark: View {
-    var size: CGFloat = 72
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                .fill(Theme.brand)
-            Image(systemName: "bolt.fill").font(.system(size: size * 0.44, weight: .bold)).foregroundColor(.white)
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
+/* Curved header that can grow to cover the whole screen (the "curtain").
+   depth = how far the deep side reaches, as a fraction of the height. */
+struct Wave: Shape {
+    var depth: CGFloat
+    var animatableData: CGFloat { get { depth } set { depth = newValue } }
+    func path(in r: CGRect) -> Path {
+        let deep = r.height * depth, shallow = max(deep * 0.25, deep - r.height * 0.35)
+        var p = Path()
+        p.move(to: .zero)
+        p.addLine(to: CGPoint(x: r.width, y: 0))
+        p.addLine(to: CGPoint(x: r.width, y: deep))
+        p.addCurve(to: CGPoint(x: 0, y: shallow),
+                   control1: CGPoint(x: r.width * 0.42, y: deep),
+                   control2: CGPoint(x: r.width * 0.3, y: shallow))
+        p.closeSubpath()
+        return p
     }
 }
 
-struct Glow: View {
+/* Flash surface: deep plum with the pink and violet glow of the old Flash header */
+struct FlashFill: View {
     var body: some View {
-        LinearGradient(colors: [Color.white.opacity(0.035), .clear], startPoint: .top, endPoint: .center)
+        ZStack {
+            Theme.card
+            RadialGradient(colors: [Theme.brand.opacity(0.6), .clear], center: UnitPoint(x: 0.85, y: 0), startRadius: 0, endRadius: 420)
+            RadialGradient(colors: [Theme.violet.opacity(0.3), .clear], center: UnitPoint(x: 0, y: 1), startRadius: 0, endRadius: 420)
+        }
+    }
+}
+
+struct Curtain: View {
+    var depth: CGFloat
+    var body: some View {
+        FlashFill()
+            .clipShape(Wave(depth: depth))
+            .overlay(Wave(depth: depth).stroke(Theme.brand.opacity(0.5), lineWidth: 1))
             .ignoresSafeArea()
             .allowsHitTesting(false)
     }
 }
 
+struct BrandMark: View {
+    var size: CGFloat = 72
+    var body: some View {
+        Image("Logo").resizable().scaledToFit()
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
 
-/* Flash mascot: eyes follow what you type, hands cover them on the password */
-struct Mascot: View {
-    var look: CGFloat = 0
-    var cover = false
-    var peek = false
-    var happy = false
-    @State private var blink = false
+/* Launch: wordmark fades in letter-spaced, holds, fades out */
+struct SplashView: View {
+    let onDone: () -> Void
+    @State private var shown = false
+    @State private var gone = false
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .fill(LinearGradient(colors: [Theme.brand, Theme.brandDeep], startPoint: .top, endPoint: .bottom))
-                .frame(width: 96, height: 96)
-            Image(systemName: "bolt.fill").font(.system(size: 15, weight: .bold)).foregroundColor(.white.opacity(0.85)).offset(y: -32)
-            HStack(spacing: 18) { eye; eye }.offset(y: -2)
-            Capsule().fill(Color.white.opacity(0.9))
-                .frame(width: happy ? 26 : 16, height: happy ? 8 : 4)
-                .offset(y: 26)
-            HStack(spacing: peek ? 30 : 4) {
-                hand.rotationEffect(.degrees(cover ? -12 : 0))
-                hand.rotationEffect(.degrees(cover ? 12 : 0)).offset(y: peek ? 16 : 0)
+            FlashFill().ignoresSafeArea()
+            VStack(spacing: 14) {
+                Image("Wordmark").resizable().scaledToFit().frame(width: 230)
+                    .shadow(color: Theme.brand.opacity(0.4), radius: 18, y: 8)
+                    .scaleEffect(shown ? 1 : 0.86)
+                    .blur(radius: shown ? 0 : 8)
+                Text("كل أرباح متجرك في مكان واحد")
+                    .font(.system(size: 13, weight: .medium)).kerning(0.6)
+                    .foregroundColor(Theme.ink.opacity(0.7))
+                    .offset(y: shown ? 0 : 8)
             }
-            .offset(y: cover ? -2 : 70)
-            .opacity(cover ? 1 : 0)
+            .opacity(gone ? 0 : (shown ? 1 : 0))
+            .accessibilityElement(children: .combine)
         }
-        .frame(width: 120, height: 110)
-        .clipShape(Rectangle())
-        .animation(.spring(response: 0.38, dampingFraction: 0.72), value: cover)
-        .animation(.spring(response: 0.38, dampingFraction: 0.72), value: peek)
-        .animation(.easeOut(duration: 0.18), value: look)
-        .onAppear { Timer.scheduledTimer(withTimeInterval: 3.4, repeats: true) { _ in
-            withAnimation(.easeInOut(duration: 0.1)) { blink = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) { withAnimation(.easeInOut(duration: 0.1)) { blink = false } }
-        } }
-        .accessibilityHidden(true)
-    }
-    private var eye: some View {
-        ZStack {
-            Circle().fill(Color.white).frame(width: 24, height: 24)
-            Circle().fill(Theme.bg).frame(width: 11, height: 11).offset(x: look * 5, y: look == 0 ? 0 : 3)
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.9)) { shown = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.9) {
+                withAnimation(.easeIn(duration: 0.45)) { gone = true }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { onDone() }
         }
-        .scaleEffect(x: 1, y: blink ? 0.1 : 1)
     }
-    private var hand: some View {
-        RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(Color(red: 245/255, green: 225/255, blue: 233/255))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.brandDeep.opacity(0.4), lineWidth: 1))
-            .frame(width: 40, height: 34)
+}
+
+/* Primary button: shrinks to a pill with bouncing dots while it works */
+struct MorphButton: View {
+    let title: String
+    let busy: Bool
+    let enabled: Bool
+    let action: () -> Void
+    @State private var bounce = false
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                Text(title).font(.system(size: 17, weight: .bold)).opacity(busy ? 0 : 1)
+                HStack(spacing: 6) {
+                    ForEach(0..<3, id: \.self) { i in
+                        Circle().fill(Color.white).frame(width: 8, height: 8)
+                            .offset(y: bounce ? -5 : 3)
+                            .animation(.easeInOut(duration: 0.38).repeatForever().delay(Double(i) * 0.12), value: bounce)
+                    }
+                }
+                .opacity(busy ? 1 : 0)
+            }
+            .foregroundColor(.white)
+            .frame(width: busy ? 96 : nil, height: 54)
+            .frame(maxWidth: busy ? 96 : .infinity)
+            .background(Capsule().fill(Theme.brand))
+            .shadow(color: Theme.brand.opacity(enabled ? 0.45 : 0), radius: 16, y: 8)
+            .opacity(enabled || busy ? 1 : 0.45)
+        }
+        .frame(maxWidth: .infinity)
+        .disabled(!enabled || busy)
+        .animation(.spring(response: 0.45, dampingFraction: 0.78), value: busy)
+        .onChange(of: busy) { b in bounce = b }
+        .accessibilityLabel(busy ? "لحظة" : title)
+    }
+}
+
+/* Labeled field: label sits above, border lights pink on focus */
+struct FlashField<F: Hashable>: View {
+    let label: String
+    let placeholder: String
+    @Binding var text: String
+    var secure = false
+    var keyboard: UIKeyboardType = .default
+    var focus: FocusState<F?>.Binding
+    let me: F
+    var onSubmit: () -> Void = {}
+    @State private var show = false
+    var body: some View {
+        let on = focus.wrappedValue == me
+        VStack(alignment: .leading, spacing: 7) {
+            Text(label).font(.system(size: 13, weight: .semibold)).foregroundColor(on ? Theme.ink : Theme.muted)
+            HStack(spacing: 10) {
+                Group {
+                    if secure && !show { SecureField(placeholder, text: $text) }
+                    else { TextField(placeholder, text: $text).keyboardType(keyboard) }
+                }
+                .textInputAutocapitalization(.never).disableAutocorrection(true)
+                .focused(focus, equals: me)
+                .onSubmit(onSubmit)
+                .foregroundColor(Theme.ink)
+                .font(.system(size: 16))
+                if secure {
+                    Button(action: { show.toggle() }) {
+                        Image(systemName: show ? "eye.slash" : "eye").foregroundColor(Theme.muted).frame(width: 40, height: 44)
+                    }
+                    .accessibilityLabel(show ? "إخفاء كلمة السر" : "إظهار كلمة السر")
+                }
+            }
+            .padding(.leading, 16).padding(.trailing, secure ? 4 : 16).frame(minHeight: 52)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.card))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(on ? Theme.brand : Theme.line, lineWidth: on ? 1.5 : 1))
+            .shadow(color: Theme.brand.opacity(on ? 0.25 : 0), radius: 8)
+        }
+        .animation(.easeOut(duration: 0.18), value: on)
     }
 }
 
@@ -456,197 +555,140 @@ struct AuthView: View {
     @State private var name = ""
     @State private var email = ""
     @State private var password = ""
-    @State private var showPass = false
     @State private var busy = false
     @State private var message = ""
+    @State private var depth: CGFloat = 1.35
+    @State private var shown = false
+    @State private var shake: CGFloat = 0
     @FocusState private var focus: Field?
 
     private var emailOk: Bool { email.range(of: #"^[^\s@]+@[^\s@]+\.[^\s@]+$"#, options: .regularExpression) != nil }
-    private var rules: [(String, Bool)] {
+    private var checks: [(String, Bool)] {
         [("٨ أحرف أو أكثر", password.count >= 8),
-         ("فيها حرف", password.rangeOfCharacter(from: .letters) != nil),
-         ("فيها رقم", password.rangeOfCharacter(from: .decimalDigits) != nil)]
+         ("حرف إنجليزي كبير", password.range(of: "[A-Z]", options: .regularExpression) != nil),
+         ("رقم واحد على الأقل", password.rangeOfCharacter(from: .decimalDigits) != nil),
+         ("رمز خاص مثل ! @ #", password.range(of: "[^A-Za-z0-9\\p{Arabic}]", options: .regularExpression) != nil)]
     }
-    private var lookX: CGFloat {
-        guard focus == .email || focus == .name else { return 0 }
-        let n = CGFloat((focus == .email ? email : name).count)
-        return 1 - min(2, n / 14)
-    }
-    private var strength: Int {
-        var n = rules.filter { $0.1 }.count
-        if password.count >= 12 || password.rangeOfCharacter(from: CharacterSet.alphanumerics.inverted) != nil { n += 1 }
-        return min(4, password.isEmpty ? 0 : max(1, n))
-    }
-    private var strengthColor: Color { [Theme.danger, Theme.danger, Theme.warn, Theme.ok, Theme.ok][strength] }
-    private var strengthLabel: String { ["", "كلمة سر ضعيفة", "تحتاج تقوية", "كلمة سر جيدة", "كلمة سر قوية"][strength] }
+    private var score: Int { checks.filter { $0.1 }.count }
+    private var meterColor: Color { [Theme.line, Theme.danger, Theme.danger, Theme.warn, Theme.ok][score] }
+    private var meterLabel: String { ["اكتب كلمة السر", "كلمة سر ضعيفة", "كلمة سر ضعيفة", "كلمة سر جيدة", "كلمة سر قوية"][score] }
     private var canSubmit: Bool {
         if busy || !emailOk { return false }
-        if signup { return !name.trimmingCharacters(in: .whitespaces).isEmpty && rules.allSatisfy { $0.1 } }
+        if signup { return !name.trimmingCharacters(in: .whitespaces).isEmpty && password.count >= 8 }
         return !password.isEmpty
     }
 
     var body: some View {
-        ZStack {
-            Theme.bg.ignoresSafeArea()
-            Glow()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    BrandMark(size: 64).padding(.top, 40)
-                    Text(signup ? "حساب جديد" : "أهلًا من جديد")
-                        .font(.system(size: 34, weight: .bold)).foregroundColor(.white).padding(.top, 20)
-                    Text(signup ? "سوّ حسابك واربط متجرك في سلة خلال دقيقة." : "سجّل دخولك وشوف أرباح متجرك.")
-                        .font(.system(size: 15)).foregroundColor(Theme.muted).padding(.top, 6)
-
-                    segmented.padding(.top, 26)
-
-                    VStack(spacing: 12) {
-                        if signup {
-                            input(icon: "person", placeholder: "الاسم", text: $name, field: .name)
-                                .textContentType(.name)
-                                .transition(.move(edge: .top).combined(with: .opacity))
-                        }
-                        input(icon: "envelope", placeholder: "الإيميل", text: $email, field: .email, keyboard: .emailAddress)
-                            .textContentType(.emailAddress)
-                        passwordInput
+        GeometryReader { geo in
+            ZStack(alignment: .top) {
+                Theme.bg.ignoresSafeArea()
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        header.frame(height: geo.size.height * 0.33, alignment: .top)
+                        form
                     }
-                    .padding(.top, 18)
-
-                    if signup && !password.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack(spacing: 6) {
-                                ForEach(0..<4, id: \.self) { i in
-                                    Capsule().fill(i < strength ? strengthColor : Theme.line).frame(height: 5)
-                                }
-                            }
-                            Text(strengthLabel).font(.system(size: 13, weight: .bold)).foregroundColor(strengthColor)
-                            ForEach(0..<rules.count, id: \.self) { i in
-                                let r = rules[i]
-                                HStack(spacing: 8) {
-                                    Image(systemName: r.1 ? "checkmark.circle.fill" : "circle")
-                                        .foregroundColor(r.1 ? Theme.ok : Theme.muted.opacity(0.6))
-                                    Text(r.0).font(.system(size: 13, weight: .medium))
-                                        .foregroundColor(r.1 ? .white : Theme.muted)
-                                }
-                            }
-                        }
-                        .animation(.easeOut(duration: 0.22), value: strength)
-                        .padding(.top, 14)
-                        .transition(.opacity)
-                        .accessibilityElement(children: .combine)
-                    }
-
-                    if !message.isEmpty {
-                        HStack(spacing: 8) {
-                            Image(systemName: "exclamationmark.circle.fill")
-                            Text(message)
-                        }
-                        .font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.danger)
-                        .padding(.top, 14)
-                    }
-
-                    Button(action: go) {
-                        HStack(spacing: 8) {
-                            if busy { ProgressView().tint(.white) }
-                            Text(busy ? "لحظة…" : (signup ? "إنشاء الحساب" : "دخول"))
-                        }
-                        .font(.system(size: 17, weight: .bold)).foregroundColor(.white)
-                        .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(Theme.brand)
-                        )
-                                                .opacity(canSubmit ? 1 : 0.45)
-                    }
-                    .disabled(!canSubmit)
-                    .padding(.top, 22)
-
-                    HStack(spacing: 4) {
-                        Text(signup ? "عندك حساب؟" : "أول مرة؟").foregroundColor(Theme.muted)
-                        Button(signup ? "سجّل دخول" : "سوّ حساب") { switchMode(!signup) }
-                            .foregroundColor(Theme.brand)
-                    }
-                    .font(.system(size: 15, weight: .semibold))
-                    .frame(maxWidth: .infinity).padding(.top, 18).padding(.bottom, 30)
+                    .padding(.horizontal, 24)
+                    .frame(maxWidth: 460).frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal, 24)
-                .frame(maxWidth: 460)
-                .frame(maxWidth: .infinity)
+                .scrollDismissesKeyboardIfAvailable()
+                .background(Curtain(depth: depth))
             }
-            .scrollDismissesKeyboardIfAvailable()
         }
         .environment(\.layoutDirection, .rightToLeft)
         .preferredColorScheme(.dark)
+        .onAppear {
+            withAnimation(.timingCurve(0.7, 0, 0.2, 1, duration: 0.9)) { depth = 0.29 }
+            withAnimation(.easeOut(duration: 0.5).delay(0.55)) { shown = true }
+        }
     }
 
-    private var segmented: some View {
-        HStack(spacing: 4) {
-            segButton("دخول", on: !signup) { switchMode(false) }
-            segButton("حساب جديد", on: signup) { switchMode(true) }
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Image("Wordmark").resizable().scaledToFit().frame(height: 40)
+            Text(signup ? "أهلًا فيك! سوّ حسابك في دقيقة" : "أهلًا من جديد! سجّل دخولك وكمّل")
+                .font(.system(size: 13, weight: .medium)).foregroundColor(Theme.ink.opacity(0.8))
+                .id(signup).transition(.opacity)
         }
-        .padding(4)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.line))
+        .padding(.top, 34)
+        .opacity(shown ? 1 : 0)
     }
 
-    private func segButton(_ t: String, on: Bool, _ act: @escaping () -> Void) -> some View {
-        Button(action: act) {
-            Text(t).font(.system(size: 15, weight: .bold))
-                .foregroundColor(on ? .white : Theme.muted)
-                .frame(maxWidth: .infinity, minHeight: 40)
-                .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(on ? Theme.field : .clear))
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(signup ? "حساب جديد" : "دخول")
+                .font(.system(size: 30, weight: .bold)).foregroundColor(Theme.ink)
+                .id("t\(signup)").transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
+            if signup {
+                FlashField(label: "الاسم", placeholder: "اسمك", text: $name, focus: $focus, me: .name, onSubmit: { focus = .email })
+                    .textContentType(.name)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+            FlashField(label: "الإيميل", placeholder: "name@mail.com", text: $email, keyboard: .emailAddress, focus: $focus, me: .email, onSubmit: { focus = .password })
+                .textContentType(.emailAddress)
+            FlashField(label: "كلمة السر", placeholder: "••••••••", text: $password, secure: true, focus: $focus, me: .password, onSubmit: { if canSubmit { go() } })
+                .textContentType(signup ? .newPassword : .password)
+            if signup { strengthBlock.transition(.opacity.combined(with: .move(edge: .top))) }
+            if !message.isEmpty {
+                Label(message, systemImage: "exclamationmark.circle.fill")
+                    .font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.danger)
+                    .transition(.opacity)
+            }
+            MorphButton(title: signup ? "إنشاء الحساب" : "دخول", busy: busy, enabled: canSubmit, action: go)
+                .padding(.top, 6)
+            HStack(spacing: 4) {
+                Text(signup ? "عندك حساب؟" : "ما عندك حساب؟").foregroundColor(Theme.muted)
+                Button(signup ? "سجّل دخول" : "سوّ حساب") { switchMode(!signup) }.foregroundColor(Theme.brand)
+            }
+            .font(.system(size: 15, weight: .semibold))
+            .frame(maxWidth: .infinity).padding(.top, 8).padding(.bottom, 30)
         }
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .modifier(Shake(amount: shake))
+        .opacity(shown ? 1 : 0)
+        .offset(y: shown ? 0 : 30)
+    }
+
+    /* Live strength: 4 bars colour-coded, rules tick as they pass */
+    private var strengthBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                ForEach(0..<4, id: \.self) { i in
+                    Capsule().fill(i < score ? meterColor : Theme.line).frame(height: 5)
+                        .shadow(color: i < score ? meterColor.opacity(0.6) : .clear, radius: 6)
+                        .animation(.spring(response: 0.35, dampingFraction: 0.7).delay(Double(i) * 0.04), value: score)
+                }
+            }
+            Text(meterLabel).font(.system(size: 13, weight: .bold)).foregroundColor(score == 0 ? Theme.muted : meterColor)
+            ForEach(0..<checks.count, id: \.self) { i in
+                let c = checks[i]
+                HStack(spacing: 8) {
+                    Image(systemName: c.1 ? "checkmark" : "circle.fill")
+                        .font(.system(size: c.1 ? 12 : 5, weight: .bold))
+                        .foregroundColor(c.1 ? Theme.ok : Theme.muted)
+                        .frame(width: 14)
+                    Text(c.0).font(.system(size: 13, weight: .medium)).foregroundColor(c.1 ? Theme.ink : Theme.muted)
+                }
+                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: c.1)
+            }
+            if score == 4 {
+                Text("كلمة السر جاهزة وقوية")
+                    .font(.system(size: 12, weight: .bold)).foregroundColor(Theme.bg)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(Capsule().fill(Theme.ok))
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.35, dampingFraction: 0.75), value: score)
+        .accessibilityElement(children: .combine)
     }
 
     private func switchMode(_ v: Bool) {
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { signup = v; message = "" }
-    }
-
-    private func input(icon: String, placeholder: String, text: Binding<String>, field: Field, keyboard: UIKeyboardType = .default) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon).foregroundColor(focus == field ? Theme.brand : Theme.muted).frame(width: 22)
-            TextField(placeholder, text: text)
-                .keyboardType(keyboard)
-                .textInputAutocapitalization(.never).disableAutocorrection(true)
-                .focused($focus, equals: field)
-                .submitLabel(.next)
-                .onSubmit { focus = field == .name ? .email : .password }
-                .foregroundColor(.white)
-        }
-        .padding(.horizontal, 16).frame(minHeight: 54)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.field))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(focus == field ? Theme.brand : Theme.line, lineWidth: focus == field ? 1.5 : 1))
-        .animation(.easeOut(duration: 0.15), value: focus)
-    }
-
-    private var passwordInput: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "lock").foregroundColor(focus == .password ? Theme.brand : Theme.muted).frame(width: 22)
-            Group {
-                if showPass { TextField("كلمة السر", text: $password) } else { SecureField("كلمة السر", text: $password) }
-            }
-            .textInputAutocapitalization(.never).disableAutocorrection(true)
-            .textContentType(signup ? .newPassword : .password)
-            .focused($focus, equals: .password)
-            .submitLabel(.go)
-            .onSubmit { if canSubmit { go() } }
-            .foregroundColor(.white)
-            Button(action: { showPass.toggle() }) {
-                Image(systemName: showPass ? "eye.slash" : "eye").foregroundColor(Theme.muted).frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(showPass ? "إخفاء كلمة السر" : "إظهار كلمة السر")
-        }
-        .padding(.leading, 16).padding(.trailing, 4).frame(minHeight: 54)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.field))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(focus == .password ? Theme.brand : Theme.line, lineWidth: focus == .password ? 1.5 : 1))
-        .animation(.easeOut(duration: 0.15), value: focus)
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { signup = v; message = "" }
     }
 
     private func go() {
         guard canSubmit else { return }
         message = ""; focus = nil; busy = true
         Task {
-            defer { busy = false }
             do {
                 let em = email.trimmingCharacters(in: .whitespaces).lowercased()
                 let body: [String: Any] = signup ? ["name": name.trimmingCharacters(in: .whitespaces), "email": em, "password": password] : ["email": em, "password": password]
@@ -654,9 +696,15 @@ struct AuthView: View {
                 Cfg.token = (r["token"] as? String) ?? ""
                 Cfg.userName = (r["name"] as? String) ?? ""
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
-                onDone()
-            } catch let e as Platform.Failure { message = e.message; UINotificationFeedbackGenerator().notificationOccurred(.error) }
-            catch { message = "ما قدرت أوصل للسيرفر، تأكد من النت" }
+                withAnimation(.easeIn(duration: 0.25)) { shown = false }
+                withAnimation(.timingCurve(0.7, 0, 0.2, 1, duration: 0.8)) { depth = 1.35 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) { onDone() }
+            } catch {
+                busy = false
+                withAnimation { message = (error as? Platform.Failure)?.message ?? "ما قدرت أوصل للسيرفر، تأكد من النت" }
+                withAnimation(.linear(duration: 0.4)) { shake += 1 }
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+            }
         }
     }
 }
@@ -680,6 +728,8 @@ struct LockView: View {
     @State private var triedBio = false
     @State private var ok = false
     @State private var stacked = false
+    @State private var depth: CGFloat = 1.35
+    @State private var shown = false
 
     /* phone-keypad order: 1 2 3 left to right, whatever the language */
     private let keys: [[String]] = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["bio", "0", "del"]]
@@ -700,34 +750,44 @@ struct LockView: View {
     }
 
     var body: some View {
-        GeometryReader { geo in content(small: geo.size.height < 700) }
-            .onAppear { if canBio && !triedBio { triedBio = true; DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { bio() } } }
+        GeometryReader { geo in content(small: geo.size.height < 700, h: geo.size.height) }
+            .onAppear {
+                withAnimation(.timingCurve(0.7, 0, 0.2, 1, duration: 0.9)) { depth = 0.25 }
+                withAnimation(.easeOut(duration: 0.5).delay(0.5)) { shown = true }
+                if canBio && !triedBio { triedBio = true; DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { bio() } }
+            }
     }
 
-    private func content(small: Bool) -> some View {
-        let key: CGFloat = small ? 64 : 78
-        return ZStack {
+    private func content(small: Bool, h: CGFloat) -> some View {
+        let key: CGFloat = small ? 62 : 74
+        return ZStack(alignment: .top) {
             Theme.bg.ignoresSafeArea()
-            Glow()
+            Curtain(depth: depth)
             VStack(spacing: 0) {
-                Spacer(minLength: 8)
-                BrandMark(size: small ? 52 : 64)
-                Text(title).font(.system(size: small ? 22 : 26, weight: .bold)).foregroundColor(.white).padding(.top, small ? 14 : 22)
-                Text(subtitle).font(.system(size: 15)).foregroundColor(Theme.muted).padding(.top, 6)
+                VStack(alignment: .leading, spacing: 6) {
+                    Image("Wordmark").resizable().scaledToFit().frame(height: 36)
+                    Text(subtitle).font(.system(size: 13, weight: .medium)).foregroundColor(Theme.ink.opacity(0.8))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 30)
+                .frame(height: h * 0.28, alignment: .top)
+                Text(title).font(.system(size: small ? 26 : 30, weight: .bold)).foregroundColor(Theme.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 12) {
                     ForEach(0..<4, id: \.self) { i in
                         let filled = i < entry.count || ok, current = i == entry.count && !ok
-                        let w: CGFloat = small ? 50 : 56
+                        let w: CGFloat = small ? 50 : 58
                         let bad = !message.isEmpty
                         let tint = ok ? Theme.ok : bad ? Theme.danger : (current || filled ? Theme.brand : Theme.line)
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(ok ? Theme.ok.opacity(0.16) : bad ? Theme.danger.opacity(0.12) : Theme.field)
-                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(tint, lineWidth: current || ok ? 2 : 1))
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(ok ? Theme.ok.opacity(0.14) : bad ? Theme.danger.opacity(0.1) : Theme.card)
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(tint, lineWidth: current || ok ? 2 : 1))
+                            .shadow(color: current ? Theme.brand.opacity(0.35) : .clear, radius: 8)
                             .overlay(Group {
                                 if ok { Image(systemName: "checkmark").font(.system(size: 20, weight: .bold)).foregroundColor(Theme.ok).opacity(stacked && i != 3 ? 0 : 1) }
-                                else { Circle().fill(bad ? Theme.danger : Color.white).frame(width: 12, height: 12).scaleEffect(filled ? 1 : 0.01).opacity(filled ? 1 : 0) }
+                                else { Circle().fill(bad ? Theme.danger : Theme.ink).frame(width: 12, height: 12).scaleEffect(filled ? 1 : 0.01).opacity(filled ? 1 : 0) }
                             })
-                            .frame(width: w, height: small ? 56 : 64)
+                            .frame(width: w, height: small ? 56 : 62)
                             .offset(x: stackX(i, w), y: stacked ? CGFloat(i - 3) * 3 : 0)
                             .rotationEffect(.degrees(stacked ? Double(i - 3) * 4 : 0))
                             .zIndex(Double(i))
@@ -738,10 +798,11 @@ struct LockView: View {
                 }
                 .environment(\.layoutDirection, .leftToRight)
                 .modifier(Shake(amount: shake))
-                .padding(.top, small ? 18 : 28)
+                .padding(.top, small ? 16 : 24)
                 .accessibilityElement().accessibilityLabel("أدخلت \(entry.count) من ٤")
                 Text(ok ? "تم التحقق" : (message.isEmpty ? " " : message)).font(.system(size: 14, weight: .semibold)).foregroundColor(ok ? Theme.ok : Theme.danger)
                     .frame(height: 22).padding(.top, 10)
+                Spacer(minLength: 4)
                 VStack(spacing: small ? 10 : 14) {
                     ForEach(keys, id: \.self) { row in
                         HStack(spacing: small ? 22 : 28) {
@@ -750,10 +811,11 @@ struct LockView: View {
                     }
                 }
                 .environment(\.layoutDirection, .leftToRight)
-                .padding(.top, small ? 6 : 14)
-                Spacer(minLength: 8)
+                .padding(.bottom, small ? 8 : 20)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 24)
+            .opacity(shown ? 1 : 0)
+            .offset(y: shown ? 0 : 30)
         }
         .environment(\.layoutDirection, .rightToLeft)
         .preferredColorScheme(.dark)
@@ -769,14 +831,14 @@ struct LockView: View {
             } else { Color.clear.frame(width: size, height: size) }
         case "del":
             Button(action: { tap("del") }) {
-                Image(systemName: "delete.left").font(.system(size: size * 0.3, weight: .medium)).foregroundColor(.white).frame(width: size, height: size)
+                Image(systemName: "delete.left").font(.system(size: size * 0.3, weight: .medium)).foregroundColor(Theme.ink).frame(width: size, height: size)
             }
             .accessibilityLabel("حذف").opacity(entry.isEmpty ? 0.35 : 1).disabled(entry.isEmpty)
         default:
             Button(action: { tap(k) }) {
-                Text(k).font(.system(size: size * 0.38, weight: .semibold, design: .rounded)).foregroundColor(.white)
+                Text(k).font(.system(size: size * 0.38, weight: .semibold, design: .rounded)).foregroundColor(Theme.ink)
                     .frame(width: size, height: size)
-                    .background(Circle().fill(Theme.card))
+                    .background(Circle().fill(Theme.field))
                     .overlay(Circle().stroke(Theme.line))
             }
             .buttonStyle(KeyStyle())
@@ -799,11 +861,16 @@ struct LockView: View {
         return (1.5 - fi) * (w + 12) + (fi - 3) * 4
     }
 
+    /* tick → cards stack → curtain falls over everything → dashboard */
     private func success() {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         ok = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { stacked = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.95) { onUnlock() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            withAnimation(.easeIn(duration: 0.25)) { shown = false }
+            withAnimation(.timingCurve(0.7, 0, 0.2, 1, duration: 0.75)) { depth = 1.35 }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { onUnlock() }
     }
 
     private func fail(_ m: String) {
@@ -816,7 +883,7 @@ struct LockView: View {
     private func bio() {
         let c = LAContext(); c.localizedFallbackTitle = "استخدم الرمز"
         c.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "افتح فلاش المالية") { ok, _ in
-            DispatchQueue.main.async { if ok { onUnlock() } }
+            DispatchQueue.main.async { if ok { success() } }
         }
     }
 

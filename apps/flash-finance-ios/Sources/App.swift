@@ -2,6 +2,10 @@ import SwiftUI
 import WebKit
 import CryptoKit
 
+extension Notification.Name {
+    static let ffReload = Notification.Name("ff.reload")
+}
+
 enum Theme {
     static let bg = Color(red: 11/255, green: 10/255, blue: 18/255)
     static let pink = Color(red: 1.0, green: 61/255, blue: 127/255)
@@ -13,6 +17,17 @@ struct FinanceApp: App {
     var body: some Scene {
         WindowGroup { RootView().preferredColorScheme(.dark) }
     }
+}
+
+// MARK: - Stored settings (keys stay on this device)
+
+enum Cfg {
+    static let keys = ["sallaAccess", "sallaRefresh", "sallaClientId", "sallaSecret", "tiktokToken", "supUrl"]
+    static func get(_ k: String) -> String { UserDefaults.standard.string(forKey: "cfg." + k) ?? "" }
+    static func set(_ k: String, _ v: String) {
+        UserDefaults.standard.set(v.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "cfg." + k)
+    }
+    static var configured: Bool { !get("sallaAccess").isEmpty || !get("tiktokToken").isEmpty || !get("supUrl").isEmpty }
 }
 
 /// The PIN lives on this device only (salted hash).
@@ -33,26 +48,251 @@ enum PinStore {
     }
 }
 
+// MARK: - Direct connections (Salla, TikTok, suppliers). Keys never reach the web page.
+
+actor Refresher {
+    private var task: Task<Bool, Never>?
+    func run(_ work: @escaping () async -> Bool) async -> Bool {
+        if let t = task { return await t.value }
+        let t = Task { await work() }
+        task = t
+        let r = await t.value
+        task = nil
+        return r
+    }
+}
+
+final class ApiBridge: NSObject, WKScriptMessageHandlerWithReply {
+    static let refresher = Refresher()
+
+    func userContentController(_ userContentController: WKUserContentController,
+                               didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard let b = message.body as? [String: Any], let svc = b["svc"] as? String else {
+            replyHandler(nil, "bad message"); return
+        }
+        Task {
+            let out = await ApiBridge.perform(svc: svc, body: b)
+            await MainActor.run { replyHandler(out, nil) }
+        }
+    }
+
+    static func reply(_ d: [String: Any]) -> String {
+        guard let data = try? JSONSerialization.data(withJSONObject: d),
+              let s = String(data: data, encoding: .utf8) else {
+            return "{\"ok\":false,\"code\":\"tool_error\",\"message\":\"encode\"}"
+        }
+        return s
+    }
+    static func fail(_ code: String, _ msg: String) -> String { reply(["ok": false, "code": code, "message": msg]) }
+    static func done(_ status: Int, _ text: String) -> String { reply(["ok": true, "status": status, "text": text]) }
+
+    static func send(_ req: URLRequest) async -> (Int, String) {
+        do {
+            let (d, r) = try await URLSession.shared.data(for: req)
+            return ((r as? HTTPURLResponse)?.statusCode ?? 0, String(data: d, encoding: .utf8) ?? "")
+        } catch {
+            return (0, error.localizedDescription)
+        }
+    }
+
+    static func refreshSalla() async -> Bool {
+        await refresher.run {
+            let rt = Cfg.get("sallaRefresh"), id = Cfg.get("sallaClientId"), sec = Cfg.get("sallaSecret")
+            guard !rt.isEmpty, !id.isEmpty, !sec.isEmpty, let url = URL(string: "https://accounts.salla.sa/oauth2/token") else { return false }
+            var r = URLRequest(url: url)
+            r.httpMethod = "POST"
+            r.timeoutInterval = 30
+            r.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+            let form = ["grant_type": "refresh_token", "client_id": id, "client_secret": sec, "refresh_token": rt]
+            let enc = { (s: String) in s.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "" }
+            r.httpBody = form.map { "\($0.key)=\(enc($0.value))" }.joined(separator: "&").data(using: .utf8)
+            let (code, text) = await send(r)
+            guard code == 200, let d = text.data(using: .utf8),
+                  let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+                  let a = j["access_token"] as? String else { return false }
+            Cfg.set("sallaAccess", a)
+            if let n = j["refresh_token"] as? String { Cfg.set("sallaRefresh", n) }
+            return true
+        }
+    }
+
+    static func perform(svc: String, body b: [String: Any]) async -> String {
+        let path = b["path"] as? String ?? ""
+        let query = (b["query"] as? [String: Any]) ?? [:]
+        let items: [URLQueryItem] = query
+            .compactMap { (k, v) -> URLQueryItem? in v is NSNull ? nil : URLQueryItem(name: k, value: "\(v)") }
+            .sorted { $0.name < $1.name }
+
+        switch svc {
+        case "salla":
+            guard !Cfg.get("sallaAccess").isEmpty else { return fail("server_not_connected", "ما انحفظ مفتاح سلة") }
+            guard var comps = URLComponents(string: "https://api.salla.dev/admin/v2" + path) else { return fail("tool_error", "bad url") }
+            if !items.isEmpty { comps.queryItems = items }
+            guard let url = comps.url else { return fail("tool_error", "bad url") }
+            func make() -> URLRequest {
+                var r = URLRequest(url: url)
+                r.timeoutInterval = 40
+                r.setValue("Bearer " + Cfg.get("sallaAccess"), forHTTPHeaderField: "Authorization")
+                r.setValue("application/json", forHTTPHeaderField: "Accept")
+                return r
+            }
+            var (code, text) = await send(make())
+            if code == 401, await refreshSalla() { (code, text) = await send(make()) }
+            return done(code, text)
+
+        case "tiktok":
+            guard !Cfg.get("tiktokToken").isEmpty else { return fail("server_not_connected", "ما انحفظ مفتاح تيك توك") }
+            guard var comps = URLComponents(string: "https://business-api.tiktok.com/open_api/v1.3" + path) else { return fail("tool_error", "bad url") }
+            if !items.isEmpty { comps.queryItems = items }
+            guard let url = comps.url else { return fail("tool_error", "bad url") }
+            var r = URLRequest(url: url)
+            r.timeoutInterval = 40
+            r.setValue(Cfg.get("tiktokToken"), forHTTPHeaderField: "Access-Token")
+            let (code, text) = await send(r)
+            return done(code, text)
+
+        case "sup":
+            guard let url = URL(string: Cfg.get("supUrl")), !Cfg.get("supUrl").isEmpty else {
+                return fail("server_not_connected", "ما انحفظ رابط المزودين")
+            }
+            var r = URLRequest(url: url)
+            r.httpMethod = "POST"
+            r.timeoutInterval = 40
+            r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            r.setValue("application/json, text/event-stream", forHTTPHeaderField: "Accept")
+            r.httpBody = (b["json"] as? String ?? "{}").data(using: .utf8)
+            let (code, text) = await send(r)
+            return done(code, text)
+
+        default:
+            return fail("tool_error", "unknown service")
+        }
+    }
+}
+
+/// Keeps the app's local database as one JSON file on the device.
+final class LocalStore: NSObject, WKScriptMessageHandlerWithReply {
+    static var fileURL: URL {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("finance-db.json")
+    }
+
+    func userContentController(_ userContentController: WKUserContentController,
+                               didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard let body = message.body as? [String: Any], let op = body["op"] as? String else {
+            replyHandler(nil, "bad message"); return
+        }
+        if op == "get" {
+            replyHandler(try? String(contentsOf: Self.fileURL, encoding: .utf8), nil)
+        } else if op == "set", let data = body["data"] as? String {
+            try? data.write(to: Self.fileURL, atomically: true, encoding: .utf8)
+            replyHandler(nil, nil)
+        } else {
+            replyHandler(nil, "unknown op")
+        }
+    }
+}
+
+// MARK: - Screens
+
 struct RootView: View {
     @Environment(\.scenePhase) private var phase
     @State private var unlocked = false
     @State private var started = false
     @State private var leftAt: Date? = nil
+    @State private var showSettings = false
 
     var body: some View {
         ZStack {
             Theme.bg.ignoresSafeArea()
-            if started { FinanceWebView() }
+            if started {
+                FinanceWebView()
+                VStack {
+                    Spacer()
+                    HStack {
+                        Button(action: { showSettings = true }) {
+                            Image(systemName: "link")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(.white)
+                                .frame(width: 40, height: 40)
+                                .background(Color.white.opacity(0.14))
+                                .clipShape(Circle())
+                        }
+                        .padding(14)
+                        Spacer()
+                    }
+                }
+            }
             if !unlocked {
-                LockView(onUnlock: { started = true; unlocked = true })
+                LockView(onUnlock: {
+                    started = true
+                    unlocked = true
+                    if !Cfg.configured { showSettings = true }
+                })
             }
         }
+        .sheet(isPresented: $showSettings) { SettingsView() }
         .onChange(of: phase) { newPhase in
             if newPhase == .background {
                 leftAt = Date()
             } else if newPhase == .active {
                 if let t = leftAt, Date().timeIntervalSince(t) > 120 { unlocked = false }
                 leftAt = nil
+            }
+        }
+    }
+}
+
+struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var v: [String: String] = Dictionary(uniqueKeysWithValues: Cfg.keys.map { ($0, Cfg.get($0)) })
+
+    var body: some View {
+        NavigationView {
+            Form {
+                Section(header: Text("سلة"), footer: Text("المفاتيح تنحفظ على جوالك فقط. ما ترسل لأي أحد غير سلة نفسها.")) {
+                    field("Access Token", "sallaAccess", secure: true)
+                    field("Refresh Token (للتجديد التلقائي)", "sallaRefresh", secure: true)
+                    field("Client ID", "sallaClientId", secure: false)
+                    field("Client Secret", "sallaSecret", secure: true)
+                }
+                Section(header: Text("تيك توك")) {
+                    field("Access Token", "tiktokToken", secure: true)
+                }
+                Section(header: Text("المزودين")) {
+                    field("رابط الموصل", "supUrl", secure: false)
+                }
+                Section {
+                    Button("حفظ وتحديث الأرقام") {
+                        for k in Cfg.keys { Cfg.set(k, v[k] ?? "") }
+                        NotificationCenter.default.post(name: .ffReload, object: nil)
+                        dismiss()
+                    }
+                    .font(.system(size: 17, weight: .bold))
+                }
+            }
+            .navigationTitle("الربط")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("إغلاق") { dismiss() } }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private func field(_ title: String, _ key: String, secure: Bool) -> some View {
+        let binding = Binding<String>(get: { v[key] ?? "" }, set: { v[key] = $0 })
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.caption).foregroundColor(.gray)
+            if secure {
+                SecureField("الصقه هنا", text: binding)
+                    .textInputAutocapitalization(.never).disableAutocorrection(true)
+            } else {
+                TextField("الصقه هنا", text: binding)
+                    .textInputAutocapitalization(.never).disableAutocorrection(true)
             }
         }
     }
@@ -156,93 +396,34 @@ struct LockView: View {
     }
 }
 
-/// Keeps the app's local database as one JSON file on the device.
-final class LocalStore: NSObject, WKScriptMessageHandlerWithReply {
-    static var fileURL: URL {
-        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("finance-db.json")
-    }
-
-    func userContentController(_ userContentController: WKUserContentController,
-                               didReceive message: WKScriptMessage,
-                               replyHandler: @escaping (Any?, String?) -> Void) {
-        guard let body = message.body as? [String: Any], let op = body["op"] as? String else {
-            replyHandler(nil, "bad message"); return
-        }
-        if op == "get" {
-            replyHandler(try? String(contentsOf: Self.fileURL, encoding: .utf8), nil)
-        } else if op == "set", let data = body["data"] as? String {
-            try? data.write(to: Self.fileURL, atomically: true, encoding: .utf8)
-            replyHandler(nil, nil)
-        } else {
-            replyHandler(nil, "unknown op")
-        }
-    }
-}
+// MARK: - The finance page (bundled with the app, no Claude)
 
 struct FinanceWebView: UIViewRepresentable {
-    /// The finance page published on Claude. Data and connectors come from there.
-    static let remote = URL(string: "https://claude.ai/artifact/NwgRY2CrFL6tzJ71ddYaop")!
-
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
-        var triedRemote = false
-
-        func loadLocal(_ web: WKWebView) {
-            if let page = Bundle.main.url(forResource: "index", withExtension: "html") {
-                web.loadFileURL(page, allowingReadAccessTo: Bundle.main.bundleURL)
-            }
-        }
-
-        // Offline or blocked: fall back to the bundled copy (no live data).
-        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            if triedRemote, webView.url?.isFileURL != true { triedRemote = false; loadLocal(webView) }
-        }
-
-        // Links that want a new window open in the same view.
-        func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
-                     for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-            if navigationAction.targetFrame == nil { webView.load(navigationAction.request) }
-            return nil
-        }
+    final class Coordinator: NSObject {
+        weak var web: WKWebView?
+        var token: NSObjectProtocol?
+        deinit { if let t = token { NotificationCenter.default.removeObserver(t) } }
     }
 
     func makeUIView(context: Context) -> WKWebView {
         let cfg = WKWebViewConfiguration()
         cfg.allowsInlineMediaPlayback = true
-        cfg.websiteDataStore = .default()   // keeps the Claude login between launches
-        cfg.applicationNameForUserAgent = "Version/17.0 Mobile/15E148 Safari/604.1"
         cfg.userContentController.addScriptMessageHandler(LocalStore(), contentWorld: .page, name: "store")
-        // The app already has its own PIN, so skip the page's second PIN screen.
-        let skip = WKUserScript(source: "try{sessionStorage.setItem('ff-in','1')}catch(e){}", injectionTime: .atDocumentStart, forMainFrameOnly: false)
-        cfg.userContentController.addUserScript(skip)
-        // Cover Claude's toolbar: show only the finance page itself.
-        let fullscreen = WKUserScript(source: """
-(function(){
-  function fit(){
-    if(location.pathname.indexOf('/artifact/')!==0)return;
-    var fs=[].slice.call(document.querySelectorAll('iframe')).sort(function(a,b){return b.offsetWidth*b.offsetHeight-a.offsetWidth*a.offsetHeight});
-    var f=fs[0]; if(!f||f.getAttribute('data-ff-fit')==='1')return;
-    f.setAttribute('data-ff-fit','1');
-    f.style.cssText+=';position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;z-index:2147483647!important;border:0!important;background:#0B0A12!important';
-  }
-  new MutationObserver(fit).observe(document.documentElement,{childList:true,subtree:true});
-  setInterval(fit,1000); fit();
-})();
-""", injectionTime: .atDocumentEnd, forMainFrameOnly: true)
-        cfg.userContentController.addUserScript(fullscreen)
+        cfg.userContentController.addScriptMessageHandler(ApiBridge(), contentWorld: .page, name: "api")
         let web = WKWebView(frame: .zero, configuration: cfg)
-        web.navigationDelegate = context.coordinator
-        web.uiDelegate = context.coordinator
         web.isOpaque = false
         let bg = UIColor(red: 11/255, green: 10/255, blue: 18/255, alpha: 1)
         web.backgroundColor = bg
         web.scrollView.backgroundColor = bg
-        web.allowsBackForwardNavigationGestures = true
-        context.coordinator.triedRemote = true
-        web.load(URLRequest(url: Self.remote))
+        context.coordinator.web = web
+        context.coordinator.token = NotificationCenter.default.addObserver(forName: .ffReload, object: nil, queue: .main) { [weak web] _ in
+            web?.reload()
+        }
+        if let page = Bundle.main.url(forResource: "index", withExtension: "html") {
+            web.loadFileURL(page, allowingReadAccessTo: Bundle.main.bundleURL)
+        }
         return web
     }
 

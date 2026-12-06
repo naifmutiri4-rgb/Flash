@@ -337,3 +337,17 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 90px)}
 .grab{background:#48484A}
 .toast{background:#2C2C2E;color:#fff}
 .empty svg.i{color:#48484A}
+/* sections from the reference: grouped lists, horizontal bars, tables, forecast */
+.grp h4{margin:6px 16px 6px;font-size:13px;font-weight:400;color:var(--ink-3)}
+.card.list{padding:0 14px}
+.lrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:.5px solid var(--line);color:inherit;text-decoration:none;width:100%;background:none;border-inline:0;border-top:0;text-align:start;font:inherit}
+.lrow:last-child{border-bottom:0}.lrow .row-main b{font-size:16px;font-weight:400}.lrow .row-main small{font-size:13px;color:var(--ink-3)}
+.hrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;font-size:14px}
+.hrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}.hrow b{font-weight:500;white-space:nowrap}
+.fc{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fc small{display:block;font-size:13px;color:var(--ink-3)}.fc b{font-size:24px;font-weight:700}
+.tblw{overflow-x:auto;margin:0 -2px}.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:9px 4px;text-align:start}.tbl .n{text-align:end}
+.tbl tr.tot td{font-weight:700;border-top:.5px solid var(--line-2)}
+.costin{width:96px;flex:none;min-height:36px;text-align:center;font-size:15px}.costin.miss{box-shadow:0 0 0 1px #FF9F0A}
+select.inp{appearance:none;-webkit-appearance:none;padding:0 12px;width:100%;color:#fff}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;font-size:16px}.sw input[type=checkbox]{width:22px;height:22px;accent-color:#30D158}
+.custom{gap:8px}

@@ -2,6 +2,8 @@ import SwiftUI
 import WebKit
 import CryptoKit
 import LocalAuthentication
+import BackgroundTasks
+import UserNotifications
 
 extension Notification.Name {
     static let ffReload = Notification.Name("ff.reload")
@@ -28,6 +30,7 @@ enum Theme {
 
 @main
 struct FinanceApp: App {
+    init() { Notifier.register() }
     var body: some Scene {
         WindowGroup { RootView().preferredColorScheme(.dark) }
     }
@@ -96,6 +99,79 @@ enum Platform {
     }
 }
 
+// MARK: - Background checks: new orders and low supplier balance, as local notifications
+
+enum Notifier {
+    static let taskId = "com.flashstore.finance.refresh"
+    private static let d = UserDefaults.standard
+
+    static func register() {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: taskId, using: nil) { task in
+            guard let task = task as? BGAppRefreshTask else { return }
+            schedule()
+            let work = Task { await check(notify: true); task.setTaskCompleted(success: true) }
+            task.expirationHandler = { work.cancel() }
+        }
+    }
+
+    static func schedule() {
+        let r = BGAppRefreshTaskRequest(identifier: taskId)
+        r.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
+        try? BGTaskScheduler.shared.submit(r)
+    }
+
+    static func askPermission() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
+    }
+
+    /* notify=false just records what the user has already seen in the app */
+    static func check(notify: Bool) async {
+        guard !Cfg.token.isEmpty else { return }
+        if let me = try? await Platform.call("GET", "/api/me", nil, auth: true), let n = me["orders"] as? Int {
+            let seen = d.object(forKey: "ff.seenOrders") as? Int
+            if notify, let s = seen, n > s {
+                let k = n - s
+                post("ff-orders", k == 1 ? "طلب جديد 🎉" : "\(k) طلبات جديدة 🎉", "افتح فلاش المالية وشوف الصافي.")
+            }
+            d.set(n, forKey: "ff.seenOrders")
+        }
+        guard notify, !Cfg.get("supUrl").isEmpty else { return }
+        let req = #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"supplier_balance","arguments":{}}}"#
+        let out = await ApiBridge.perform(svc: "sup", body: ["json": req])
+        guard let low = lowBalances(out), !low.isEmpty else { return }
+        let last = d.double(forKey: "ff.lowAt")
+        if Date().timeIntervalSince1970 - last < 12 * 3600 { return }
+        d.set(Date().timeIntervalSince1970, forKey: "ff.lowAt")
+        post("ff-low", "رصيد المزود منخفض", low.joined(separator: " · ") + " اشحن عشان الطلبات تتنفذ.")
+    }
+
+    /* the supplier reply is JSON-RPC, possibly wrapped as an event stream */
+    private static func lowBalances(_ bridgeReply: String) -> [String]? {
+        guard let outer = try? JSONSerialization.jsonObject(with: Data(bridgeReply.utf8)) as? [String: Any],
+              var text = outer["text"] as? String else { return nil }
+        if let line = text.split(separator: "\n").first(where: { $0.hasPrefix("data:") }) { text = String(line.dropFirst(5)) }
+        guard let rpc = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any],
+              let res = rpc["result"] as? [String: Any] else { return nil }
+        var data = res["structuredContent"] as? [String: Any]
+        if data == nil, let c = (res["content"] as? [[String: Any]])?.first?["text"] as? String {
+            data = try? JSONSerialization.jsonObject(with: Data(c.utf8)) as? [String: Any]
+        }
+        let limit = Double(Cfg.get("lowBal")) ?? 50
+        let list = (data?["balances"] as? [[String: Any]]) ?? []
+        return list.compactMap { b in
+            let v = (b["balance_sar"] as? Double) ?? (b["balance_sar"] as? NSNumber)?.doubleValue ?? .infinity
+            let name = (b["label"] as? String) ?? (b["supplier"] as? String) ?? "مورد"
+            return v < limit ? "\(name) \(String(format: "%.2f", v)) ر.س" : nil
+        }
+    }
+
+    private static func post(_ id: String, _ title: String, _ body: String) {
+        let c = UNMutableNotificationContent()
+        c.title = title; c.body = body; c.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id + "-\(Date().timeIntervalSince1970)", content: c, trigger: nil))
+    }
+}
+
 // MARK: - Direct connections (Salla, TikTok, suppliers). Keys never reach the web page.
 
 actor Refresher {
@@ -121,6 +197,10 @@ final class ApiBridge: NSObject, WKScriptMessageHandlerWithReply {
         }
         if svc == "open-settings" {
             NotificationCenter.default.post(name: .ffOpenSettings, object: nil)
+            replyHandler("{}", nil); return
+        }
+        if svc == "prefs" {
+            if let v = b["lowBal"] as? String { Cfg.set("lowBal", v) }
             replyHandler("{}", nil); return
         }
         if svc == "auth-expired" {
@@ -277,6 +357,8 @@ struct RootView: View {
             } else if !unlocked {
                 LockView(onUnlock: {
                     veil = true
+                    Notifier.askPermission()
+                    Task { await Notifier.check(notify: false) }
                     started = true
                     unlocked = true
                     /* the curtain lifts once the dashboard has had a moment to draw */
@@ -295,6 +377,7 @@ struct RootView: View {
         .onChange(of: phase) { newPhase in
             if newPhase == .background {
                 leftAt = Date()
+                Notifier.schedule()
             } else if newPhase == .active {
                 if let t = leftAt, Date().timeIntervalSince(t) > 120 { unlocked = false }
                 leftAt = nil

@@ -358,3 +358,8 @@ select.inp{appearance:none;-webkit-appearance:none;padding:0 12px;width:100%;col
 .tabbar.pop{animation:tpop .6s .35s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes tpop{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rise,.tabbar.pop{animation:none}}
+
+/* time since the last order, on the hero */
+.say .last{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--ink-2)}
+.say .last svg{width:14px;height:14px}
+.say .last.old{color:#F2B544}

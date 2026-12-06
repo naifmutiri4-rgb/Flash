@@ -358,6 +358,11 @@ select.inp{appearance:none;-webkit-appearance:none;padding:0 12px;width:100%;col
 .tabbar.pop{animation:tpop .6s .35s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes tpop{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rise,.tabbar.pop{animation:none}}
+
+/* time since the last order, on the hero */
+.say .last{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--ink-2)}
+.say .last svg{width:14px;height:14px}
+.say .last.old{color:#F2B544}
 </style></head><body><div id="app"></div><script>/* فلاش المالية: new app screen layer. Data: platform API (orders from the Salla webhook + a JSON store),
    optional native bridges for TikTok and the suppliers connector. */
 (function(){
@@ -417,7 +422,7 @@ const I=(n,c="")=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${
 
 /* ---------- state ---------- */
 const DEF={products:{},expenses:[],goals:{monthly:50000,margin:20},settings:{fee:0,feeFixed:0,feeVat:false,advertiser:"",lowBal:50}};
-const S={orders:[],db:JSON.parse(JSON.stringify(DEF)),route:"home",period:"month",from:"",to:"",q:"",status:"all",loaded:false,err:"",tt:{},sup:null,supErr:"",ttErr:"",lastSync:0};
+const S={orders:[],db:JSON.parse(JSON.stringify(DEF)),route:"home",period:"month",from:"",to:"",q:"",status:"all",loaded:false,err:"",tt:{},sup:null,supErr:"",ttErr:"",lastSync:0,camp:null,campErr:""};
 
 /* ---------- platform + bridges ---------- */
 const bridge=window.webkit&&window.webkit.messageHandlers;
@@ -449,7 +454,7 @@ async function loadAll(){
   if(c){try{const j=JSON.parse(c);if(j.db)S.db=merge(j.db);if(Array.isArray(j.orders))S.orders=j.orders;S.loaded=true;render()}catch(e){}}
   try{const r=await pf("/api/db");const j=await r.json();if(j&&j.v===2)S.db=merge(j)}catch(e){}
   await syncOrders();
-  loadTikTok();loadSuppliers();
+  loadTikTok();loadCampaigns();loadSuppliers();sendPrefs();
 }
 const merge=j=>({products:j.products||{},expenses:Array.isArray(j.expenses)?j.expenses:[],goals:{...DEF.goals,...(j.goals||{})},settings:{...DEF.settings,...(j.settings||{})}});
 async function syncOrders(){
@@ -465,8 +470,9 @@ function normOrder(o){
   const amt=num(o.amounts&&o.amounts.total&&o.amounts.total.amount)||num(o.total&&o.total.amount)||num(o.total);
   const st=(o.status&&(o.status.slug||o.status.name))||"";const sname=(o.status&&o.status.name)||st;
   const items=(o.items||[]).map(i=>({name:String(i.name||"منتج"),qty:num(i.quantity)||1,total:num(i.amounts&&i.amounts.total&&i.amounts.total.amount)||num(i.price&&i.price.amount)*(num(i.quantity)||1)}));
-  const cust=o.customer||{};
-  return{id:String(o.id),ref:String(o.reference_id||o.id),at,day:at.slice(0,10),time:at.slice(11,16),amount:amt,status:String(st),sname:String(sname),
+  const cust=o.customer||{},sd=o.source_details||{};
+  const camp=String(sd.utm_campaign||sd.campaign||(o.utm&&o.utm.campaign)||"").trim();
+  return{camp,id:String(o.id),ref:String(o.reference_id||o.id),at,day:at.slice(0,10),time:at.slice(11,16),amount:amt,status:String(st),sname:String(sname),
     pay:String(o.payment_method||""),items,city:String((cust.city)||((o.shipping&&o.shipping.address&&o.shipping.address.city))||""),
     customer:[cust.first_name,cust.last_name].filter(Boolean).join(" ")};
 }
@@ -482,6 +488,21 @@ async function loadTikTok(){
     S.tt=m;S.ttErr="";render();
   }catch(e){S.ttErr=e.code==="server_not_connected"?"تيك توك مو مربوط: حط المفتاح من «الربط».":e.message;render()}
 }
+/* spend per campaign per day, last 30 days, to match against Salla orders */
+async function loadCampaigns(){
+  const adv=S.db.settings.advertiser;if(!adv)return;
+  const end=today(),start=addDays(end,-29);
+  try{const j=await native({svc:"tiktok",path:"/report/integrated/get/",query:{advertiser_id:adv,report_type:"BASIC",data_level:"AUCTION_CAMPAIGN",
+      dimensions:JSON.stringify(["campaign_id","stat_time_day"]),metrics:JSON.stringify(["spend","impressions","clicks","campaign_name"]),start_date:start,end_date:end,page_size:"1000",
+      filtering:JSON.stringify([{field_name:"campaign_status",filter_type:"IN",filter_value:JSON.stringify(["STATUS_ALL"])}])}});
+    if(j.code!==0)throw new Error(j.message||"تيك توك رفض الطلب");
+    const m={};(j.data&&j.data.list||[]).forEach(r=>{const id=String(r.dimensions.campaign_id),d=String(r.dimensions.stat_time_day).slice(0,10);
+      const c=m[id]||(m[id]={id,name:String(r.metrics.campaign_name||id),days:{}});c.days[d]={spend:num(r.metrics.spend),imp:num(r.metrics.impressions),clk:num(r.metrics.clicks)}});
+    S.camp=m;S.campErr="";render();
+  }catch(e){S.campErr=e.message;render()}
+}
+/* tell the app the low-balance line so background checks can warn */
+function sendPrefs(){try{if(bridge&&bridge.api)bridge.api.postMessage({svc:"prefs",lowBal:String(num(S.db.settings.lowBal||50))})}catch(e){}}
 async function loadSuppliers(){
   try{const j=await native({svc:"sup",json:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"supplier_balance",arguments:{}}})});
     const res=j.result||{};let data=res.structuredContent;if(!data){try{data=JSON.parse(res.content[0].text)}catch(e){}}
@@ -550,9 +571,14 @@ function alerts(R){const a=[];const t=today(),TD=calc(t,t);
   if(R.unknown)a.push(["y","box",`${R.unknown} منتج في طلبات الفترة ما له تكلفة. حدّدها عشان الصافي يطلع صح.`,"#products","حدّد التكلفة"]);
   if(TD.ads>0&&TD.orders===0)a.push(["p","mega",`صرف إعلان اليوم ${fmt(TD.ads,2)} ر.س وما فيه طلبات للحين.`,"#ads","شوف الإعلانات"]);
   if(isFinite(R.margin)){const g=num(S.db.goals.margin)/100;a.push(R.margin<g?["y","trend",`هامش الربح ${fmt(R.margin*100,0)}% أقل من المستهدف ${fmt(g*100,0)}%.`,"#pnl","شوف الأرباح"]:["t","ok",`هامش الربح ${fmt(R.margin*100,0)}% فوق المستهدف. استمر.`,"#pnl","التفاصيل"])}
-  const low=supList().filter(s=>s.bal<50);if(low.length)a.push(["p","truck",`رصيد ${low.map(s=>s.label).join("، ")} منخفض.`,"#suppliers","المزودين"]);
+  const lowAt=num(S.db.settings.lowBal||50),low=supList().filter(s=>s.bal<lowAt);
+  if(low.length)a.unshift(["p","truck",`اشحن: ${low.map(s=>`${s.label} ${fmt(s.bal,2)} ر.س`).join(" · ")}. أقل من ${fmt(lowAt)} ر.س وممكن الطلبات ما تتنفذ.`,"#suppliers","المزودين"]);
+  const lo=lastOrder();if(lo){const h=(Date.now()-lo.ms)/36e5;if(h>=24)a.push(["y","bag",`ما جاك طلب من ${ago(lo.ms)}.${calc(addDays(t,-6),t).ads>0?" والإعلان شغّال، راجع الحملات.":" الإعلانات واقفة."}`,"#campaigns","الحملات"])}
   if(!S.orders.length)a.push(["v","link","ما وصل أي طلب للحين. انسخ رابط الويب هوك من الإعدادات وحطه في سلة.","#settings","الإعدادات"]);
   return a}
+/* the newest paid order, with its time as epoch ms (Riyadh clock, as Salla sends it) */
+function lastOrder(){const o=S.orders.find(x=>!cancelled(x));if(!o)return null;const ms=Date.parse(o.at.replace(" ","T")+"+03:00");return isFinite(ms)?{o,ms}:null}
+function ago(ms){const m=Math.max(0,Math.round((Date.now()-ms)/6e4));if(m<1)return"لحظات";if(m<60)return`${m} دقيقة`;const h=Math.round(m/60);if(h<24)return h===1?"ساعة":h===2?"ساعتين":`${h} ساعات`;const d=Math.round(h/24);return d===1?"يوم":d===2?"يومين":`${d} أيام`}
 function supList(){if(!S.sup)return[];const raw=Array.isArray(S.sup)?S.sup:(S.sup.balances||S.sup.suppliers||S.sup.panels||Object.entries(S.sup).map(([k,v])=>typeof v==="object"?{label:k,...v}:{label:k,balance_sar:v}));
   return raw.map(b=>({label:String(b.label||b.name||b.panel||"مورد"),bal:num(b.balance_sar!=null?b.balance_sar:b.balance)}))}
 
@@ -593,7 +619,7 @@ function scrHome(){
    <section class="hero">
     <div class="hero-top"><span>صافي الأرباح · ${esc(p.label)}</span>${delta(R.net,Pv.net)}</div>
     <div class="hero-val n">${fmt(R.net,2)} <small>ر.س</small></div>
-    <p class="say">${TD.orders?`اليوم: صافي <b class="n">${fmt(TD.net,2)}</b> ر.س من <b>${TD.orders} ${TD.orders===1?"طلب":"طلبات"}</b>`:"ما فيه طلبات اليوم للحين"}</p>
+    <p class="say">${TD.orders?`اليوم: صافي <b class="n">${fmt(TD.net,2)}</b> ر.س من <b>${TD.orders} ${TD.orders===1?"طلب":"طلبات"}</b>`:"ما فيه طلبات اليوم للحين"}${(()=>{const lo=lastOrder();return lo?`<span class="last ${Date.now()-lo.ms>864e5?"old":""}">${I("clock")} آخر طلب قبل ${ago(lo.ms)}</span>`:""})()}</p>
     ${curve(p,pp)}
     <div class="mini"><div><small>المبيعات</small><b class="n">${fmt(R.rev)}</b></div><div><small>التكاليف والرسوم</small><b class="n">${fmt(R.cost+R.fees+R.other)}</b></div><div><small>الإعلان</small><b class="n">${fmt(R.ads)}</b></div></div>
    </section>
@@ -715,7 +741,7 @@ function scrMore(){
   return`<div class="screen">
    ${grp("نظرة عامة",li("summary","","chart","الملخص المالي","وين راح كل ريال · التوقعات"))}
    ${grp("البيع",li("revenue","t","trend","المبيعات","يومي وشهري وحسب المنتج")+li("products","v","box","المنتجات والأسعار",miss.size?`${miss.size} بدون تكلفة`:"كل التكاليف محددة")+li("suppliers","c","truck","المزودين والخدمات",S.supErr?"مو مربوطين":low?`${low} رصيد منخفض`:"الأرصدة"))}
-   ${grp("الصرف",li("ads","y","mega","الإعلانات","الصرف مقابل المبيعات")+li("expenses","r","wallet","المصاريف والاشتراكات","تسجيل · ثابتة · سحوبات"))}
+   ${grp("الصرف",li("ads","y","mega","الإعلانات","الصرف مقابل المبيعات")+li("campaigns","p","target","الحملات","تكلفة الطلب لكل حملة")+li("expenses","r","wallet","المصاريف والاشتراكات","تسجيل · ثابتة · سحوبات"))}
    ${grp("التحليل",li("pnl","t","chart","الأرباح والخسائر","القائمة الكاملة")+li("reports","c","users","التحليلات والعملاء","مقارنة · أوقات · مدن")+li("goals","v","target","الأهداف",`<span class="n">${fmt(goal?M.rev/goal*100:0)}%</span> من هدف الشهر`))}
    ${grp("النظام",li("settings","","gear","الإعدادات","الربط · الرسوم · فحص البيانات")+`<button type="button" class="lrow" data-act="link"><span class="tile r">${I("link")}</span><div class="row-main"><b>الحساب والمفاتيح</b><small>تيك توك · المزودين · تسجيل الخروج</small></div>${I("chev","chev")}</button>`)}
   </div>`}
@@ -765,6 +791,27 @@ function scrAds(){
     <p class="note">تيك توك يحسب مشتريات أكثر من الحقيقة. المرجع هو طلبات سلة.</p>`,S.ttErr?`<span class="pill r">مو مربوط</span>`:S.db.settings.advertiser?`<span class="pill g">مربوط</span>`:`<span class="pill y">ناقص</span>`)}
    <button type="button" class="qa" data-act="expense" data-cat-go="ads"><span class="tile y">${I("plus")}</span><div><b>سجّل صرف إعلان يدوي</b><small>سناب، انستقرام، مشاهير</small></div>${I("chev","chev")}</button>
   </div>`}
+function scrCampaigns(){
+  const p=period(),os=S.orders.filter(o=>!cancelled(o)&&o.day>=p.a&&o.day<=p.b);
+  if(!S.db.settings.advertiser)return`<div class="screen">${card("الحملات",empty("mega","حط رقم حساب الإعلانات","من الإعدادات، عشان أجيب صرف كل حملة وأربطه بطلبات سلة."))}<a class="btn pri" href="#settings">الإعدادات</a></div>`;
+  if(S.campErr)return`<div class="screen">${card("الحملات",`<p class="note neg">${esc(S.campErr)}</p>`)}</div>`;
+  if(!S.camp)return`<div class="screen"><div class="card"><div class="skel" style="margin:10px 0"></div><div class="skel" style="width:60%"></div></div></div>`;
+  const key=v=>String(v||"").trim().toLowerCase();
+  const list=Object.values(S.camp).map(c=>{let sp=0,imp=0,clk=0;for(const d in c.days)if(d>=p.a&&d<=p.b){sp+=c.days[d].spend;imp+=c.days[d].imp;clk+=c.days[d].clk}
+    const mine=os.filter(o=>o.camp&&(key(o.camp)===key(c.id)||key(o.camp)===key(c.name)));
+    const rev=mine.reduce((t,o)=>t+o.amount,0),net=mine.reduce((t,o)=>t+o.amount-costOf(o).cost-feeOf(o.amount),0)-sp;
+    return{...c,sp,imp,clk,n:mine.length,rev,net,cpa:mine.length?sp/mine.length:NaN}}).filter(c=>c.sp>0||c.n>0).sort((a,b)=>b.sp-a.sp);
+  const matched=new Set();list.forEach(c=>os.forEach(o=>{if(o.camp&&(key(o.camp)===key(c.id)||key(o.camp)===key(c.name)))matched.add(o.id)}));
+  const tagged=os.filter(o=>o.camp),unknownCamp=tagged.filter(o=>!matched.has(o.id)).length,noTag=os.length-tagged.length;
+  const best=list.filter(c=>c.n>0).sort((a,b)=>a.cpa-b.cpa)[0];
+  const tot=list.reduce((t,c)=>({sp:t.sp+c.sp,n:t.n+c.n}),{sp:0,n:0});
+  return`<div class="screen">
+   <div class="kpis">${kpi("mega","y","صرف الحملات",tot.sp,"",0)}${kpi("bag","p","طلبات من الحملات",tot.n,"",0)}${kpi("card","t","تكلفة الطلب",tot.n?tot.sp/tot.n:NaN,"",2)}${kpi("trend","v","تكلفة طلب أفضل حملة",best?best.cpa:NaN,"",2)}</div>
+   ${best?`<p class="say" style="margin:0 4px">أفضل حملة: <b>${esc(best.name)}</b>، كل طلب كلّفك <b class="n">${fmt(best.cpa,2)}</b> ر.س.</p>`:""}
+   ${card("كل حملة",list.length?`<div class="tblw"><table class="tbl"><thead><tr><th>الحملة</th><th class="n">الصرف</th><th class="n">الطلبات</th><th class="n">تكلفة الطلب</th><th class="n">الصافي</th></tr></thead><tbody>${list.map(c=>`<tr><td>${esc(c.name)}<br><small class="n" style="color:var(--ink-3)">${fmt(c.imp)} ظهور · ${fmt(c.clk)} ضغطة</small></td><td class="n">${fmt(c.sp,2)}</td><td class="n">${c.n}</td><td class="n">${c.n?fmt(c.cpa,2):"—"}</td><td class="n ${c.net<0?"neg":"pos"}">${fmt(c.net,2)}</td></tr>`).join("")}</tbody></table></div>`:empty("mega","ما فيه صرف ولا طلبات حملات","في هذي الفترة."))}
+   ${card("من وين جات الطلبات",`${kvr("طلبات الفترة",fmt(os.length))}${kvr("مربوطة بحملة",fmt(matched.size))}${kvr("فيها حملة مو موجودة في تيك توك",fmt(unknownCamp))}${kvr("بدون حملة (مباشر أو غيره)",fmt(noTag))}
+    <p class="note">الربط من حقل utm_campaign في طلب سلة. خلّ رابط الإعلان فيه <span class="n">utm_campaign=__CAMPAIGN_NAME__</span> عشان كل طلب ينحسب لحملته.</p>`)}
+  </div>`}
 function scrGoals(){const g=S.db.goals,t=today(),ms=mStart(t),M=calc(ms,t),goal=num(g.monthly),gp=goal?M.rev/goal:0,dn=+t.slice(8),dm=daysIn(t),left=Math.max(0,goal-M.rev),dl=Math.max(1,dm-dn+1);
   const lm=monthRange(-1),L=calc(lm.a,lm.b),grow=L.rev?goal/L.rev-1:NaN;
   const ds=dayList(ms,mEnd(ms));let acc=0;const cum=ds.map(d=>d<=t?(acc+=(M.D[d]?M.D[d].rev:0)):null);
@@ -796,9 +843,9 @@ function scrSettings(){const s=S.db.settings;
 
 const backTo=`<a class="back" href="#more">${I("back")} المزيد</a>`;
 const ROUTES={home:["الرئيسية",scrHome],summary:["الملخص المالي",scrSummary],revenue:["المبيعات",scrRevenue],orders:["الطلبات",scrOrders],products:["المنتجات والأسعار",scrProducts],suppliers:["المزودين والخدمات",scrSuppliers],
-  ads:["الإعلانات",scrAds],expenses:["المصاريف والاشتراكات",scrExpenses],pnl:["الأرباح والخسائر",scrPnl],reports:["التحليلات والعملاء",scrReports],goals:["الأهداف",scrGoals],settings:["الإعدادات",scrSettings],more:["المزيد",scrMore]};
+  ads:["الإعلانات",scrAds],expenses:["المصاريف والاشتراكات",scrExpenses],pnl:["الأرباح والخسائر",scrPnl],reports:["التحليلات والعملاء",scrReports],campaigns:["الحملات",scrCampaigns],goals:["الأهداف",scrGoals],settings:["الإعدادات",scrSettings],more:["المزيد",scrMore]};
 const PERIODS=[["today","اليوم"],["7","٧ أيام"],["month","هذا الشهر"],["last","الشهر الماضي"],["30","٣٠ يوم"],["custom","مخصص"]];
-const SUB=new Set(["summary","revenue","products","suppliers","ads","expenses","reports","goals","settings"]);
+const SUB=new Set(["campaigns","summary","revenue","products","suppliers","ads","expenses","reports","goals","settings"]);
 const NO_PERIOD=new Set(["more","products","suppliers","goals","settings"]);
 
 function render(){
@@ -826,7 +873,7 @@ function intro(){
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   const m=$("#main"),kids=m.querySelectorAll(".screen > *");
   kids.forEach((k,i)=>{k.classList.add("rise");k.style.animationDelay=(i*70)+"ms"});
-  $(".tabbar").classList.add("pop");
+  const tb=$(".tabbar");if(tb)tb.classList.add("pop");
   const v=m.querySelector(".hero-val");if(!v||!v.firstChild)return;
   const txt=v.firstChild.textContent,target=parseFloat(txt.replace(/[^\d.\-]/g,""));if(!isFinite(target))return;
   const t0=performance.now(),D=1100;
@@ -890,7 +937,7 @@ document.addEventListener("submit",e=>{e.preventDefault();const f=e.target;
     const d=f.elements.date.value||today();S.db.expenses.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),amount:amt,cat:S.ecat,date:d,monthly:S.emon,start:S.emon?d:undefined,note:f.elements.note.value.trim()});
     save();closeSheet();toast("انضاف المصروف");render();return}
   if(f.id==="goalForm"){S.db.goals={monthly:num($("#gM").value),margin:num($("#gG").value)};save();toast("انحفظت الأهداف");location.hash="home"}
-  if(f.id==="setForm"){const adv=$("#sAdv").value.trim(),ch=adv!==S.db.settings.advertiser;S.db.settings={fee:num($("#sFee").value),feeFixed:num($("#sFix").value),feeVat:$("#sVat").checked,advertiser:adv,lowBal:num($("#sLow").value)||50};save();toast("انحفظ");if(ch){S.tt={};loadTikTok()}render()}
+  if(f.id==="setForm"){const adv=$("#sAdv").value.trim(),ch=adv!==S.db.settings.advertiser;S.db.settings={fee:num($("#sFee").value),feeFixed:num($("#sFix").value),feeVat:$("#sVat").checked,advertiser:adv,lowBal:num($("#sLow").value)||50};save();sendPrefs();toast("انحفظ");if(ch){S.tt={};S.camp=null;loadTikTok();loadCampaigns()}render()}
 });
 async function loadMe(){try{const r=await pf("/api/me");S.me=await r.json();if(S.route==="settings")render()}catch(e){}}
 function route(){S.route=(location.hash||"#home").slice(1)||"home";S.q="";S.answer="";closeSheet();render();window.scrollTo(0,0)}

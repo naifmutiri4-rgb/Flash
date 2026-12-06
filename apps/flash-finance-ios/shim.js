@@ -1,12 +1,15 @@
 /* Local runtime so the finance page runs as a standalone app (no Claude). */
 (function(){
+  /* standalone app: no Claude account to protect, so skip the PIN gate right away */
+  try { sessionStorage.setItem("ff-in","1"); } catch(e){}
+  try { const st = document.createElement("style"); st.textContent = "#gate{display:none!important}"; (document.head || document.documentElement).appendChild(st); } catch(e){}
   const native = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.store;
   let docs = null, loading = null, timer = null;
   const subs = new Set();
   const clone = v => JSON.parse(JSON.stringify(v));
   const load = () => loading || (loading = (async () => {
     let raw = null;
-    try { raw = native ? await native.postMessage({op:"get"}) : localStorage.getItem("ff-local-db"); } catch(e){}
+    try { raw = native ? await Promise.race([native.postMessage({op:"get"}), new Promise(r => setTimeout(() => r(null), 3000))]) : localStorage.getItem("ff-local-db"); } catch(e){}
     try { docs = raw ? JSON.parse(raw) : {}; } catch(e){ docs = {}; }
   })());
   const flush = () => { clearTimeout(timer); timer = setTimeout(() => {

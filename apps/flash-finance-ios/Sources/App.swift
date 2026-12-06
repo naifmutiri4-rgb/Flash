@@ -17,9 +17,9 @@ struct FinanceWebView: UIViewRepresentable {
         let cfg = WKWebViewConfiguration()
         cfg.allowsInlineMediaPlayback = true
         cfg.websiteDataStore = .default()
+        cfg.applicationNameForUserAgent = "Version/17.0 Mobile/15E148 Safari/604.1"
         let web = WKWebView(frame: .zero, configuration: cfg)
         web.allowsBackForwardNavigationGestures = true
-        web.applicationNameForUserAgent = "Version/17.0 Mobile/15E148 Safari/604.1"
         web.load(URLRequest(url: Self.url))
         return web
     }

@@ -20,8 +20,15 @@ jobs:
           mkdir -p Sources/Fonts
           if [ -n "$FONT_KEY" ]; then
             printf %s "$FONT_KEY" | tr -d " \n\r\t" > /tmp/fk
-            openssl enc -d -aes-256-cbc -pbkdf2 -in fonts.enc -pass file:/tmp/fk | tar xz -C Sources/Fonts
-            rm -f /tmp/fk; ls Sources/Fonts
+            # OpenSSL 3 (the system one on macOS is LibreSSL, which reads this file differently)
+            OSSL="$(brew --prefix openssl@3 2>/dev/null)/bin/openssl"; [ -x "$OSSL" ] || OSSL=openssl
+            if "$OSSL" enc -d -aes-256-cbc -pbkdf2 -in fonts.enc -pass file:/tmp/fk -out /tmp/fonts.tgz && tar xzf /tmp/fonts.tgz -C Sources/Fonts; then
+              ls Sources/Fonts
+            else
+              echo "::warning::FONT_KEY did not unlock the fonts, building with the system font"
+              rm -rf Sources/Fonts/*
+            fi
+            rm -f /tmp/fk /tmp/fonts.tgz
           else
             echo "FONT_KEY not set, building with the system font"
           fi

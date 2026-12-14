@@ -750,3 +750,30 @@ body.lb-on{overflow:hidden}
 .vf-bg{filter:brightness(.46) saturate(.75) contrast(1.05);background-position:center 30%}
 .vf-light{background:radial-gradient(34% 30% at 50% 22%,rgba(255,220,160,.26),transparent 70%),radial-gradient(18% 30% at 18% 24%,rgba(255,220,160,.12),transparent 70%),radial-gradient(18% 30% at 82% 24%,rgba(255,220,160,.12),transparent 70%)}
 .how li.hw{position:sticky}
+
+/* v6: how-to as one changing line */
+.how .hl{display:grid;gap:clamp(16px,2.4vw,26px);padding:clamp(20px,3vw,36px);border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));box-shadow:inset 0 0 0 1px rgba(212,176,106,.18)}
+.hl-line{display:flex;flex-wrap:wrap;align-items:center;gap:.15em .35em;font-size:clamp(2rem,6.4vw,4.6rem);font-weight:800;line-height:1.15}
+.hl-w{font:inherit;color:rgba(243,237,228,.26);background:none;border:0;padding:0 .05em;cursor:pointer;transform-origin:center;transition:color .45s var(--ease),transform .55s var(--ease),text-shadow .45s}
+.hl-w:hover{color:rgba(243,237,228,.5)}
+.hl-w.on{color:var(--gold);transform:scale(1.08);text-shadow:0 0 28px rgba(212,176,106,.45)}
+.hl-w:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:8px}
+.hl-ar{font-style:normal;font-size:.45em;color:rgba(212,176,106,.45)}
+.hl-ds{display:grid}
+.hl-d{grid-area:1/1;display:grid;gap:.3rem;opacity:0;transform:translateY(10px);filter:blur(4px);transition:opacity .45s var(--ease),transform .45s var(--ease),filter .45s;pointer-events:none;max-width:52ch}
+.hl-d.on{opacity:1;transform:none;filter:none;pointer-events:auto}
+.hl-d b{font-size:clamp(1.05rem,1.6vw,1.3rem)}
+.hl-d span{color:var(--mute,#a59d92);line-height:1.6}
+.hl-n{color:var(--gold);margin-inline-end:.2em}
+.hl-bar{height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.hl-bar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0d9a8,var(--gold));margin-inline-start:0}
+.hl.run .hl-bar u{animation:hlbar 3.6s linear forwards}
+@keyframes hlbar{to{width:100%}}
+@media (prefers-reduced-motion:reduce){.hl-w,.hl-d{transition:none}.hl-bar{display:none}}
+
+/* prices in Arabic digits and the Arabic face */
+.pr{font-family:"Alexandria",system-ui,sans-serif!important;font-weight:800;letter-spacing:0;font-variant-numeric:normal}
+.hl-line{flex-wrap:nowrap;justify-content:space-between;font-size:clamp(1.45rem,5.6vw,4rem);white-space:nowrap}.how .hl{max-width:980px}
+@media (max-width:600px){.how .hl{padding:18px 16px}.hl-line{font-size:6.2vw;gap:.2em}.hl-w.on{transform:scale(1.05)}}
+.how .hl,.hl-line{min-width:0}@media (max-width:600px){.hl-line{font-size:5vw}}
+.how .hl{max-width:none}@media (min-width:601px){.hl-line{font-size:clamp(1.6rem,4vw,3.4rem)}}.slide-ends .pr{font-weight:600}

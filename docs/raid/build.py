@@ -233,7 +233,7 @@ def hero():
     <span class="bay-ghost" aria-hidden="true">{e(ghost)}</span>
     {f"""<span class="bay-frame cutout"><span class="ring" aria-hidden="true"></span><img class="bay-car" src="{e(hc(h))}" alt="{e(h['name'])}" {'fetchpriority="high"' if i == 0 else 'loading="lazy"'} decoding="async" draggable="false"><img class="bay-refl" src="{e(hc(h))}" alt="" aria-hidden="true" loading="lazy" draggable="false"></span>""" if hc(h) else f"""<span class="bay-frame"><img class="bay-car" style="{e(h['pos'])}" src="{e(h['img'])}" alt="{e(h['name'])}" {'fetchpriority="high"' if i == 0 else 'loading="lazy"'} decoding="async" draggable="false"><span class="shine" aria-hidden="true"></span></span>"""}
     <figcaption class="glass">
-      <span class="marker-price" dir="ltr"><span>{e(h['price'])}</span><small>ريال</small></span>
+      <span class="marker-price" dir="ltr"><span class="pr">{AR(e(h['price']))}</span><small>ريال</small></span>
       {f'<span class="marker-note">{e(h["note"])}</span>' if h["note"] else ''}
     </figcaption>
   </figure>
@@ -260,8 +260,8 @@ def offers():
   <span class="deal-stage" aria-hidden="true"><span class="deal-ring"></span>{f'<img src="{e(im)}" alt="" loading="lazy" decoding="async">' if im else ''}</span>
   <span class="deal-body">
     <span class="deal-name">{e(o['name'])}</span>
-    <span class="deal-prices"><span class="deal-was" dir="ltr"><s>{e(o['was'])}</s></span><span class="deal-now marker" dir="ltr">{e(o['price'])}<small>ريال</small></span></span>
-    <span class="deal-foot"><span class="deal-save">وفّر {e(o['save'])} ريال</span>{f'<span class="deal-n">{o["count"]} سيارات بنفس السعر</span>' if o.get('count', 0) > 1 else ''}</span>
+    <span class="deal-prices"><span class="deal-was" dir="ltr"><s class="pr">{AR(e(o['was']))}</s></span><span class="deal-now marker pr" dir="ltr">{AR(e(o['price']))}<small>ريال</small></span></span>
+    <span class="deal-foot"><span class="deal-save">وفّر <span class="pr">{AR(e(o['save']))}</span> ريال</span>{f'<span class="deal-n">{o["count"]} سيارات بنفس السعر</span>' if o.get('count', 0) > 1 else ''}</span>
   </span>
 </a>""")
     return f"""<section class="offers wrap" aria-labelledby="offers-t">
@@ -275,10 +275,10 @@ def budgets():
     lo = (min(prices) // 5000) * 5000
     hi = -(-max(prices) // 5000) * 5000
     start = min(hi, max(lo, 60000))
-    items = "".join(f"""<li data-p="{num(c['price'])}"><a href="{e(page_of(c['href']))}"><span class="bc-ph">{f'<img src="{e(cut(c["img"].replace("-thumb.", ".")))}" alt="" loading="lazy">' if cut(c["img"].replace("-thumb.", ".")) else f'<img class="ph" src="{e(c["img"])}" alt="" loading="lazy">'}</span><span class="bc-t">{e(c['title'])}</span><span class="bc-p" dir="ltr">{e(c['price'])} <small>ريال</small></span></a></li>""" for c in sorted(D["cars"], key=lambda c: num(c["price"])))
+    items = "".join(f"""<li data-p="{num(c['price'])}"><a href="{e(page_of(c['href']))}"><span class="bc-ph">{f'<img src="{e(cut(c["img"].replace("-thumb.", ".")))}" alt="" loading="lazy">' if cut(c["img"].replace("-thumb.", ".")) else f'<img class="ph" src="{e(c["img"])}" alt="" loading="lazy">'}</span><span class="bc-t">{e(c['title'])}</span><span class="bc-p pr" dir="ltr">{AR(e(c['price']))} <small>ريال</small></span></a></li>""" for c in sorted(D["cars"], key=lambda c: num(c["price"])))
     return f"""<section class="budget" aria-labelledby="budget-t" data-budget>
   <div class="wrap">
-    <div class="bg-h"><h2 id="budget-t">كم ميزانيتك؟</h2><p class="bg-val"><span class="marker" dir="ltr" data-bv>{start:,}</span> <small>ريال وأقل</small></p></div>
+    <div class="bg-h"><h2 id="budget-t">كم ميزانيتك؟</h2><p class="bg-val"><span class="marker" dir="ltr" data-bv>{AR(f'{start:,}')}</span> <small>ريال وأقل</small></p></div>
     <p class="lede"><b data-bn>0</b> سيارة تناسب ميزانيتك. حرّك الشريط تحت.</p>
   </div>
   <ul class="bcars" data-bcars>{items}</ul>
@@ -287,7 +287,7 @@ def budgets():
       <label class="sr" for="bud">الميزانية بالريال</label>
       <div class="slide-track"><span class="slide-fill"></span><span class="slide-glint" aria-hidden="true"></span></div>
       <input id="bud" type="range" min="{lo}" max="{hi}" step="1000" value="{start}" data-range>
-      <div class="slide-ends" aria-hidden="true"><span dir="ltr">{lo // 1000} ألف</span><span dir="ltr">{hi // 1000} ألف</span></div>
+      <div class="slide-ends" aria-hidden="true"><span class="pr">{AR(lo // 1000)} ألف</span><span class="pr">{AR(hi // 1000)} ألف</span></div>
     </div>
   </div>
 </section>"""
@@ -316,7 +316,7 @@ def car(c, i=0):
       <span class="car-maker">{e(c['maker'])}</span>
       <span class="car-t">{e(c['title'])}</span>
       <span class="car-chips">{''.join(f'<span dir="auto">{e(x)}</span>' for x in chips)}</span>
-      <span class="car-foot"><span class="car-price" dir="ltr"><b class="marker">{e(c['price'])}</b><small>ريال</small></span>{'<span class="car-ok">' + CHECK + 'مفحوصة</span>' if c['inspected'] else ''}</span>
+      <span class="car-foot"><span class="car-price" dir="ltr"><b class="marker pr">{AR(e(c['price']))}</b><small>ريال</small></span>{'<span class="car-ok">' + CHECK + 'مفحوصة</span>' if c['inspected'] else ''}</span>
     </span>
   </a>
   <a class="car-wa" href="{e(wa('مرحبا، أسأل عن ' + c['title'] + ' بسعر ' + c['price'] + ' ريال'))}" aria-label="اسأل عن {e(c['title'])} بالواتساب">{ICON['wa']}<span>اسأل عنها</span></a>
@@ -351,28 +351,32 @@ def cars():
 </section>"""
 
 
+_ARD = str.maketrans("0123456789,", "٠١٢٣٤٥٦٧٨٩٬")
+
+
+def AR(v):
+    return str(v).translate(_ARD)
+
+
 def how():
-    steps = [("تصفح واختر", "شوف السيارات المتوفرة بصورها وممشاها وسعرها، واختر اللي تناسبك.", "browse"),
-             ("تواصل معنا", "كلمنا بالواتساب أو اتصل، ومستشار المبيعات يجاوبك عن السيارة.", "chat"),
-             ("نخلص الإجراءات", "كاش أو تقسيط، نخلص لك الأوراق والإجراءات.", "doc"),
-             ("نشحنها لك", "نشحنها لك لين باب بيتك.", "truck")]
-    ic = {
-        "browse": '<path d="M4 6h16v12H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 14l2.5-3 2 2 3.5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
-        "chat": '<path d="M5 5h14v10H10l-4 4v-4H5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
-        "doc": '<path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 12h6M10 16h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
-        "truck": '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/>'}
-    pics = [c["img"].replace("-thumb.", ".") for c in D["cars"][:8:2]]
-    cards = "".join(f"""<li class="hw" style="--n:{i}">
-  <div class="hw-in">
-    <span class="hw-num marker" dir="ltr" aria-hidden="true">0{i + 1}</span>
-    <div class="hw-copy"><span class="hw-ic"><svg viewBox="0 0 24 24" aria-hidden="true">{ic[k]}</svg></span><h3>{t}</h3><p>{d}</p></div>
-    <span class="hw-ph" aria-hidden="true"><img src="{e(pics[i % len(pics)])}" alt="" loading="lazy"><span class="fr"></span></span>
-  </div>
-</li>""" for i, (t, d, k) in enumerate(steps))
+    steps = [("تصفح", "تصفح واختر", "شوف السيارات المتوفرة بصورها وممشاها وسعرها، واختر اللي تناسبك."),
+             ("تواصل", "تواصل معنا", "كلمنا بالواتساب أو اتصل، ومستشار المبيعات يجاوبك عن السيارة."),
+             ("نخلص", "نخلص الإجراءات", "كاش أو تقسيط، نخلص لك الأوراق والإجراءات."),
+             ("نشحن", "نشحنها لك", "نشحنها لك لين باب بيتك.")]
+    words = '<i class="hl-ar" aria-hidden="true">←</i>'.join(
+        f'<button type="button" class="hl-w{" on" if i == 0 else ""}" role="tab" aria-selected="{"true" if i == 0 else "false"}" aria-controls="hl-d{i}" id="hl-w{i}" data-i="{i}">{w}</button>'
+        for i, (w, _, _) in enumerate(steps))
+    descs = "".join(
+        f'<p class="hl-d{" on" if i == 0 else ""}" role="tabpanel" id="hl-d{i}" aria-labelledby="hl-w{i}"><b><span class="hl-n">{AR(str(i + 1))}</span> {h}</b><span>{d}</span></p>'
+        for i, (_, h, d) in enumerate(steps))
     return f"""<section class="how" aria-labelledby="how-t">
   <div class="wrap">
     <div class="how-h"><h2 id="how-t">كيف تشتري سيارتك؟</h2><p class="lede">أربع خطوات، وسيارتك عند بابك.</p></div>
-    <ol class="hws" data-stack>{cards}</ol>
+    <div class="hl" data-hl>
+      <div class="hl-line" role="tablist" aria-label="خطوات الشراء">{words}</div>
+      <div class="hl-ds">{descs}</div>
+      <div class="hl-bar" aria-hidden="true"><u></u></div>
+    </div>
   </div>
 </section>"""
 
@@ -519,7 +523,7 @@ def carpage(c):
     <div class="pd-info">
       <nav class="crumbs" aria-label="المسار"><a href="index.html">الرئيسية</a><span aria-hidden="true">/</span><a href="index.html#cars">السيارات</a><span aria-hidden="true">/</span><span>{e(c['maker'])}</span></nav>
       <h1 class="pd-h">{words(c['title'])}</h1>
-      <p class="pd-price" dir="ltr"><span class="marker">{e(c['price'])}</span><small>ريال</small></p>
+      <p class="pd-price" dir="ltr"><span class="marker pr">{AR(e(c['price']))}</span><small>ريال</small></p>
       <ul class="pd-tags">{'<li>وصل حديثاً</li>' if c['recent'] else ''}{'<li>فحص معرض رائد التميز</li>' if c['inspected'] else ''}{'<li>فحص واستمارة جديدة</li>' if c['docs'] else ''}</ul>
       <div class="acts">
         <a class="btn btn-gold" href="{e(ask)}">{ICON['wa']}<span>اسأل عنها بالواتساب</span></a>
@@ -563,7 +567,7 @@ def carpage(c):
   </div>
 </section>
 <div class="buybar" role="region" aria-label="شراء السيارة"><div class="wrap buybar-in">
-  <p><span class="bb-t">{e(c['title'])}</span><span class="bb-p" dir="ltr"><b class="marker">{e(c['price'])}</b> <small>ريال</small></span></p>
+  <p><span class="bb-t">{e(c['title'])}</span><span class="bb-p" dir="ltr"><b class="marker pr">{AR(e(c['price']))}</b> <small>ريال</small></span></p>
   <a class="btn btn-gold" href="{e(ask)}">{ICON['wa']}<span>اسأل عنها</span></a>
 </div></div>"""
     return f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">

@@ -80,7 +80,7 @@
     var upd = function () {
       var v = +rng.value, min = +rng.min, max = +rng.max, k = 0;
       sl.style.setProperty("--pct", ((v - min) / (max - min) * 100).toFixed(2) + "%");
-      bv.textContent = v.toLocaleString("en-US");
+      bv.textContent = v.toLocaleString("ar-SA");
       items.forEach(function (li) { var ok = +li.getAttribute("data-p") <= v; li.classList.toggle("out", !ok); if (ok) k++; });
       bn.textContent = k;
       if (k !== lastIn) {
@@ -321,4 +321,22 @@
   };
   addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
+
+  /* how: one line, the active step lights up and its note shows below */
+  var hl = $("[data-hl]");
+  if (hl) {
+    var hw = $$(".hl-w", hl), hd = $$(".hl-d", hl), hi = 0, htm = null, hseen = false;
+    var hset = function (i) {
+      hi = i;
+      hw.forEach(function (w, k) { w.classList.toggle("on", k === i); w.setAttribute("aria-selected", k === i ? "true" : "false"); });
+      hd.forEach(function (d, k) { d.classList.toggle("on", k === i); });
+      hl.classList.remove("run"); void hl.offsetWidth; if (!reduce && hseen) hl.classList.add("run");
+    };
+    var hgo = function () { clearInterval(htm); if (reduce || !hseen) return; htm = setInterval(function () { hset((hi + 1) % hw.length); }, 3600); };
+    hw.forEach(function (w, k) { w.addEventListener("click", function () { hset(k); hgo(); }); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
+      hseen = es[0].isIntersecting;
+      if (hseen) { hset(hi); hgo(); } else { clearInterval(htm); hl.classList.remove("run"); }
+    }, { threshold: 0.4 }).observe(hl);
+  }
 })();

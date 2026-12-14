@@ -51,7 +51,49 @@ def scrape(path):
     return D
 
 
-D = scrape(sys.argv[1]) if len(sys.argv) > 1 else json.load(open(os.path.join(HERE, "data.json")))
+D = scrape(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else json.load(open(os.path.join(HERE, "data.json")))
+
+SKIP = re.compile(r"مبيعات|شحن|تسجيل|حساب|تقيم|اضغط|اعلان|إعلان|البسامي|نقل ملكية|يشرفنا|معرض رائد|عزيزي|خارج الرياض|متابعة")
+NEG = re.compile(r"بدون|لا يوجد|ما فيها|مافيها|ملاحظ|رش|صدم|حادث|تعديل|خدش|ضربة|غير شغال|عطل")
+
+
+def detail(url):
+    """يسحب صفحة السيارة الحقيقية: المواصفات، الضمان، المميزات من الوصف، والملاحظات إن ذُكرت."""
+    import urllib.request
+    from bs4 import BeautifulSoup
+    path = url.split("raidaltmyz.com", 1)[1]
+    req = urllib.request.Request(SITE + urllib.parse.quote(path, safe="/_-."), headers={"User-Agent": "Mozilla/5.0"})
+    s = BeautifulSoup(urllib.request.urlopen(req, timeout=30).read().decode("utf-8"), "html.parser")
+    specs = [(T(d.dt), T(d.dd)) for d in s.select("dl.public-spec-grid > div") if d.dt and d.dd]
+    guar = []
+    for li in s.select("details.raid-inspection li"):
+        sv = li.find("svg")
+        ok = bool(sv and "22a050" in (sv.get("style") or ""))
+        guar.append([T(li), ok])
+    feats, neg = [], []
+    prose = s.select_one("section.public-prose p")
+    if prose:
+        for ln in prose.get_text("\n").split("\n"):
+            t = " ".join(ln.replace("\u0640", "").split())
+            if not t or SKIP.search(t) or len(t) > 110:
+                continue
+            if t[0] in "•*-" and len(t.strip("•*-—–_ ")) > 2:
+                t = t.strip("•*-—–_ ()").strip()
+                (neg if NEG.search(t) else feats).append(t)
+    price = T(s.select_one(".vehicle-price strong, .public-price strong")) or ""
+    return dict(specs=specs, guar=guar, feats=feats, neg=neg)
+
+
+if "--details" in sys.argv:
+    urls = [h["href"] for h in D["hero"]] + [c["href"] for c in D["cars"]]
+    D["detail"] = {}
+    for u in urls:
+        try:
+            D["detail"][u] = detail(u)
+        except Exception as x:
+            print("skip", u, x)
+    json.dump(D, open(os.path.join(HERE, "data.json"), "w"), ensure_ascii=False, indent=1)
+
 
 WA = SITE + "/go/whatsapp"
 def wa(text):
@@ -79,22 +121,71 @@ ICON = {
 }
 
 
+def lineup():
+    """العرض اللي فوق: سيارات الواجهة + سيارات من الكتالوج عندها مواصفات مكتوبة في إعلانها."""
+    dd = D.get("detail", {})
+    out = []
+    for h in D["hero"]:
+        c = next((c for c in D["cars"] if c["href"] == h["href"]), None)
+        out.append(dict(href=h["href"], name=h["name"], img=h["img"], pos=h["pos"].replace("--pos", "object-position"),
+                        price=h["price"], note=h["note"], year=c and c["year"], km=c and c["km"], maker=c and c["maker"]))
+    seen = {o["href"] for o in out}
+    rich = sorted((c for c in D["cars"] if c["href"] not in seen and c["href"] in dd),
+                  key=lambda c: -len([f for f in dd[c["href"]]["feats"] if not f.endswith(":")]))
+    titles = set()
+    for c in rich:
+        key = c["title"].split(" عداد")[0]
+        if key in titles:
+            continue
+        titles.add(key)
+        out.append(dict(href=c["href"], name=c["title"], img=c["img"].replace("-thumb.", "."), pos="object-position: 50% 62%",
+                        price=c["price"], note="", year=c["year"], km=c["km"], maker=c["maker"]))
+        if len(out) >= 8:
+            break
+    for o in out:
+        d = dd.get(o["href"], {})
+        sp = dict(d.get("specs", []))
+        o["spec"] = [x for x in [("موديل " + o["year"]) if o.get("year") else "", (o["km"] + " كم") if o.get("km") else "",
+                                 sp.get("نوع القير", ""), sp.get("الوقود", ""), sp.get("اللون الخارجي", "")] if x]
+        o["feats"] = [f for f in d.get("feats", []) if not f.endswith(":")]
+        o["guar"] = d.get("guar", [])
+        o["neg"] = d.get("neg", [])
+        o["maker"] = o.get("maker") or sp.get("الشركة", "")
+    return out
+
+
+CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+
+def words(t):
+    return " ".join(f'<span class="w"><span style="--i:{i}">{e(x)}</span></span>' for i, x in enumerate(t.split()))
+
+
 def hero():
+    L = lineup()
+    n = len(L)
     slides = []
-    for i, h in enumerate(D["hero"]):
-        pts = "".join(f"<li>{e(p)}</li>" for p in h["points"])
-        sub = h["sub"] or ""
-        note = h["note"]
-        slides.append(f"""<article class="bay d{min(i, 2)}" data-i="{i}" aria-roledescription="سيارة" aria-label="{e(h['name'])}">
-  <img class="bay-car" style="{e(h['pos'].replace('--pos', 'object-position'))}" src="{e(h['img'])}" alt="{e(h['name'])}" {'fetchpriority="high"' if i == 0 else 'loading="lazy"'} decoding="async">
+    for i, h in enumerate(L):
+        fe = h["feats"][:4]
+        more = len(h["feats"]) - len(fe)
+        feats = "".join(f'<li style="--i:{k}">{CHECK}<span>{e(f)}</span></li>' for k, f in enumerate(fe))
+        guar = "".join(f'<li class="{"ok" if ok else "no"}">{CHECK if ok else ""}{e(g)}</li>' for g, ok in h["guar"])
+        guar += "".join(f'<li class="note">{e(x)}</li>' for x in h["neg"][:1])
+        spec = "".join(f"<li>{e(x)}</li>" for x in h["spec"])
+        slides.append(f"""<article class="bay d{min(i, 2) if i < 3 else 'x'}" data-i="{i}" aria-roledescription="سيارة" aria-label="{e(h['name'])}">
+  <img class="bay-car" style="{e(h['pos'])}" src="{e(h['img'])}" alt="{e(h['name'])}" {'fetchpriority="high"' if i == 0 else 'loading="lazy"'} decoding="async" draggable="false">
+  <header class="bay-name">
+    <p class="bay-count"><span class="num" dir="ltr">{i + 1:02d} / {n:02d}</span>{f'<span>{e(h["maker"])}</span>' if h["maker"] else ''}</p>
+    <h2>{words(h['name'])}</h2>
+  </header>
   <div class="glass">
     <p class="marker-price" dir="ltr"><span>{e(h['price'])}</span><small>ريال</small></p>
-    {f'<p class="marker-note">{e(note)}</p>' if note else ''}
+    {f'<p class="marker-note">{e(h["note"])}</p>' if h["note"] else ''}
   </div>
   <div class="bay-copy">
-    <h2>{e(h['name'])}</h2>
-    {f'<p class="bay-sub">{e(sub)}</p>' if sub else ''}
-    <ul class="bay-points">{pts}</ul>
+    {f'<ul class="bay-spec">{spec}</ul>' if spec else ''}
+    {f'<div class="bay-blk"><p class="bay-lbl">وش فيها</p><ul class="bay-feats">{feats}</ul>{f"""<a class="bay-more" href="{e(h["href"])}">+{more} مواصفة في صفحة السيارة</a>""" if more > 0 else ''}</div>' if feats else ''}
+    {f'<div class="bay-blk"><p class="bay-lbl">مضمونة</p><ul class="bay-guar">{guar}</ul></div>' if guar else ''}
     <div class="acts">
       <a class="btn btn-gold" href="{e(wa('مرحبا، أسأل عن ' + h['name']))}">{ICON['wa']}<span>اسأل عنها بالواتساب</span></a>
       <a class="btn btn-line" href="{e(h['href'])}">تفاصيل السيارة</a>
@@ -110,11 +201,13 @@ def hero():
   <div class="bays" data-bays>{''.join(slides)}</div>
   <div class="fc-ctrl wrap">
     <a class="btn btn-ghost" href="#cars">شوف السيارات المتوفرة</a>
+    <p class="swipe-hint" hidden>اسحب الصورة تشوف السيارة الجاية</p>
     <div class="nav-bays" hidden>
       <button type="button" class="round" data-prev aria-label="السيارة السابقة">{ICON['next']}</button>
       <button type="button" class="round" data-next aria-label="السيارة التالية">{ICON['arrow']}</button>
     </div>
   </div>
+  <div class="fc-prog wrap" aria-hidden="true"><span></span></div>
 </section>"""
 
 
@@ -128,7 +221,7 @@ def offers():
     return f"""<section class="offers wrap" aria-labelledby="offers-t">
   <h2 id="offers-t">عروض هالأسبوع</h2>
   <p class="lede">شامل كل شي، عليك التأمين فقط.</p>
-  <div class="tags">{rows}</div>
+  <div class="tags" data-in>{rows}</div>
 </section>"""
 
 
@@ -165,7 +258,7 @@ def car(c):
     <span class="car-meta"><span>{e(c['year'])}</span><span dir="ltr">{e(c['km'])} كم</span></span>
     {f'<span class="car-notes">{" · ".join(notes)}</span>' if notes else ''}
   </a>
-  <a class="car-wa" href="{e(wa('مرحبا، أسأل عن ' + c['title'] + ' بسعر ' + c['price'] + ' ريال'))}" aria-label="اسأل عن {e(c['title'])} بالواتساب">{ICON['wa']}</a>
+  <a class="car-wa" href="{e(wa('مرحبا، أسأل عن ' + c['title'] + ' بسعر ' + c['price'] + ' ريال'))}" aria-label="اسأل عن {e(c['title'])} بالواتساب">{ICON['wa']}<span>اسأل عنها</span></a>
 </li>"""
 
 
@@ -176,7 +269,7 @@ def cars():
   <div class="wrap">
     <div class="stock-h"><h2 id="cars-t">السيارات المتوفرة</h2><p class="lede">أحدث السيارات في المعرض، بصورها وممشاها وسعرها.</p></div>
     <div class="chips" role="group" aria-label="فلترة حسب الشركة" hidden>{chips}</div>
-    <ul class="cars">{''.join(car(c) for c in D['cars'])}</ul>
+    <ul class="cars" data-in>{''.join(car(c).replace('<li class="car"', f'<li style="--c:{i}" class="car"', 1) for i, c in enumerate(D['cars']))}</ul>
     <p class="more"><a class="btn btn-line" href="{SITE}/#available-cars">كل السيارات والفلترة الكاملة</a></p>
   </div>
 </section>"""
@@ -187,7 +280,7 @@ def how():
     return f"""<section class="how" aria-labelledby="how-t">
   <div class="wrap">
     <h2 id="how-t">كيف تشتري سيارتك؟</h2>
-    <ol>{''.join(f'<li><span class="marker" dir="ltr" aria-hidden="true">{i + 1}</span><b>{s}</b></li>' for i, s in enumerate(steps))}</ol>
+    <ol data-road><span class="road" aria-hidden="true"><span class="road-fill"></span><svg class="road-car" viewBox="0 0 64 28" aria-hidden="true"><path d="M4 19c0-3 2-5 5-5.5l7-1.2 7-5.3c1.6-1.2 3.5-1.8 5.5-1.8h10c2.6 0 5 1.1 6.7 3l4.3 4.6 6 1c2.6.5 4.5 2.7 4.5 5.3V21c0 1.1-.9 2-2 2h-4" fill="#d4b06a"/><path d="M14 23H4.8c-.5 0-.8-.4-.8-.9V19M24 23h18" stroke="#d4b06a" stroke-width="3" stroke-linecap="round"/><path d="M27 8.6 22 12.6h11V7.4h-1.5c-1.7 0-3.3.4-4.5 1.2zM36 7.4v5.2h12l-3.6-3.9C43.2 7.9 41.9 7.4 40.4 7.4z" fill="#0b0b0a" opacity=".55"/><circle cx="19" cy="23" r="4.6" fill="#0b0b0a" stroke="#d4b06a" stroke-width="2.4"/><circle cx="47" cy="23" r="4.6" fill="#0b0b0a" stroke="#d4b06a" stroke-width="2.4"/><path d="M58.5 14.5h3" stroke="#fff3cf" stroke-width="2.4" stroke-linecap="round"/></svg></span>{''.join(f'<li style="--n:{i}"><span class="marker" dir="ltr" aria-hidden="true">{i + 1}</span><b>{s}</b></li>' for i, s in enumerate(steps))}</ol>
     <p class="how-foot">نضمنها لك، وتشتري وأنت مطمّن. ونشحنها لك لين باب بيتك.</p>
   </div>
 </section>"""
@@ -197,6 +290,7 @@ def sell():
     pic = D["cars"][0]["img"]
     return f"""<section class="sell" aria-labelledby="sell-t">
   <div class="sell-ph" style="--img:url('{e(full(pic))}')" aria-hidden="true"></div>
+  <div class="beam" aria-hidden="true"></div>
   <div class="wrap sell-in">
     <h2 id="sell-t">عندك سيارة<br>تبي تبيعها؟</h2>
     <p>أرسل لنا بياناتها وصورها، ونرد عليك بعرضنا. بدون ما تنزل إعلان في حراج.</p>

@@ -383,4 +383,20 @@
     var vf = $(".vfoot");
     if (vf) new IntersectionObserver(function (es) { foot = es[0].isIntersecting; dset(); }).observe(vf);
   }
+
+  /* loading screen: logo comes in, then the page is revealed */
+  var root = document.documentElement;
+  if (root.classList.contains("ld")) {
+    var t0 = performance.now(), done = false;
+    var reveal = function () {
+      if (done) return; done = true;
+      try { sessionStorage.setItem("rl", "1"); } catch (e) {}
+      setTimeout(function () {
+        root.classList.add("ld-out");
+        setTimeout(function () { root.classList.remove("ld", "ld-out"); }, 750);
+      }, Math.max(0, 1900 - (performance.now() - t0)));
+    };
+    if (document.readyState === "complete") reveal(); else addEventListener("load", reveal);
+    setTimeout(reveal, 3200);
+  }
 })();

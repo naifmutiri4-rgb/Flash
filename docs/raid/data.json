@@ -1,0 +1,436 @@
+{
+ "hero": [
+  {
+   "href": "https://raidaltmyz.com/مرسيدس_A200_جفالي_تشيكات_وكاله_2025_للبيع",
+   "name": "مرسيدس A200 2025",
+   "img": "https://raidaltmyz.com/uploads/cars/143/48d7ffea02075a8c7c8e2a4971b911fc.webp",
+   "pos": "--pos: 50% 60%",
+   "points": [
+    "تحت ضمان الوكيل",
+    "جميع صياناتها في الجفالي",
+    "حماية PPF بـ10,000 ريال"
+   ],
+   "price": "179,000",
+   "sub": "موديل 2025 · 37 ألف كم · AMG Line",
+   "note": ""
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_هافال_جوليان_عداد_37_2026_للبيع",
+   "name": "هافال جوليان ACTIVE 2026",
+   "img": "https://raidaltmyz.com/uploads/cars/146/9d5672fe070c4b83a7927dbc774b8b3e.webp",
+   "pos": "--pos: 50% 64%",
+   "points": [
+    "تحت ضمان الوكيل",
+    "جميع العدادات أقل من 30 ألف",
+    "اللون المتوفر: أسود"
+   ],
+   "price": "56,800",
+   "sub": "",
+   "note": "شامل كل شي · عليك التأمين فقط"
+  }
+ ],
+ "offers": [
+  {
+   "href": "https://raidaltmyz.com/offers/haval-jolion-2025",
+   "name": "هافال جوليان 2025",
+   "was": "52,800",
+   "save": "4,000",
+   "price": "48,800"
+  },
+  {
+   "href": "https://raidaltmyz.com/offers/honda-city-2024",
+   "name": "هوندا سيتي 2024",
+   "was": "47,500",
+   "save": "3,700",
+   "price": "43,800"
+  },
+  {
+   "href": "https://raidaltmyz.com/offers/kia-pegas-2023",
+   "name": "كيا بيجاس 2023",
+   "was": "38,000",
+   "save": "4,200",
+   "price": "33,800"
+  },
+  {
+   "href": "https://raidaltmyz.com/offers/kia-seltos-2023",
+   "name": "كيا سيلتوس 2023",
+   "was": "58,800",
+   "save": "3,000",
+   "price": "55,800"
+  }
+ ],
+ "cars": [
+  {
+   "href": "https://raidaltmyz.com/هافال_جوليان_عداد_23_الف_2026_للبيع",
+   "title": "هافال جوليان 2026 عداد 23 الف",
+   "maker": "هافال",
+   "img": "https://raidaltmyz.com/uploads/cars/148/c355729ec45a908604f062c28d6e53e0-thumb.webp",
+   "year": "2026",
+   "km": "23,000",
+   "price": "56,800",
+   "recent": true,
+   "inspected": true,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/كياء_بيجاس_عداد_56_2024_للبيع",
+   "title": "كياء بيجاس عداد 56 2024",
+   "maker": "كيا",
+   "img": "https://raidaltmyz.com/uploads/cars/142/363f23452e785fb6f318700391b1b6fd-thumb.webp",
+   "year": "2024",
+   "km": "56,000",
+   "price": "35,800",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/هوندا_ستي_عداد_2024_للبيع",
+   "title": "هوندا ستي عداد 19 2024",
+   "maker": "هوندا",
+   "img": "https://raidaltmyz.com/uploads/cars/134/5371d2fb69681efef54e62bd473e26f9-thumb.webp",
+   "year": "2024",
+   "km": "19,000",
+   "price": "43,800",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/سوزوكي_ديزاير_عداد_108_2024_للبيع",
+   "title": "سوزوكي ديزاير 2024 عداد 108",
+   "maker": "سوزوكي",
+   "img": "https://raidaltmyz.com/uploads/cars/133/8a4b0c15b845c72114e2280df35bf283-thumb.webp",
+   "year": "2024",
+   "km": "108,000",
+   "price": "35,800",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/هافال_جوليان_عداد_55_2026_للبيع",
+   "title": "هافال جوليان عداد 55 2026",
+   "maker": "هافال",
+   "img": "https://raidaltmyz.com/uploads/cars/147/86c5432fd5ad7591e0ff75208684f6f5-thumb.webp",
+   "year": "2026",
+   "km": "55,000",
+   "price": "56,800",
+   "recent": true,
+   "inspected": true,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_تويوتا_يارس_عداد_69_2024_للبيع",
+   "title": "عرض تويوتا يارس عداد 69 2024",
+   "maker": "تويوتا",
+   "img": "https://raidaltmyz.com/uploads/cars/145/5ee58c25b462999e9c19e0fd975e328f-thumb.webp",
+   "year": "2024",
+   "km": "69,000",
+   "price": "47,500",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/كياء_بيجاس_عداد_127_2024_للبيع",
+   "title": "كياء بيجاس موديل 2024 عداد 127",
+   "maker": "كيا",
+   "img": "https://raidaltmyz.com/uploads/cars/140/11770eac9529b7af0a9695e720d779f5-thumb.webp",
+   "year": "2024",
+   "km": "127,000",
+   "price": "35,000",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/هوندا_ستي_عداد_90_الف_2024_للبيع",
+   "title": "هوندا ستي عداد 90 الف 2024",
+   "maker": "هوندا",
+   "img": "https://raidaltmyz.com/uploads/cars/130/83b2f5d81caa539820132a9f97ad73b3-thumb.webp",
+   "year": "2024",
+   "km": "90,000",
+   "price": "43,800",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_هافال_جوليان_عداد_37_2026_للبيع",
+   "title": "هافال جوليان اكتيف 2026",
+   "maker": "هافال",
+   "img": "https://raidaltmyz.com/uploads/cars/146/0fdd7309b08726a6976ea807e717f450-thumb.webp",
+   "year": "2026",
+   "km": "37,000",
+   "price": "56,800",
+   "recent": true,
+   "inspected": true,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_هافال_H3_GT_عداد_64_2023_للبيع",
+   "title": "هافال H6 GT 2023",
+   "maker": "هافال",
+   "img": "https://raidaltmyz.com/uploads/cars/144/3a7c457138c03a2e93ecf51260a3b525-thumb.webp",
+   "year": "2023",
+   "km": "64,000",
+   "price": "60,800",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_فان_نيسان_ثلاثة_عداد_65_الف_2023_للبيع",
+   "title": "عرض فان نيسان ثلاثة عداد 65 الف موديل 2023",
+   "maker": "نيسان",
+   "img": "https://raidaltmyz.com/uploads/cars/136/2318841a1ed4fae359c16a6da273c6dc-thumb.webp",
+   "year": "2023",
+   "km": "65,000",
+   "price": "94,000",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_هوندا_ستي_2024_للبيع",
+   "title": "عرض هوندا ستي 2024",
+   "maker": "هوندا",
+   "img": "https://raidaltmyz.com/uploads/cars/129/122f2e0fec56ad58e385c55d215d642a-thumb.webp",
+   "year": "2024",
+   "km": "64,000",
+   "price": "43,800",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_كياء_بيجاس_عداد_92_2024_للبيع",
+   "title": "عرض كياء بيجاس عداد 92 2024",
+   "maker": "كيا",
+   "img": "https://raidaltmyz.com/uploads/cars/135/90a1575fb11b7ccd39a88d084bb6273f-thumb.webp",
+   "year": "2024",
+   "km": "92,000",
+   "price": "35,800",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_هافال_جوليان_عداد_114_2025_للبيع",
+   "title": "عرض هافال جوليان عداد 114 2025",
+   "maker": "هافال",
+   "img": "https://raidaltmyz.com/uploads/cars/139/8711eb2d6ee783289f2116eda12626d5-thumb.webp",
+   "year": "2025",
+   "km": "114,000",
+   "price": "48,800",
+   "recent": false,
+   "inspected": true,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/مرسيدس_A200_جفالي_تشيكات_وكاله_2025_للبيع",
+   "title": "مرسيدس A200 2025",
+   "maker": "مرسيدس-بنز",
+   "img": "https://raidaltmyz.com/uploads/cars/143/d9e678fb8342bbf86aa1d41357db1aa6-thumb.webp",
+   "year": "2025",
+   "km": "37,000",
+   "price": "179,000",
+   "recent": false,
+   "inspected": true,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_كياء_سيلتوس_عداد_112_2023_للبيع",
+   "title": "كيا سيلتوس 2023",
+   "maker": "كيا",
+   "img": "https://raidaltmyz.com/uploads/cars/101/492de5808dbfa804df3914daa55d87fb-thumb.webp",
+   "year": "2023",
+   "km": "112,000",
+   "price": "55,800",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_سوزوكي_ديزاير_عداد_140_2024_للبيع",
+   "title": "سوزوكي ديزاير 2024",
+   "maker": "سوزوكي",
+   "img": "https://raidaltmyz.com/uploads/cars/124/3c686dcdf8812e0c308818432035468d-thumb.webp",
+   "year": "2024",
+   "km": "140,000",
+   "price": "35,800",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_اكسينت_2023_للبيع",
+   "title": "هونداي اكسنت 2023",
+   "maker": "هونداي",
+   "img": "https://raidaltmyz.com/uploads/cars/105/8f61db0bc854b8a93a42a23266eda49a-thumb.webp",
+   "year": "2023",
+   "km": "236,000",
+   "price": "32,800",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/هافال_جوليان_عداد_61_2025_للبيع",
+   "title": "هافال جوليان عداد 61 2025",
+   "maker": "هافال",
+   "img": "https://raidaltmyz.com/uploads/cars/141/fb36096eb688ee3049a1a41bddd335d6-thumb.webp",
+   "year": "2025",
+   "km": "61,000",
+   "price": "48,800",
+   "recent": false,
+   "inspected": true,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/هوندا_ستي_عداد_40_2024_للبيع",
+   "title": "هوندا سيتي 2024",
+   "maker": "هوندا",
+   "img": "https://raidaltmyz.com/uploads/cars/118/aadcd614996bfc8866699abc2ff4de26-thumb.webp",
+   "year": "2024",
+   "km": "40,000",
+   "price": "43,800",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_كياء_بيجاس_عداد_114_2024_للبيع",
+   "title": "عرض كياء بيجاس عداد 114 2024",
+   "maker": "كيا",
+   "img": "https://raidaltmyz.com/uploads/cars/132/d394fe4e2d18eab9ee6ac7ab9695f2b2-thumb.webp",
+   "year": "2024",
+   "km": "114,000",
+   "price": "35,800",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_هافال_جوليان_عداد_63_2025_للبيع",
+   "title": "عرض هافال جوليان عداد 63 2025",
+   "maker": "هافال",
+   "img": "https://raidaltmyz.com/uploads/cars/137/ce37024adddea4efe1594dcdbce6d5dc-thumb.webp",
+   "year": "2025",
+   "km": "63,000",
+   "price": "48,800",
+   "recent": false,
+   "inspected": true,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_هيونداي_كريتا_عداد_41_2024_للبيع",
+   "title": "عرض هيونداي كريتا عداد 41 2024",
+   "maker": "هونداي",
+   "img": "https://raidaltmyz.com/uploads/cars/138/9847433b92b9fc61df975526cf1490be-thumb.webp",
+   "year": "2024",
+   "km": "41,000",
+   "price": "62,000",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  },
+  {
+   "href": "https://raidaltmyz.com/عرض_هوندا_ستي_عداد_34_الف_2024_للبيع",
+   "title": "هوندا سيتي 2024",
+   "maker": "هوندا",
+   "img": "https://raidaltmyz.com/uploads/cars/115/5bee20fcc6d18a68f490510c7f70d147-thumb.webp",
+   "year": "2024",
+   "km": "34,000",
+   "price": "43,800",
+   "recent": false,
+   "inspected": false,
+   "docs": true,
+   "tamara": true
+  }
+ ],
+ "reviews": [
+  {
+   "name": "khaled elshazly",
+   "date": "2026-06-24",
+   "stars": 5,
+   "text": "ستلمت هوندا سيتي من المعرض وكانت التجربة ممتازة من البداية للنهاية. الموظف أحمد راضي كان متعاون جدًا وشرح لي جميع تفاصيل التمويل بكل وضوح. الإجراءات كانت سريعة والاستلام تم في وقت قياسي. أشكر جميع العاملين على حسن التعامل."
+  },
+  {
+   "name": "عبودي الرفاعي",
+   "date": "2026-01-24",
+   "stars": 5,
+   "text": "لي الأمانه انا شريت سياره من عندهم ودفعت عربون و طلعت من الطائف الي الرياض لفحص السياره والتأكد منها وطلع صراحه بعد الفحص نفس كلامهم اوصي بتعامل معهم وصراحه صاحب المعرض سمح بالبيع وطيب وكمان يتميزون با الأنجاز والنقل الفوري .."
+  },
+  {
+   "name": "am",
+   "date": "2026-06-24",
+   "stars": 5,
+   "text": "خالص الشكر لاحمد راضي المصري مسئول التمويل بالمعرض ما اخذ اكثر من ٤ ساعات حتي رفعت الطلب و استلمت السيارة و وصف السيارة و فحصها كما وضح ليا"
+  },
+  {
+   "name": "غسان السالمي",
+   "date": "2026-02-24",
+   "stars": 5,
+   "text": "معرض مميز بجميع السيارات وسعاره ممتازه والاخ محمد الله يعطيه العافيه تعامله راقي ومحترم وصادق ويعلمك بكل مافيه السياره انصح بتعامل معه وشكراً"
+  },
+  {
+   "name": "ABDUL HALIM",
+   "date": "2026-07-24",
+   "stars": 5,
+   "text": "شكرا معرض رائد التميز السرعه في التعامل وشكرا لك ابو معاذ في المصداقية والتنفيذ"
+  },
+  {
+   "name": "Khaled Riyad",
+   "date": "2026-02-24",
+   "stars": 5,
+   "text": "ما شاءالله تعامل ممتاز والجماعه رائعين نشكر محمد ابو سالم على تعاملو ومصداقيتو"
+  }
+ ],
+ "consultants": [
+  {
+   "name": "حازم",
+   "wa": "https://wa.me/966535333766",
+   "tel": "tel:0535333766"
+  },
+  {
+   "name": "عمر",
+   "wa": "https://wa.me/966555437504",
+   "tel": "tel:0555437504"
+  },
+  {
+   "name": "عوض",
+   "wa": "https://wa.me/966531135202",
+   "tel": "tel:0531135202"
+  },
+  {
+   "name": "حميدي",
+   "wa": "https://wa.me/966530008697",
+   "tel": "tel:0530008697"
+  }
+ ]
+}

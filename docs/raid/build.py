@@ -160,7 +160,9 @@ CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19
 
 
 def cut(url, pre=""):
-    """صورة السيارة بدون خلفية إذا انقصّت، وإلا None."""
+    """صورة السيارة بدون خلفية إذا انقصّت، وإلا None. (موقّف: الصور تطلع بحالتها في المعرض داخل إطار؛ CUT=1 يرجّعها)"""
+    if os.environ.get("CUT") != "1":
+        return None
     m = re.search(r"cars/(\d+)/([0-9a-f]{8})", url or "")
     if not m:
         return None
@@ -171,6 +173,15 @@ def cut(url, pre=""):
 def hc(h):
     c = next((c for c in D["cars"] if c["href"] == h["href"]), None)
     return (c and cut(c["img"].replace("-thumb.", "."))) or cut(h["img"])
+
+
+FR = '<span class="fr" aria-hidden="true"></span>'
+
+
+def framed(html):
+    for t in ['<span class="bay-frame">', '<span class="car-ph">', '<span class="deal-stage" aria-hidden="true">', '<span class="bc-ph">', '<figure class="pd-stage" data-tilt>', '<div class="pg-view" data-gal>']:
+        html = html.replace(t, t + FR)
+    return html
 
 
 def cid(c):
@@ -436,7 +447,7 @@ page = f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <link rel="stylesheet" href="raid.css"></head>
 <body>{HEADER}<main>{hero()}{cars()}{offers()}{budgets()}{how()}{sell()}{reviews()}{finance()}{visit()}</main>
 <script src="raid.js" defer></script></body></html>"""
-open(os.path.join(HERE, "index.html"), "w", encoding="utf-8").write(page)
+open(os.path.join(HERE, "index.html"), "w", encoding="utf-8").write(framed(page))
 print("ok", len(D["hero"]), "hero,", len(D["offers"]), "offers,", len(D["cars"]), "cars,", len(D["reviews"]), "reviews,", len(D["consultants"]), "consultants")
 
 
@@ -530,5 +541,5 @@ for c in D["cars"]:
     if not k or k in made:
         continue
     made.add(k)
-    open(os.path.join(HERE, "car", k + ".html"), "w", encoding="utf-8").write(carpage(c))
+    open(os.path.join(HERE, "car", k + ".html"), "w", encoding="utf-8").write(framed(carpage(c)))
 print("car pages", len(made))

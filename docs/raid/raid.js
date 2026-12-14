@@ -99,29 +99,64 @@
   }
 
   /* car page: gallery (drag, arrows, thumbs), floating glass parallax, buy bar */
-  var gv = $("[data-gal]");
-  if (gv) {
-    var gi = $$(".pg-img", gv), gt = $$(".pg-th"), gn = $("[data-gn]"), g = 0;
-    var show = function (i) {
-      g = (i + gi.length) % gi.length;
-      gi.forEach(function (im, k) { im.classList.toggle("on", k === g); });
-      gt.forEach(function (t, k) { t.classList.toggle("on", k === g); });
-      if (gn) gn.textContent = g + 1;
-      var t = gt[g], row = t && t.closest(".pg-ths");
-      if (row && row.scrollWidth > row.clientWidth) row.scrollTo({ left: t.offsetLeft - row.clientWidth / 2 + t.clientWidth / 2, behavior: reduce ? "auto" : "smooth" });
+  /* car page gallery ring (same build as the Flash Store review ring) + lightbox */
+  var gst = $("[data-gring]");
+  if (gst) {
+    var gring = $(".gring", gst), all = $$(".gr", gst), gs = all, K = gs.length, ang = 0, vel = -0.06, R = 600, drag = null, run = false, lx = 0, moved = 0;
+    var geo = function () {
+      var w = gs[0] ? gs[0].getBoundingClientRect().width / 1 : 340;
+      w = innerWidth < 720 ? 210 : 340;
+      R = Math.round(w / 2 / Math.tan(Math.PI / Math.max(K, 3))) + (innerWidth < 720 ? 14 : 30);
+      gs.forEach(function (f, i) { f.style.transform = "rotateY(" + (i * 360 / K) + "deg) translateZ(" + R + "px)"; });
     };
-    gt.forEach(function (t, k) { t.addEventListener("click", function () { show(k); }); });
-    var gp = $("[data-gp]"), gx = $("[data-gx]");
-    if (gp) gp.addEventListener("click", function () { show(g - 1); });
-    if (gx) gx.addEventListener("click", function () { show(g + 1); });
-    var sx = null, sy0 = 0;
-    gv.addEventListener("pointerdown", function (e) { if (!e.target.closest("button")) { sx = e.clientX; sy0 = e.clientY; } });
-    gv.addEventListener("pointerup", function (e) {
-      if (sx === null) return;
-      var dx = e.clientX - sx; sx = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - sy0)) show(dx < 0 ? g + 1 : g - 1);
+    var spin = function () {
+      if (!drag) { vel += (-0.06 - vel) * 0.03; ang += vel; }
+      gring.style.transform = "translateZ(" + (-R) + "px) rotateY(" + ang + "deg)";
+      gs.forEach(function (f, i) {
+        var c = Math.cos((i * 360 / K + ang) * Math.PI / 180);
+        f.style.opacity = (0.08 + 0.92 * Math.max(0, c)).toFixed(2);
+        f.tabIndex = c > 0.6 ? 0 : -1;
+      });
+      if (run) requestAnimationFrame(spin);
+    };
+    if (!reduce && innerWidth < 720 && all.length > 12) { all.slice(12).forEach(function (g) { g.hidden = true; }); gs = all.slice(0, 12); K = 12; }
+    if (reduce || K < 4) { gst.classList.add("flat"); gs = all; all.forEach(function (g) { g.hidden = false; }); }
+    else {
+      gst.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, a: ang }; lx = e.clientX; moved = 0; });
+      gst.addEventListener("pointermove", function (e) {
+        if (!drag) return;
+        moved = Math.max(moved, Math.abs(e.clientX - drag.x));
+        if (moved > 6) { gst.classList.add("drag"); try { gst.setPointerCapture(e.pointerId); } catch (err) {} }
+        ang = drag.a + (e.clientX - drag.x) * 0.25; vel = (e.clientX - lx) * 0.25; lx = e.clientX;
+      });
+      var up = function () { drag = null; gst.classList.remove("drag"); };
+      gst.addEventListener("pointerup", up); gst.addEventListener("pointercancel", up);
+      new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !run) { run = true; requestAnimationFrame(spin); } else run = v; }).observe(gst);
+      addEventListener("resize", geo); geo(); spin();
+    }
+    var lb = $("[data-lb]"), lbi = $("[data-lbi]"), lbn = $("[data-lbn]"), box = $(".lb-img", lb), cur = 0, opener = null;
+    var load = function (i, dir) {
+      cur = (i + all.length) % all.length;
+      var g = all[cur];
+      lbi.src = g.getAttribute("data-src"); lbi.alt = $("img", g).alt; lbn.textContent = cur + 1;
+      if (dir) { box.style.setProperty("--sx", (dir > 0 ? -40 : 40) + "px"); box.classList.remove("swap"); void box.offsetWidth; box.classList.add("swap"); }
+    };
+    var open = function (i) { opener = document.activeElement; load(i); lb.hidden = false; lb.classList.remove("open"); void lb.offsetWidth; lb.classList.add("open"); document.body.classList.add("lb-on"); $("[data-lbx]").focus(); };
+    var close = function () { lb.hidden = true; document.body.classList.remove("lb-on"); if (opener) opener.focus(); };
+    all.forEach(function (g, i) { g.addEventListener("click", function (e) { if (moved > 6) { e.preventDefault(); return; } open(i); }); });
+    $("[data-lbx]").addEventListener("click", close);
+    $("[data-lbp]").addEventListener("click", function () { load(cur - 1, -1); });
+    $("[data-lbq]").addEventListener("click", function () { load(cur + 1, 1); });
+    lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
+    addEventListener("keydown", function (e) {
+      if (lb.hidden) return;
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowLeft") load(cur + 1, 1);
+      if (e.key === "ArrowRight") load(cur - 1, -1);
     });
-    gv.addEventListener("pointercancel", function () { sx = null; });
+    var tx = null;
+    lb.addEventListener("pointerdown", function (e) { if (!e.target.closest("button")) tx = e.clientX; });
+    lb.addEventListener("pointerup", function (e) { if (tx === null) return; var dx = e.clientX - tx; tx = null; if (Math.abs(dx) > 50) load(dx < 0 ? cur + 1 : cur - 1, dx < 0 ? 1 : -1); });
   }
   var tilt = $("[data-tilt]");
   if (tilt && !reduce && matchMedia("(hover:hover)").matches) {

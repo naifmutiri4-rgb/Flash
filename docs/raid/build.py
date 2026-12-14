@@ -473,6 +473,7 @@ def carpage(c):
     feat_html = "".join(f"<li>{CHECK}<span>{e(f)}</span></li>" for f in feats)
     guar_html = "".join(f'<li class="{"ok" if ok else "no"}">{CHECK if ok else ""}<span>{e(g)}</span></li>' for g, ok in guar)
     gal_html = "".join(f'<li><button type="button" class="pg-th{" on" if i == 0 else ""}" data-g="{i}" aria-label="صورة {i + 1}"><img src="{e(u.replace(".webp", "-thumb.webp"))}" alt="" loading="lazy"></button></li>' for i, u in enumerate(gal))
+    ring_html = "".join(f'<button type="button" class="gr" data-g="{i}" data-src="{e(u)}" aria-label="كبّر صورة {i + 1}"><img src="{e(u.replace(".webp", "-thumb.webp"))}" alt="{e(c["title"])} صورة {i + 1}" loading="lazy" decoding="async" draggable="false"><span class="fr" aria-hidden="true"></span></button>' for i, u in enumerate(gal))
     slides = "".join(f'<img class="pg-img{" on" if i == 0 else ""}" src="{e(u)}" alt="{e(c["title"])} صورة {i + 1}" loading="{"eager" if i == 0 else "lazy"}" decoding="async" draggable="false">' for i, u in enumerate(gal))
     body = f"""<section class="pd-hero">
   <div class="canopy" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -493,13 +494,16 @@ def carpage(c):
     </figure>
   </div>
 </section>
-<section class="pd-gal wrap" aria-labelledby="pg-t">
-  <div class="pd-sec-h"><h2 id="pg-t">صورها</h2><p class="lede"><span data-gn>1</span> من {len(gal)} · اسحب أو اختر من تحت</p></div>
-  <div class="pg-view" data-gal>{slides}
-    <button type="button" class="round pg-prev" data-gp aria-label="الصورة السابقة">{ICON['next']}</button>
-    <button type="button" class="round pg-next" data-gx aria-label="الصورة التالية">{ICON['arrow']}</button>
+<section class="pd-gal" aria-labelledby="pg-t">
+  <div class="wrap pd-sec-h"><h2 id="pg-t">صورها</h2><p class="lede">{len(gal)} صورة · اسحب الحلقة عشان تلفها، واضغط على الصورة تكبر</p></div>
+  <div class="gring-st" data-gring><div class="gring">{ring_html}</div><div class="gfloor" aria-hidden="true"></div></div>
+  <div class="lb" data-lb hidden role="dialog" aria-modal="true" aria-label="صور السيارة">
+    <div class="lb-img"><img alt="" data-lbi><span class="fr" aria-hidden="true"></span></div>
+    <p class="lb-n" dir="ltr"><span data-lbn>1</span> / {len(gal)}</p>
+    <button type="button" class="round lb-x" data-lbx aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button type="button" class="round lb-p" data-lbp aria-label="الصورة السابقة">{ICON['next']}</button>
+    <button type="button" class="round lb-q" data-lbq aria-label="الصورة التالية">{ICON['arrow']}</button>
   </div>
-  <ul class="pg-ths">{gal_html}</ul>
 </section>
 <section class="pd-specs wrap" aria-labelledby="ps-t" data-in>
   <div class="pd-sec-h"><h2 id="ps-t">مواصفاتها</h2><p class="lede">من إعلان السيارة في المعرض.</p></div>

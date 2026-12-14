@@ -221,15 +221,40 @@
   if (filt) {
     var allCars = $$(".cars .car"), count = $("[data-count]", filt), modsWrap = $(".mods-wrap", filt), maker = "*", model = "*";
     var press = function (list, el) { list.forEach(function (b) { var on = b === el; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }); };
+    var ftm = null;
     var apply = function () {
-      var k = 0;
-      allCars.forEach(function (c) {
-        var ok = (maker === "*" || c.getAttribute("data-maker") === maker) && (model === "*" || c.getAttribute("data-model") === model);
-        c.hidden = !ok; c.classList.remove("show");
-        if (ok) { c.style.setProperty("--k", k++); }
-      });
-      if (!reduce) { void filt.offsetWidth; allCars.forEach(function (c) { if (!c.hidden) c.classList.add("show"); }); }
+      var want = allCars.map(function (c) { return (maker === "*" || c.getAttribute("data-maker") === maker) && (model === "*" || c.getAttribute("data-model") === model); });
+      var k = want.filter(Boolean).length;
       if (count) { count.textContent = k; count.classList.remove("bump"); void count.offsetWidth; count.classList.add("bump"); }
+      var commit = function () {
+        /* FLIP: cars that stay slide to their new place, new ones pop in */
+        var before = allCars.map(function (c) { return c.hidden ? null : c.getBoundingClientRect(); });
+        var n = 0;
+        allCars.forEach(function (c, i) {
+          c.classList.remove("out", "show", "flip"); c.style.transform = "";
+          c.hidden = !want[i]; if (want[i]) c.style.setProperty("--k", n++);
+        });
+        if (reduce) return;
+        allCars.forEach(function (c, i) {
+          if (c.hidden) return;
+          var a = before[i];
+          if (a) {
+            var z = c.getBoundingClientRect(), dx = a.left - z.left, dy = a.top - z.top;
+            if (dx || dy) { c.style.transform = "translate(" + dx + "px," + dy + "px)"; }
+          }
+        });
+        void filt.offsetWidth;
+        allCars.forEach(function (c, i) {
+          if (c.hidden) return;
+          if (before[i]) { c.classList.add("flip"); c.style.transform = ""; }
+          else c.classList.add("show");
+        });
+      };
+      clearTimeout(ftm);
+      var leaving = allCars.filter(function (c, i) { return !c.hidden && !want[i]; });
+      if (reduce || !leaving.length) { commit(); return; }
+      leaving.forEach(function (c) { c.classList.add("out"); });
+      ftm = setTimeout(commit, 200);
     };
     $$(".mk", filt).forEach(function (b) {
       b.addEventListener("click", function () {
@@ -338,5 +363,24 @@
       hseen = es[0].isIntersecting;
       if (hseen) { hset(hi); hgo(); } else { clearInterval(htm); hl.classList.remove("run"); }
     }, { threshold: 0.4 }).observe(hl);
+  }
+
+  /* card photo carries over into the car page (cross-document view transition) */
+  $$(".car-link").forEach(function (a) {
+    a.addEventListener("click", function () {
+      $$(".car-ph img").forEach(function (im) { im.style.viewTransitionName = ""; });
+      var im = $(".car-ph img", a); if (im) im.style.viewTransitionName = "car-shot";
+    });
+  });
+  addEventListener("pageshow", function () { $$(".car-ph img").forEach(function (im) { im.style.viewTransitionName = ""; }); });
+
+  /* homepage dock: shows after the hero, hides over the footer */
+  var dock = $("[data-dock]");
+  if (dock && "IntersectionObserver" in window) {
+    var past = false, foot = false, hero = $(".hero, .bay, section");
+    var dset = function () { dock.classList.toggle("on", past && !foot); };
+    if (hero) new IntersectionObserver(function (es) { past = !es[0].isIntersecting && es[0].boundingClientRect.top < 0; dset(); }).observe(hero);
+    var vf = $(".vfoot");
+    if (vf) new IntersectionObserver(function (es) { foot = es[0].isIntersecting; dset(); }).observe(vf);
   }
 })();

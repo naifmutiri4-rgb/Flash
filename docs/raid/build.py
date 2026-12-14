@@ -316,6 +316,7 @@ def car(c, i=0):
       <span class="car-maker">{e(c['maker'])}</span>
       <span class="car-t">{e(c['title'])}</span>
       <span class="car-chips">{''.join(f'<span dir="auto">{e(x)}</span>' for x in chips)}</span>
+      {f'<span class="car-gal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>صورها: {AR(len(D.get("gallery", {}).get(c["href"], [])))} صورة</span>' if D.get("gallery", {}).get(c["href"]) else ''}
       <span class="car-foot"><span class="car-price" dir="ltr"><b class="marker pr">{AR(e(c['price']))}</b><small>ريال</small></span>{'<span class="car-ok">' + CHECK + 'مفحوصة</span>' if c['inspected'] else ''}</span>
     </span>
   </a>
@@ -490,6 +491,7 @@ page = f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <link rel="preload" href="fonts/alexandria-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="raid.css?v={ver('raid.css')}"></head>
 <body>{HEADER}<main>{hero()}{cars()}{offers()}{budgets()}{how()}{sell()}{reviews()}{finance()}{visit()}</main>
+<div class="dock" data-dock aria-label="تواصل سريع"><a class="btn btn-gold" href="{e(wa('مرحبا، أرغب في الاستفسار عن السيارات المتاحة'))}">{ICON['wa']}<span>واتساب</span></a><a class="btn btn-line" href="{SITE}/go/call">{ICON['call']}<span>اتصال</span></a></div>
 <script src="raid.js?v={ver('raid.js')}" defer></script></body></html>"""
 open(os.path.join(HERE, "index.html"), "w", encoding="utf-8").write(framed(page))
 print("ok", len(D["hero"]), "hero,", len(D["offers"]), "offers,", len(D["cars"]), "cars,", len(D["reviews"]), "reviews,", len(D["consultants"]), "consultants")
@@ -533,13 +535,13 @@ def carpage(c):
       </div>
     </div>
     <figure class="pd-stage" data-tilt>
-      {f'<span class="ring" aria-hidden="true"></span><img class="pd-car" src="{e(im)}" alt="{e(c["title"])}" fetchpriority="high"><img class="pd-refl" src="{e(im)}" alt="" aria-hidden="true">' if im else f'<img class="pd-car ph" src="{e(gal[0])}" alt="{e(c["title"])}" fetchpriority="high">'}
+      {f'<span class="ring" aria-hidden="true"></span><img class="pd-car" style="view-transition-name:car-shot" src="{e(im)}" alt="{e(c["title"])}" fetchpriority="high"><img class="pd-refl" src="{e(im)}" alt="" aria-hidden="true">' if im else f'<img class="pd-car ph" style="view-transition-name:car-shot" src="{e(gal[0])}" alt="{e(c["title"])}" fetchpriority="high">'}
       {''.join(f'<span class="pd-float f{i}" style="--d:{0.5 + i * 0.35}"><small>{e(k)}</small><b dir="auto">{e(v)}</b></span>' for i, (k, v) in enumerate(float_))}
     </figure>
   </div>
 </section>
 <section class="pd-gal" aria-labelledby="pg-t">
-  <div class="wrap pd-sec-h"><h2 id="pg-t">صورها</h2><p class="lede">{len(gal)} صورة · اسحب الحلقة عشان تلفها، واضغط على الصورة تكبر</p></div>
+  <div class="wrap pd-sec-h"><h2 id="pg-t">صورها</h2><p class="lede">{AR(len(gal))} صورة · <span class="g-hint-d">اسحب الحلقة عشان تلفها</span><span class="g-hint-m">اسحب يمين ويسار</span>، واضغط على الصورة تكبر</p></div>
   <div class="gring-st" data-gring><div class="gring">{ring_html}</div><div class="gfloor" aria-hidden="true"></div></div>
   <div class="g-dots" aria-hidden="true"></div>
   <div class="lb" data-lb hidden role="dialog" aria-modal="true" aria-label="صور السيارة">

@@ -71,11 +71,69 @@
   var setHH = function () { if (topEl) doc.style.setProperty("--hh", topEl.offsetHeight + "px"); };
   setHH(); addEventListener("resize", setHH);
 
-  /* budget lanes */
-  var lanes = $$("[data-lane]");
-  lanes.forEach(function (l) {
-    l.addEventListener("mouseenter", function () { lanes.forEach(function (o) { o.classList.toggle("on", o === l); }); });
-  });
+
+  /* budget: the bar glints while you drag it; cars over budget step back, the rest move to the front */
+  var bud = $("[data-budget]");
+  if (bud) {
+    var rng = $("[data-range]", bud), sl = $(".slide", bud), bv = $("[data-bv]", bud), bn = $("[data-bn]", bud), list = $("[data-bcars]", bud);
+    var items = $$("li", list), idle = 0, lastIn = -1;
+    var upd = function () {
+      var v = +rng.value, min = +rng.min, max = +rng.max, k = 0;
+      sl.style.setProperty("--pct", ((v - min) / (max - min) * 100).toFixed(2) + "%");
+      bv.textContent = v.toLocaleString("en-US");
+      items.forEach(function (li) { var ok = +li.getAttribute("data-p") <= v; li.classList.toggle("out", !ok); if (ok) k++; });
+      bn.textContent = k;
+      if (k !== lastIn) {
+        lastIn = k;
+        var edge = items[Math.max(0, k - 1)];
+        if (edge && list.scrollWidth > list.clientWidth) list.scrollTo({ left: edge.offsetLeft - list.clientWidth + edge.clientWidth + 24, behavior: reduce ? "auto" : "smooth" });
+      }
+    };
+    rng.addEventListener("input", function () {
+      upd();
+      if (!reduce) { sl.classList.add("moving"); clearTimeout(idle); idle = setTimeout(function () { sl.classList.remove("moving"); }, 380); }
+    });
+    rng.addEventListener("pointerdown", function () { if (!reduce) sl.classList.add("moving"); });
+    rng.addEventListener("pointerup", function () { idle = setTimeout(function () { sl.classList.remove("moving"); }, 380); });
+    upd();
+  }
+
+  /* car page: gallery (drag, arrows, thumbs), floating glass parallax, buy bar */
+  var gv = $("[data-gal]");
+  if (gv) {
+    var gi = $$(".pg-img", gv), gt = $$(".pg-th"), gn = $("[data-gn]"), g = 0;
+    var show = function (i) {
+      g = (i + gi.length) % gi.length;
+      gi.forEach(function (im, k) { im.classList.toggle("on", k === g); });
+      gt.forEach(function (t, k) { t.classList.toggle("on", k === g); });
+      if (gn) gn.textContent = g + 1;
+      var t = gt[g], row = t && t.closest(".pg-ths");
+      if (row && row.scrollWidth > row.clientWidth) row.scrollTo({ left: t.offsetLeft - row.clientWidth / 2 + t.clientWidth / 2, behavior: reduce ? "auto" : "smooth" });
+    };
+    gt.forEach(function (t, k) { t.addEventListener("click", function () { show(k); }); });
+    var gp = $("[data-gp]"), gx = $("[data-gx]");
+    if (gp) gp.addEventListener("click", function () { show(g - 1); });
+    if (gx) gx.addEventListener("click", function () { show(g + 1); });
+    var sx = null, sy0 = 0;
+    gv.addEventListener("pointerdown", function (e) { if (!e.target.closest("button")) { sx = e.clientX; sy0 = e.clientY; } });
+    gv.addEventListener("pointerup", function (e) {
+      if (sx === null) return;
+      var dx = e.clientX - sx; sx = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - sy0)) show(dx < 0 ? g + 1 : g - 1);
+    });
+    gv.addEventListener("pointercancel", function () { sx = null; });
+  }
+  var tilt = $("[data-tilt]");
+  if (tilt && !reduce && matchMedia("(hover:hover)").matches) {
+    addEventListener("pointermove", function (e) {
+      tilt.style.setProperty("--mx", ((e.clientX / innerWidth - 0.5) * 2).toFixed(3));
+      tilt.style.setProperty("--my", ((e.clientY / innerHeight - 0.5) * 2).toFixed(3));
+    });
+  }
+  var bar = $(".buybar"), heroAct = $(".pd-info .acts");
+  if (bar && heroAct && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) { bar.classList.toggle("on", !es[0].isIntersecting && es[0].boundingClientRect.top < 0); }).observe(heroAct);
+  }
 
   /* maker -> model -> cars */
   var filt = $("[data-filt]");

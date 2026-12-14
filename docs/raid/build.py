@@ -159,6 +159,30 @@ def lineup():
 CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
+def cut(url, pre=""):
+    """صورة السيارة بدون خلفية إذا انقصّت، وإلا None."""
+    m = re.search(r"cars/(\d+)/([0-9a-f]{8})", url or "")
+    if not m:
+        return None
+    f = "cut/%s-%s.webp" % m.groups()
+    return pre + f if os.path.exists(os.path.join(HERE, f)) else None
+
+
+def hc(h):
+    c = next((c for c in D["cars"] if c["href"] == h["href"]), None)
+    return (c and cut(c["img"].replace("-thumb.", "."))) or cut(h["img"])
+
+
+def cid(c):
+    m = re.search(r"cars/(\d+)/", c["img"])
+    return m.group(1) if m else ""
+
+
+def page_of(href, pre=""):
+    c = next((c for c in D["cars"] if c["href"] == href), None)
+    return f"{pre}car/{cid(c)}.html" if c and cid(c) else href
+
+
 def words(t):
     return " ".join(f'<span class="w"><span style="--i:{i}">{e(x)}</span></span>' for i, x in enumerate(t.split()))
 
@@ -182,14 +206,14 @@ def hero():
     {f'<ul class="bay-spec">{spec}</ul>' if spec else ''}
     <div class="acts">
       <a class="btn btn-gold" href="{e(wa('مرحبا، أسأل عن ' + h['name']))}">{ICON['wa']}<span>اسأل عنها بالواتساب</span></a>
-      <a class="btn btn-line" href="{e(h['href'])}">تفاصيل السيارة</a>
+      <a class="btn btn-line" href="{e(page_of(h['href']))}">تفاصيل السيارة</a>
     </div>
-    {f'<div class="bay-blk"><p class="bay-lbl">وش فيها</p><ul class="bay-feats">{feats}</ul>{f"""<a class="bay-more" href="{e(h["href"])}">+{more} مواصفة في صفحة السيارة</a>""" if more > 0 else ''}</div>' if feats else ''}
+    {f'<div class="bay-blk"><p class="bay-lbl">وش فيها</p><ul class="bay-feats">{feats}</ul>{f"""<a class="bay-more" href="{e(page_of(h["href"]))}">+{more} مواصفة في صفحة السيارة</a>""" if more > 0 else ''}</div>' if feats else ''}
     {f'<div class="bay-blk"><p class="bay-lbl">مضمونة</p><ul class="bay-guar">{guar}</ul></div>' if guar else ''}
   </div>
   <figure class="bay-stage">
     <span class="bay-ghost" aria-hidden="true">{e(ghost)}</span>
-    <span class="bay-frame"><img class="bay-car" style="{e(h['pos'])}" src="{e(h['img'])}" alt="{e(h['name'])}" {'fetchpriority="high"' if i == 0 else 'loading="lazy"'} decoding="async" draggable="false"><span class="shine" aria-hidden="true"></span></span>
+    {f"""<span class="bay-frame cutout"><span class="ring" aria-hidden="true"></span><img class="bay-car" src="{e(hc(h))}" alt="{e(h['name'])}" {'fetchpriority="high"' if i == 0 else 'loading="lazy"'} decoding="async" draggable="false"><img class="bay-refl" src="{e(hc(h))}" alt="" aria-hidden="true" loading="lazy" draggable="false"></span>""" if hc(h) else f"""<span class="bay-frame"><img class="bay-car" style="{e(h['pos'])}" src="{e(h['img'])}" alt="{e(h['name'])}" {'fetchpriority="high"' if i == 0 else 'loading="lazy"'} decoding="async" draggable="false"><span class="shine" aria-hidden="true"></span></span>"""}
     <figcaption class="glass">
       <span class="marker-price" dir="ltr"><span>{e(h['price'])}</span><small>ريال</small></span>
       {f'<span class="marker-note">{e(h["note"])}</span>' if h["note"] else ''}
@@ -211,33 +235,43 @@ def hero():
 
 
 def offers():
-    rows = "".join(f"""<a class="tag" href="{e(o['href'])}">
-  <span class="tag-name">{e(o['name'])}</span>
-  <span class="tag-was" dir="ltr"><s>{e(o['was'])}</s></span>
-  <span class="tag-now marker" dir="ltr">{e(o['price'])}</span>
-  <span class="tag-save">وفّر {e(o['save'])} ريال</span>
-</a>""" for o in D["offers"])
+    rows = []
+    for k, o in enumerate(D["offers"]):
+        im = cut(o.get("img")) or o.get("img")
+        rows.append(f"""<a class="deal" href="{e(o['href'])}" style="--k:{k}">
+  <span class="deal-stage" aria-hidden="true"><span class="deal-ring"></span>{f'<img src="{e(im)}" alt="" loading="lazy" decoding="async">' if im else ''}</span>
+  <span class="deal-body">
+    <span class="deal-name">{e(o['name'])}</span>
+    <span class="deal-prices"><span class="deal-was" dir="ltr"><s>{e(o['was'])}</s></span><span class="deal-now marker" dir="ltr">{e(o['price'])}<small>ريال</small></span></span>
+    <span class="deal-foot"><span class="deal-save">وفّر {e(o['save'])} ريال</span>{f'<span class="deal-n">{o["count"]} سيارات بنفس السعر</span>' if o.get('count', 0) > 1 else ''}</span>
+  </span>
+</a>""")
     return f"""<section class="offers wrap" aria-labelledby="offers-t">
-  <h2 id="offers-t">عروض هالأسبوع</h2>
-  <p class="lede">شامل كل شي، عليك التأمين فقط.</p>
-  <div class="tags" data-in>{rows}</div>
+  <div class="offers-h"><h2 id="offers-t">عروض هالأسبوع</h2><p class="lede">شامل كل شي، عليك التأمين فقط.</p></div>
+  <div class="deals" data-in>{''.join(rows)}</div>
 </section>"""
 
 
 def budgets():
-    lanes = []
-    for i, (k, label, cap) in enumerate(BUDGETS):
-        inside = [c for c in D["cars"] if num(c["price"]) < cap]
-        pic = max(inside, key=lambda c: num(c["price"])) if inside else None
-        lanes.append(f"""<a class="lane{' on' if i == 1 else ''}" href="{SITE}/cars/cars-under-{cap}" data-lane>
-  <span class="lane-big marker" dir="ltr" aria-hidden="true">{k}</span>
-  {f'<img src="{e(pic["img"])}" alt="" loading="lazy">' if pic else ''}
-  <span class="lane-t">{label}</span>
-  <span class="lane-n">شوف السيارات</span>
-</a>""")
-    return f"""<section class="budget" aria-labelledby="budget-t">
-  <div class="wrap"><h2 id="budget-t">كم ميزانيتك؟</h2><p class="lede">اختر الحد، ونوريك اللي يناسبك.</p></div>
-  <div class="lanes">{''.join(lanes)}</div>
+    prices = [num(c["price"]) for c in D["cars"]]
+    lo = (min(prices) // 5000) * 5000
+    hi = -(-max(prices) // 5000) * 5000
+    start = min(hi, max(lo, 60000))
+    items = "".join(f"""<li data-p="{num(c['price'])}"><a href="{e(page_of(c['href']))}"><span class="bc-ph">{f'<img src="{e(cut(c["img"].replace("-thumb.", ".")))}" alt="" loading="lazy">' if cut(c["img"].replace("-thumb.", ".")) else f'<img class="ph" src="{e(c["img"])}" alt="" loading="lazy">'}</span><span class="bc-t">{e(c['title'])}</span><span class="bc-p" dir="ltr">{e(c['price'])} <small>ريال</small></span></a></li>""" for c in sorted(D["cars"], key=lambda c: num(c["price"])))
+    return f"""<section class="budget" aria-labelledby="budget-t" data-budget>
+  <div class="wrap">
+    <div class="bg-h"><h2 id="budget-t">كم ميزانيتك؟</h2><p class="bg-val"><span class="marker" dir="ltr" data-bv>{start:,}</span> <small>ريال وأقل</small></p></div>
+    <p class="lede"><b data-bn>0</b> سيارة تناسب ميزانيتك. حرّك الشريط تحت.</p>
+  </div>
+  <ul class="bcars" data-bcars>{items}</ul>
+  <div class="wrap">
+    <div class="slide">
+      <label class="sr" for="bud">الميزانية بالريال</label>
+      <div class="slide-track"><span class="slide-fill"></span><span class="slide-glint" aria-hidden="true"></span></div>
+      <input id="bud" type="range" min="{lo}" max="{hi}" step="1000" value="{start}" data-range>
+      <div class="slide-ends" aria-hidden="true"><span dir="ltr">{lo // 1000} ألف</span><span dir="ltr">{hi // 1000} ألف</span></div>
+    </div>
+  </div>
 </section>"""
 
 
@@ -256,8 +290,8 @@ def car(c, i=0):
     sp = dict(D.get("detail", {}).get(c["href"], {}).get("specs", []))
     chips = [x for x in [c["year"], (c["km"] + " كم") if c["km"] else "", sp.get("نوع القير", ""), sp.get("الوقود", "")] if x]
     return f"""<li class="car" style="--c:{i}" data-maker="{e(c['maker'])}" data-model="{e(model_of(c['title']))}">
-  <a href="{e(c['href'])}" class="car-link">
-    <span class="car-ph"><img src="{e(c['img'])}" alt="{e(c['title'])}" loading="lazy" decoding="async" width="560" height="420"></span>
+  <a href="{e(page_of(c['href']))}" class="car-link">
+    <span class="car-ph{' is-cut' if cut(c['img'].replace('-thumb.', '.')) else ''}">{f'<span class="ring" aria-hidden="true"></span><img src="{e(cut(c["img"].replace("-thumb.", ".")))}" alt="{e(c["title"])}" loading="lazy" decoding="async">' if cut(c['img'].replace('-thumb.', '.')) else f'<img src="{e(c["img"])}" alt="{e(c["title"])}" loading="lazy" decoding="async" width="560" height="420">'}</span>
     <span class="car-veil" aria-hidden="true"></span>
     <span class="car-top">{'<span class="car-new">وصل حديثاً</span>' if c['recent'] else ''}</span>
     <span class="car-body">
@@ -404,3 +438,97 @@ page = f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <script src="raid.js" defer></script></body></html>"""
 open(os.path.join(HERE, "index.html"), "w", encoding="utf-8").write(page)
 print("ok", len(D["hero"]), "hero,", len(D["offers"]), "offers,", len(D["cars"]), "cars,", len(D["reviews"]), "reviews,", len(D["consultants"]), "consultants")
+
+
+# ===== صفحة السيارة (لما العميل يضغط على السيارة) =====
+def carpage(c):
+    d = D.get("detail", {}).get(c["href"], {})
+    sp = d.get("specs", [])
+    spd = dict(sp)
+    gal = D.get("gallery", {}).get(c["href"], []) or [c["img"].replace("-thumb.", ".")]
+    im = cut(c["img"].replace("-thumb.", "."))
+    feats = [f for f in d.get("feats", []) if not f.endswith(":")]
+    guar = d.get("guar", [])
+    neg = d.get("neg", [])
+    float_ = [(k, v) for k, v in [("الموديل", c["year"]), ("الكيلو", (c["km"] + " كم") if c["km"] else spd.get("الممشى", "")), ("القير", spd.get("نوع القير", ""))] if v]
+    ask = wa("مرحبا، أسأل عن " + c["title"] + " بسعر " + c["price"] + " ريال")
+    sim = [x for x in D["cars"] if x["maker"] == c["maker"] and cid(x) != cid(c)]
+    sim += [x for x in D["cars"] if x not in sim and cid(x) != cid(c)]
+    seen, simu = set(), []
+    for x in sim:
+        if cid(x) not in seen:
+            seen.add(cid(x)); simu.append(x)
+    spec_html = "".join(f'<li style="--i:{i}"><small>{e(k)}</small><b dir="auto">{e(v)}</b></li>' for i, (k, v) in enumerate(sp) if k not in ("الشركة",))
+    feat_html = "".join(f"<li>{CHECK}<span>{e(f)}</span></li>" for f in feats)
+    guar_html = "".join(f'<li class="{"ok" if ok else "no"}">{CHECK if ok else ""}<span>{e(g)}</span></li>' for g, ok in guar)
+    gal_html = "".join(f'<li><button type="button" class="pg-th{" on" if i == 0 else ""}" data-g="{i}" aria-label="صورة {i + 1}"><img src="{e(u.replace(".webp", "-thumb.webp"))}" alt="" loading="lazy"></button></li>' for i, u in enumerate(gal))
+    slides = "".join(f'<img class="pg-img{" on" if i == 0 else ""}" src="{e(u)}" alt="{e(c["title"])} صورة {i + 1}" loading="{"eager" if i == 0 else "lazy"}" decoding="async" draggable="false">' for i, u in enumerate(gal))
+    body = f"""<section class="pd-hero">
+  <div class="canopy" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="wrap pd-grid">
+    <div class="pd-info">
+      <nav class="crumbs" aria-label="المسار"><a href="index.html">الرئيسية</a><span aria-hidden="true">/</span><a href="index.html#cars">السيارات</a><span aria-hidden="true">/</span><span>{e(c['maker'])}</span></nav>
+      <h1 class="pd-h">{words(c['title'])}</h1>
+      <p class="pd-price" dir="ltr"><span class="marker">{e(c['price'])}</span><small>ريال</small></p>
+      <ul class="pd-tags">{'<li>وصل حديثاً</li>' if c['recent'] else ''}{'<li>فحص معرض رائد التميز</li>' if c['inspected'] else ''}{'<li>فحص واستمارة جديدة</li>' if c['docs'] else ''}</ul>
+      <div class="acts">
+        <a class="btn btn-gold" href="{e(ask)}">{ICON['wa']}<span>اسأل عنها بالواتساب</span></a>
+        <a class="btn btn-line" href="{SITE}/go/call">{ICON['call']}<span>اتصل</span></a>
+      </div>
+    </div>
+    <figure class="pd-stage" data-tilt>
+      {f'<span class="ring" aria-hidden="true"></span><img class="pd-car" src="{e(im)}" alt="{e(c["title"])}" fetchpriority="high"><img class="pd-refl" src="{e(im)}" alt="" aria-hidden="true">' if im else f'<img class="pd-car ph" src="{e(gal[0])}" alt="{e(c["title"])}" fetchpriority="high">'}
+      {''.join(f'<span class="pd-float f{i}" style="--d:{0.5 + i * 0.35}"><small>{e(k)}</small><b dir="auto">{e(v)}</b></span>' for i, (k, v) in enumerate(float_))}
+    </figure>
+  </div>
+</section>
+<section class="pd-gal wrap" aria-labelledby="pg-t">
+  <div class="pd-sec-h"><h2 id="pg-t">صورها</h2><p class="lede"><span data-gn>1</span> من {len(gal)} · اسحب أو اختر من تحت</p></div>
+  <div class="pg-view" data-gal>{slides}
+    <button type="button" class="round pg-prev" data-gp aria-label="الصورة السابقة">{ICON['next']}</button>
+    <button type="button" class="round pg-next" data-gx aria-label="الصورة التالية">{ICON['arrow']}</button>
+  </div>
+  <ul class="pg-ths">{gal_html}</ul>
+</section>
+<section class="pd-specs wrap" aria-labelledby="ps-t" data-in>
+  <div class="pd-sec-h"><h2 id="ps-t">مواصفاتها</h2><p class="lede">من إعلان السيارة في المعرض.</p></div>
+  <ul class="ps-grid">{spec_html}</ul>
+</section>
+<section class="pd-more wrap">
+  {f'<div class="pm-blk"><h2>وش فيها</h2><ul class="pm-feats">{feat_html}</ul></div>' if feats else ''}
+  <div class="pm-side">
+    {f'<div class="pm-blk pm-guar"><h2>مضمونة</h2><ul>{guar_html}</ul></div>' if guar else ''}
+    {f'<div class="pm-blk pm-note"><h2>ملاحظات الإعلان</h2><ul>{"".join(f"<li>{e(x)}</li>" for x in neg)}</ul></div>' if neg else ''}
+    <a class="pm-src" href="{e(c['href'])}">الإعلان الأصلي في موقع رائد التميز</a>
+  </div>
+</section>
+<section class="pd-sim stock" aria-labelledby="sm-t">
+  <div class="wrap">
+    <div class="pd-sec-h"><h2 id="sm-t">سيارات ممكن تعجبك</h2></div>
+    <ul class="cars" data-in>{''.join(car(x, i) for i, x in enumerate(simu[:4]))}</ul>
+  </div>
+</section>
+<div class="buybar" role="region" aria-label="شراء السيارة"><div class="wrap buybar-in">
+  <p><span class="bb-t">{e(c['title'])}</span><span class="bb-p" dir="ltr"><b class="marker">{e(c['price'])}</b> <small>ريال</small></span></p>
+  <a class="btn btn-gold" href="{e(ask)}">{ICON['wa']}<span>اسأل عنها</span></a>
+</div></div>"""
+    return f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0b0b0a">
+<title>{e(c['title'])} | رائد التميز للسيارات</title>
+<meta name="description" content="{e(c['title'])} بسعر {e(c['price'])} ريال في معرض رائد التميز بالرياض.">
+<link rel="stylesheet" href="raid.css"></head>
+<body class="pd">{HEADER}<main>{body}</main>{visit()}
+<script src="raid.js" defer></script></body></html>"""
+
+
+os.makedirs(os.path.join(HERE, "car"), exist_ok=True)
+made = set()
+for c in D["cars"]:
+    k = cid(c)
+    if not k or k in made:
+        continue
+    made.add(k)
+    open(os.path.join(HERE, "car", k + ".html"), "w", encoding="utf-8").write(carpage(c))
+print("car pages", len(made))

@@ -259,9 +259,7 @@ def product(p):
     items = p.get("shows") or p.get("perks")
     intro = (f"اشتراك {nm(p['plat'])} بالمدة اللي تختارها: شهر، ٣ أشهر أو سنة. وتقدر تشوف فيه مسلسلات مثل:" if p.get("shows")
              else "اشتراك يوتيوب بريميوم بالمدة اللي تختارها: شهر، ٣ أشهر أو سنة.")
-    mood = (f'<div class="fs-mood fs-mood--art" style="--c:{p["c"]}"><div class="fs-mood-art" aria-hidden="true"><span>{e(p["plat"])}</span>'
-            + "".join(f'<i style="--i:{i}">{nm(s)}</i>' for i, s in enumerate(items[:3]))
-            + f'</div><div class="fs-mood-t"><h3>{nm(p["name"])}</h3><p>{e(p["mood"])}</p></div></div>')
+    mood = f'<img class="fs-mood-img" src="img/mood-{p["id"]}.webp" alt="{e(p["name"])} — {e(p["mood"])}" width="1440" height="602" loading="lazy">'
     desc = (mood + f"<h3>وصف المنتج</h3><p>{intro}</p><ul>" + "".join(f"<li>{nm(s)}</li>" for s in items) + "</ul>"
             + '<h3>طريقة التسليم</h3><ol class="fs-steps"><li>اختر المدة المناسبة لك</li><li>سجّل رقم جوالك في الخانة</li><li>بعد الدفع يوصلك الإيميل والرمز ورقم ملفك</li></ol>')
     inner = f"""<div class="flex flex-col bg-gray-100 da-bgg relative md:mb-6"><div class="container"><nav class="breadcrumbs w-full py-3"><salla-breadcrumb class="hydrated">
@@ -270,7 +268,7 @@ def product(p):
 <div class="sidebar md:sticky top-16 w-full md:!w-2/5 md:rtl:ml-8 pb-4 md:pb-16 overflow-hidden shrink-0"><div class="relative">
 <div class="wish-share absolute md:top-4 md:rtl:left-4 mob:bottom-4 mob:rtl:right-4 z-[2] text-lg flex-center gap-2 opacity-80">
 <salla-button class="btn--wishlist animated sws s-button-wrap hydrated" data-wish="{p['id']}"><button type="button" aria-label="أضف للمفضلة" aria-pressed="false" class="btn--wishlist animated sws s-button-element s-button-icon s-button-outline s-button-light-outline"><span class="s-button-text"><i class="sicon-heart"></i></span></button></salla-button></div>
-<div class="details-slider md:rounded-md image-slider"><img class="h-full w-full" src="img/{p['id']}.webp" alt="{e(p['name'])}" width="1080" height="1080"></div></div></div>
+<div class="details-slider md:rounded-md image-slider"><img class="h-full w-full" src="img/{p['id']}.webp" alt="{e(p['name'])}" width="1440" height="1440"></div></div></div>
 <div class="main-content mob:container w-full md:w-1/2 md:pb-16"><div class="flex flex-col"><h1 class="da-tm leading-normal text-lg md:text-xl">{nm(p['name'])}</h1></div>
 <div class="price my-1"><div class="flex whitespace-nowrap price-wrapper gap-4 items-center"><span class="total-price font-bold da-tm text-xl inline-block font-primary">{cur}</span>{'<span class="fs-per">/ شهر</span>' if p['prices'] else ''}</div></div>
 <form class="form product-form" id="pf" novalidate>{options}</form>

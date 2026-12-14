@@ -99,3 +99,4 @@ custom-salla-product-card .s-product-card-content-footer{margin-top:auto;padding
 .fs-mood-art i{top:calc(1rem + var(--i) * 1.9rem)}
 .fs-mood--art{min-height:14rem}
 .s-product-card-sale-price .fs-from,.fs-from{text-decoration:none!important;font-size:.75rem;color:#B5A796;margin-inline-end:.35rem}
+.fs-mood-img{width:100%;height:auto;border-radius:1rem;display:block;margin-bottom:.5rem}

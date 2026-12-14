@@ -398,4 +398,27 @@
     if (document.readyState === "complete") reveal(); else addEventListener("load", reveal);
     setTimeout(reveal, 3200);
   }
+
+  /* day / night toggle, remembered on this device */
+  var tg = $("[data-theme-tgl]");
+  if (tg) {
+    var html = document.documentElement, meta = $("meta[name=theme-color]");
+    var sync = function () { var l = html.getAttribute("data-theme") === "light"; tg.setAttribute("aria-pressed", l ? "true" : "false"); tg.setAttribute("aria-label", l ? "الوضع الليلي" : "الوضع النهاري"); if (meta) meta.content = l ? "#f6f1e8" : "#0b0b0a"; };
+    var flip = function () {
+      var l = html.getAttribute("data-theme") !== "light";
+      if (l) html.setAttribute("data-theme", "light"); else html.removeAttribute("data-theme");
+      try { localStorage.setItem("raid-theme", l ? "light" : "dark"); } catch (e) {}
+      sync();
+    };
+    tg.addEventListener("click", function () {
+      if (reduce || !document.startViewTransition) { flip(); return; }
+      var r = tg.getBoundingClientRect();
+      html.style.setProperty("--tx0", (r.left + r.width / 2) + "px");
+      html.style.setProperty("--ty0", (r.top + r.height / 2) + "px");
+      html.classList.add("vt-theme");
+      var vt = document.startViewTransition(flip);
+      vt.finished.then(function () { html.classList.remove("vt-theme"); }, function () { html.classList.remove("vt-theme"); });
+    });
+    sync();
+  }
 })();

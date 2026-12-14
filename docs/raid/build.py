@@ -480,12 +480,14 @@ def visit():
 HEADER = f"""<div class="loader" aria-hidden="true"><div class="ld-in"><img src="{SITE}/assets/img/raid-logo.png?v=2" alt="" width="240" height="96"><span class="ld-line"></span></div></div><header class="top"><div class="wrap top-in">
   <a class="logo" href="{SITE}"><img src="{SITE}/assets/img/raid-logo.png?v=2" alt="رائد التميز للسيارات" width="120" height="48"></a>
   <nav aria-label="الرئيسية"><a href="#cars">السيارات</a><a href="{SITE}/finance">التقسيط</a><a href="{SITE}/sell">بيعنا سيارتك</a></nav>
-  <a class="btn btn-gold btn-sm" href="{e(wa('مرحبا، أرغب في الاستفسار عن السيارات المتاحة'))}">{ICON['wa']}<span>واتساب</span></a>
+  <div class="top-end"><button type="button" class="tgl" data-theme-tgl aria-label="الوضع النهاري" aria-pressed="false"><span class="tgl-k"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button>
+  <a class="btn btn-gold btn-sm" href="{e(wa('مرحبا، أرغب في الاستفسار عن السيارات المتاحة'))}">{ICON['wa']}<span>واتساب</span></a></div>
 </div></header>"""
 
 page = f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0b0b0a">
+<script>try{{if(localStorage.getItem("raid-theme")==="light"){{document.documentElement.setAttribute("data-theme","light");document.querySelector("meta[name=theme-color]").content="#f6f1e8"}}}}catch(e){{}}</script>
 <script>try{{var n=performance.getEntriesByType("navigation")[0],t=n&&n.type,s=false;try{{var u=new URL(document.referrer);s=u.origin===location.origin&&u.pathname.indexOf("/raid/")>-1}}catch(x){{}}if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&t!=="back_forward"&&(t==="reload"||!s))document.documentElement.classList.add("ld")}}catch(e){{}}</script>
 <title>رائد التميز للسيارات | سيارات مستعملة بالرياض</title>
 <meta name="description" content="سيارات رائد التميز المتوفرة في حي القادسية بالرياض، بالصور والممشى والأسعار. تقسيط، وبيع أو بدل، وشحن لين باب بيتك.">
@@ -579,6 +581,7 @@ def carpage(c):
 <base href="../">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0b0b0a">
+<script>try{{if(localStorage.getItem("raid-theme")==="light"){{document.documentElement.setAttribute("data-theme","light");document.querySelector("meta[name=theme-color]").content="#f6f1e8"}}}}catch(e){{}}</script>
 <script>try{{var n=performance.getEntriesByType("navigation")[0],t=n&&n.type,s=false;try{{var u=new URL(document.referrer);s=u.origin===location.origin&&u.pathname.indexOf("/raid/")>-1}}catch(x){{}}if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&t!=="back_forward"&&(t==="reload"||!s))document.documentElement.classList.add("ld")}}catch(e){{}}</script>
 <title>{e(c['title'])} | رائد التميز للسيارات</title>
 <meta name="description" content="{e(c['title'])} بسعر {e(c['price'])} ريال في معرض رائد التميز بالرياض.">

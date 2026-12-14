@@ -59,8 +59,12 @@ def wa(text):
 num = lambda p: int(p.replace(",", ""))
 full = lambda u: u.replace("-thumb.webp", ".webp")
 
-BUDGETS = [("30", "أقل من ٣٠ ألف", 30000), ("40", "أقل من ٤٠ ألف", 40000), ("50", "أقل من ٥٠ ألف", 50000),
-           ("70", "أقل من ٧٠ ألف", 70000), ("100", "أقل من ١٠٠ ألف", 100000)]
+def stars(n):
+    return '<span class="stars">' + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>' * n + "</span>"
+
+
+BUDGETS = [("30", "أقل من 30 ألف", 30000), ("40", "أقل من 40 ألف", 40000), ("50", "أقل من 50 ألف", 50000),
+           ("70", "أقل من 70 ألف", 70000), ("100", "أقل من 100 ألف", 100000)]
 MAKERS = []
 for c in D["cars"]:
     if c["maker"] not in MAKERS:
@@ -137,7 +141,7 @@ def budgets():
   <span class="lane-big marker" dir="ltr" aria-hidden="true">{k}</span>
   {f'<img src="{e(pic["img"])}" alt="" loading="lazy">' if pic else ''}
   <span class="lane-t">{label}</span>
-  <span class="lane-n">شوف السيارات ←</span>
+  <span class="lane-n">شوف السيارات</span>
 </a>""")
     return f"""<section class="budget" aria-labelledby="budget-t">
   <div class="wrap"><h2 id="budget-t">كم ميزانيتك؟</h2><p class="lede">اختر الحد، ونوريك اللي يناسبك.</p></div>
@@ -208,12 +212,12 @@ def reviews():
         return ""
     lead = rs[0]
     words = "".join(f"<span>{e(w)}</span> " for w in lead["text"].split())
-    rest = "".join(f"""<li><p>{e(r['text'])}</p><span class="rv-by">{e(r['name'])} · <time datetime="{e(r['date'])}">{e(r['date'][:7].replace('-', '/'))}</time> · <span aria-label="{r['stars']} من 5">{'★' * r['stars']}</span></span></li>""" for r in rs[1:])
+    rest = "".join(f"""<li><p>{e(r['text'])}</p><span class="rv-by">{e(r['name'])} · <time datetime="{e(r['date'])}">{e(r['date'][:7].replace('-', '/'))}</time> · <span aria-label="{r['stars']} من 5">{stars(r['stars'])}</span></span></li>""" for r in rs[1:])
     return f"""<section class="reviews" aria-labelledby="rv-t">
   <div class="wrap">
     <h2 id="rv-t">آراء عملائنا في Google</h2>
     <blockquote class="rv-lead" data-fill><p>{words}</p>
-      <footer>{e(lead['name'])} · <time datetime="{e(lead['date'])}">{e(lead['date'][:7].replace('-', '/'))}</time> · <span aria-label="{lead['stars']} من 5">{'★' * lead['stars']}</span></footer></blockquote>
+      <footer>{e(lead['name'])} · <time datetime="{e(lead['date'])}">{e(lead['date'][:7].replace('-', '/'))}</time> · <span aria-label="{lead['stars']} من 5">{stars(lead['stars'])}</span></footer></blockquote>
     <ul class="rv-list">{rest}</ul>
     <p class="rv-acts"><a class="btn btn-line" href="https://maps.app.goo.gl/SGTZn13sHNnkwCGv9">كل التقييمات في Google</a>
       <a class="btn btn-ghost" href="https://g.page/r/CZjAbKdEvVZ4EBM/review">اشتريت من عندنا؟ قيّمنا</a></p>

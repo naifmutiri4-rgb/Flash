@@ -359,24 +359,26 @@ def AR(v):
 
 
 def how():
-    steps = [("تصفح", "تصفح واختر", "شوف السيارات المتوفرة بصورها وممشاها وسعرها، واختر اللي تناسبك."),
-             ("تواصل", "تواصل معنا", "كلمنا بالواتساب أو اتصل، ومستشار المبيعات يجاوبك عن السيارة."),
-             ("نخلص", "نخلص الإجراءات", "كاش أو تقسيط، نخلص لك الأوراق والإجراءات."),
-             ("نشحن", "نشحنها لك", "نشحنها لك لين باب بيتك.")]
-    words = '<i class="hl-ar" aria-hidden="true">←</i>'.join(
-        f'<button type="button" class="hl-w{" on" if i == 0 else ""}" role="tab" aria-selected="{"true" if i == 0 else "false"}" aria-controls="hl-d{i}" id="hl-w{i}" data-i="{i}">{w}</button>'
-        for i, (w, _, _) in enumerate(steps))
-    descs = "".join(
-        f'<p class="hl-d{" on" if i == 0 else ""}" role="tabpanel" id="hl-d{i}" aria-labelledby="hl-w{i}"><b><span class="hl-n">{AR(str(i + 1))}</span> {h}</b><span>{d}</span></p>'
-        for i, (_, h, d) in enumerate(steps))
+    steps = [("تصفح واختر", "شوف السيارات المتوفرة بصورها وممشاها وسعرها، واختر اللي تناسبك.", "browse"),
+             ("تواصل معنا", "كلمنا بالواتساب أو اتصل، ومستشار المبيعات يجاوبك عن السيارة.", "chat"),
+             ("نخلص الإجراءات", "كاش أو تقسيط، نخلص لك الأوراق والإجراءات.", "doc"),
+             ("نشحنها لك", "نشحنها لك لين باب بيتك.", "truck")]
+    ic = {
+        "browse": '<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m20 20-4.2-4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+        "chat": '<path d="M5 5h14v10H10l-4 4v-4H5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+        "doc": '<path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 12h6M10 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+        "truck": '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/>'}
+    cards = "".join(f"""<li class="hw hk" style="--n:{i}">
+  <div class="hw-in hk-in">
+    <span class="hk-num" aria-hidden="true">{AR(i + 1)}</span>
+    <span class="hk-ic"><svg viewBox="0 0 24 24" aria-hidden="true">{ic[k]}</svg></span>
+    <div class="hk-copy"><h3>{t}</h3><p>{d}</p></div>
+  </div>
+</li>""" for i, (t, d, k) in enumerate(steps))
     return f"""<section class="how" aria-labelledby="how-t">
   <div class="wrap">
     <div class="how-h"><h2 id="how-t">كيف تشتري سيارتك؟</h2><p class="lede">أربع خطوات، وسيارتك عند بابك.</p></div>
-    <div class="hl" data-hl>
-      <div class="hl-line" role="tablist" aria-label="خطوات الشراء">{words}</div>
-      <div class="hl-ds">{descs}</div>
-      <div class="hl-bar" aria-hidden="true"><u></u></div>
-    </div>
+    <ol class="hws hks">{cards}</ol>
   </div>
 </section>"""
 

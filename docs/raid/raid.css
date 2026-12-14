@@ -777,3 +777,21 @@ body.lb-on{overflow:hidden}
 @media (max-width:600px){.how .hl{padding:18px 16px}.hl-line{font-size:6.2vw;gap:.2em}.hl-w.on{transform:scale(1.05)}}
 .how .hl,.hl-line{min-width:0}@media (max-width:600px){.hl-line{font-size:5vw}}
 .how .hl{max-width:none}@media (min-width:601px){.hl-line{font-size:clamp(1.6rem,4vw,3.4rem)}}.slide-ends .pr{font-weight:600}
+
+/* v7: compact stacking how cards, no photos */
+.how ol.hks{gap:14px;max-width:860px;margin-inline:auto}
+.how li.hk{top:calc(var(--hh,64px) + 16px + var(--n)*14px)}
+.how .hk-in{grid-template-columns:auto auto 1fr;grid-template-rows:auto;min-height:0;gap:clamp(14px,2.4vw,26px);padding:clamp(18px,2.4vw,28px) clamp(18px,3vw,34px);overflow:hidden}
+.hk-num{font-family:"Alexandria",sans-serif;font-weight:800;font-size:clamp(3.2rem,7vw,5.4rem);line-height:.9;color:transparent;-webkit-text-stroke:1.4px var(--gold);min-width:1ch;text-align:center}
+.hk-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--gold);background:rgba(212,176,106,.12);box-shadow:inset 0 0 0 1px rgba(212,176,106,.3)}
+.hk-ic svg{width:22px;height:22px}
+.hk-copy{display:grid;gap:.3rem}
+.how .hk h3{font-size:clamp(1.15rem,2.2vw,1.6rem)}
+.how .hk p{font-size:.95rem;line-height:1.6;max-width:44ch}
+@media (max-width:600px){
+  .how .hk-in{grid-template-columns:auto 1fr;gap:6px 14px;padding:16px 18px}
+  .hk-num{grid-row:1/3;font-size:3.4rem;align-self:center}
+  .hk-ic{width:38px;height:38px;border-radius:12px}
+  .hk-ic svg{width:19px;height:19px}
+}
+.hk-num{width:1.25em}

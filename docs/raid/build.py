@@ -486,7 +486,7 @@ HEADER = f"""<div class="loader" aria-hidden="true"><div class="ld-in"><img src=
 page = f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0b0b0a">
-<script>try{{if(!sessionStorage.getItem("rl")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("ld")}}catch(e){{}}</script>
+<script>try{{var n=performance.getEntriesByType("navigation")[0],t=n&&n.type,s=false;try{{var u=new URL(document.referrer);s=u.origin===location.origin&&u.pathname.indexOf("/raid/")>-1}}catch(x){{}}if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&t!=="back_forward"&&(t==="reload"||!s))document.documentElement.classList.add("ld")}}catch(e){{}}</script>
 <title>رائد التميز للسيارات | سيارات مستعملة بالرياض</title>
 <meta name="description" content="سيارات رائد التميز المتوفرة في حي القادسية بالرياض، بالصور والممشى والأسعار. تقسيط، وبيع أو بدل، وشحن لين باب بيتك.">
 <link rel="preload" href="fonts/alexandria-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -579,7 +579,7 @@ def carpage(c):
 <base href="../">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0b0b0a">
-<script>try{{if(!sessionStorage.getItem("rl")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("ld")}}catch(e){{}}</script>
+<script>try{{var n=performance.getEntriesByType("navigation")[0],t=n&&n.type,s=false;try{{var u=new URL(document.referrer);s=u.origin===location.origin&&u.pathname.indexOf("/raid/")>-1}}catch(x){{}}if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&t!=="back_forward"&&(t==="reload"||!s))document.documentElement.classList.add("ld")}}catch(e){{}}</script>
 <title>{e(c['title'])} | رائد التميز للسيارات</title>
 <meta name="description" content="{e(c['title'])} بسعر {e(c['price'])} ريال في معرض رائد التميز بالرياض.">
 <link rel="stylesheet" href="raid.css?v={ver('raid.css')}"></head>

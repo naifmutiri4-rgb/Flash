@@ -390,7 +390,6 @@
     var t0 = performance.now(), done = false;
     var reveal = function () {
       if (done) return; done = true;
-      try { sessionStorage.setItem("rl", "1"); } catch (e) {}
       setTimeout(function () {
         root.classList.add("ld-out");
         setTimeout(function () { root.classList.remove("ld", "ld-out"); }, 750);

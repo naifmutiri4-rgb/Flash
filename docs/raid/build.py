@@ -2,7 +2,7 @@
 البيانات كلها تُسحب من نسخة الصفحة الرئيسية الحقيقية (raidaltmyz.com)، والروابط ترجع للموقع الحقيقي.
 التشغيل: python3 build.py <snapshot.html>   (بدون مسار يستخدم data.json الموجود)
 """
-import html, json, os, re, sys, urllib.parse
+import hashlib, html, json, os, re, sys, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://raidaltmyz.com"
@@ -194,6 +194,13 @@ def page_of(href, pre=""):
     return f"{pre}car/{cid(c)}.html" if c and cid(c) else href
 
 
+def ver(f):
+    return hashlib.md5(open(os.path.join(HERE, f), "rb").read()).hexdigest()[:8]
+
+
+SHOWROOM = "https://raidaltmyz.com/uploads/cars/148/c355729ec45a908604f062c28d6e53e0.webp"
+
+
 def words(t):
     return " ".join(f'<span class="w"><span style="--i:{i}">{e(x)}</span></span>' for i, x in enumerate(t.split()))
 
@@ -345,12 +352,27 @@ def cars():
 
 
 def how():
-    steps = ["تصفح واختر", "تواصل معنا", "نخلص الإجراءات", "نشحنها لك"]
+    steps = [("تصفح واختر", "شوف السيارات المتوفرة بصورها وممشاها وسعرها، واختر اللي تناسبك.", "browse"),
+             ("تواصل معنا", "كلمنا بالواتساب أو اتصل، ومستشار المبيعات يجاوبك عن السيارة.", "chat"),
+             ("نخلص الإجراءات", "كاش أو تقسيط، نخلص لك الأوراق والإجراءات.", "doc"),
+             ("نشحنها لك", "نشحنها لك لين باب بيتك.", "truck")]
+    ic = {
+        "browse": '<path d="M4 6h16v12H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 14l2.5-3 2 2 3.5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+        "chat": '<path d="M5 5h14v10H10l-4 4v-4H5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+        "doc": '<path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 12h6M10 16h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+        "truck": '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/>'}
+    pics = [c["img"].replace("-thumb.", ".") for c in D["cars"][:8:2]]
+    cards = "".join(f"""<li class="hw" style="--n:{i}">
+  <div class="hw-in">
+    <span class="hw-num marker" dir="ltr" aria-hidden="true">0{i + 1}</span>
+    <div class="hw-copy"><span class="hw-ic"><svg viewBox="0 0 24 24" aria-hidden="true">{ic[k]}</svg></span><h3>{t}</h3><p>{d}</p></div>
+    <span class="hw-ph" aria-hidden="true"><img src="{e(pics[i % len(pics)])}" alt="" loading="lazy"><span class="fr"></span></span>
+  </div>
+</li>""" for i, (t, d, k) in enumerate(steps))
     return f"""<section class="how" aria-labelledby="how-t">
   <div class="wrap">
-    <h2 id="how-t">كيف تشتري سيارتك؟</h2>
-    <ol data-road><span class="road" aria-hidden="true"><span class="road-fill"></span><svg class="road-car" viewBox="0 0 64 28" aria-hidden="true"><path d="M4 19c0-3 2-5 5-5.5l7-1.2 7-5.3c1.6-1.2 3.5-1.8 5.5-1.8h10c2.6 0 5 1.1 6.7 3l4.3 4.6 6 1c2.6.5 4.5 2.7 4.5 5.3V21c0 1.1-.9 2-2 2h-4" fill="#d4b06a"/><path d="M14 23H4.8c-.5 0-.8-.4-.8-.9V19M24 23h18" stroke="#d4b06a" stroke-width="3" stroke-linecap="round"/><path d="M27 8.6 22 12.6h11V7.4h-1.5c-1.7 0-3.3.4-4.5 1.2zM36 7.4v5.2h12l-3.6-3.9C43.2 7.9 41.9 7.4 40.4 7.4z" fill="#0b0b0a" opacity=".55"/><circle cx="19" cy="23" r="4.6" fill="#0b0b0a" stroke="#d4b06a" stroke-width="2.4"/><circle cx="47" cy="23" r="4.6" fill="#0b0b0a" stroke="#d4b06a" stroke-width="2.4"/><path d="M58.5 14.5h3" stroke="#fff3cf" stroke-width="2.4" stroke-linecap="round"/></svg></span>{''.join(f'<li style="--n:{i}"><span class="marker" dir="ltr" aria-hidden="true">{i + 1}</span><b>{s}</b></li>' for i, s in enumerate(steps))}</ol>
-    <p class="how-foot">نضمنها لك، وتشتري وأنت مطمّن. ونشحنها لك لين باب بيتك.</p>
+    <div class="how-h"><h2 id="how-t">كيف تشتري سيارتك؟</h2><p class="lede">أربع خطوات، وسيارتك عند بابك.</p></div>
+    <ol class="hws" data-stack>{cards}</ol>
   </div>
 </section>"""
 
@@ -391,45 +413,61 @@ def reviews():
 
 
 def finance():
-    ppl = "".join(f"""<li><b>{e(k['name'])}</b><span>مستشار مبيعات</span>
-  <span class="pp-acts"><a href="{e(k['wa'])}" aria-label="واتساب {e(k['name'])}">{ICON['wa']}</a><a href="{e(k['tel'])}" aria-label="اتصل على {e(k['name'])}">{ICON['call']}</a></span></li>""" for k in D["consultants"] if k["wa"])
-    return f"""<section class="finance" aria-labelledby="fin-t">
-  <div class="wrap fin-grid">
-    <div class="fin-copy">
-      <h2 id="fin-t">كاش أو تقسيط</h2>
-      <p>اختر سيارتك وقدّم طلب التمويل، وفريق الأقساط يتواصل معك.</p>
-      <a class="btn btn-gold" href="{SITE}/finance">قدّم طلب تقسيط</a>
+    ppl = "".join(f"""<li class="pp" style="--k:{i}"><span class="pp-av" aria-hidden="true">{e(k['name'][0])}</span><span class="pp-tx"><b>{e(k['name'])}</b><span>مستشار مبيعات</span></span>
+  <span class="pp-acts"><a href="{e(k['wa'])}" aria-label="واتساب {e(k['name'])}">{ICON['wa']}</a><a href="{e(k['tel'])}" aria-label="اتصل على {e(k['name'])}">{ICON['call']}</a></span></li>""" for i, k in enumerate(c for c in D["consultants"] if c["wa"]))
+    return f"""<section class="finance" aria-labelledby="fin-t" data-fin>
+  <div class="fin-glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="fin-top">
+      <h2 id="fin-t"><span class="fin-w" data-fw>كاش</span> <span class="fin-or">أو</span> <span class="fin-w" data-fw>تقسيط</span></h2>
+      <div class="fin-sw" role="tablist" aria-label="طريقة الدفع">
+        <span class="fin-thumb" aria-hidden="true"></span>
+        <button type="button" role="tab" aria-selected="true" data-tab="0">كاش</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="1">تقسيط</button>
+      </div>
     </div>
-    <div class="fin-ppl">
-      <h3>محتار وش تختار؟ كلّم مستشار</h3>
-      <ul>{ppl}</ul>
+    <div class="fin-panes">
+      <div class="fin-pane on" role="tabpanel" data-pane="0">
+        <p class="fin-big">اختر سيارتك، وادفع، واستلمها.</p>
+        <p>تعال المعرض أو كلّم مستشار، ونخلص لك الإجراءات.</p>
+        <a class="btn btn-gold" href="#cars">شوف السيارات</a>
+      </div>
+      <div class="fin-pane" role="tabpanel" data-pane="1">
+        <p class="fin-big">اختر سيارتك وقدّم طلب التمويل.</p>
+        <p>فريق الأقساط يتواصل معك.</p>
+        <a class="btn btn-gold" href="{SITE}/finance">قدّم طلب تقسيط</a>
+      </div>
     </div>
+    <h3 class="fin-ppl-h">محتار وش تختار؟ كلّم مستشار</h3>
+    <ul class="pps" data-in>{ppl}</ul>
   </div>
 </section>"""
 
 
 def visit():
-    return f"""<section class="visit" aria-labelledby="vs-t">
-  <div class="wrap vs-grid">
-    <div>
-      <h2 id="vs-t">زورنا في المعرض</h2>
+    return f"""<footer class="vfoot" style="--img:url('{e(SHOWROOM)}')">
+  <div class="vf-bg" aria-hidden="true"></div><div class="vf-light" aria-hidden="true"></div>
+  <div class="wrap vf-in">
+    <div class="vf-main">
+      <p class="vf-k">معرض رائد التميز للسيارات</p>
+      <h2>زورنا في المعرض</h2>
       <p class="addr">3283 شارع وادي الدواسر، الرقم الفرعي 7122، حي القادسية، الرياض 13261</p>
       <p class="acts"><a class="btn btn-gold" href="https://maps.app.goo.gl/SGTZn13sHNnkwCGv9">{ICON['pin']}<span>الاتجاهات إلى المعرض</span></a>
         <a class="btn btn-line" href="{SITE}/go/call">{ICON['call']}<span>اتصل</span></a></p>
     </div>
-    <ul class="social">
+    <ul class="vf-soc">
       <li><a href="https://www.snapchat.com/@raidaltmyz">سناب شات</a></li>
       <li><a href="https://www.tiktok.com/@raidaltmyz">تيك توك</a></li>
       <li><a href="https://www.instagram.com/raidcars0/">إنستغرام</a></li>
       <li><a href="https://haraj.com.sa/users/%D9%85%D8%B9%D8%B1%D8%B6%20%D8%B1%D8%A7%D8%A6%D8%AF%20%D8%A7%D9%84%D8%AA%D9%85%D9%8A%D8%B2%20%D9%84%D9%84%D8%B3%D9%8A%D8%A7%D8%B1%D8%A7%D8%AA/">حراج</a></li>
     </ul>
+    <div class="vf-legal">
+      <p>السجل التجاري 1010282023 · الرقم الضريبي 302081665400003 · <a href="tel:0535333766" dir="ltr">0535333766</a></p>
+      <p><a href="{SITE}/terms">الشروط والأحكام</a> · <a href="{SITE}/refund-policy">سياسة الإلغاء والاسترجاع</a> · <a href="{SITE}/privacy">سياسة الخصوصية</a></p>
+      <p class="preview-note">معاينة تصميم مقترح. الأسعار والسيارات من الموقع الحالي، والروابط تفتح الموقع الحقيقي.</p>
+    </div>
   </div>
-</section>
-<footer class="foot"><div class="wrap">
-  <p>السجل التجاري 1010282023 · الرقم الضريبي 302081665400003 · <a href="tel:0535333766" dir="ltr">0535333766</a></p>
-  <p><a href="{SITE}/terms">الشروط والأحكام</a> · <a href="{SITE}/refund-policy">سياسة الإلغاء والاسترجاع</a> · <a href="{SITE}/privacy">سياسة الخصوصية</a></p>
-  <p class="preview-note">معاينة تصميم مقترح. الأسعار والسيارات من الموقع الحالي، والروابط تفتح الموقع الحقيقي.</p>
-</div></footer>"""
+</footer>"""
 
 
 HEADER = f"""<header class="top"><div class="wrap top-in">
@@ -444,9 +482,9 @@ page = f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>رائد التميز للسيارات | سيارات مستعملة بالرياض</title>
 <meta name="description" content="سيارات رائد التميز المتوفرة في حي القادسية بالرياض، بالصور والممشى والأسعار. تقسيط، وبيع أو بدل، وشحن لين باب بيتك.">
 <link rel="preload" href="fonts/alexandria-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="raid.css"></head>
+<link rel="stylesheet" href="raid.css?v={ver('raid.css')}"></head>
 <body>{HEADER}<main>{hero()}{cars()}{offers()}{budgets()}{how()}{sell()}{reviews()}{finance()}{visit()}</main>
-<script src="raid.js" defer></script></body></html>"""
+<script src="raid.js?v={ver('raid.js')}" defer></script></body></html>"""
 open(os.path.join(HERE, "index.html"), "w", encoding="utf-8").write(framed(page))
 print("ok", len(D["hero"]), "hero,", len(D["offers"]), "offers,", len(D["cars"]), "cars,", len(D["reviews"]), "reviews,", len(D["consultants"]), "consultants")
 
@@ -470,7 +508,7 @@ def carpage(c):
         if cid(x) not in seen:
             seen.add(cid(x)); simu.append(x)
     spec_html = "".join(f'<li style="--i:{i}"><small>{e(k)}</small><b dir="auto">{e(v)}</b></li>' for i, (k, v) in enumerate(sp) if k not in ("الشركة",))
-    feat_html = "".join(f"<li>{CHECK}<span>{e(f)}</span></li>" for f in feats)
+    feat_html = "".join(f'<li style="--i:{i}">{CHECK}<span>{e(f)}</span></li>' for i, f in enumerate(feats))
     guar_html = "".join(f'<li class="{"ok" if ok else "no"}">{CHECK if ok else ""}<span>{e(g)}</span></li>' for g, ok in guar)
     gal_html = "".join(f'<li><button type="button" class="pg-th{" on" if i == 0 else ""}" data-g="{i}" aria-label="صورة {i + 1}"><img src="{e(u.replace(".webp", "-thumb.webp"))}" alt="" loading="lazy"></button></li>' for i, u in enumerate(gal))
     ring_html = "".join(f'<button type="button" class="gr" data-g="{i}" data-src="{e(u)}" aria-label="كبّر صورة {i + 1}"><img src="{e(u.replace(".webp", "-thumb.webp"))}" alt="{e(c["title"])} صورة {i + 1}" loading="lazy" decoding="async" draggable="false"><span class="fr" aria-hidden="true"></span></button>' for i, u in enumerate(gal))
@@ -497,6 +535,7 @@ def carpage(c):
 <section class="pd-gal" aria-labelledby="pg-t">
   <div class="wrap pd-sec-h"><h2 id="pg-t">صورها</h2><p class="lede">{len(gal)} صورة · اسحب الحلقة عشان تلفها، واضغط على الصورة تكبر</p></div>
   <div class="gring-st" data-gring><div class="gring">{ring_html}</div><div class="gfloor" aria-hidden="true"></div></div>
+  <div class="g-dots" aria-hidden="true"></div>
   <div class="lb" data-lb hidden role="dialog" aria-modal="true" aria-label="صور السيارة">
     <div class="lb-img"><img alt="" data-lbi><span class="fr" aria-hidden="true"></span></div>
     <p class="lb-n" dir="ltr"><span data-lbn>1</span> / {len(gal)}</p>
@@ -509,7 +548,7 @@ def carpage(c):
   <div class="pd-sec-h"><h2 id="ps-t">مواصفاتها</h2><p class="lede">من إعلان السيارة في المعرض.</p></div>
   <ul class="ps-grid">{spec_html}</ul>
 </section>
-<section class="pd-more wrap">
+<section class="pd-more wrap" data-in>
   {f'<div class="pm-blk"><h2>وش فيها</h2><ul class="pm-feats">{feat_html}</ul></div>' if feats else ''}
   <div class="pm-side">
     {f'<div class="pm-blk pm-guar"><h2>مضمونة</h2><ul>{guar_html}</ul></div>' if guar else ''}
@@ -533,9 +572,9 @@ def carpage(c):
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0b0b0a">
 <title>{e(c['title'])} | رائد التميز للسيارات</title>
 <meta name="description" content="{e(c['title'])} بسعر {e(c['price'])} ريال في معرض رائد التميز بالرياض.">
-<link rel="stylesheet" href="raid.css"></head>
+<link rel="stylesheet" href="raid.css?v={ver('raid.css')}"></head>
 <body class="pd">{HEADER}<main>{body}</main>{visit()}
-<script src="raid.js" defer></script></body></html>"""
+<script src="raid.js?v={ver('raid.js')}" defer></script></body></html>"""
 
 
 os.makedirs(os.path.join(HERE, "car"), exist_ok=True)

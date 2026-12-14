@@ -119,9 +119,20 @@
       });
       if (run) requestAnimationFrame(spin);
     };
-    if (!reduce && innerWidth < 720 && all.length > 12) { all.slice(12).forEach(function (g) { g.hidden = true; }); gs = all.slice(0, 12); K = 12; }
-    if (reduce || K < 4) { gst.classList.add("flat"); gs = all; all.forEach(function (g) { g.hidden = false; }); }
-    else {
+    if (reduce || innerWidth < 720 || K < 4) {
+      /* phones: photos side by side, swipe, each shown whole */
+      gst.classList.add("swipe");
+      var dots = gst.parentNode.querySelector(".g-dots");
+      all.forEach(function (g, i) {
+        $("img", g).src = g.getAttribute("data-src");
+        if (dots) dots.insertAdjacentHTML("beforeend", "<i" + (i === 0 ? ' class="on"' : "") + "></i>");
+      });
+      var dd = dots ? $$("i", dots) : [];
+      gring.addEventListener("scroll", function () {
+        var w = all[0].getBoundingClientRect().width + 12, k = Math.round(Math.abs(gring.scrollLeft) / w);
+        dd.forEach(function (d, i) { d.classList.toggle("on", i === k); });
+      }, { passive: true });
+    } else {
       gst.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, a: ang }; lx = e.clientX; moved = 0; });
       gst.addEventListener("pointermove", function (e) {
         if (!drag) return;
@@ -158,6 +169,41 @@
     lb.addEventListener("pointerdown", function (e) { if (!e.target.closest("button")) tx = e.clientX; });
     lb.addEventListener("pointerup", function (e) { if (tx === null) return; var dx = e.clientX - tx; tx = null; if (Math.abs(dx) > 50) load(dx < 0 ? cur + 1 : cur - 1, dx < 0 ? 1 : -1); });
   }
+  /* finance: cash / instalments take turns until the visitor picks one */
+  var fin = $("[data-fin]");
+  if (fin) {
+    var tabs = $$("[data-tab]", fin), panes = $$("[data-pane]", fin), fw = $$("[data-fw]", fin), fi = 0, ft = 0;
+    var setF = function (i) {
+      fi = i; fin.setAttribute("data-on", i);
+      tabs.forEach(function (t, k) { t.setAttribute("aria-selected", k === i ? "true" : "false"); });
+      panes.forEach(function (p, k) { p.classList.toggle("on", k === i); });
+      fw.forEach(function (w, k) { w.classList.toggle("on", k === i); });
+    };
+    tabs.forEach(function (t, k) { t.addEventListener("click", function () { clearInterval(ft); ft = -1; setF(k); }); });
+    setF(0);
+    if (!reduce && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        if (ft === -1) return;
+        clearInterval(ft); ft = 0;
+        if (es[0].isIntersecting) ft = setInterval(function () { setF(1 - fi); }, 3800);
+      }, { threshold: 0.35 }).observe(fin);
+    }
+  }
+
+  /* how: each card leans back as the next one slides over it */
+  var hws = $$(".hw");
+  var stackUpd = function () {
+    if (reduce) return;
+    hws.forEach(function (c, i) {
+      var nx = hws[i + 1], inn = c.firstElementChild;
+      if (!nx) return;
+      var me = c.getBoundingClientRect(), n = nx.getBoundingClientRect();
+      var t = Math.min(1, Math.max(0, 1 - (n.top - me.top) / me.height));
+      inn.style.setProperty("--sc", (1 - t * 0.06).toFixed(3));
+      inn.style.setProperty("--br", (1 - t * 0.45).toFixed(2));
+    });
+  };
+
   var tilt = $("[data-tilt]");
   if (tilt && !reduce && matchMedia("(hover:hover)").matches) {
     addEventListener("pointermove", function (e) {
@@ -253,7 +299,7 @@
   var ticking = false;
   var onScroll = function () {
     ticking = false;
-    roadUpd();
+    roadUpd(); stackUpd();
     var vh = innerHeight;
     if (rows.length && !reduce) {
       var mr = marq.getBoundingClientRect();

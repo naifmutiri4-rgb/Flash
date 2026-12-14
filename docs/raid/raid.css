@@ -648,3 +648,105 @@ body.lb-on{overflow:hidden}
 .gfloor{bottom:0}
 @media (max-width:720px){.gr{--w:210px}.gring-st{height:230px}}
 .gr[hidden]{display:none}
+
+/* ===== v5 ===== */
+/* car page gallery on phones: photos side by side, swipe and each one comes in whole */
+.gring-st.swipe{height:auto;perspective:none;cursor:auto;margin-top:14px}
+.gring-st.swipe .gring{position:static;width:auto;height:auto;transform:none!important;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px var(--gut) 12px;scroll-padding-inline:var(--gut);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gring-st.swipe .gring::-webkit-scrollbar{display:none}
+.gring-st.swipe .gr{position:relative;left:auto;flex:none;width:84vw;max-width:420px;aspect-ratio:9/14;transform:none!important;opacity:1!important;scroll-snap-align:center;background:#0f0f0d}
+.gring-st.swipe .gr[hidden]{display:block}
+.gring-st.swipe .gr img{object-fit:contain}
+.gring-st.swipe .gfloor{display:none}
+.g-dots{display:none;justify-content:center;gap:6px;margin-top:6px}
+.gring-st.swipe+.g-dots,.gring-st.swipe~.g-dots{display:flex}
+.g-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.22);transition:width .3s var(--ease),background-color .3s}
+.g-dots i.on{width:18px;border-radius:3px;background:var(--gold)}
+
+/* description points: side by side as chips */
+.pm-feats{display:flex;flex-wrap:wrap;gap:.5rem}
+.pm-feats li{align-items:center;gap:.4rem;padding:.45rem .85rem;border-radius:999px;background:rgba(255,255,255,.045);box-shadow:inset 0 1px 1px rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.07);font-size:.92rem;line-height:1.4}
+.pm-feats svg{margin-top:0}
+.js .pd-more.in .pm-feats li{animation:pill .5s var(--ease) both;animation-delay:calc(min(var(--i),20)*30ms)}
+
+/* how to buy: big cards that stack as you scroll */
+.how{background:var(--asphalt);background-image:none;padding-block:clamp(64px,9vw,120px)}
+.how-h{display:grid;gap:.3rem;margin-bottom:clamp(24px,4vw,48px)}
+.hws{display:grid;gap:clamp(14px,2vw,22px)}
+.hw{position:sticky;top:calc(var(--hh,64px) + 20px + var(--n)*18px)}
+.hw-in{position:relative;display:grid;grid-template-columns:auto 1fr minmax(0,.9fr);align-items:center;gap:clamp(16px,3vw,40px);min-height:clamp(220px,26vw,300px);padding:clamp(18px,2.6vw,32px);border-radius:28px;overflow:hidden;
+  background:linear-gradient(150deg,#22211d,#151513);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 -20px 50px -30px #000;transform-origin:50% 0;transition:transform .2s linear,filter .2s linear;transform:scale(var(--sc,1));filter:brightness(var(--br,1))}
+.hw-in::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.3),transparent 40%,rgba(212,176,106,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.hw-num{font-size:clamp(4.5rem,10vw,8rem);line-height:.9;color:transparent;-webkit-text-stroke:1.5px var(--gold);min-width:1.4em;text-align:center}
+.hw-copy{display:grid;gap:.5rem;align-content:center}
+.hw-ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(212,176,106,.14);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(212,176,106,.3)}
+.hw-ic svg{width:24px;height:24px}
+.hw h3{font-size:clamp(1.5rem,2.8vw,2.3rem)}
+.hw p{color:#d9d3c8;max-width:38ch}
+.hw-ph{position:relative;align-self:stretch;border-radius:20px;overflow:hidden;min-height:170px}
+.hw-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.85)}
+.hw-ph .fr{inset:8px;--L:22px}
+@media (max-width:820px){
+  .hw-in{grid-template-columns:auto 1fr;grid-template-rows:auto auto;min-height:0}
+  .hw-ph{grid-column:1/-1;min-height:150px;aspect-ratio:16/9}
+  .hw-num{font-size:4rem}
+}
+
+/* finance: cash / instalments switch, the words take turns lighting up */
+.finance{position:relative;overflow:hidden;isolation:isolate;background:#0e0e0c;background-image:none}
+.fin-glow{position:absolute;inset:-20% -10% auto;height:120%;z-index:-1;pointer-events:none;background:radial-gradient(40% 40% at var(--gx,30%) 20%,rgba(212,176,106,.2),transparent 70%);transition:--gx 1s var(--ease)}
+@property --gx{syntax:"<percentage>";inherits:false;initial-value:30%}
+.finance[data-on="1"] .fin-glow{--gx:70%}
+.fin-top{display:flex;align-items:end;justify-content:space-between;gap:1.2rem;flex-wrap:wrap}
+.finance h2{font-size:clamp(2.6rem,7vw,5.4rem);letter-spacing:-.03em}
+.fin-w{display:inline-block;color:rgba(242,238,230,.28);transition:color .6s var(--ease),transform .6s var(--ease),text-shadow .6s}
+.fin-w.on{color:var(--chalk);transform:translateY(-4px);text-shadow:0 0 30px rgba(212,176,106,.35)}
+.fin-or{font-family:"Marhey",cursive;font-weight:600;font-size:.45em;color:var(--gold);vertical-align:middle}
+.fin-sw{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:999px;background:rgba(255,255,255,.05);box-shadow:inset 0 1px 1px rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.08)}
+.fin-sw button{position:relative;z-index:1;min-height:46px;min-width:110px;padding:0 1.2rem;border:0;border-radius:999px;background:none;color:var(--mute);font:600 1rem "Alexandria",sans-serif;cursor:pointer;transition:color .4s}
+.fin-sw button[aria-selected="true"]{color:var(--ink)}
+.fin-thumb{position:absolute;top:5px;bottom:5px;right:5px;width:calc(50% - 5px);border-radius:999px;background:linear-gradient(180deg,#e7c987,var(--gold));box-shadow:0 6px 20px -6px rgba(212,176,106,.6);transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.finance[data-on="1"] .fin-thumb{transform:translateX(-100%)}
+.fin-panes{display:grid;margin-top:clamp(20px,3vw,36px)}
+.fin-pane{grid-area:1/1;display:grid;gap:.7rem;justify-items:start;opacity:0;visibility:hidden;transform:translateY(14px);filter:blur(6px);transition:opacity .5s var(--ease),transform .6s var(--ease),filter .5s,visibility 0s .5s}
+.fin-pane.on{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity .5s var(--ease),transform .6s var(--ease),filter .5s}
+.fin-big{font-size:clamp(1.3rem,2.6vw,1.9rem);font-weight:800}
+.fin-pane p:not(.fin-big){color:#d9d3c8}
+.fin-ppl-h{margin-top:clamp(36px,5vw,64px);font-size:1.1rem;font-weight:600;color:var(--mute)}
+.pps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:1rem}
+.pp{position:relative;display:grid;gap:.9rem;padding:1.1rem;border-radius:22px;background:rgba(255,255,255,.04);box-shadow:inset 0 1px 1px rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.07);transition:transform .4s var(--ease),background-color .4s}
+@media (hover:hover){.pp:hover{transform:translateY(-5px);background:rgba(212,176,106,.08)}}
+.pp-av{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:1.4rem;color:var(--ink);background:linear-gradient(150deg,#f0d8a0,var(--gold))}
+.pp-tx{display:grid}
+.pp-tx b{font-size:1.2rem}
+.pp-tx span{color:var(--mute);font-size:.88rem}
+.pp .pp-acts{margin:0}
+.js .pps.in .pp{animation:pill .6s var(--ease) both;animation-delay:calc(var(--k)*90ms)}
+@media (max-width:900px){.pps{grid-template-columns:repeat(2,minmax(0,1fr))}.fin-sw{width:100%}}
+
+/* footer: the showroom itself, at night, lit low */
+.vfoot{position:relative;overflow:hidden;isolation:isolate;padding-block:clamp(72px,10vw,140px) 28px;border-top:1px solid var(--paint-2)}
+.vf-bg{position:absolute;inset:-6% 0;z-index:-2;background:var(--img) center 34%/cover no-repeat;filter:brightness(.3) saturate(.7) contrast(1.05);transform:scale(1.04)}
+.vfoot::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0b0b0a 0%,rgba(11,11,10,.55) 30%,rgba(11,11,10,.7) 70%,#0b0b0a 100%)}
+.vf-light{position:absolute;inset:0;z-index:-1;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(30% 40% at 50% 12%,rgba(255,220,160,.22),transparent 70%),radial-gradient(18% 30% at 20% 20%,rgba(255,220,160,.12),transparent 70%),radial-gradient(18% 30% at 80% 20%,rgba(255,220,160,.12),transparent 70%);animation:flicker 7s ease-in-out infinite alternate}
+@keyframes flicker{0%{opacity:.75}40%{opacity:1}55%{opacity:.85}100%{opacity:.95}}
+.vf-in{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(24px,4vw,56px);align-items:end}
+.vf-main{display:grid;gap:.8rem}
+.vf-k{font-family:"Marhey",cursive;font-weight:600;color:var(--gold)}
+.vfoot h2{font-size:clamp(2.2rem,5vw,3.8rem)}
+.vfoot .addr{color:#e6e1d7;max-width:40ch}
+.vfoot .acts{margin-top:.6rem}
+.vf-soc{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.vf-soc a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:16px;text-decoration:none;font-weight:600;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 1px rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.1);transition:background-color .3s,color .3s}
+@supports (backdrop-filter:blur(4px)){.vf-soc a{backdrop-filter:blur(12px)}}
+.vf-soc a:hover{background:var(--gold);color:var(--ink)}
+.vf-legal{grid-column:1/-1;margin-top:clamp(28px,4vw,48px);padding-top:18px;border-top:1px solid rgba(255,255,255,.1);color:var(--mute);font-size:.85rem;display:grid;gap:.35rem}
+@media (max-width:820px){.vf-in{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.vf-light{animation:none}.hw-in{transform:none!important;filter:none!important}}
+.how ol.hws{display:grid;grid-template-columns:1fr;gap:clamp(14px,2vw,22px);margin-top:0}
+.how li.hw{display:block;gap:0;grid-template-columns:none}
+.how li.hw .hw-num{display:block;width:auto;height:auto;border-radius:0;background:none;font-size:clamp(4.5rem,10vw,8rem);color:transparent;line-height:.9;box-shadow:none}
+@media (max-width:820px){.how li.hw{display:block}.how li.hw .hw-num{font-size:4rem}}
+.vf-bg{filter:brightness(.46) saturate(.75) contrast(1.05);background-position:center 30%}
+.vf-light{background:radial-gradient(34% 30% at 50% 22%,rgba(255,220,160,.26),transparent 70%),radial-gradient(18% 30% at 18% 24%,rgba(255,220,160,.12),transparent 70%),radial-gradient(18% 30% at 82% 24%,rgba(255,220,160,.12),transparent 70%)}
+.how li.hw{position:sticky}

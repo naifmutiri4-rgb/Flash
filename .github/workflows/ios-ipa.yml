@@ -1,0 +1,75 @@
+name: Build finance IPA
+on:
+  push:
+    paths:
+      - "apps/flash-finance-ios/**"
+      - ".github/workflows/ios-ipa.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack licensed fonts (kept encrypted in the repo)
+        env:
+          FONT_KEY: ${{ secrets.FONT_KEY }}
+        working-directory: apps/flash-finance-ios
+        run: |
+          mkdir -p Sources/Fonts
+          if [ -n "$FONT_KEY" ]; then
+            printf %s "$FONT_KEY" | tr -d " \n\r\t-" | tr a-z A-Z > /tmp/fk
+            # OpenSSL 3 (the system one on macOS is LibreSSL, which reads this file differently)
+            OSSL="$(brew --prefix openssl@3 2>/dev/null)/bin/openssl"; [ -x "$OSSL" ] || OSSL=openssl
+            if "$OSSL" enc -d -aes-256-cbc -pbkdf2 -in fonts.enc -pass file:/tmp/fk -out /tmp/fonts.tgz && tar xzf /tmp/fonts.tgz -C Sources/Fonts; then
+              ls Sources/Fonts
+            else
+              echo "::warning::FONT_KEY did not unlock the fonts, building with the system font"
+              rm -rf Sources/Fonts/*
+            fi
+            rm -f /tmp/fk /tmp/fonts.tgz
+          else
+            echo "FONT_KEY not set, building with the system font"
+          fi
+      - name: Build web bundle
+        run: python3 apps/flash-finance-ios/make_bundle.py
+      - name: Generate Xcode project
+        working-directory: apps/flash-finance-ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build unsigned app
+        working-directory: apps/flash-finance-ios
+        run: |
+          xcodebuild -project FlashFinance.xcodeproj -scheme FlashFinance \
+            -configuration Release -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package IPA
+        working-directory: apps/flash-finance-ios
+        run: |
+          rm -rf Payload FlashFinance.ipa
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/FlashFinance.app Payload/
+          zip -qr FlashFinance.ipa Payload
+          ls -la FlashFinance.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlashFinance-ipa
+          path: apps/flash-finance-ios/FlashFinance.ipa
+      - name: Keep direct link file up to date
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git pull --rebase origin "$GITHUB_REF_NAME" || true
+          git add -f apps/flash-finance-ios/FlashFinance.ipa apps/flash-finance-ios/Sources/Web/index.html
+          git commit -m "Update built IPA" || echo "no change"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+      - name: Publish release link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete finance-ios --cleanup-tag --yes || true
+          gh release create finance-ios apps/flash-finance-ios/FlashFinance.ipa \
+            --target "$GITHUB_SHA" --title "Flash Finance iOS" \
+            --notes "Unsigned IPA. Sign it with your own installer app."

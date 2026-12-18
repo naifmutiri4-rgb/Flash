@@ -1,0 +1,52 @@
+/* شحنة · اتجاه «واجهة لعبة» على ثيم ملاك
+   الصقه في: تصميم المتجر ← CSS مخصص. يعتمد على كلاسات ملاك الأصلية فقط. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=JetBrains+Mono:wght@700;800&display=swap');
+:root{--sh-bg:#0B1116;--sh-sf:#111B21;--sh-sf2:#16242B;--sh-line:#23423F;--sh-acc:#34F0D6;--sh-lime:#B6FF5C;--sh-tx:#E8F6F5;--sh-mut:#8AA3A6}
+body,.app-inner{background:var(--sh-bg)!important;color:var(--sh-tx)!important;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif!important}
+/* الهيدر وشريط الإعلان */
+.store-header .main-nav-container,.store-header .header-inner{background:rgba(11,17,22,.92)!important;backdrop-filter:blur(10px);border-bottom:1px solid var(--sh-line)!important}
+.angel-ad{background:var(--sh-acc)!important;color:var(--sh-bg)!important}
+.angel-ad__content,.angel-ad__icon{color:var(--sh-bg)!important;font-weight:700}
+/* البنرات */
+.s-block--fixed-banner .banner{border-radius:6px!important;border:1px solid var(--sh-line)}
+/* المميزات */
+.s-block--features .p--features__item{background:var(--sh-sf)!important;border:1px solid var(--sh-line);border-radius:6px!important;position:relative}
+.s-block--features .p--features__item h2,.s-block--features .p--features__item h3,.s-block--features .p--features__item strong{font-family:"JetBrains Mono",monospace!important;color:var(--sh-acc)!important}
+/* عناوين أقسام المنتجات */
+.angel-products-title h2{font-weight:700!important;color:var(--sh-tx)!important}
+.angel-products-title p{color:var(--sh-mut)!important}
+/* كروت المنتجات */
+custom-salla-product-card.s-product-card-entry{background:var(--sh-sf)!important;border:1px solid var(--sh-line)!important;border-radius:6px!important}
+.s-product-card-image img,.s-product-card-image-cover{border-radius:4px!important}
+.s-product-card-content-title,.s-product-card-content-title a{color:var(--sh-tx)!important;font-weight:500}
+.s-product-card-price,.s-product-card-sale-price h4,.s-product-card-price-value{color:var(--sh-acc)!important;font-family:"JetBrains Mono",monospace!important}
+.s-product-card-rating{background:rgba(11,17,22,.8)!important;border-radius:4px!important}
+/* الأزرار */
+.s-button-primary,.s-button-solid.s-button-primary{background:var(--sh-acc)!important;color:var(--sh-bg)!important;border-radius:6px!important;font-weight:700!important}
+.s-button-primary:hover{background:var(--sh-lime)!important}
+/* الأسئلة والآراء */
+.s-block--faqs details,.s-block--faqs .faq-item,.s-block--testimonials .s-testimonial,.s-block--testimonials [class*="card"]{background:var(--sh-sf)!important;border:1px solid var(--sh-line)!important;border-radius:6px!important}
+/* الفوتر */
+.store-footer{background:#070B0E!important;color:var(--sh-mut)!important;border-top:1px solid var(--sh-line)}
+.s-block--fixed-banner,.s-block--fixed-banner .banner,.s-block--fixed-banner picture{height:auto!important;min-height:0!important;aspect-ratio:auto!important}
+.s-block--fixed-banner img{height:auto!important;object-fit:contain!important;position:static!important}
+.s-button-primary,.s-button-solid.s-button-primary,custom-salla-product-card .s-button-primary{background-image:none!important}
+body .s-block--fixed-banner .banner img{height:auto!important;max-height:none!important;object-fit:contain!important}
+body custom-salla-product-card.s-product-card-entry .s-button-element.s-button-primary,body .s-button-element.s-button-primary{background:var(--sh-acc)!important;background-image:none!important;color:var(--sh-bg)!important}
+html body#app .s-button-primary:not(.s-button-outline):not(.sticky-product-bar *),html body#app.product-single .sticky-product-bar salla-add-product-button button.s-button-primary{background:var(--sh-acc)!important;color:var(--sh-bg)!important;border-radius:6px!important}
+.s-block--features .p--features__item i,.s-block--features .p--features__item svg{color:var(--sh-acc)!important;fill:currentColor}
+
+/* ===== صفحة المنتج ===== */
+body#app.product-single .main-content{background:var(--sh-bg)!important}
+.product-single h1{color:var(--sh-tx)!important;font-weight:700!important}
+.product-single .total-price,.product-single .price,.product-single .total{color:var(--sh-acc)!important;font-family:"JetBrains Mono",monospace!important}
+.product-single .before-price{color:var(--sh-mut)!important}
+.s-product-options-grid-mode .s-product-options-option-label,.s-product-options-option-label{background:var(--sh-sf)!important;border:1.5px solid var(--sh-line)!important;border-radius:6px!important;color:var(--sh-tx)!important}
+.s-product-options-grid-mode input:checked+.s-product-options-option-label,.s-product-options-option-label.is-selected,.s-product-options-option input:checked~label{border-color:var(--sh-acc)!important;box-shadow:0 0 0 1px var(--sh-acc) inset!important;color:var(--sh-acc)!important}
+.product-single .s-form-control,.product-single input[type=text],.product-single textarea{background:var(--sh-sf)!important;border:1.5px solid var(--sh-line)!important;border-radius:6px!important;color:var(--sh-tx)!important}
+.product-single .s-form-control:focus{border-color:var(--sh-acc)!important}
+.full-description{color:var(--sh-tx)!important}
+.full-description h3{color:var(--sh-acc)!important;font-family:"JetBrains Mono","IBM Plex Sans Arabic",monospace!important}
+.full-description table{width:100%;border-collapse:collapse}
+.full-description td{border-bottom:1px solid var(--sh-line);padding:8px}
+.sticky-product-bar{background:rgba(11,17,22,.96)!important;border-top:1px solid var(--sh-line)!important}

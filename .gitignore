@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+salla/preview/site/*.html
+!salla/preview/site/index.html
+salla/preview/*.png
+salla/v7/site/
+
+# licensed fonts: only the encrypted pack is committed
+apps/flash-finance-ios/Sources/Fonts/

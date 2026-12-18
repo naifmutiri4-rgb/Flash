@@ -1,0 +1,70 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;800;900&family=Sora:wght@400;600;700&display=swap">
+<style>
+:root{--strip:#0D2A1C;--stripink:#F6E016;--bg:#F7F7F7;--sf:#EBEBEB;--ink:#0D2A1C;--mut:#5B6B62;--acc:#F6E016;--on:#0D2A1C;--card:#FFFFFF;--line:#E0E0E0;--r:22px}
+*{box-sizing:border-box;margin:0}a{color:inherit;text-decoration:none}
+body{width:390px;background:var(--bg);color:var(--ink);font-family:'Alexandria',sans-serif;-webkit-font-smoothing:antialiased}
+.hd{position:sticky;top:0;z-index:5;height:64px;display:flex;align-items:center;gap:10px;padding:0 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd .ib{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line)}
+.hd .ib img{width:20px;height:20px;}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:24px;letter-spacing:-.01em;margin-inline-end:auto}
+.mk{width:36px;height:36px;border-radius:11px;background:var(--acc);display:grid;place-items:center}
+.hero{margin:14px 16px 0;border-radius:calc(var(--r) + 6px);padding:22px 20px 0;background:#0D2A1C;color:#fff;overflow:hidden;position:relative;height:430px}
+.hero .kk{font-size:13px;font-weight:500;opacity:.8;display:flex;gap:6px;align-items:center}
+.hero h1{font-size:34px;line-height:1.15;font-weight:800;margin-top:10px;letter-spacing:-.01em}
+.hero h1 mark{background:var(--acc);color:var(--on);padding:0 8px;border-radius:8px}
+.hero p{font-size:15px;opacity:.85;margin-top:10px;line-height:1.6}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:var(--acc);color:var(--on);font-weight:800;border-radius:14px;padding:13px 20px;font-size:15px}
+.stack{position:absolute;left:0;right:0;bottom:-30px;height:200px}
+.gc{position:absolute;width:180px;height:112px;border-radius:16px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 40px rgba(0,0,0,.35);color:#fff;font-size:12px;font-weight:700}
+.gc img{align-self:flex-end}.gc span{align-self:flex-end}
+.g1{left:16px;bottom:58px;transform:rotate(-14deg)} .g2{left:96px;bottom:40px;transform:rotate(-4deg)} .g3{left:176px;bottom:52px;transform:rotate(7deg)} .g4{left:236px;bottom:20px;transform:rotate(16deg)}
+.trust{display:flex;gap:8px;padding:14px 16px 0}.trust div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.trust img{width:18px;height:18px;}
+.strip{margin:26px 16px 14px;height:62px;border-radius:var(--r);background:var(--strip);color:var(--stripink);display:flex;align-items:center;gap:12px;padding:0 18px;position:relative;overflow:hidden}
+.strip h2{font-size:21px;font-weight:800}
+.strip .si{width:34px;height:34px;border-radius:10px;background:var(--stripink);display:grid;place-items:center}
+.strip:after{content:"";position:absolute;left:-20px;top:-30px;width:150px;height:130px;background:repeating-linear-gradient(115deg,transparent 0 14px,color-mix(in srgb,var(--stripink) 14%,transparent) 14px 16px)}
+.strip a{margin-inline-start:auto;font-size:13px;opacity:.85;position:relative;z-index:1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 8px 10px;text-align:center;transition:transform .2s}
+.tile:hover{transform:translateY(-2px)}
+.ti{display:grid;place-items:center;aspect-ratio:1;border-radius:calc(var(--r) - 6px);margin-bottom:8px}
+.ti img{width:46%;height:46%;object-fit:contain}
+.tile b{font-size:13px;font-weight:600}
+.ucs{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.uc{position:relative;border-radius:var(--r);padding:16px 14px 14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.ucl{height:22px;margin:6px 0 4px;opacity:.95}
+.uc strong{font-family:Sora,sans-serif;font-weight:700;font-size:46px;line-height:1;letter-spacing:-.03em;margin-top:6px;color:var(--ink)}
+.uc em{font-style:normal;font-size:14px;color:var(--mut);margin-top:2px}
+.ucb{position:absolute;top:10px;right:10px;font-size:10px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--mut)}
+.ucp{margin-top:12px;width:100%;text-align:center;background:var(--acc);color:var(--on);font-weight:800;border-radius:12px;padding:9px;font-size:14px}
+.subs{display:grid;gap:10px;padding:0 16px}
+.sub{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.sub img{width:40px;height:40px;object-fit:contain}.sub b{display:block;font-size:16px}.sub small{color:var(--mut);font-size:13px}
+.go{margin-inline-start:auto;font-size:26px;color:var(--mut)}
+.pay{display:flex;justify-content:center;gap:10px;padding:28px 16px 8px}.pay span{width:62px;height:40px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center}.pay img{max-width:42px;max-height:22px}
+.ft{text-align:center;color:var(--mut);font-size:11px;padding:6px 16px 26px}
+</style></head><body>
+<header class="hd"><span class="ib"><img src="icons/ui-menu.svg"></span><a class="logo"><span class="mk"><svg width="22" height="22" viewBox="0 0 48 48"><path d="M27 3 11 27h11l-3 18 18-26H26z" fill="#0D2A1C"/></svg></span>شحنة</a><span class="ib"><img src="icons/ui-search.svg"></span><span class="ib"><img src="icons/ui-shopping-cart.svg"></span></header>
+<section class="hero">
+ <div class="kk"><svg width="14" height="14" viewBox="0 0 48 48"><path d="M27 3 11 27h11l-3 18 18-26H26z" fill="#F6E016"/></svg> أكواد رسمية · تسليم آلي</div>
+ <h1>اشحن لعبتك<br>واشترك <mark>بدقيقة</mark></h1>
+ <p>شدات ببجي، بطاقات آب ستور وبلايستيشن،<br>واشتراكات نتفلكس ويوتيوب.</p>
+ <a class="cta">تصفّح البطاقات ‹</a>
+ <div class="stack">
+  <div class="gc g1" style="background:#E50914"><img src="icons/netflix-icon.svg" style="height:46px"><span>بطاقة نتفلكس</span></div>
+  <div class="gc g2" style="background:#0070D1"><img src="icons/si-playstation-white.svg" style="height:40px"><span>رصيد PlayStation</span></div>
+  <div class="gc g3" style="background:#111"><img src="icons/apple.svg" style="height:42px;filter:invert(1)"><span>بطاقة App Store</span></div>
+  <div class="gc g4" style="background:#fff"><img src="icons/google-play-icon.svg" style="height:40px"><span style="color:#222">Google Play</span></div></div>
+</section>
+<div class="trust"><div><img src="icons/ui-zap.svg">تسليم آلي</div><div><img src="icons/ui-shield-check.svg">أكواد رسمية</div><div><img src="icons/ui-clock.svg">دعم يومي</div></div>
+<div class="strip"><span class="si"><img src="icons/ui-gamepad-2.svg" style="width:20px;filter:"></span><h2>بطاقات الألعاب</h2><a>عرض الكل</a></div>
+<div class="grid"><a class="tile"><span class="ti" style="background:#1B1B1B"><img src="icons/si-pubg.svg" style=""></span><b>شدات ببجي</b></a><a class="tile"><span class="ti" style="background:#0070D1"><img src="icons/si-playstation-white.svg" style=""></span><b>بلايستيشن</b></a><a class="tile"><span class="ti" style="background:#1B2838"><img src="icons/steam.svg" style="filter:invert(1);"></span><b>ستيم</b></a><a class="tile"><span class="ti" style="background:#F2F2F2"><img src="icons/apple.svg" style=""></span><b>آب ستور</b></a><a class="tile"><span class="ti" style="background:#F2F2F2"><img src="icons/google-play-icon.svg" style=""></span><b>قوقل بلاي</b></a><a class="tile"><span class="ti" style="background:#E2231A"><img src="icons/si-roblox.svg" style=""></span><b>روبلوكس</b></a></div>
+<div class="strip"><span class="si"><img src="icons/si-pubg.svg" style="width:22px"></span><h2>شدات ببجي بالآيدي</h2><a>عرض الكل</a></div>
+<div class="ucs"><a class="uc"><span class="ucb">بالآيدي</span><img src="icons/si-pubg.svg" class="ucl"><strong>60</strong><em>شدة</em><span class="ucp">— ر.س</span></a><a class="uc"><span class="ucb">بالآيدي</span><img src="icons/si-pubg.svg" class="ucl"><strong>325</strong><em>شدة</em><span class="ucp">— ر.س</span></a><a class="uc"><span class="ucb">بالآيدي</span><img src="icons/si-pubg.svg" class="ucl"><strong>660</strong><em>شدة</em><span class="ucp">— ر.س</span></a><a class="uc"><span class="ucb">بالآيدي</span><img src="icons/si-pubg.svg" class="ucl"><strong>1800</strong><em>شدة</em><span class="ucp">— ر.س</span></a></div>
+<div class="strip"><span class="si"><img src="icons/ui-ticket.svg" style="width:20px;filter:"></span><h2>الاشتراكات</h2><a>عرض الكل</a></div>
+<div class="subs"><a class="sub"><img src="icons/netflix-icon.svg"><div><b>نتفلكس</b><small>شهر حتى سنة</small></div><span class="go">‹</span></a><a class="sub"><img src="icons/youtube-icon.svg"><div><b>يوتيوب بريميوم</b><small>3 حتى 12 شهر</small></div><span class="go">‹</span></a><a class="sub"><img src="icons/spotify-icon.svg"><div><b>سبوتيفاي</b><small>شهر حتى سنة</small></div><span class="go">‹</span></a></div>
+<div class="pay"><span><img src="icons/apple-pay.svg"></span><span><img src="icons/visa.svg"></span><span><img src="icons/mastercard.svg"></span></div>
+<div class="ft">أسماء المنتجات وشعاراتها علامات تجارية لأصحابها</div>
+</body></html>

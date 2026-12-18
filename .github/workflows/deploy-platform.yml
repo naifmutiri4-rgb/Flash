@@ -1,0 +1,53 @@
+name: Deploy platform API
+on:
+  workflow_dispatch:
+  push:
+    paths: ["apps/flash-platform/**", ".github/workflows/deploy-platform.yml"]
+permissions:
+  contents: write
+jobs:
+  deploy-platform:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/flash-platform } }
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Check secrets
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || echo "::error::CLOUDFLARE_API_TOKEN secret is missing"
+          [ -n "$CLOUDFLARE_API_TOKEN" ]
+      - run: npm install --no-audit --no-fund
+      - name: Create database if missing and wire its id
+        run: |
+          npx wrangler d1 create flash-platform > c.log 2>&1 || true
+          if ! npx wrangler d1 list --json > l.json 2> l.err; then
+            echo "::error::d1 list: $(tail -c 600 l.err | tr '\n' ' ')"
+            echo "::error::d1 create: $(tail -c 600 c.log | tr '\n' ' ')"
+            exit 1
+          fi
+          ID=$(node -e 'const x=JSON.parse(require("fs").readFileSync("l.json","utf8")).find(d=>d.name==="flash-platform");console.log(x?x.uuid:"")')
+          if [ -z "$ID" ]; then echo "::error::database not found: $(tail -c 600 c.log | tr '\n' ' ')"; exit 1; fi
+          sed -i "s/REPLACE_WITH_DB_ID/$ID/" wrangler.toml
+      - name: Deploy
+        run: |
+          if ! npx wrangler deploy > deploy.log 2>&1; then
+            echo "::error::deploy: $(tail -c 800 deploy.log | tr '\n' ' ')"
+            exit 1
+          fi
+          URL=$(grep -o 'https://[a-z0-9.-]*workers\.dev' deploy.log | head -1)
+          if [ -z "$URL" ]; then echo "::error::no url: $(tail -c 600 deploy.log | tr '\n' ' ')"; exit 1; fi
+          echo "::notice::SERVER_URL=$URL"
+          echo "$URL" > ../flash-finance-ios/server-url.txt
+      - name: Save server URL
+        run: |
+          cd ../..
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add apps/flash-finance-ios/server-url.txt
+          git commit -m "Server URL" || exit 0
+          git pull --rebase origin "$GITHUB_REF_NAME" || true
+          git push origin HEAD:"$GITHUB_REF_NAME"

@@ -1,0 +1,8 @@
+name = "flash-platform"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "flash-platform"
+database_id = "REPLACE_WITH_DB_ID"

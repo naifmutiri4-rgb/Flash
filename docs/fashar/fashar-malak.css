@@ -1,0 +1,148 @@
+/* ==========================================================================
+   فشار — CSS مخصص لثيم ملاك (Angel by AfterAds)
+   هوية «ليلة فشار»: بني كاكاو غامق + كريمي الفشار، والعناوين بخط ثمانية.
+   المكان: تصميم المتجر ← ملاك ← CSS مخصص. الصق الملف كامل.
+   الخط: ارفع «ثمانية» من إعدادات المتجر ← الخطوط المخصصة باسم Thmanyah.
+   بدون JavaScript، بدون صور خارجية.
+   ========================================================================== */
+
+/* 0. الألوان ------------------------------------------------------------- */
+:root{
+  --fs-p:#F3E7C8;--fs-pl:#FFF6E2;--fs-pd:#D9C9A3;--fs-ink:#1A1206;
+  --fs-bg:#120C09;--fs-s1:#1C1410;--fs-s2:#241A14;--fs-line:#3A2C22;
+  --fs-fg:#F6EEDF;--fs-mut:#B5A796;--fs-butter:#F2B45A;
+  --fs-r:18px;--fs-r-sm:14px;
+  --color-primary:#F3E7C8;--color-primary-dark:#D9C9A3;--color-primary-light:#FFF6E2;--color-primary-reverse:#1A1206;
+}
+
+/* 1. الأساس -------------------------------------------------------------- */
+html{color-scheme:dark}
+html,html body#app{background:var(--fs-bg)!important;--bg-color:#120C09;--dark-bg-main:#120C09}
+html body#app main,html body#app .app-inner,html body#app #main-content,html body#app .main-nav-container{background-color:var(--fs-bg)!important}
+html body#app{color:var(--fs-fg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body#app h1,body#app h2,body#app h3,body#app .s-block__title h2,body#app .angel-products-title h2{font-family:"Thmanyah","ثمانية",inherit;text-wrap:balance}
+body#app a,body#app button,body#app label{touch-action:manipulation;-webkit-tap-highlight-color:rgba(243,231,200,.16)}
+body#app .s-product-card-price,body#app .total-price,body#app .s-product-options-grid-mode-span{font-variant-numeric:tabular-nums}
+body#app :focus-visible{outline:2px solid var(--fs-p);outline-offset:2px;border-radius:8px}
+body#app ::selection{background:var(--fs-p);color:var(--fs-ink)}
+html{scrollbar-color:#f3e7c840 #120C09}
+body#app select{background-color:var(--fs-s1);color:var(--fs-fg)}
+@media (prefers-reduced-motion:reduce){
+  body#app *,body#app *::before,body#app *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* 2. الشريط الإعلاني والهيدر -------------------------------------------- */
+.angel-ad{height:34px;background:var(--fs-p)!important}
+.angel-ad__item,.angel-ad__item a,.angel-ad__content{color:var(--fs-ink)!important;font-weight:700}
+.angel-ad__icon{color:var(--fs-ink)!important}
+.store-header .header-inner{background:rgba(18,12,9,.86)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--fs-line)}
+.store-header .header-inner a,.store-header .header-inner button{min-height:44px;min-width:44px;color:var(--fs-fg)}
+.s-basket .s-basket-count,.header-inner [class*="cart-count"]{background:var(--fs-p)!important;color:var(--fs-ink)!important}
+
+/* 3. الأزرار ------------------------------------------------------------- */
+html body#app [class*="s-button-primary"]:not([class*="outline"]){background:var(--fs-p)!important;background-image:none!important;border-color:var(--fs-p)!important;color:var(--fs-ink)!important;box-shadow:0 12px 26px -16px #000!important}
+html body#app [class*="s-button-primary"]:not([class*="outline"]):hover{background:var(--fs-pl)!important;border-color:var(--fs-pl)!important}
+html body#app .s-button-primary-outline{border-color:var(--fs-p)!important;color:var(--fs-p)!important;background:transparent!important}
+html body#app .s-button-element{border-radius:99px!important;min-height:48px;font-weight:700;transition:background-color .15s ease,transform .1s ease}
+html body#app .s-button-element:active{transform:scale(.97)}
+
+/* 4. بطاقة المنتج -------------------------------------------------------- */
+html body#app .s-product-card-entry{background:linear-gradient(165deg,var(--fs-s1),#160F0C 70%)!important;border:1px solid var(--fs-line)!important;border-radius:var(--fs-r)!important;overflow:hidden;box-shadow:0 24px 40px -30px #000;transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .2s}
+html body#app .s-product-card-entry:hover{transform:translateY(-3px);border-color:#5a4434!important}
+.s-product-card-image{aspect-ratio:1/1;height:auto!important;background:var(--fs-s2)}
+.s-product-card-image img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.s-product-card-entry:hover .s-product-card-image img{transform:scale(1.04)}
+.s-product-card-image .s-product-card-rating{top:10px!important;bottom:auto!important;left:10px!important;right:auto!important}
+.s-product-card-image .s-product-card-discount{top:10px!important;bottom:auto!important;right:10px!important;left:auto!important}
+.s-product-card-content{padding:14px 14px 16px!important}
+.s-product-card-content-title,.s-product-card-content-title a{color:var(--fs-fg)!important;font-weight:700!important;font-size:16px!important;line-height:1.45}
+.s-product-card-price,.s-product-card-price-value{color:var(--fs-p)!important;font-weight:700!important;font-size:18px!important}
+.s-product-card-sale-price{color:var(--fs-p)!important}
+.s-product-card-sale-price+*,.s-product-card-content del{color:var(--fs-mut)!important}
+.s-product-card-promotion-title{background:var(--fs-butter)!important;color:var(--fs-ink)!important;border-radius:99px!important;font-weight:700}
+
+/* 5. ثبات الصفحة --------------------------------------------------------- */
+salla-products-list{display:block}
+salla-products-list:not(:has(.s-product-card-entry)){min-height:100vh}
+
+/* 6. البنرات والأقسام ---------------------------------------------------- */
+.s-block--fixed-banner .banner--fixed,.s-block--fixed-banner img{border-radius:22px!important;overflow:hidden}
+.s-block--fixed-banner img{aspect-ratio:auto;width:100%;height:auto}
+.s-block__title h2,.angel-products-title h2{color:var(--fs-fg)!important;font-weight:700!important;font-size:clamp(26px,6vw,40px)!important;letter-spacing:-.01em}
+.s-block__title p,.angel-products-title p{color:var(--fs-mut)!important}
+.angel-products-title a,.s-block__title a{color:var(--fs-p)!important;font-weight:700}
+.s-block--features .p--features__item{background:var(--fs-s1)!important;border:1px solid var(--fs-line)!important;border-radius:var(--fs-r)!important;color:var(--fs-fg)}
+.s-block--features .p--features__item *{color:inherit}
+.s-block--faqs details,.s-block--faqs .faq-item{background:var(--fs-s1)!important;border:1px solid var(--fs-line)!important;border-radius:var(--fs-r-sm)!important;color:var(--fs-fg)}
+.swiper-pagination-bullet{background:var(--fs-mut)!important;opacity:.45}
+.swiper-pagination-bullet-active{background:var(--fs-p)!important;opacity:1;width:22px!important;border-radius:99px!important}
+.swiper-button-next,.swiper-button-prev{color:var(--fs-p)!important}
+
+/* 7. صفحة المنتج --------------------------------------------------------- */
+.product-single .main-content{display:flex;flex-direction:column;color:var(--fs-fg)}
+.product-single .main-content>form.product-form{display:contents}
+.product-single .main-content>.flex.flex-col:first-of-type{order:1}
+.product-single .main-content>salla-rating-stars{order:2}
+.product-single .main-content>.price{order:3}
+.product-single .main-content form>#product-tabs-options{order:4}
+.product-single .main-content form>.sticky-product-bar{order:5}
+.product-single .main-content>article.full-description{order:6}
+.product-single .main-content>*{order:9}
+.product-single .product-sku-wrapper{display:none!important}
+.product-single .main-content h1{font-size:clamp(26px,5vw,36px)!important;font-weight:700;line-height:1.3;color:var(--fs-fg)}
+.product-single .main-content>.price .total-price{font-size:34px!important;font-weight:700!important;color:var(--fs-p)!important}
+.product-single .main-content>.price .before-price{color:var(--fs-mut)!important}
+/* خيارات المدة (شهر / ٣ أشهر / سنة) */
+.product-single #product-tabs-options{background:transparent!important;padding:0!important;margin-top:14px}
+.product-single .s-product-options-option-container{background:var(--fs-s1)!important;border:1px solid var(--fs-line)!important;border-radius:var(--fs-r)!important;padding:16px!important;margin:0 0 12px!important}
+.s-product-options-option-label b{display:block;font-size:17px;font-weight:700;color:var(--fs-fg)!important}
+.s-product-options-option-label small{display:block!important;color:var(--fs-mut)!important;font-size:14px}
+.s-product-options-grid-mode{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+.s-product-options-grid-mode>label{display:flex!important;margin:0!important;width:100%!important;min-width:0}
+.s-product-options-grid-mode-span{width:100%;min-height:56px!important;display:flex!important;align-items:center;justify-content:center;border-radius:14px!important;border:1px solid var(--fs-line)!important;background:var(--fs-bg)!important;color:var(--fs-fg)!important;font-weight:700!important;text-align:center;transition:border-color .15s,background-color .15s}
+.s-product-options-grid-mode>label:hover .s-product-options-grid-mode-span{border-color:var(--fs-pd)!important}
+.s-product-options-grid-mode input:checked+div{background:rgba(243,231,200,.1)!important;border-color:var(--fs-p)!important;color:var(--fs-p)!important}
+.s-product-options-text .s-form-control,.s-form-control{background:var(--fs-bg)!important;border:1px solid var(--fs-line)!important;color:var(--fs-fg)!important;border-radius:14px!important;min-height:52px}
+.s-form-control:focus{border-color:var(--fs-p)!important;box-shadow:none!important}
+.sticky-product-bar{background:rgba(18,12,9,.92)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--fs-line)!important}
+.product-single article.full-description{background:transparent!important;padding:18px 0 0!important;margin-top:20px!important;border-top:1px solid var(--fs-line);max-height:none!important;color:var(--fs-fg)}
+.product-single article.full-description h3{font-size:18px!important;font-weight:700!important;margin:18px 0 10px!important;color:var(--fs-fg)!important}
+.product-single article.full-description p,.product-single article.full-description li{color:var(--fs-mut);line-height:1.85}
+.product-single article.full-description strong{color:var(--fs-fg)}
+.product-single article.full-description a{color:var(--fs-p)!important;text-decoration:underline;text-underline-offset:3px}
+
+/* 8. السلة والدفع -------------------------------------------------------- */
+.cart-item,.cart-items .s-cart-item,#cart-submit-wrap,.cart-summary{background:var(--fs-s1)!important;border:1px solid var(--fs-line)!important;border-radius:var(--fs-r)!important;color:var(--fs-fg)}
+.s-quantity-input-container,.s-quantity-input-input{background:var(--fs-bg)!important;color:var(--fs-fg)!important;border-color:var(--fs-line)!important}
+
+/* 9. النوافذ والتنبيهات -------------------------------------------------- */
+.s-modal-body,.s-modal-wrapper .s-modal-body{background:var(--fs-s1)!important;color:var(--fs-fg)!important;border-radius:22px!important}
+.swal2-popup{background:var(--fs-s1)!important;color:var(--fs-fg)!important;border-radius:22px!important}
+
+/* 10. الفوتر ------------------------------------------------------------- */
+.store-footer{background:#0E0907!important;border-top:1px solid var(--fs-line);color:var(--fs-mut)}
+.store-footer a{color:var(--fs-mut)!important}
+.store-footer a:hover{color:var(--fs-p)!important}
+.store-footer h3,.store-footer h4{color:var(--fs-fg)!important}
+
+/* 11. رقم الجوال (خيار نصي في المنتج) ------------------------------------ */
+.s-product-options-text .s-form-control,
+.s-product-options-text input[type="text"],.s-product-options-text input[type="tel"],.s-product-options-text input[type="number"]{direction:ltr;text-align:left;font-size:18px!important;letter-spacing:.04em;min-height:56px!important;padding-inline:52px 16px!important;
+ background:var(--fs-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B5A796' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='2.5' width='12' height='19' rx='2.5'/%3E%3Cpath d='M10.5 18.5h3'/%3E%3C/svg%3E") no-repeat 16px center/22px!important}
+.s-product-options-text .s-form-control::placeholder{color:#6f6253;letter-spacing:0}
+.s-product-options-text .s-product-options-option-label small{margin-top:4px}
+
+/* 12. أجواء المسلسل داخل وصف المنتج -------------------------------------- */
+/* القالب: <div class="fs-mood"><img ...><div class="fs-mood-t"><h3>..</h3><p>..</p></div></div> */
+.full-description .fs-mood{position:relative;display:grid;border-radius:22px;overflow:hidden;margin:0 0 22px;isolation:isolate;border:1px solid var(--fs-line)}
+.full-description .fs-mood>img{grid-area:1/1;width:100%;aspect-ratio:4/5;object-fit:cover;margin:0!important;border-radius:0!important}
+.full-description .fs-mood::after{content:"";grid-area:1/1;background:linear-gradient(180deg,transparent 30%,rgba(18,12,9,.72) 62%,#120C09 96%);z-index:1}
+.full-description .fs-mood-t{grid-area:1/1;align-self:end;position:relative;z-index:2;padding:22px 20px 22px}
+.full-description .fs-mood-t h3{margin:0 0 8px!important;font-size:24px!important;color:var(--fs-fg)!important}
+.full-description .fs-mood-t p{margin:0 0 6px;color:#E6DAC6!important}
+@media (min-width:768px){.full-description .fs-mood>img{aspect-ratio:16/10}}
+/* بديل لو سلة حذفت الكلاس: أول صورة بالوصف تطلع كبنر أجواء */
+.product-single article.full-description img:first-of-type{width:100%;border-radius:22px;margin-bottom:16px}
+.full-description .fs-steps{display:grid;gap:10px;margin:16px 0;padding:0;list-style:none;counter-reset:s}
+.full-description .fs-steps li{counter-increment:s;display:flex;gap:12px;align-items:center;background:var(--fs-s1);border:1px solid var(--fs-line);border-radius:16px;padding:12px 14px;color:var(--fs-fg)!important}
+.full-description .fs-steps li::before{content:counter(s,arabic-indic);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--fs-p);color:#1A1206;font-weight:700}

@@ -1,0 +1,60 @@
+/* ===== فشار · وش نشوف الليلة؟ ===== */
+/* خط ثمانية مرخّص: ارفع ملفاتك في سلة (ملفات المتجر) وفكّ التعليق وحط الروابط
+@font-face{font-family:"THd";src:url("[[THD_BOLD_WOFF2]]") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"THs";src:url("[[THS_REGULAR_WOFF2]]") format("woff2");font-weight:400;font-display:swap}
+*/
+#fushar-wall{
+  --fw-bg:#131124;--fw-surface:#1A1631;--fw-lime:#DAFF55;--fw-purple:#AB94FF;--fw-text:#F8F7FF;
+  --fw-mute:#CFCAFC;--fw-line:#F8F7FF1F;--fw-on-lime:#131124;
+  --fw-font-d:"THd","Thmanyah Display","Alexandria",system-ui,sans-serif;
+  --fw-font-s:"THs","Thmanyah Sans","Alexandria",system-ui,sans-serif;
+  --fw-card:clamp(132px,14vw,196px);--fw-gap:clamp(10px,1.2vw,16px);
+  direction:rtl;background:var(--fw-bg);color:var(--fw-text);font-family:var(--fw-font-s);
+  padding:clamp(48px,7vw,96px) 0 clamp(40px,6vw,80px);overflow:hidden;overflow:clip;position:relative;isolation:isolate
+}
+#fushar-wall *,#fushar-wall *::before,#fushar-wall *::after{box-sizing:border-box}
+#fushar-wall .fw-head{width:min(1240px,100% - 32px);margin:0 auto clamp(22px,3vw,40px);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+#fushar-wall h2{margin:0;font-family:var(--fw-font-d);font-weight:700;font-size:clamp(30px,4.4vw,56px);line-height:1.1;letter-spacing:-.02em;color:var(--fw-text)}
+#fushar-wall h2 em{font-style:normal;color:var(--fw-lime)}
+#fushar-wall .fw-side{max-width:440px;display:grid;gap:16px;justify-items:start}
+#fushar-wall .fw-lead{margin:0;color:var(--fw-mute);font-size:clamp(15px,1.3vw,17px);line-height:1.75}
+#fushar-wall .fw-all{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 8px 0 20px;padding-inline:20px 8px;border-radius:999px;background:var(--fw-lime);color:var(--fw-on-lime);font:700 15px/1 var(--fw-font-s);text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
+#fushar-wall .fw-all span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--fw-on-lime);color:var(--fw-lime);font-size:16px}
+#fushar-wall .fw-all:hover{transform:translateY(-2px);box-shadow:0 10px 24px #DAFF5533}
+#fushar-wall :focus-visible{outline:2px solid var(--fw-lime);outline-offset:3px}
+
+/* الصفوف: الاتجاه LTR داخليًا عشان الحساب يكون ثابت، والبطاقة نفسها RTL */
+#fushar-wall .fw-rows{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--fw-gap);direction:ltr;overflow:hidden;overflow:clip;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+#fushar-wall .fw-row{display:flex;gap:var(--fw-gap);width:max-content;padding-inline-end:var(--fw-gap);
+  animation:fwMarq var(--fw-dur,48s) linear infinite;will-change:transform}
+#fushar-wall .fw-row[data-dir="rev"]{animation-direction:reverse}
+#fushar-wall .fw-rows:hover .fw-row,#fushar-wall .fw-rows:focus-within .fw-row,#fushar-wall.is-paused .fw-row,#fushar-wall.is-off .fw-row{animation-play-state:paused}
+@keyframes fwMarq{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+
+#fushar-wall .fw-card{position:relative;flex:0 0 auto;width:var(--fw-card);aspect-ratio:2/3;border-radius:16px;overflow:hidden;
+  background:var(--fw-surface);box-shadow:inset 0 0 0 1px var(--fw-line);direction:rtl;color:var(--fw-text);text-decoration:none;
+  transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s ease}
+#fushar-wall .fw-card img{display:block;width:100%;height:100%;object-fit:cover}
+#fushar-wall .fw-card:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 2px var(--fw-lime),0 14px 30px #0008}
+#fushar-wall .fw-card .fw-meta{display:none}
+/* البطاقة الاحتياطية لو الصورة ما حمّلت */
+#fushar-wall .fw-card.is-fallback{display:grid;place-items:center;padding:16px;text-align:center;
+  background:radial-gradient(90% 70% at 50% 0%,#AB94FF33,transparent 70%),var(--fw-surface)}
+#fushar-wall .fw-card.is-fallback .fw-meta{display:grid;gap:8px;justify-items:center}
+#fushar-wall .fw-meta b{font:700 16px/1.35 var(--fw-font-d)}
+#fushar-wall .fw-meta small{color:var(--fw-mute);font-size:12px;direction:ltr}
+#fushar-wall .fw-meta small i{font-style:normal;color:var(--fw-lime)}
+#fushar-wall .fw-mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#DAFF551F;color:var(--fw-lime)}
+
+/* تقليل الحركة: بدون Marquee، تمرير يدوي بالسحب */
+@media (prefers-reduced-motion:reduce){
+  #fushar-wall .fw-rows{-webkit-mask:none;mask:none;padding-inline:16px;overflow:visible}
+  #fushar-wall .fw-row{animation:none;width:auto;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;direction:rtl}
+  #fushar-wall .fw-row [data-clone]{display:none}
+  #fushar-wall .fw-card{scroll-snap-align:start}
+  #fushar-wall .fw-card,#fushar-wall .fw-all{transition:none}
+}
+@media (max-width:640px){
+  #fushar-wall .fw-head{flex-direction:column;align-items:flex-start}
+}

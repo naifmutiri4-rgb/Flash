@@ -1,0 +1,93 @@
+[
+  {
+    "title": "Breaking Bad",
+    "row": 1,
+    "rating": 9.5,
+    "posterUrl": "https://fushar-sa.com/assets/breakingbad-poster-s.webp?v=art122",
+    "productUrlOrId": ""
+  },
+  {
+    "title": "الهيبة",
+    "row": 1,
+    "rating": 7.3,
+    "posterUrl": "https://fushar-sa.com/assets/alhayba-poster-s.webp?v=art122",
+    "productUrlOrId": ""
+  },
+  {
+    "title": "Game of Thrones",
+    "row": 1,
+    "rating": 9.2,
+    "posterUrl": "https://fushar-sa.com/assets/got-poster-s.webp?v=art122",
+    "productUrlOrId": ""
+  },
+  {
+    "title": "Invincible",
+    "row": 1,
+    "rating": 8.7,
+    "posterUrl": "https://fushar-sa.com/assets/invincible-poster-s.webp?v=art122",
+    "productUrlOrId": ""
+  },
+  {
+    "title": "Money Heist",
+    "row": 1,
+    "rating": 8.2,
+    "posterUrl": "https://fushar-sa.com/assets/moneyheist-poster-s.webp?v=art122",
+    "productUrlOrId": ""
+  },
+  {
+    "title": "Succession",
+    "row": 1,
+    "rating": 8.8,
+    "posterUrl": "https://fushar-sa.com/assets/succession-poster-s.webp?v=art122",
+    "productUrlOrId": ""
+  },
+  {
+    "title": "The Boys",
+    "row": 1,
+    "rating": 8.6,
+    "posterUrl": "https://fushar-sa.com/assets/theboys-poster-s.webp?v=art122",
+    "productUrlOrId": ""
+  },
+  {
+    "title": "Wednesday",
+    "row": 2,
+    "rating": 8,
+    "posterUrl": "https://fushar-sa.com/assets/wednesday-poster-s.webp?v=art122",
+    "productUrlOrId": ""
+  },
+  {
+    "title": "The Penguin",
+    "row": 2,
+    "rating": 8.7,
+    "posterUrl": "https://fushar-sa.com/assets/penguin-poster-s.webp?v=art122",
+    "productUrlOrId": ""
+  },
+  {
+    "title": "Fallout",
+    "row": 2,
+    "rating": 8.3,
+    "posterUrl": "https://fushar-sa.com/assets/fallout-poster-s.webp?v=art122",
+    "productUrlOrId": ""
+  },
+  {
+    "title": "Squid Game",
+    "row": 2,
+    "rating": 7.9,
+    "posterUrl": "https://fushar-sa.com/assets/squidgame-poster-s.webp?v=art122",
+    "productUrlOrId": ""
+  },
+  {
+    "title": "House of the Dragon",
+    "row": 2,
+    "rating": 8.3,
+    "posterUrl": "https://fushar-sa.com/assets/hotd-poster-s.webp?v=art122",
+    "productUrlOrId": ""
+  },
+  {
+    "title": "Reacher",
+    "row": 2,
+    "rating": 8,
+    "posterUrl": "https://fushar-sa.com/assets/reacher-poster-s.webp?v=art122",
+    "productUrlOrId": ""
+  }
+]

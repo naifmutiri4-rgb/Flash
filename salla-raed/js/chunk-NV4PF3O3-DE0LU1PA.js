@@ -1,0 +1,1 @@
+var e=`/$slug/c{$id}`,t=`/$slug/p{$id}`;function n(e){return`/{-$locale}${e}`}var r=n(e),i=n(t);export{i as n,r as t};

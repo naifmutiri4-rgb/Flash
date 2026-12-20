@@ -1,0 +1,1 @@
+export{yn as MasterLayout}from"./shared-home-C4C2_owS.js";

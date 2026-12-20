@@ -1,0 +1,1 @@
+import{Ra as e}from"./shared-home-C4C2_owS.js";function t(e,t){return e?.trim()?e:t}var n=160;function r(e){return e.replace(/&/g,`&amp;`).replace(/</g,`&lt;`).replace(/>/g,`&gt;`)}function i(t,i=n){let a=e(t??``);if(a.length<=i)return r(a);let o=a.slice(0,i),s=o.lastIndexOf(` `);return r((s>i*.6?o.slice(0,s):o.replace(/[\uD800-\uDBFF]$/,``)).trimEnd())}export{i as n,t};

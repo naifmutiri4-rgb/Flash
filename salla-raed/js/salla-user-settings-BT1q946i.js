@@ -1,0 +1,1 @@
+import{i as e}from"./rolldown-runtime-Dd_uD5pT.js";import{Dr as t,pr as n,us as r}from"./shared-home-C4C2_owS.js";var i=e(r()),a=t({tagName:`salla-user-settings`,elementClass:typeof HTMLElement<`u`?HTMLElement:class{},react:i.default,events:{},defineCustomElement:()=>{}});a.displayName=`SallaUserSettingsCore`;var o=n(a,`SallaUserSettings`);export{o as t};

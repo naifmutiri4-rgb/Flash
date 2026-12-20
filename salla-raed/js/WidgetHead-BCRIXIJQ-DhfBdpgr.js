@@ -1,0 +1,1 @@
+export{lr as WidgetHead}from"./shared-home-C4C2_owS.js";

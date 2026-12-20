@@ -1,0 +1,1 @@
+import{Yi as e}from"./shared-home-C4C2_owS.js";import{t}from"./account-DSLTCAPo.js";import{_ as n}from"./hydrate-QqPveeCO.js";var r=e();function i(){let e=n.useLoaderData();return(0,r.jsx)(t.Component,{...e})}export{i as component};

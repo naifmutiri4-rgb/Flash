@@ -1,0 +1,1 @@
+import{Yi as e}from"./shared-home-C4C2_owS.js";import{c as t}from"./vendor-router-CR770Uat.js";var n=e(),r=()=>(0,n.jsx)(t,{});export{r as component};

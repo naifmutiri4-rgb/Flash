@@ -1,0 +1,1 @@
+import{Yi as e,dr as t}from"./shared-home-C4C2_owS.js";import{t as n}from"./salla-user-settings-BT1q946i.js";var r=e();function i(e){return(0,r.jsxs)(r.Fragment,{children:[(0,r.jsx)(t,{name:`customer:settings.start`}),(0,r.jsx)(n,{}),(0,r.jsx)(t,{name:`customer:settings.end`})]})}export{i as SettingsPage};

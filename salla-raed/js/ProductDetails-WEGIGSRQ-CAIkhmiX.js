@@ -1,0 +1,1 @@
+import"./shared-home-C4C2_owS.js";export{t as ProductDetails}from"./chunk-APXAB52T-DtzQvOY3.js";

@@ -1,0 +1,4 @@
+/*!
+ * Crafted with ❤ by Salla
+ */
+const r=r=>String(r).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"),t=r=>salla?.config?.get?.("store.settings.use_sar_symbol")?r.replace(/SAR|ر\.س\.?/g,"<i class=sicon-sar></i>"):r;function a(a,n){const s=salla?.config?.get?.("currencies");if(!n||!s||"object"!=typeof s||s[n])return salla.money({amount:a,currency:n});let c=n;try{c=new Intl.NumberFormat(salla?.lang?.locale||"ar",{style:"currency",currency:n,currencyDisplay:"narrowSymbol"}).formatToParts(0).find((r=>"currency"===r.type))?.value||n}catch{}return t(`${r(salla.helpers.number(a))} ${r(c)}`)}function n(a){return t(r(a))}export{a,n as m}

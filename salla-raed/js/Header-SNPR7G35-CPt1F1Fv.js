@@ -1,0 +1,1 @@
+export{gn as Header}from"./shared-home-C4C2_owS.js";

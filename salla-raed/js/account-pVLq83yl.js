@@ -1,0 +1,1 @@
+import{Yi as e}from"./shared-home-C4C2_owS.js";import{c as t,s as n}from"./vendor-router-CR770Uat.js";import{F as r}from"./hydrate-QqPveeCO.js";var i=e();function a(){let e=n().reduceRight((e,t)=>e??(t.loaderData?.page?t.loaderData.page:null),null);return(0,i.jsx)(r,{page:e,children:(0,i.jsx)(t,{})})}export{a as component};

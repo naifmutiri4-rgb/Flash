@@ -1,0 +1,1 @@
+import{Ar as e,Yi as t,vn as n}from"./shared-home-C4C2_owS.js";var r=t();function i({storeName:t=``}){let{t:i}=e(),a=new Date().getFullYear();return(0,r.jsxs)(r.Fragment,{children:[i(`blocks.footer.copyright`,`Copyright`),` | `,a,` `,(0,r.jsx)(n,{to:`/`,className:`hover:text-primary`,children:t}),` `]})}export{i as Copyright};

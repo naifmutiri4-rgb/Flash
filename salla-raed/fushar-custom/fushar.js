@@ -23,11 +23,11 @@
     finaleBg: 'https://fushar-sa.com/assets/popcorn.webp',
     // معرّفات منتجات فشار TV في سلة (من رابط المنتج في لوحة سلة: .../p123456789)
     products: {
-      m1:  '[[PRODUCT_ID_1_MONTH]]',
-      m3:  '[[PRODUCT_ID_3_MONTHS]]',
-      m6:  '[[PRODUCT_ID_6_MONTHS]]',
-      m12: '[[PRODUCT_ID_12_MONTHS]]',
-      m15: '[[PRODUCT_ID_12_PLUS_3]]'
+      m1:  '814259989',
+      m3:  '181207833',
+      m6:  '913785115',
+      m12: '6053988',
+      m15: '1379569509'
     },
     // الباقة اللي يضيفها زر «اطلب اشتراكك» في الخاتمة (أو اتركه يودّي للباقات)
     finaleProduct: null, // مثال: 'm15'

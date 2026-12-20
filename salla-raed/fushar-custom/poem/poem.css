@@ -1,0 +1,24 @@
+/* البيت الشعري · فشار — الصقه في CSS مخصص (مستقل عن fushar.css) */
+:root{--fs-lime:#DAFF55;--fs-purple:#AB94FF;--fs-white:#F8F7FF;--fs-surface:#1A1631;--fs-font-d:"Alexandria",system-ui,sans-serif;--fs-font-s:"Alexandria",system-ui,sans-serif;--fs-ease:cubic-bezier(.16,1,.3,1)}
+[data-fushar="poem"]{padding:clamp(28px,4vw,52px) 0 clamp(40px,6vw,72px)}
+[data-fushar="poem"] blockquote{width:min(860px,100% - 32px);margin:0 auto;padding:clamp(26px,4vw,44px) clamp(20px,4.5vw,56px);border-radius:28px;background:radial-gradient(120% 90% at 50% 0%,#AB94FF2E,transparent 62%),radial-gradient(80% 60% at 50% 110%,#DAFF5512,transparent 70%),var(--fs-surface);box-shadow:inset 0 0 0 1px #F8F7FF1A;text-align:center;font-family:var(--fs-font-d);font-weight:700;color:var(--fs-white);overflow:hidden}
+[data-fushar="poem"] .ln{display:block;margin:0;font-size:min(40px,calc((100vw - 84px)/7.6));line-height:1.35;letter-spacing:-.02em}
+[data-fushar="poem"] .ln+.ln{margin-top:.3em}
+[data-fushar="poem"] .seg{display:inline}
+[data-fushar="poem"] .w{display:inline-block;padding:.12em .3em .3em;margin:-.12em -.3em -.3em}
+[data-fushar="poem"] .hl{color:var(--fs-lime);text-shadow:0 0 .5em #DAFF5540}
+[data-fushar="poem"] cite{display:block;margin-top:16px;font:500 14px/1.6 var(--fs-font-s);font-style:normal;color:var(--fs-purple)}
+[data-fushar="poem"] cite::before{content:"";display:inline-block;width:.45em;height:.45em;border-radius:50%;background:var(--fs-lime);margin-inline-end:.55em;vertical-align:.12em}
+@media (max-width:699px){[data-fushar="poem"] .seg{display:block}}
+/* الحركة: الكلمات تطلع من الضباب واحدة ورا الثانية، والسطران ينزلقون لمكانهم */
+[data-fushar="poem"].pm .w{opacity:.08;filter:blur(10px);transform:translateY(.5em) rotate(var(--r,0deg));transition:opacity .6s ease,filter .6s ease,transform .7s ease}
+[data-fushar="poem"].pm .ln.a{transform:translateX(12%)}
+[data-fushar="poem"].pm .ln.b{transform:translateX(-12%)}
+[data-fushar="poem"].pm .ln{transition:transform .8s ease}
+[data-fushar="poem"].pm cite{opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .4s ease}
+[data-fushar="poem"].pm.on .w{opacity:1;filter:none;transform:none;transition:opacity .9s var(--fs-ease),filter .9s var(--fs-ease),transform 1.1s var(--fs-ease);transition-delay:calc(var(--k)*110ms + 150ms)}
+[data-fushar="poem"].pm.on .ln{transform:none;transition:transform 1.4s var(--fs-ease)}
+[data-fushar="poem"].pm.on cite{opacity:1;transform:none;transition:opacity .8s var(--fs-ease) 1.9s,transform .8s var(--fs-ease) 1.9s}
+@media (prefers-reduced-motion:reduce){
+  [data-fushar="poem"] .w,[data-fushar="poem"] .ln,[data-fushar="poem"] cite{opacity:1!important;filter:none!important;transform:none!important;transition:none!important}
+}

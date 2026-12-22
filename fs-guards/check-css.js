@@ -4,6 +4,7 @@ import valueParser from 'postcss-value-parser';
 import { readFileSync } from 'node:fs';
 import { lexCss } from './css-lex.js';
 import { checkSelector } from './css-selector.js';
+import { concealsPurchase, isPurchase } from './purchase.js';
 
 const BUDGETS = JSON.parse(readFileSync(new URL('./budgets.json', import.meta.url), 'utf8'));
 const L = BUDGETS.css;
@@ -325,6 +326,52 @@ export function checkCss(sheets, { themeId, assets, fail, warn }) {
     }
   }
 
+  const hidden = (prop, v) => (prop === 'display' && v === 'none') || (prop === 'visibility' && /^(?:hidden|collapse)$/.test(v))
+    || (prop === 'content-visibility' && v === 'hidden')
+    || (/^(?:opacity|font-size|scale|max-height|max-width|max-inline-size|max-block-size|width|height|inline-size|block-size)$/.test(prop) && small(prop, v))
+    || (/^(?:color|-webkit-text-fill-color)$/.test(prop) && alpha(v) < 0.4)
+    || (/^(?:clip|clip-path)$/.test(prop) && !/^(?:none|auto)$/.test(v) && !CSS_WIDE.has(v))
+    || (prop === 'text-indent' && scaled(valueParser(v).nodes).px > 100)
+    || (prop === 'transform' && functions(valueParser(v).nodes).some((f) => /^scale/i.test(f.value) && f.nodes.some((n) => n.type === 'word' && Math.abs(Number(n.value)) < 0.4)))
+    || (/^(?:-webkit-)?filter$/.test(prop) && functions(valueParser(v).nodes).some((f) => (f.value === 'opacity' && small('opacity', valueParser.stringify(f.nodes).trim())) || (f.value === 'blur' && scaled(f.nodes).px > 1)));
+  const alpha = (v) => {
+    if (v === 'transparent') return 0;
+    const hex = /^#(?:[0-9a-f]{3}([0-9a-f])|[0-9a-f]{6}([0-9a-f]{2}))$/.exec(v);
+    if (hex) return hex[1] ? parseInt(hex[1], 16) / 15 : parseInt(hex[2], 16) / 255;
+    const m = (/^(?:rgba|hsla)\(/.test(v) || v.includes('/')) && /[,/]\s*([\d.]+)(%?)\s*\)$/.exec(v);
+    return m ? Number(m[1]) / (m[2] ? 100 : 1) : 1;
+  };
+  const small = (prop, lit) => {
+    const u = lit ? valueParser.unit(lit) : false;
+    if (!u) return false;
+    const v = Number(u.number);
+    if (prop === 'opacity') return v < (u.unit === '%' ? 40 : 0.4);
+    if (prop === 'font-size') return v * (PX[u.unit] ?? (u.unit === '%' ? 0.16 : 16)) < 8;
+    return v * (PX[u.unit] ?? 1) < 4;
+  };
+
+  // Keyframes that hide something: in the first step only (an entrance), or later (it can stay hidden).
+  const concealing = new Map();
+  for (const { root } of roots) root.walkAtRules(/^keyframes$/i, (a) => a.walkDecls((d) => {
+    const prop = d.prop.toLowerCase();
+    if (!variants(d.value).some((v) => hidden(prop, v.toLowerCase()) || concealsPurchase(prop, v.toLowerCase(), scaled))) return;
+    const entrance = d.parent.type === 'rule' && /^(?:from|0(?:\.0+)?%)$/i.test(d.parent.selector.trim());
+    const id = a.params.trim();
+    concealing.set(id, entrance && concealing.get(id) !== 'late' ? 'entrance' : 'late');
+  }));
+  /** Why an animation declaration can leave a protected element hidden. */
+  const animationHides = (prop, v) => {
+    if (!concealing.size || !prop.startsWith('animation')) return null;
+    const words = [];
+    valueParser(v).walk((n) => { if (n.type === 'word') words.push(...(n.value.startsWith('--') ? (vars.get(n.value) ?? []).flatMap((x) => variants(x)).flatMap((x) => x.split(/[\s,]+/)) : [n.value])); });
+    if (words.some((w) => concealing.get(w) === 'late')) return 'ends or pauses hidden';
+    const slow = words.some((w) => { const u = valueParser.unit(w); return u && /^m?s$/i.test(u.unit) && Math.abs(Number(u.number)) * (u.unit.toLowerCase() === 's' ? 1000 : 1) > 2000; });
+    const named = prop !== 'animation' || words.some((w) => concealing.has(w));
+    if (named && (slow || words.some((w) => /^(?:paused|reverse|alternate|alternate-reverse|infinite)$/i.test(w)))) return 'can stay hidden (over 2s, paused, reversed or repeated)';
+    if (prop === 'animation-timeline' && v !== 'auto') return 'can stay hidden (bound to scrolling)';
+    return null;
+  };
+
   let selectors = 0, declarations = 0;
   const visit = (node, file, conditions) => {
     const line = node.source?.start?.line;
@@ -377,6 +424,11 @@ export function checkCss(sheets, { themeId, assets, fail, warn }) {
       const hides = values.some((v) => hidden(prop, v));
       if (hides && infos.some((x) => x.states)) cerr('STATE_HIDDEN', `${prop}: ${c.value} hides a loading, empty or error state`);
       if (price && !infos.every((x) => x.pseudoElement) && hides) cerr('PRICE_TAMPER', `${prop}: ${c.value} hides a price`);
+      const purchase = infos.some((x) => !x.pseudoElement && !(x.whenEmpty && prop === 'display') && x.subject.some(isPurchase));
+      if (purchase) {
+        const why = hides && !['clip-path', 'transform'].includes(prop) ? 'hides it' : values.map((v) => concealsPurchase(prop, v, scaled) ?? animationHides(prop, v)).find(Boolean);
+        if (why) cerr('PURCHASE_HIDDEN', `${prop}: ${c.value} ${why}; this element holds a price, options, delivery, availability or a purchase control`);
+      }
       if (price && prop === 'content' && !['none', 'normal', '""', "''"].includes(lit)) cerr('PRICE_TAMPER', 'content next to a price could change how it reads');
       if (price && (prop === 'font-family' || (prop === 'font' && !CSS_WIDE.has(lit)))) cerr('PRICE_TAMPER', 'prices use the store font');
       if (/^outline(?:-style|-width|-color)?$/.test(prop) && !infos.every((x) => x.pseudoElement) && values.some((v) => /(?:^|\s)(?:none|0(?:px)?|transparent|hidden)(?:\s|$)/.test(v))) cerr('FOCUS_OUTLINE', `${prop}: ${c.value} removes the focus ring`);
@@ -388,29 +440,6 @@ export function checkCss(sheets, { themeId, assets, fail, warn }) {
       }
     }
     return undefined;
-  };
-  const hidden = (prop, v) => (prop === 'display' && v === 'none') || (prop === 'visibility' && /^(?:hidden|collapse)$/.test(v))
-    || (prop === 'content-visibility' && v === 'hidden')
-    || (/^(?:opacity|font-size|scale|max-height|max-width|max-inline-size|max-block-size|width|height|inline-size|block-size)$/.test(prop) && small(prop, v))
-    || (/^(?:color|-webkit-text-fill-color)$/.test(prop) && alpha(v) < 0.4)
-    || (/^(?:clip|clip-path)$/.test(prop) && !/^(?:none|auto)$/.test(v) && !CSS_WIDE.has(v))
-    || (prop === 'text-indent' && scaled(valueParser(v).nodes).px > 100)
-    || (prop === 'transform' && functions(valueParser(v).nodes).some((f) => /^scale/i.test(f.value) && f.nodes.some((n) => n.type === 'word' && Math.abs(Number(n.value)) < 0.4)))
-    || (/^(?:-webkit-)?filter$/.test(prop) && functions(valueParser(v).nodes).some((f) => (f.value === 'opacity' && small('opacity', valueParser.stringify(f.nodes).trim())) || (f.value === 'blur' && scaled(f.nodes).px > 1)));
-  const alpha = (v) => {
-    if (v === 'transparent') return 0;
-    const hex = /^#(?:[0-9a-f]{3}([0-9a-f])|[0-9a-f]{6}([0-9a-f]{2}))$/.exec(v);
-    if (hex) return hex[1] ? parseInt(hex[1], 16) / 15 : parseInt(hex[2], 16) / 255;
-    const m = (/^(?:rgba|hsla)\(/.test(v) || v.includes('/')) && /[,/]\s*([\d.]+)(%?)\s*\)$/.exec(v);
-    return m ? Number(m[1]) / (m[2] ? 100 : 1) : 1;
-  };
-  const small = (prop, lit) => {
-    const u = lit ? valueParser.unit(lit) : false;
-    if (!u) return false;
-    const v = Number(u.number);
-    if (prop === 'opacity') return v < (u.unit === '%' ? 40 : 0.4);
-    if (prop === 'font-size') return v * (PX[u.unit] ?? (u.unit === '%' ? 0.16 : 16)) < 8;
-    return v * (PX[u.unit] ?? 1) < 4;
   };
   for (const { file, root } of roots) root.nodes.forEach((n) => visit(n, file, []));
   if (selectors > BUDGETS.theme.selectors) fail('BUDGET', `more than ${BUDGETS.theme.selectors} selectors`);

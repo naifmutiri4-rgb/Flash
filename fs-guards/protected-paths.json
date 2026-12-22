@@ -1,5 +1,5 @@
 {
-  "$comment": "A pull request that touches these needs the core-approved label AND a CODEOWNERS review. `**` matches any depth, `*` one name. The whole server is protected because pricing, tenants, sessions and OTP cross most of its files; only tests and demo data are excluded.",
+  "$comment": "A pull request that touches these needs the core-approved label AND a CODEOWNERS review. `**` matches any depth, `*` one name. The whole server is protected because pricing, tenants, sessions and OTP cross most of its files; only tests and demo data are excluded. fs-storefront and the three fs-custom folders run in the browser or on the server and sanitise, validate or serve content.",
   "protected": [
     "fs-core/**",
     "fs-tokens/core.css",
@@ -7,6 +7,10 @@
     "fs-guards/**",
     ".github/**",
     "fs-server/**",
+    "fs-storefront/**",
+    "fs-custom/schema/**",
+    "fs-custom/client/**",
+    "fs-custom/shared/**",
     "fs-docs/CONTRACT.md",
     "package.json",
     "package-lock.json",
@@ -14,6 +18,7 @@
   ],
   "exclude": [
     "fs-server/tests/**",
+    "fs-storefront/tests/**",
     "fs-server/seed-assets/**",
     "fs-server/scripts/seed.js"
   ]

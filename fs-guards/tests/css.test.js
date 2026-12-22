@@ -290,3 +290,53 @@ test('budget: CSS size, selectors', () => {
   assert.ok(codes(run(`${D('color:red')}\n`.repeat(1500))).includes('BUDGET'));
   assert.ok(codes(run(`${Array(120).fill(H).join(',')} { color: red }`)).includes('BUDGET'));
 });
+
+// --- hiding what a shopper needs to buy --------------------------------------
+const hideWays = {
+  display: 'display: none', 'display by variable': '--nova-d: none; display: var(--nova-d)', 'display by fallback': 'display: var(--nova-unset, none)', 'display table-column': 'display: table-column',
+  visibility: 'visibility: hidden', collapse: 'visibility: collapse', 'content-visibility': 'content-visibility: hidden',
+  opacity: 'opacity: 0', 'opacity percent': 'opacity: 5%', 'opacity calc': 'opacity: calc(0 * 1)', 'filter opacity': 'filter: opacity(0)', blur: 'filter: blur(20px)',
+  clip: 'clip: rect(0 0 0 0)', 'clip-path inset': 'clip-path: inset(50%)', 'clip-path circle': 'clip-path: circle(0)', 'clip-path polygon': 'clip-path: polygon(0 0, 0 0, 0 0)', mask: 'mask-image: linear-gradient(transparent, transparent)',
+  'zero height': 'block-size: 0; overflow: hidden', 'one pixel': 'inline-size: 1px', 'max height': 'max-block-size: 10px; overflow: hidden', 'calc size': 'max-height: calc(1rem - 16px)', 'min size': 'height: min(0px, 100%)',
+  'font-size 0': 'font-size: 0', 'font-size calc': 'font-size: calc(1px * 1)', 'font shorthand': 'font: 0/0 serif', 'line-height': 'line-height: 0', transparent: 'color: transparent', 'transparent mix': 'color: color-mix(in srgb, red 0%, transparent)',
+  'scale transform': 'transform: scale(0)', 'scale calc': 'transform: scale(calc(0 * 1))', 'scale property': 'scale: 1 0', 'edge-on': 'transform: rotateX(90deg)', 'edge-on property': 'rotate: y 90deg',
+  'off-screen inset': 'position: absolute; inset-inline-start: -200px', 'off-screen percent': 'position: relative; top: 100%', 'off-screen translate': 'transform: translateX(-110%)', 'off-screen translate property': 'translate: 200px', 'off-screen margin': 'margin-block-start: -150px', 'text indent': 'text-indent: -90px',
+  'behind': 'position: relative; z-index: -1', 'no clicks': 'pointer-events: none', 'content': 'content: ""',
+};
+for (const [name, decl] of Object.entries(hideWays)) test(`purchase: rejects ${name} on the product card body`, () => {
+  const r = run(`${R} .fs-product-card__body { ${decl} }`);
+  assert.ok(codes(r).includes('PURCHASE_HIDDEN'), JSON.stringify(r.errors));
+});
+const holders = ['product-card', 'product-card--compact', 'product-card__actions', 'product-card__link', 'product-layout', 'product-layout__main', 'product-layout__details', 'product-layout__form', 'product-layout__purchase', 'product-layout__quantity', 'product-layout__delivery',
+  'product-layout__price-row', 'product-options', 'product-options__group', 'product-options__values', 'product-options__input', 'product-options__status', 'product-options__more', 'plan-card', 'plan-card__head', 'plan-card__action', 'plan-comparison__table', 'plan-comparison__scroll',
+  'button-style', 'button-style__label', 'button-style--primary', 'section', 'section__grid', 'section__body', 'landing__products', 'carousel', 'wishlist__list', 'search__results', 'hover', 'animation'];
+test('purchase: every holder and ancestor is protected, however it is written', () => {
+  for (const c of holders) for (const sel of [`.fs-${c}`, `.fs-${c}:hover`, `:is(.fs-${c}, .fs-hero)`, `:where(.fs-hero, .fs-${c})`, `.fs-hero, ${R} .fs-${c}`]) {
+    const r = run(`@media (max-width: 40rem) { ${R} ${sel} { display: none } }`);
+    assert.ok(codes(r).includes('PURCHASE_HIDDEN'), sel);
+  }
+});
+test('purchase: a price inside :is() is still a price', () => assert.ok(codes(run(`${R} :is(.fs-product-card__price) { display: none }`)).includes('PRICE_TAMPER')));
+test('purchase: animations that leave an element hidden', () => {
+  const B = `${R} .fs-product-card__body`;
+  for (const css of [
+    `@keyframes nova-x { to { opacity: 0 } } ${B} { animation: nova-x 1s forwards }`, `@keyframes nova-x { from, to { visibility: hidden } } ${B} { animation-name: nova-x }`,
+    `@keyframes nova-x { from { opacity: 0 } } ${B} { animation: nova-x 1s paused }`, `@keyframes nova-x { from { opacity: 0 } } ${B} { animation: nova-x 1s 900s both }`,
+    `@keyframes nova-x { from { opacity: 0 } } ${B} { animation-play-state: paused }`, `@keyframes nova-x { to { opacity: 0 } } ${B} { --nova-a: nova-x; animation: var(--nova-a) 1s }`,
+    `@keyframes nova-x { from { opacity: 0 } } ${B} { animation: nova-x 1s reverse both }`,
+  ]) assert.ok(codes(run(css)).includes('PURCHASE_HIDDEN'), css);
+  assert.deepEqual(run(`@keyframes nova-x { from { opacity: 0; transform: translateY(12px) } } ${B} { animation: nova-x .5s .2s ease-out both }`).errors, []);
+});
+test('purchase: decoration and normal layout stay free', () => {
+  for (const css of [
+    // Category pictures are hidden by the fihris design.
+    '.fs-category-card .fs-product-image { display: none }', '.fs-category-card__count { display: none }', '.fs-product-card__type { display: none }', '.fs-product-card__media { display: none }', '.fs-product-image { display: none }',
+    '.fs-product-card::before { display: none }', '.fs-product-options__status:empty { display: none }', '.fs-hero__media { display: none }', '.fs-badge { display: none }', '.fs-carousel__controls { display: none }',
+    '.fs-product-card__body { margin-block-start: -2.5rem; margin-inline: .75rem; position: relative; z-index: 1 }', '.fs-product-card { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), 0 100%) }',
+    '.fs-product-card:hover { transform: translateY(-4px) rotateX(4deg); box-shadow: 0 2px 6px rgb(15 20 35 / 8%) }', '.fs-product-card--sold-out { opacity: .6 }', '.fs-button-style { min-block-size: 44px; block-size: 3rem; font: 700 1rem/1.2 var(--fs-custom-font-body) }',
+    '.fs-section { margin-inline: calc(50% - 50vw) }', '.fs-wishlist { position: absolute; inset-block-start: .5rem; inset-inline-end: 4px }', '.fs-product-card__actions { inline-size: calc(100% - 2rem); max-inline-size: 20rem }', '.fs-button-style { transform: translate(-50%, 0) }',
+  ]) assert.deepEqual(run(`${R} ${css}`).errors, [], css);
+});
+test('shadows: rgb(15 20 35 / 8%) is accepted everywhere', () => {
+  assert.deepEqual(run(`${R} { --fs-custom-shadow-sm: 0 1px 2px rgb(15 20 35 / 8%); --nova-s: 0 10px 28px rgb(15 20 35 / 8%) } ${R} .fs-product-card { box-shadow: 0 1px 2px rgb(15 20 35 / 8%), var(--nova-s) } ${H} { filter: drop-shadow(0 4px 8px rgb(15 20 35 / 8%)); text-shadow: 0 1px 2px rgb(15 20 35 / 8%) }`).errors, []);
+});

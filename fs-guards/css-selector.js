@@ -32,6 +32,15 @@ export function parseSelector(text) { return parser().astSync(text); }
 
 const strip = (n) => { const c = n.clone(); c.spaces = { before: '', after: '' }; return c.toString().trim(); };
 
+/** Classes the styled element itself can have, also when they are written inside :is() or :where(). */
+function targets(nodes) {
+  return nodes.flatMap((n) => {
+    if (n.type === 'class') return [n.value];
+    if (n.type === 'pseudo' && /^:(?:is|where)$/i.test(n.value)) return n.nodes.flatMap((sub) => targets(compounds(sub).at(-1).nodes));
+    return [];
+  });
+}
+
 /**
  * @returns {{isRoot:boolean, classes:string[], states:boolean, focus:boolean, pseudoElement:boolean}[]} one per selector;
  *          problems go to fail(code, message).
@@ -137,7 +146,8 @@ export function checkSelector(text, themeId, fail) {
       if (!cmp.nodes.length) return fail('SELECTOR_PARSE', `${show}: incomplete selector`);
       if (!checkCompound(cmp.nodes, info)) fail('UNSCOPED_SELECTOR', `${show}: every part needs a custom class`);
     });
-    info.subject = list.at(-1).nodes.filter((n) => n.type === 'class').map((n) => n.value);
+    info.subject = targets(list.at(-1).nodes);
+    info.whenEmpty = list.at(-1).nodes.some((n) => n.type === 'pseudo' && n.value.toLowerCase() === ':empty');
     info.pseudoElement = list.at(-1).nodes.some((n) => n.type === 'pseudo' && (n.value.startsWith('::') || /^:(before|after)$/i.test(n.value)));
     return info;
   });

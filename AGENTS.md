@@ -3,8 +3,8 @@
 العقد التقني الملزم: [`fs-docs/CONTRACT.md`](fs-docs/CONTRACT.md). دليل نظام التصميم: [`FS-DESIGN-SYSTEM.md`](FS-DESIGN-SYSTEM.md).
 
 ## القاعدة الذهبية
-1. **`CORE` مقفل:** `fs-core/` و`fs-tokens/core.css` و`fs-assets/core/` و`fs-guards/`. أي تعديل يحتاج وسم `core-approved` ومراجعة المالك في `CODEOWNERS`.
-2. **`CUSTOM` حر:** `fs-custom/` و`fs-tokens/custom.css` و`fs-assets/custom/` و`fs-themes/<id>/`.
+1. **`CORE` مقفل:** `fs-core/` و`fs-tokens/core.css` و`fs-assets/core/` و`fs-guards/` و`.github/` و`fs-server/` و`fs-storefront/` و`fs-custom/{schema,client,shared}/` و`fs-docs/CONTRACT.md` و`package.json` و`package-lock.json` و`.npmrc` (القائمة الملزمة: `fs-guards/protected-paths.json`). أي تعديل يحتاج وسم `core-approved` ومراجعة المالك في `CODEOWNERS`.
+2. **`CUSTOM` حر:** بقية `fs-custom/` و`fs-tokens/custom.css` و`fs-assets/custom/` و`fs-themes/<id>/`. ومحتوى التاجر وإعداداته من اللوحة حرّان دائمًا. ولا يجوز لثيم إخفاء السعر أو الخيارات أو التسليم أو التوفر أو أزرار الشراء أو حاوياتها.
 3. **غير المصنف = `CORE`** حتى يُسجَّل صراحةً في `fs-guards/class-registry.json`. عند التعارض تسود الحماية.
 4. **لا تلمس** `index.html` و`category.html` و`product.html` و`style.css` و`flash-store/` و`red-sound-6a26/`: صفحات هبوط حية للمالك.
 

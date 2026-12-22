@@ -6,6 +6,10 @@
 /fs-guards/ @naifmutiri4-rgb
 /.github/ @naifmutiri4-rgb
 /fs-server/ @naifmutiri4-rgb
+/fs-storefront/ @naifmutiri4-rgb
+/fs-custom/schema/ @naifmutiri4-rgb
+/fs-custom/client/ @naifmutiri4-rgb
+/fs-custom/shared/ @naifmutiri4-rgb
 /fs-docs/CONTRACT.md @naifmutiri4-rgb
 /package.json @naifmutiri4-rgb
 /package-lock.json @naifmutiri4-rgb

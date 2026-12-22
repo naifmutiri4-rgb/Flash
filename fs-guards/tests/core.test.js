@@ -24,8 +24,8 @@ test('registry: 37 / 4 / 36 / 5 / 30, unique and locked', () => {
 });
 test('protected paths: matching', () => {
   const m = protectedMatcher(read('protected-paths.json'));
-  for (const p of ['fs-core/cart/cart.js', 'fs-tokens/core.css', 'fs-guards/x', '.github/workflows/a.yml', 'fs-server/services/payments.js', 'fs-docs/CONTRACT.md', 'package.json']) assert.equal(m(p), true, p);
-  for (const p of ['fs-custom/home/hero.js', 'fs-tokens/custom.css', 'fs-themes/x/styles.css', 'fs-tokensXcore.css', 'fs-server/tests/a.test.js', 'x/fs-core/a']) assert.equal(m(p), false, p);
+  for (const p of ['fs-core/cart/cart.js', 'fs-tokens/core.css', 'fs-guards/x', '.github/workflows/a.yml', 'fs-server/services/payments.js', 'fs-docs/CONTRACT.md', 'package.json', 'fs-storefront/assets.js', 'fs-storefront/client/main.js', 'fs-custom/schema/engine.js', 'fs-custom/client/index.js', 'fs-custom/shared/rich-text.js']) assert.equal(m(p), true, p);
+  for (const p of ['fs-custom/home/hero.js', 'fs-custom/home/home.css', 'fs-custom/i18n/ar.json', 'fs-custom/sections.js', 'fs-storefront/tests/a.test.js', 'fs-tokens/custom.css', 'fs-themes/x/styles.css', 'fs-tokensXcore.css', 'fs-server/tests/a.test.js', 'x/fs-core/a']) assert.equal(m(p), false, p);
 });
 test('class scanner: markup, helpers and selectors, not comments or paths', () => {
   const names = classesInJs('// class="fs-nope"\nhtml`<a class="fs-hero ${x} fs-hero--${tone}">`; el.classList.add("fs-badge"); q.closest(".fs-card__x"); view({ block: \'fs-grid\' }); const d = ".fs-data"; "/assets/fs-core/a.js"').map((c) => c.name);
@@ -132,7 +132,7 @@ test('--diff: runs from a copy without node_modules, needs the approval, sees re
 test('README lists every code the guards can emit', () => {
   const readme = readFileSync(join(GUARDS, 'README.md'), 'utf8');
   const codes = new Set();
-  for (const f of ['check-theme.js', 'check-css.js', 'css-lex.js', 'css-selector.js', 'check-images.js', 'sanitize-svg.js', 'theme-package.js', 'check-core.js']) {
+  for (const f of ['check-theme.js', 'check-css.js', 'purchase.js', 'css-lex.js', 'css-selector.js', 'check-images.js', 'sanitize-svg.js', 'theme-package.js', 'check-core.js']) {
     for (const m of readFileSync(join(GUARDS, f), 'utf8').matchAll(/(?:\b(?:fail|err|cerr|warn|bad)\(|GuardError\(|\? |: |, )'([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*)'/g)) if (m[1].length > 3 && !/^(IHDR|IDAT|IEND|VP8|ANMF|RIFF|WEBP)/.test(m[1])) codes.add(m[1]);
   }
   assert.ok(codes.size > 90, String(codes.size));

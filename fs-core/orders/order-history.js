@@ -15,8 +15,8 @@ export function orderHistory(props = {}, ctx) {
     block: 'fs-order-history', state: resolveState(props, !list.length), props, ctx, skeleton: { variant: 'lines', count: 5 },
     attributes: { 'aria-label': t('core.order.all') },
     empty: { iconName: 'box', title: t('core.order.none'), text: t('core.order.none_text'), action: { url: ctx.url('/products'), label: t('core.cart.browse') } },
-    ready: () => html`<ul class="fs-order-history__list" role="list">${list.map((order) => html`<li class="fs-order-history__item">
-      <div class="fs-order-history__media" aria-hidden="true">${(order.items ?? []).slice(0, 3).map((item) => picture(typeof item.image === 'object' ? { ...item.image, alt: '' } : item.image, { className: 'fs-order-history__image', width: 56, height: 56 }))}</div>
+    ready: () => html`<ul class="fs-order-history__list" role="list">${list.map((order, i) => html`<li class="fs-order-history__item">
+      <div class="fs-order-history__media" aria-hidden="true">${(order.items ?? []).slice(0, 3).map((item) => picture(typeof item.image === 'object' ? { ...item.image, alt: '' } : item.image, { className: 'fs-order-history__image', width: 56, height: 56, eager: i < 5 }))}</div>
       <div class="fs-order-history__info">
         <h2 class="fs-order-history__number"><a class="fs-order-history__link" href="${safeUrl(ctx.url(`/order/${encodeURIComponent(order.number)}`))}">${t('core.order.number')} <bdi dir="ltr">#${order.number}</bdi></a></h2>
         <p class="fs-order-history__meta">${ctx.formatDate(order.createdAt)}${order.items?.length > 0 && html` · ${t('core.cart.items', { count: order.items.reduce((n, i) => n + (Number(i.quantity) || 0), 0) })}`}</p>

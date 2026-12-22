@@ -249,7 +249,7 @@ function render({ env, page, theme, look, build, matched, plans, infoLinks, toke
 /** A page that needs nothing from the database: used when loading failed or the preview token is no longer valid. */
 async function bare(ctx, page) {
   const build = await getBuild();
-  const app = core.app({ page: page.name ?? 'error', main: page.main, header: core.header({}, ctx) }, ctx);
+  const app = core.app({ page: page.name ?? 'error', main: page.main, header: core.header({}, ctx), mobileNav: core.mobileNav({}, ctx) }, ctx);
   const body = document({
     ctx, build, app, origin: 'http://localhost', cssUrls: [build.bundle.url], head: { title: `${page.title} | ${ctx.store.name}`, noindex: true },
     data: { config: { apiBase: '/api/v1', csrf: '', locale: ctx.locale, currency: ctx.currency, preview: ctx.preview, storeId: String(ctx.store.id), assetBase: build.scriptBase }, theme: null, store: ctx.store, customer: null, cart: null, wishlistIds: [], route: { name: 'error', params: {}, status: page.status }, uiLocale: uiLocale(ctx.locale) },

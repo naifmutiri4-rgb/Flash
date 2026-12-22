@@ -15,6 +15,8 @@ h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
 ul { list-style: none; }
 img { display: block; max-inline-size: 100%; block-size: auto; }
 a { color: inherit; text-decoration: none; }
+/* The one Arabic word of the English page: the font of the device, not a 43 KB file for seven letters. */
+[data-part="language"][lang="ar"] { font-family: system-ui, sans-serif; }
 h1, h2, h3 { font-family: var(--fs-font-display); font-weight: 700; text-wrap: balance; }
 h1 { font-size: var(--fs-type-display); line-height: var(--fs-lead-display); letter-spacing: var(--fs-track-display); }
 h2 { font-size: var(--fs-type-title); line-height: var(--fs-lead-title); letter-spacing: var(--fs-track-display); }

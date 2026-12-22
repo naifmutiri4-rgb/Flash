@@ -20,8 +20,8 @@ const categoryName = (c) => c.title ?? c.name;
 const noscript = (ctx) => html`<noscript>${core.notification({ message: ctx.t('page.nojs'), type: 'warning' }, ctx)}</noscript>`;
 const wrap = (children, ctx, size) => core.container({ children, size }, ctx);
 /** Same product list markup as merchant sections, so a theme styles both at once. */
-const productGrid = (products, env, { level = 2, eager = 4 } = {}) => html`<ul class="fs-section__grid fs-section__grid--cols-4">${products.map((product, i) => html`<li class="fs-section__item">${
-  custom.productCard({ product, level, eager: i < eager, wished: env.wishlistIds.has(String(product.id)) }, env.ctx)}</li>`)}</ul>`;
+const productGrid = (products, env, { level = 2, eager = 4, soon = eager } = {}) => html`<ul class="fs-section__grid fs-section__grid--cols-4">${products.map((product, i) => html`<li class="fs-section__item">${
+  custom.productCard({ product, level, eager: i < eager || (i < soon && 'soon'), wished: env.wishlistIds.has(String(product.id)) }, env.ctx)}</li>`)}</ul>`;
 const stack = (...parts) => html`<div class="fs-layout">${parts.filter((p) => String(p ?? '')).map((p) => html`<div class="fs-layout__main">${p}</div>`)}</div>`;
 
 function pager({ page, pageSize, total }, hrefFor, ctx) {
@@ -186,7 +186,7 @@ async function cart(env) {
   const more = items(list).filter((p) => !inCart.has(String(p.id))).slice(0, 4);
   return {
     title: ctx.t('page.cart.title'), noindex: true, current: 'cart',
-    main: wrap(html`${noscript(ctx)}${core.cart({ cart: env.cart }, ctx)}${more.length ? custom.section({ id: 'fs-more', contained: true, title: ctx.t('page.related.title'), children: productGrid(more, env, { level: 3, eager: 0 }) }, ctx) : ''}`, ctx),
+    main: wrap(html`${noscript(ctx)}${core.cart({ cart: env.cart }, ctx)}${more.length ? custom.section({ id: 'fs-more', contained: true, title: ctx.t('page.related.title'), children: productGrid(more, env, { level: 3, eager: 0, soon: inCart.size < 3 ? 4 : 0 }) }, ctx) : ''}`, ctx),
   };
 }
 

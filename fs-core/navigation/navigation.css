@@ -6,7 +6,7 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--fs-core-space-2); min-block-size: var(--fs-core-header-height);
   max-inline-size: calc(var(--fs-core-container-width) + 2 * var(--fs-core-gutter)); margin-inline: auto; padding-inline: max(var(--fs-core-space-2), var(--fs-core-safe-inline));
 }
-.fs-header__brand, .fs-mobile-nav__brand { display: inline-flex; align-items: center; min-block-size: var(--fs-core-touch-target); min-inline-size: 0; text-decoration: none; }
+.fs-header__brand, .fs-mobile-nav__brand { display: inline-flex; align-items: center; min-block-size: var(--fs-core-touch-target); min-inline-size: var(--fs-core-touch-target); text-decoration: none; }
 .fs-header__brand { flex: 1; }
 .fs-header__logo { inline-size: auto; block-size: 40px; max-inline-size: min(160px, 38vw); object-fit: contain; object-position: center; }
 .fs-header__name { font-family: var(--fs-core-font-heading); font-size: var(--fs-core-text-lg); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -24,7 +24,7 @@
 [data-fs-theme="dukhoon"] .fs-product-card .fs-product-image__img, [data-fs-theme="dukhoon"] .fs-product-gallery .fs-product-image__img { mix-blend-mode: multiply; }
 
 /* Card: the plate overlaps the foot of the picture. The media sits one layer down so the title link still covers the whole card.
-   Two products lie down on wide screens (--fs-custom-card-lying: 1); the plate then leans on the side of the picture. */
+   Two products lie down on wide screens (--fs-custom-card-lying: 1); the plate then stands beside the picture, never over it. */
 [data-fs-theme="dukhoon"] .fs-product-card { isolation: isolate; }
 [data-fs-theme="dukhoon"] .fs-product-card__media { z-index: -1; }
 [data-fs-theme="dukhoon"] .fs-product-card__body { justify-content: center; align-items: center; text-align: center; margin-block-start: calc(var(--fs-custom-plate-overlap) * (1 - var(--fs-custom-card-lying, 0))); padding: 1.35rem 0.9rem 1.1rem; }
@@ -79,7 +79,7 @@
   [data-fs-theme="dukhoon"] .fs-hero--full .fs-hero__content { position: absolute; inset-block-end: 0; inset-inline: 1rem; max-inline-size: 42rem; margin: 0 auto; border-radius: var(--fs-custom-radius-sm); }
   [data-fs-theme="dukhoon"] .fs-hero:not(.fs-hero--media) .fs-hero__inner::before { justify-self: center; inline-size: min(100%, 44rem); block-size: 30rem; }
   [data-fs-theme="dukhoon"] .fs-hero:not(.fs-hero--media) .fs-hero__content { margin-block-start: -2.5rem; }
-  [data-fs-theme="dukhoon"] .fs-product-card__body, [data-fs-theme="dukhoon"] .fs-product-card__actions { margin-inline: calc(0.75rem * (1 - var(--fs-custom-card-lying, 0)) + var(--fs-custom-plate-overlap) * var(--fs-custom-card-lying, 0)) calc(0.75rem * (1 - var(--fs-custom-card-lying, 0))); }
+  [data-fs-theme="dukhoon"] .fs-product-card__body, [data-fs-theme="dukhoon"] .fs-product-card__actions { margin-inline: calc(0.75rem * (1 - var(--fs-custom-card-lying, 0))); }
   /* Signature shelf: every second product stands lower. The others keep the same room below, so all cards stay equal in height. */
   [data-fs-theme="dukhoon"] .fs-carousel__item:nth-child(even):has(.fs-product-card) { margin-block-start: var(--fs-custom-shelf-drop); }
   [data-fs-theme="dukhoon"] .fs-carousel__item:nth-child(odd):has(.fs-product-card) { margin-block-end: var(--fs-custom-shelf-drop); }

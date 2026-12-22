@@ -16,7 +16,7 @@ export function checkoutSummary(props = {}, ctx) {
     attributes: { 'aria-label': t('core.checkout.summary'), 'data-fs-view': 'checkout-summary', 'data-fs-submit': submit ? 'true' : null },
     empty: { iconName: 'cart', title: t('core.cart.empty') },
     ready: () => html`<div class="fs-checkout-summary__head"><h2 class="fs-app__card-title">${t('core.checkout.summary')}</h2><a class="fs-app__link" href="${safeUrl(ctx.url("/cart"))}">${t('core.checkout.edit_cart')}</a></div>
-    <ul class="fs-checkout-summary__items" role="list" tabindex="0" aria-label="${t('core.cart.items', { count: cart.itemCount })}">${cart.items.map((item) => html`<li>${cartItem({ item, compact: true }, ctx)}</li>`)}</ul>
+    <ul class="fs-checkout-summary__items" role="list" tabindex="0" aria-label="${t('core.cart.items', { count: cart.itemCount })}">${cart.items.map((item, i) => html`<li>${cartItem({ item, compact: true, eager: i < 4 }, ctx)}</li>`)}</ul>
     ${coupon({ coupon: cart.coupon, issue: cart.couponIssue, saved: cart.totals.discount }, ctx)}
     ${freeOver(cart, ctx)}
     ${priceCalculator({ cart, checkout: submit, method }, ctx)}

@@ -43,6 +43,7 @@ for (const theme of THEMES) for (const locale of ['ar', 'en']) for (const [name,
       }).map((n) => `${n.className}: ${n.textContent.trim().slice(0, 40)}`);
     })), 'title, price or buttons under the photo').toEqual([]);
     expect(problems).toEqual([]);
-    await expect(page).toHaveScreenshot(['themes', `${theme}-${name}-${locale}.png`], { fullPage: true });
+    // ramz stacks scaled, rounded sheets behind its cards: the browser draws up to 6 pixels, always at the same corners, differently from run to run (measured over 60 pictures). Everything else must match exactly.
+    await expect(page).toHaveScreenshot(['themes', `${theme}-${name}-${locale}.png`], { fullPage: true, maxDiffPixels: theme === 'ramz' && name === 'home' ? 8 : 0 });
   });
 }

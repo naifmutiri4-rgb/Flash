@@ -42,7 +42,7 @@ export function orderConfirmation(props = {}, ctx) {
       </div>
       <div class="fs-order-confirmation__aside fs-app__card">
         <h2 class="fs-app__card-title">${t('core.checkout.summary')}</h2>
-        <ul class="fs-order-confirmation__items" role="list">${(order.items ?? []).map((item) => html`<li>${cartItem({ item, compact: true }, ctx)}</li>`)}</ul>
+        <ul class="fs-order-confirmation__items" role="list">${(order.items ?? []).map((item, i) => html`<li>${cartItem({ item, compact: true, eager: i < 4 }, ctx)}</li>`)}</ul>
         ${priceCalculator({ totals: order.totals, walletApplied: order.walletApplied, amountDue: order.amountDue, taxIncluded: order.taxIncluded, coupon: order.coupon, requiresShipping: Boolean(order.shipping), shippingMethod: order.shipping }, ctx)}
       </div>
     </div>

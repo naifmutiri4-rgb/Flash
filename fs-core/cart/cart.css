@@ -14,7 +14,9 @@
 .fs-cart-item__image { inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--fs-core-radius-md); background: var(--fs-core-color-subtle); }
 .fs-cart-item__info { min-inline-size: 0; }
 .fs-cart-item__title { font-family: inherit; font-size: var(--fs-core-text-md); font-weight: 600; overflow-wrap: anywhere; text-wrap: pretty; }
-.fs-cart-item__link { text-decoration: none; }
+/* One line of text, a 44px target: the extra height lies over the lines around it and moves nothing. */
+.fs-cart-item__link { position: relative; display: inline-block; min-inline-size: var(--fs-core-touch-target); margin-block: -4px; padding-block: 4px; text-decoration: none; }
+.fs-cart-item__link::after { content: ""; position: absolute; inset-inline: 0; inset-block: min(0px, calc(50% - var(--fs-core-touch-target) / 2)); }
 .fs-cart-item__link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .fs-cart-item__options, .fs-cart-item__unit { color: var(--fs-core-color-muted); font-size: var(--fs-core-text-sm); }
 .fs-cart-item__notice { color: var(--fs-core-color-danger-text); font-size: var(--fs-core-text-sm); font-weight: 500; }

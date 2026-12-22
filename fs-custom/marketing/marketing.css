@@ -21,7 +21,7 @@
 .fs-promo-banner--surface { background: var(--fs-custom-color-surface); color: var(--fs-custom-color-text); }
 .fs-promo-banner__text { margin: 0; font-weight: 700; line-height: 1.6; }
 .fs-promo-banner__code { min-block-size: 44px; padding: 0 0.9rem; border: 1px dashed currentColor; border-radius: var(--fs-custom-radius-sm); background: transparent; color: inherit; font: inherit; font-weight: 700; letter-spacing: 0.04em; cursor: copy; }
-.fs-promo-banner__link { display: inline-flex; align-items: center; min-block-size: 44px; color: inherit; text-underline-offset: 0.3em; }
+.fs-promo-banner__link { display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px; min-inline-size: 44px; color: inherit; text-underline-offset: 0.3em; }
 
 .fs-testimonials__list { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .fs-testimonials__item { padding: 1.5rem; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-background); color: var(--fs-custom-color-text); }

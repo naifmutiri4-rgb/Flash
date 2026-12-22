@@ -6,51 +6,51 @@
       "fields": [
         {
           "id": "color_primary",
-          "default": "#e8c9ae"
+          "default": "#d4b3a5"
         },
         {
           "id": "color_on_primary",
-          "default": "#2a1c22"
+          "default": "#141110"
         },
         {
           "id": "color_secondary",
-          "default": "#a9bcae"
+          "default": "#adb5b2"
         },
         {
           "id": "color_on_secondary",
-          "default": "#1b2420"
+          "default": "#101211"
         },
         {
           "id": "color_background",
-          "default": "#2a2029"
+          "default": "#201320"
         },
         {
           "id": "color_surface",
-          "default": "#372b36"
+          "default": "#351a35"
         },
         {
           "id": "color_text",
-          "default": "#f4edf0"
+          "default": "#eeeef0"
         },
         {
           "id": "color_muted",
-          "default": "#c9bac4"
+          "default": "#b5b2bc"
         },
         {
           "id": "color_border",
-          "default": "#544452"
+          "default": "#512454"
         },
         {
           "id": "color_success",
-          "default": "#93cfa9"
+          "default": "#3dd68c"
         },
         {
           "id": "color_danger",
-          "default": "#f3aaa2"
+          "default": "#ff9592"
         },
         {
           "id": "color_warning",
-          "default": "#e8c27c"
+          "default": "#ffca16"
         }
       ]
     },
@@ -238,7 +238,7 @@
             "en": "Perfume, oud and incense for your day, or for someone you love."
           },
           "primary_label": {
-            "ar": "تصفح العطور",
+            "ar": "تصفّح العطور",
             "en": "Browse scents"
           },
           "primary_url": "/products"

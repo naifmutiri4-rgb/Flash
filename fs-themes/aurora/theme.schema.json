@@ -6,51 +6,51 @@
       "fields": [
         {
           "id": "color_primary",
-          "default": "#ff8a66"
+          "default": "#ff977d"
         },
         {
           "id": "color_on_primary",
-          "default": "#25100a"
+          "default": "#181111"
         },
         {
           "id": "color_secondary",
-          "default": "#8fe0bd"
+          "default": "#58d5ba"
         },
         {
           "id": "color_on_secondary",
-          "default": "#08231b"
+          "default": "#0e1515"
         },
         {
           "id": "color_background",
-          "default": "#0a1f1c"
+          "default": "#0d2d2a"
         },
         {
           "id": "color_surface",
-          "default": "#12302b"
+          "default": "#023b37"
         },
         {
           "id": "color_text",
-          "default": "#eef6ee"
+          "default": "#eceeed"
         },
         {
           "id": "color_muted",
-          "default": "#a9c4b8"
+          "default": "#adb5b2"
         },
         {
           "id": "color_border",
-          "default": "#2a4d45"
+          "default": "#145750"
         },
         {
           "id": "color_success",
-          "default": "#7fd8a4"
+          "default": "#3dd68c"
         },
         {
           "id": "color_danger",
-          "default": "#ffa394"
+          "default": "#ff9592"
         },
         {
           "id": "color_warning",
-          "default": "#f4c266"
+          "default": "#ffca16"
         }
       ]
     },
@@ -178,7 +178,7 @@
             "en": "Your subscriptions and digital products in one place"
           },
           "text": {
-            "ar": "اختر الباقة، ادفع، وتجد بيانات الاستخدام في صفحة طلبك.",
+            "ar": "اختر الباقة وادفع، وتجد بيانات الاستخدام في صفحة طلبك.",
             "en": "Pick a plan, pay, and find your access details on the order page."
           },
           "primary_label": {

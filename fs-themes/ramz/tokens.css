@@ -1,17 +1,17 @@
 /* Defaults of this theme. Must equal the merged schema defaults (checked in fs-custom/tests/themes.test.js). */
 [data-fs-theme="ramz"] {
-  --fs-custom-color-primary: #223f86;
+  --fs-custom-color-primary: #3a5bc7;
   --fs-custom-color-on-primary: #ffffff;
-  --fs-custom-color-secondary: #ffb9a6;
-  --fs-custom-color-on-secondary: #33150c;
-  --fs-custom-color-background: #eff4fb;
+  --fs-custom-color-secondary: #fdbdaf;
+  --fs-custom-color-on-secondary: #5c271f;
+  --fs-custom-color-background: #edf2fe;
   --fs-custom-color-surface: #ffffff;
-  --fs-custom-color-text: #162038;
-  --fs-custom-color-muted: #4d5975;
-  --fs-custom-color-border: #c4cfe2;
-  --fs-custom-color-success: #17633f;
-  --fs-custom-color-danger: #a8243a;
-  --fs-custom-color-warning: #704800;
+  --fs-custom-color-text: #1f2d5c;
+  --fs-custom-color-muted: #60646c;
+  --fs-custom-color-border: #c1d0ff;
+  --fs-custom-color-success: #207852;
+  --fs-custom-color-danger: #c92b30;
+  --fs-custom-color-warning: #995a07;
   --fs-custom-font-heading: "Readex Pro", system-ui, sans-serif;
   --fs-custom-font-body: "Readex Pro", system-ui, sans-serif;
   --fs-custom-font-scale: 1;
@@ -24,7 +24,7 @@
   --fs-custom-space-section: 3.5rem;
   --fs-custom-card-ratio: 4 / 3;
   --fs-custom-scratch-size: 12px;
-  --fs-custom-face-fit: contain;
+  --fs-custom-face-fit: cover;
   --fs-custom-hero-ground: var(--fs-custom-color-primary);
   --fs-custom-hero-ink: var(--fs-custom-color-on-primary);
 }

@@ -6,7 +6,7 @@
       "fields": [
         {
           "id": "color_primary",
-          "default": "#223f86"
+          "default": "#3a5bc7"
         },
         {
           "id": "color_on_primary",
@@ -14,15 +14,15 @@
         },
         {
           "id": "color_secondary",
-          "default": "#ffb9a6"
+          "default": "#fdbdaf"
         },
         {
           "id": "color_on_secondary",
-          "default": "#33150c"
+          "default": "#5c271f"
         },
         {
           "id": "color_background",
-          "default": "#eff4fb"
+          "default": "#edf2fe"
         },
         {
           "id": "color_surface",
@@ -30,27 +30,27 @@
         },
         {
           "id": "color_text",
-          "default": "#162038"
+          "default": "#1f2d5c"
         },
         {
           "id": "color_muted",
-          "default": "#4d5975"
+          "default": "#60646c"
         },
         {
           "id": "color_border",
-          "default": "#c4cfe2"
+          "default": "#c1d0ff"
         },
         {
           "id": "color_success",
-          "default": "#17633f"
+          "default": "#207852"
         },
         {
           "id": "color_danger",
-          "default": "#a8243a"
+          "default": "#c92b30"
         },
         {
           "id": "color_warning",
-          "default": "#704800"
+          "default": "#995a07"
         }
       ]
     },
@@ -147,7 +147,7 @@
             "ar": "ملء وجه البطاقة",
             "en": "Card face image"
           },
-          "default": "contain",
+          "default": "cover",
           "cssVar": "--fs-custom-face-fit",
           "options": [
             {
@@ -243,7 +243,7 @@
             "en": "Pick a card and its value. After payment the code is on your order page."
           },
           "primary_label": {
-            "ar": "تصفح البطاقات",
+            "ar": "تصفّح البطاقات",
             "en": "Browse cards"
           },
           "primary_url": "/products?type=digital"

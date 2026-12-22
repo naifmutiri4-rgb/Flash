@@ -1,17 +1,17 @@
 /* Defaults of this theme. Must equal the merged schema defaults (checked in fs-custom/tests/themes.test.js). */
 [data-fs-theme="mono"] {
-  --fs-custom-color-primary: #141414;
+  --fs-custom-color-primary: #202020;
   --fs-custom-color-on-primary: #ffffff;
-  --fs-custom-color-secondary: #c22a1b;
+  --fs-custom-color-secondary: #ce2c31;
   --fs-custom-color-on-secondary: #ffffff;
   --fs-custom-color-background: #ffffff;
-  --fs-custom-color-surface: #f1f1ee;
-  --fs-custom-color-text: #141414;
-  --fs-custom-color-muted: #5a5a56;
-  --fs-custom-color-border: #d3d3ce;
-  --fs-custom-color-success: #1d6338;
-  --fs-custom-color-danger: #b0231a;
-  --fs-custom-color-warning: #7a4b00;
+  --fs-custom-color-surface: #f0f0f0;
+  --fs-custom-color-text: #202020;
+  --fs-custom-color-muted: #646464;
+  --fs-custom-color-border: #d9d9d9;
+  --fs-custom-color-success: #1f754f;
+  --fs-custom-color-danger: #c32a30;
+  --fs-custom-color-warning: #945809;
   --fs-custom-font-heading: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --fs-custom-font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --fs-custom-font-scale: 1;

@@ -1,17 +1,17 @@
 /* Defaults of this theme. Must equal the merged schema defaults (checked in fs-custom/tests/themes.test.js). */
 [data-fs-theme="aurora"] {
-  --fs-custom-color-primary: #ff8a66;
-  --fs-custom-color-on-primary: #25100a;
-  --fs-custom-color-secondary: #8fe0bd;
-  --fs-custom-color-on-secondary: #08231b;
-  --fs-custom-color-background: #0a1f1c;
-  --fs-custom-color-surface: #12302b;
-  --fs-custom-color-text: #eef6ee;
-  --fs-custom-color-muted: #a9c4b8;
-  --fs-custom-color-border: #2a4d45;
-  --fs-custom-color-success: #7fd8a4;
-  --fs-custom-color-danger: #ffa394;
-  --fs-custom-color-warning: #f4c266;
+  --fs-custom-color-primary: #ff977d;
+  --fs-custom-color-on-primary: #181111;
+  --fs-custom-color-secondary: #58d5ba;
+  --fs-custom-color-on-secondary: #0e1515;
+  --fs-custom-color-background: #0d2d2a;
+  --fs-custom-color-surface: #023b37;
+  --fs-custom-color-text: #eceeed;
+  --fs-custom-color-muted: #adb5b2;
+  --fs-custom-color-border: #145750;
+  --fs-custom-color-success: #3dd68c;
+  --fs-custom-color-danger: #ff9592;
+  --fs-custom-color-warning: #ffca16;
   --fs-custom-font-heading: "Cairo", system-ui, sans-serif;
   --fs-custom-font-body: "Cairo", system-ui, sans-serif;
   --fs-custom-font-scale: 1;

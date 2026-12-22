@@ -6,7 +6,7 @@
       "fields": [
         {
           "id": "color_primary",
-          "default": "#a83a10"
+          "default": "#bf3217"
         },
         {
           "id": "color_on_primary",
@@ -14,7 +14,7 @@
         },
         {
           "id": "color_secondary",
-          "default": "#1d3547"
+          "default": "#0d3c48"
         },
         {
           "id": "color_on_secondary",
@@ -26,31 +26,31 @@
         },
         {
           "id": "color_surface",
-          "default": "#eff2f3"
+          "default": "#f0f0f3"
         },
         {
           "id": "color_text",
-          "default": "#14191c"
+          "default": "#1c2024"
         },
         {
           "id": "color_muted",
-          "default": "#505b61"
+          "default": "#60646c"
         },
         {
           "id": "color_border",
-          "default": "#cbd3d6"
+          "default": "#d9d9e0"
         },
         {
           "id": "color_success",
-          "default": "#1b6440"
+          "default": "#1f754f"
         },
         {
           "id": "color_danger",
-          "default": "#a01f35"
+          "default": "#c32a30"
         },
         {
           "id": "color_warning",
-          "default": "#6d4a00"
+          "default": "#945809"
         }
       ]
     },

@@ -1,19 +1,17 @@
 /* Merchant-facing tokens. Defaults equal fs-themes/theme.schema.json; themes and stores override them. */
 .fs-app {
-  --fs-custom-color-primary: #1f4bd8;
+  --fs-custom-color-primary: #6550b9;
   --fs-custom-color-on-primary: #ffffff;
-  --fs-custom-color-secondary: #ffd166;
-  --fs-custom-color-on-secondary: #231a00;
+  --fs-custom-color-secondary: #86ead4;
+  --fs-custom-color-on-secondary: #16433c;
   --fs-custom-color-background: #ffffff;
-  --fs-custom-color-surface: #f4f6fa;
-  --fs-custom-color-text: #161a23;
-  --fs-custom-color-muted: #555d6e;
-  --fs-custom-color-border: #d5dae4;
-  --fs-custom-color-success: #0f6b3c;
-  --fs-custom-color-danger: #b3211b;
-  --fs-custom-color-warning: #8a5200;
-  --fs-custom-font-heading: "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --fs-custom-font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-color-surface: #faf9fb;
+  --fs-custom-color-text: #211f26;
+  --fs-custom-color-muted: #65636d;
+  --fs-custom-color-border: #dbd8e0;
+  --fs-custom-color-success: #207852;
+  --fs-custom-color-danger: #c92b30;
+  --fs-custom-color-warning: #995a07;
   --fs-custom-font-scale: 1;
   --fs-custom-radius-sm: 6px;
   --fs-custom-radius-md: 10px;
@@ -23,4 +21,10 @@
   --fs-custom-container-width: 1200px;
   --fs-custom-space-section: 4rem;
   --fs-custom-card-ratio: 1 / 1;
+}
+
+/* A themed page always names its own fonts. The default family stays out of it, or a first paint before the theme's file downloads both. */
+.fs-app:not([data-fs-theme]) {
+  --fs-custom-font-heading: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
 }

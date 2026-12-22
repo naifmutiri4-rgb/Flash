@@ -6,7 +6,7 @@
       "fields": [
         {
           "id": "color_primary",
-          "default": "#141414"
+          "default": "#202020"
         },
         {
           "id": "color_on_primary",
@@ -14,7 +14,7 @@
         },
         {
           "id": "color_secondary",
-          "default": "#c22a1b"
+          "default": "#ce2c31"
         },
         {
           "id": "color_on_secondary",
@@ -26,31 +26,31 @@
         },
         {
           "id": "color_surface",
-          "default": "#f1f1ee"
+          "default": "#f0f0f0"
         },
         {
           "id": "color_text",
-          "default": "#141414"
+          "default": "#202020"
         },
         {
           "id": "color_muted",
-          "default": "#5a5a56"
+          "default": "#646464"
         },
         {
           "id": "color_border",
-          "default": "#d3d3ce"
+          "default": "#d9d9d9"
         },
         {
           "id": "color_success",
-          "default": "#1d6338"
+          "default": "#1f754f"
         },
         {
           "id": "color_danger",
-          "default": "#b0231a"
+          "default": "#c32a30"
         },
         {
           "id": "color_warning",
-          "default": "#7a4b00"
+          "default": "#945809"
         }
       ]
     },
@@ -165,8 +165,8 @@
             "en": "Fewer things, chosen to last"
           },
           "text": {
-            "ar": "خامات واضحة ومقاسات دقيقة لكل قطعة.",
-            "en": "Clear materials and exact measurements for every piece."
+            "ar": "كل قطعة بصورها وتفاصيلها.",
+            "en": "Every piece with its photos and details."
           },
           "primary_label": {
             "ar": "تسوّق الكل",

@@ -6,7 +6,7 @@
       "fields": [
         {
           "id": "color_primary",
-          "default": "#1f5a46"
+          "default": "#207852"
         },
         {
           "id": "color_on_primary",
@@ -14,43 +14,43 @@
         },
         {
           "id": "color_secondary",
-          "default": "#f2b544"
+          "default": "#ffc53d"
         },
         {
           "id": "color_on_secondary",
-          "default": "#2c1f1a"
+          "default": "#4f3422"
         },
         {
           "id": "color_background",
-          "default": "#f8ebe2"
+          "default": "#f6edea"
         },
         {
           "id": "color_surface",
-          "default": "#fffaf6"
+          "default": "#fdfcfc"
         },
         {
           "id": "color_text",
-          "default": "#2c1f1a"
+          "default": "#43302b"
         },
         {
           "id": "color_muted",
-          "default": "#6a5349"
+          "default": "#7d5e54"
         },
         {
           "id": "color_border",
-          "default": "#e4cdbe"
+          "default": "#dfcdc5"
         },
         {
           "id": "color_success",
-          "default": "#1b663b"
+          "default": "#207852"
         },
         {
           "id": "color_danger",
-          "default": "#a3261a"
+          "default": "#c92b30"
         },
         {
           "id": "color_warning",
-          "default": "#784700"
+          "default": "#995a07"
         }
       ]
     },
@@ -178,7 +178,7 @@
         "settings": {
           "layout": "split",
           "title": {
-            "ar": "احجز وقتك، واترك الباقي علينا",
+            "ar": "احجز الموعد الذي يناسبك",
             "en": "Book your time and leave the rest to us"
           },
           "text": {
@@ -207,7 +207,7 @@
         "type": "steps",
         "settings": {
           "title": {
-            "ar": "كيف يتم الحجز",
+            "ar": "كيف تحجز",
             "en": "How booking works"
           },
           "items": [
@@ -217,7 +217,7 @@
                 "en": "Choose a service"
               },
               "text": {
-                "ar": "السعر والمدة واضحان من البداية",
+                "ar": "السعر والمدة مكتوبان قبل الحجز",
                 "en": "Price and duration are clear from the start"
               }
             },
@@ -227,7 +227,7 @@
                 "en": "Choose a time"
               },
               "text": {
-                "ar": "المواعيد المتاحة فقط تظهر لك",
+                "ar": "تظهر لك المواعيد المتاحة فقط",
                 "en": "You only see times that are open"
               }
             },

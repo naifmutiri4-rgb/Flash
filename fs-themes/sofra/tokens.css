@@ -1,17 +1,17 @@
 /* Defaults of this theme. Must equal the merged schema defaults. */
 [data-fs-theme="sofra"] {
-  --fs-custom-color-primary: #972042;
+  --fs-custom-color-primary: #cb1d63;
   --fs-custom-color-on-primary: #ffffff;
-  --fs-custom-color-secondary: #c5d99a;
-  --fs-custom-color-on-secondary: #1f2a10;
-  --fs-custom-color-background: #f4f7ec;
+  --fs-custom-color-secondary: #c9e8ca;
+  --fs-custom-color-on-secondary: #203c25;
+  --fs-custom-color-background: #f5fbf5;
   --fs-custom-color-surface: #ffffff;
-  --fs-custom-color-text: #1f2616;
-  --fs-custom-color-muted: #545d47;
-  --fs-custom-color-border: #cdd6bb;
-  --fs-custom-color-success: #256038;
-  --fs-custom-color-danger: #a32c17;
-  --fs-custom-color-warning: #704700;
+  --fs-custom-color-text: #1d211c;
+  --fs-custom-color-muted: #60655f;
+  --fs-custom-color-border: #b2ddb5;
+  --fs-custom-color-success: #207852;
+  --fs-custom-color-danger: #c92b30;
+  --fs-custom-color-warning: #995a07;
   --fs-custom-font-heading: "Baloo Bhaijaan 2", system-ui, sans-serif;
   --fs-custom-font-body: "Tajawal", system-ui, sans-serif;
   --fs-custom-font-scale: 1;

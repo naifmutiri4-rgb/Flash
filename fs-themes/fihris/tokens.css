@@ -1,17 +1,17 @@
 /* Defaults of this theme. Must equal the merged schema defaults. */
 [data-fs-theme="fihris"] {
-  --fs-custom-color-primary: #a83a10;
+  --fs-custom-color-primary: #bf3217;
   --fs-custom-color-on-primary: #ffffff;
-  --fs-custom-color-secondary: #1d3547;
+  --fs-custom-color-secondary: #0d3c48;
   --fs-custom-color-on-secondary: #ffffff;
   --fs-custom-color-background: #ffffff;
-  --fs-custom-color-surface: #eff2f3;
-  --fs-custom-color-text: #14191c;
-  --fs-custom-color-muted: #505b61;
-  --fs-custom-color-border: #cbd3d6;
-  --fs-custom-color-success: #1b6440;
-  --fs-custom-color-danger: #a01f35;
-  --fs-custom-color-warning: #6d4a00;
+  --fs-custom-color-surface: #f0f0f3;
+  --fs-custom-color-text: #1c2024;
+  --fs-custom-color-muted: #60646c;
+  --fs-custom-color-border: #d9d9e0;
+  --fs-custom-color-success: #1f754f;
+  --fs-custom-color-danger: #c32a30;
+  --fs-custom-color-warning: #945809;
   --fs-custom-font-heading: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --fs-custom-font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --fs-custom-font-scale: 1;

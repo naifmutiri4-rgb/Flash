@@ -119,7 +119,7 @@ test('the saved colour scheme is rendered on <html>, and can be chosen without a
   const dark = await get('/', { cookie: 'a=b; fs_admin_scheme=dark' });
   assert.match(dark.body, /<html [^>]*data-fs-scheme="dark"/);
   assert.match(dark.body, /<option value="dark" selected>/);
-  assert.match(dark.body, /media="not all">\s*<meta name="theme-color" content="#150d19" media="all">/);
+  assert.match(dark.body, /media="not all">\s*<meta name="theme-color" content="#121113" media="all">/);
   assert.equal(dark.headers.vary, 'Cookie');
   assert.doesNotMatch((await get('/', { cookie: 'fs_admin_scheme="><script>' })).body, /data-fs-scheme="/);
 

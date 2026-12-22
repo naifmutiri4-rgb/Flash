@@ -1,17 +1,17 @@
 /* Defaults of this theme. Must equal the merged schema defaults. */
 [data-fs-theme="tayya"] {
-  --fs-custom-color-primary: #45471f;
+  --fs-custom-color-primary: #203c25;
   --fs-custom-color-on-primary: #ffffff;
-  --fs-custom-color-secondary: #ecc3c8;
-  --fs-custom-color-on-secondary: #2b1a1d;
-  --fs-custom-color-background: #f7f3f4;
-  --fs-custom-color-surface: #ebe4e6;
-  --fs-custom-color-text: #22221a;
-  --fs-custom-color-muted: #5b564f;
-  --fs-custom-color-border: #d5cacd;
-  --fs-custom-color-success: #24603c;
-  --fs-custom-color-danger: #a32a2a;
-  --fs-custom-color-warning: #744600;
+  --fs-custom-color-secondary: #ffced6;
+  --fs-custom-color-on-secondary: #64172b;
+  --fs-custom-color-background: #fff7f8;
+  --fs-custom-color-surface: #feeaed;
+  --fs-custom-color-text: #211f26;
+  --fs-custom-color-muted: #626069;
+  --fs-custom-color-border: #f8bfc8;
+  --fs-custom-color-success: #1f714d;
+  --fs-custom-color-danger: #be292f;
+  --fs-custom-color-warning: #8f560a;
   --fs-custom-font-heading: "Alexandria", system-ui, sans-serif;
   --fs-custom-font-body: "Alexandria", system-ui, sans-serif;
   --fs-custom-font-scale: 1;

@@ -1,17 +1,17 @@
 /* Defaults of this theme. Must equal the merged schema defaults (checked in fs-custom/tests/themes.test.js). */
 [data-fs-theme="oasis"] {
-  --fs-custom-color-primary: #1f5a46;
+  --fs-custom-color-primary: #207852;
   --fs-custom-color-on-primary: #ffffff;
-  --fs-custom-color-secondary: #f2b544;
-  --fs-custom-color-on-secondary: #2c1f1a;
-  --fs-custom-color-background: #f8ebe2;
-  --fs-custom-color-surface: #fffaf6;
-  --fs-custom-color-text: #2c1f1a;
-  --fs-custom-color-muted: #6a5349;
-  --fs-custom-color-border: #e4cdbe;
-  --fs-custom-color-success: #1b663b;
-  --fs-custom-color-danger: #a3261a;
-  --fs-custom-color-warning: #784700;
+  --fs-custom-color-secondary: #ffc53d;
+  --fs-custom-color-on-secondary: #4f3422;
+  --fs-custom-color-background: #f6edea;
+  --fs-custom-color-surface: #fdfcfc;
+  --fs-custom-color-text: #43302b;
+  --fs-custom-color-muted: #7d5e54;
+  --fs-custom-color-border: #dfcdc5;
+  --fs-custom-color-success: #207852;
+  --fs-custom-color-danger: #c92b30;
+  --fs-custom-color-warning: #995a07;
   --fs-custom-font-heading: "Readex Pro", system-ui, sans-serif;
   --fs-custom-font-body: "Tajawal", system-ui, sans-serif;
   --fs-custom-font-scale: 1.05;

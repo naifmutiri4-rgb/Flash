@@ -6,7 +6,7 @@
       "fields": [
         {
           "id": "color_primary",
-          "default": "#45471f"
+          "default": "#203c25"
         },
         {
           "id": "color_on_primary",
@@ -14,43 +14,43 @@
         },
         {
           "id": "color_secondary",
-          "default": "#ecc3c8"
+          "default": "#ffced6"
         },
         {
           "id": "color_on_secondary",
-          "default": "#2b1a1d"
+          "default": "#64172b"
         },
         {
           "id": "color_background",
-          "default": "#f7f3f4"
+          "default": "#fff7f8"
         },
         {
           "id": "color_surface",
-          "default": "#ebe4e6"
+          "default": "#feeaed"
         },
         {
           "id": "color_text",
-          "default": "#22221a"
+          "default": "#211f26"
         },
         {
           "id": "color_muted",
-          "default": "#5b564f"
+          "default": "#626069"
         },
         {
           "id": "color_border",
-          "default": "#d5cacd"
+          "default": "#f8bfc8"
         },
         {
           "id": "color_success",
-          "default": "#24603c"
+          "default": "#1f714d"
         },
         {
           "id": "color_danger",
-          "default": "#a32a2a"
+          "default": "#be292f"
         },
         {
           "id": "color_warning",
-          "default": "#744600"
+          "default": "#8f560a"
         }
       ]
     },
@@ -242,8 +242,8 @@
             "en": "Pieces you wear every day"
           },
           "text": {
-            "ar": "عبايات وشنط وإكسسوارات، كل قطعة بصورها ومقاساتها.",
-            "en": "Abayas, bags and accessories, each with its photos and sizes."
+            "ar": "كل قطعة بصورها وتفاصيلها.",
+            "en": "Every piece with its photos and details."
           },
           "primary_label": {
             "ar": "تسوّقي الجديد",

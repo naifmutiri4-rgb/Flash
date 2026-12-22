@@ -15,7 +15,7 @@
             "ar": "الأساسي (الأزرار والروابط)",
             "en": "Primary (buttons and links)"
           },
-          "default": "#1f4bd8",
+          "default": "#6550b9",
           "cssVar": "--fs-custom-color-primary"
         },
         {
@@ -35,7 +35,7 @@
             "ar": "الثانوي (الشارات والعروض)",
             "en": "Secondary (badges and offers)"
           },
-          "default": "#ffd166",
+          "default": "#86ead4",
           "cssVar": "--fs-custom-color-secondary"
         },
         {
@@ -45,7 +45,7 @@
             "ar": "النص فوق الثانوي",
             "en": "Text on secondary"
           },
-          "default": "#231a00",
+          "default": "#16433c",
           "cssVar": "--fs-custom-color-on-secondary"
         },
         {
@@ -65,7 +65,7 @@
             "ar": "البطاقات والأسطح",
             "en": "Cards and surfaces"
           },
-          "default": "#f4f6fa",
+          "default": "#faf9fb",
           "cssVar": "--fs-custom-color-surface"
         },
         {
@@ -75,7 +75,7 @@
             "ar": "النص",
             "en": "Text"
           },
-          "default": "#161a23",
+          "default": "#211f26",
           "cssVar": "--fs-custom-color-text"
         },
         {
@@ -85,7 +85,7 @@
             "ar": "النص الهادئ",
             "en": "Quiet text"
           },
-          "default": "#555d6e",
+          "default": "#65636d",
           "cssVar": "--fs-custom-color-muted"
         },
         {
@@ -95,7 +95,7 @@
             "ar": "الحدود",
             "en": "Borders"
           },
-          "default": "#d5dae4",
+          "default": "#dbd8e0",
           "cssVar": "--fs-custom-color-border"
         },
         {
@@ -105,7 +105,7 @@
             "ar": "النجاح",
             "en": "Success"
           },
-          "default": "#0f6b3c",
+          "default": "#207852",
           "cssVar": "--fs-custom-color-success"
         },
         {
@@ -115,7 +115,7 @@
             "ar": "الخطأ",
             "en": "Error"
           },
-          "default": "#b3211b",
+          "default": "#c92b30",
           "cssVar": "--fs-custom-color-danger"
         },
         {
@@ -125,7 +125,7 @@
             "ar": "التنبيه",
             "en": "Warning"
           },
-          "default": "#8a5200",
+          "default": "#995a07",
           "cssVar": "--fs-custom-color-warning"
         }
       ]

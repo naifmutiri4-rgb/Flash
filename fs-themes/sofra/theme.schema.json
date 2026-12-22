@@ -6,7 +6,7 @@
       "fields": [
         {
           "id": "color_primary",
-          "default": "#972042"
+          "default": "#cb1d63"
         },
         {
           "id": "color_on_primary",
@@ -14,15 +14,15 @@
         },
         {
           "id": "color_secondary",
-          "default": "#c5d99a"
+          "default": "#c9e8ca"
         },
         {
           "id": "color_on_secondary",
-          "default": "#1f2a10"
+          "default": "#203c25"
         },
         {
           "id": "color_background",
-          "default": "#f4f7ec"
+          "default": "#f5fbf5"
         },
         {
           "id": "color_surface",
@@ -30,27 +30,27 @@
         },
         {
           "id": "color_text",
-          "default": "#1f2616"
+          "default": "#1d211c"
         },
         {
           "id": "color_muted",
-          "default": "#545d47"
+          "default": "#60655f"
         },
         {
           "id": "color_border",
-          "default": "#cdd6bb"
+          "default": "#b2ddb5"
         },
         {
           "id": "color_success",
-          "default": "#256038"
+          "default": "#207852"
         },
         {
           "id": "color_danger",
-          "default": "#a32c17"
+          "default": "#c92b30"
         },
         {
           "id": "color_warning",
-          "default": "#704700"
+          "default": "#995a07"
         }
       ]
     },
@@ -242,8 +242,8 @@
             "en": "What are you having today?"
           },
           "text": {
-            "ar": "اختر من القائمة واطلب في دقايق.",
-            "en": "Pick from the menu and order in minutes."
+            "ar": "اختر من القائمة وأكمل طلبك.",
+            "en": "Pick from the menu and place your order."
           },
           "primary_label": {
             "ar": "اطلب الآن",

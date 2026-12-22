@@ -7,10 +7,11 @@ import { createFieldset } from './fields.js';
 import { fieldEnv } from './env.js';
 
 /**
- * Form from field specs. `groups: [{title, hint, fields, node}]` or `fields`.
+ * Form from field specs. `groups: [{title, hint, fields, node, side}]` or `fields`. Groups marked `side` stand beside the others on wide screens.
+ * `track: false` is for forms that change nothing, such as logging in: they never speak of unsaved changes.
  * Handles inline client and server errors, focus on the first problem, double submit and dirty state.
  */
-export function createForm({ groups, fields, values = {}, submitLabel, onSubmit, onSaved, extra, footExtra, submitKind = 'primary', guard = true, env, footer = true }) {
+export function createForm({ groups, fields, values = {}, submitLabel, onSubmit, onSaved, extra, footExtra, submitKind = 'primary', guard = true, track = true, env, footer = true }) {
   const list = groups || [{ fields }];
   let saved;
   const e = fieldEnv({ ...env, onChange: (id, v, o) => { if (sets) { const all = get(); for (const s of sets) s.sync(all); } env?.onChange?.(id, v, o, form); state(); } });
@@ -26,7 +27,7 @@ export function createForm({ groups, fields, values = {}, submitLabel, onSubmit,
     return out;
   };
   const dirty = () => JSON.stringify(raw()) !== saved || Boolean(form.extraDirty?.());
-  function state() { note.textContent = dirty() ? t('unsaved.badge') : ''; }
+  function state() { note.textContent = track && dirty() ? t('unsaved.badge') : ''; }
   function showErrors(map, e2) {
     if (form.extraErrors) map = form.extraErrors(map);
     let left = Object.fromEntries(Object.entries(map).map(([k, m]) => [k, fieldText(m)]));
@@ -35,7 +36,9 @@ export function createForm({ groups, fields, values = {}, submitLabel, onSubmit,
     replace(summary, alertBox('danger', h('p', null, e2 ? errorText(e2) : t('form.fix')), rest.length > 0 && h('ul', { class: 'fs-admin-form__errors' }, rest.map((r) => h('li', null, r)))));
     if (!sets.some((s) => s.focusError())) { summary.scrollIntoView({ block: 'center' }); }
   }
-  const el = h('form', { class: 'fs-admin-form', novalidate: true, on: { submit: async (ev) => {
+  const section = (g, i) => h('section', { class: 'fs-admin-form__group' }, g.title && h('h2', { class: 'fs-admin-form__title' }, g.title), g.hint && h('p', { class: 'fs-admin-form__hint' }, g.hint), sets[i].el, g.node);
+  const split = list.some((g) => g.side);
+  const el = h('form', { class: ['fs-admin-form', split && 'fs-admin-form--split'], novalidate: true, on: { submit: async (ev) => {
     ev.preventDefault();
     if (submit.disabled) return;
     replace(summary);
@@ -50,7 +53,7 @@ export function createForm({ groups, fields, values = {}, submitLabel, onSubmit,
       saved = before; form.extraSaved?.(); state();
       onSaved?.(result);
     } catch (err) { if (!err.status && err.status !== 0) console.error(err); showErrors(err.fields || {}, err); } finally { setBusy(submit, false); }
-  } } }, summary, list.map((g, i) => h('section', { class: 'fs-admin-form__group' }, g.title && h('h2', { class: 'fs-admin-form__title' }, g.title), g.hint && h('p', { class: 'fs-admin-form__hint' }, g.hint), sets[i].el, g.node)), extra,
+  } } }, summary, split ? h('div', { class: 'fs-admin-form__columns' }, [false, true].map((side) => h('div', { class: 'fs-admin-form__column' }, list.map((g, i) => Boolean(g.side) === side && section(g, i))))) : list.map(section), extra,
   footer && h('div', { class: 'fs-admin-form__foot' }, submit, note, footExtra));
   function showErrorsClient() { replace(summary, alertBox('danger', t('form.fix'))); sets.some((s) => s.focusError()); }
   const form = { el, submit, get, sets, field: (id) => sets.map((s) => s.field(id)).find(Boolean), dirty, state, markSaved: () => { saved = JSON.stringify(raw()); state(); }, extraDirty: null, extraCheck: null, extraErrors: null, extraSaved: null };
@@ -66,9 +69,9 @@ function mergeAt(target, source, path) {
 }
 
 /** Create/edit dialog. The dialog's own unsaved guard asks before closing. */
-export function formModal({ title, size, savedText, onDone, ...opts }) {
+export function formModal({ title, size, savedText, undo, onDone, ...opts }) {
   let done = false;
-  const form = createForm({ ...opts, guard: false, footer: false, onSaved: (r) => { done = true; m.close(undefined, true); toast(savedText || t('state.saved')); onDone?.(r); } });
+  const form = createForm({ ...opts, guard: false, footer: false, onSaved: (r) => { done = true; m.close(undefined, true); toast(savedText || t('state.saved'), 'success', undo); onDone?.(r); } });
   const id = 'fs-admin-modal-form';
   form.el.id = id;
   form.submit.setAttribute('form', id);

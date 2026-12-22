@@ -6,7 +6,7 @@ import { cartQuantity } from './cart-quantity.js';
 
 /** One line of a cart or order. `readonly` drops the controls; `compact` is the checkout-summary look. */
 export function cartItem(props = {}, ctx) {
-  const { item, readonly, compact, headingLevel = 3 } = props;
+  const { item, readonly, compact, eager, headingLevel = 3 } = props;
   const { t } = ctx;
   return view({
     block: 'fs-cart-item', tag: 'article', mods: [compact && 'compact', (readonly || compact) && 'readonly'],
@@ -15,7 +15,7 @@ export function cartItem(props = {}, ctx) {
     ready: () => {
       const fixed = readonly || compact;
       const title = item.slug ? html`<a class="fs-cart-item__link" href="${safeUrl(ctx.url(`/p/${encodeURIComponent(item.slug)}`))}">${item.title}</a>` : item.title;
-      return html`<div class="fs-cart-item__media">${picture(item.image, { className: 'fs-cart-item__image', width: 88, height: 88 })}${compact && html`<span class="fs-cart-item__badge" aria-hidden="true"><bdi>${item.quantity}</bdi></span>`}</div>
+      return html`<div class="fs-cart-item__media">${picture(item.image, { className: 'fs-cart-item__image', width: 88, height: 88, eager })}${compact && html`<span class="fs-cart-item__badge" aria-hidden="true"><bdi>${item.quantity}</bdi></span>`}</div>
     <div class="fs-cart-item__info">
       ${headingLevel === 2 ? html`<h2 class="fs-cart-item__title">${title}</h2>` : html`<h3 class="fs-cart-item__title">${title}</h3>`}
       ${item.optionsLabel && html`<p class="fs-cart-item__options">${item.optionsLabel}</p>`}

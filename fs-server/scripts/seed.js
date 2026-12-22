@@ -14,6 +14,7 @@ import { createServices } from '../services/index.js';
 import { refreshRating } from '../services/engagement.js';
 
 const ASSETS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'seed-assets');
+const PICTURES = path.join(ASSETS, '../../fs-assets/custom/demo');
 export const PASSWORD = 'fs-dev-password';
 const t = (ar, en) => ({ ar, en });
 const p = (...xs) => xs.map((x) => `<p>${x}</p>`).join('');
@@ -48,10 +49,10 @@ const DEMO = {
       options: [opt('term', 'المدة', 'Term', [['m1', 'شهري', 'Monthly'], ['m3', 'كل ٣ أشهر', 'Every 3 months'], ['y1', 'سنوي', 'Yearly']])],
       variants: [{ optionValueIds: ['m1'], price: null, interval: 'month', intervalCount: 1 }, { optionValueIds: ['m3'], price: 26900, interval: 'month', intervalCount: 3 }, { optionValueIds: ['y1'], price: 94900, interval: 'year', intervalCount: 1 }] },
     { slug: 'fitness-plan', type: 'subscription', cat: 'plans', img: ['fitness'], title: t('برنامج تدريب منزلي', 'Home training programme'), description: t(p('خطة أسبوعية وتمارين مصوّرة ومتابعة.'), p('A weekly plan, video exercises and follow-up.')), price: 14900, plan: { interval: 'month', intervalCount: 1, features: [t('خطة أسبوعية جديدة', 'New weekly plan'), t('متابعة عبر الرسائل', 'Follow-up by message')] } },
-    { slug: 'media-library-pass', type: 'subscription', cat: 'plans', img: ['ebook'], title: t('عضوية مكتبة الوسائط', 'Media library pass'), description: t(p('حساب خاص بك يظهر على صفحة الطلب، ويستمر نفسه عند التجديد.'), p('Your own account appears on the order page and stays the same when you renew.')), price: 3900, plan: { interval: 'month', intervalCount: 1, features: [t('حساب خاص', 'Private account'), t('تجديد دون تغيير البيانات', 'Renew and keep your details')] },
+    { slug: 'media-library-pass', type: 'subscription', cat: 'plans', img: ['media'], title: t('عضوية مكتبة الوسائط', 'Media library pass'), description: t(p('حساب خاص بك يظهر على صفحة الطلب، ويستمر نفسه عند التجديد.'), p('Your own account appears on the order page and stays the same when you renew.')), price: 3900, plan: { interval: 'month', intervalCount: 1, features: [t('حساب خاص', 'Private account'), t('تجديد دون تغيير البيانات', 'Renew and keep your details')] },
       digital: { kind: 'code', renewal: 'extend', fields: [{ id: 'username', label: t('اسم المستخدم', 'User name') }, { id: 'password', label: t('كلمة المرور', 'Password'), secret: true }, { id: 'host', label: t('الخادم', 'Server') }] },
       codes: Array.from({ length: 12 }, (_, n) => ({ username: `demo-user-${n + 1}`, password: `demo-pass-${n + 1}`, host: 'media.example.com' })) },
-    { slug: 'photo-presets', type: 'digital', cat: 'digital', img: ['camera'], title: t('مفتاح حزمة فلاتر الصور', 'Photo presets licence'), description: t(p('مفتاح يصدر باسمك.'), p('A licence key issued for you.')), price: 5900, digital: { kind: 'code' }, stockPolicy: 'manual', deliveryEstimate: t('خلال ٢٤ ساعة من تأكيد الدفع', 'Within 24 hours of payment confirmation') },
+    { slug: 'photo-presets', type: 'digital', cat: 'digital', img: ['presets'], title: t('مفتاح حزمة فلاتر الصور', 'Photo presets licence'), description: t(p('مفتاح يصدر باسمك.'), p('A licence key issued for you.')), price: 5900, digital: { kind: 'code' }, stockPolicy: 'manual', deliveryEstimate: t('خلال ٢٤ ساعة من تأكيد الدفع', 'Within 24 hours of payment confirmation') },
   ],
   manualMethods: [{ id: 'bank_transfer', enabled: true, config: { accounts: [{ bankName: 'بنك تجريبي', accountName: 'متجر ديمو', iban: 'SA0380000000608010167519' }], instructions: t('اكتب رقم الطلب في خانة الملاحظات. هذا حساب تجريبي، لا تحوّل إليه.', 'Write the order number in the transfer note. This is a sample account, do not send money to it.'), expiryHours: 48 } },
     { id: 'cod', enabled: true, config: { fee: 1500, countries: ['SA'] } }],
@@ -65,9 +66,9 @@ const ATLAS = {
   settings: { description: t('أدوات يومية بتصميم بسيط.', 'Everyday gear, simply designed.'), locales: ['en', 'ar'], currencies: [{ code: 'USD', rate: 1 }, { code: 'EUR', rate: 0.92 }], tax: { rateBps: 800, included: false, number: '' }, contact: { email: 'hello@atlas.test' }, sandbox: true,
     policies: { shipping: t(p('نشحن خلال يومي عمل.'), p('We ship within two working days.')), returns: t(p('إرجاع خلال ٣٠ يومًا.'), p('30-day returns on unused items.')) } },
   logo: 'logo-atlas.svg', theme: 'mono', copyName: 'Main design',
-  categories: [['carry', 'حقائب', 'Carry', 'bag'], ['home', 'المنزل', 'Home', 'lamp'], ['learn', 'تعلّم', 'Learn', 'ebook'], ['membership', 'العضوية', 'Membership', 'box']],
+  categories: [['carry', 'حقائب', 'Carry', 'backpack'], ['home', 'المنزل', 'Home', 'lamp'], ['learn', 'تعلّم', 'Learn', 'ebook'], ['membership', 'العضوية', 'Membership', 'box']],
   products: [
-    { slug: 'day-pack', type: 'physical', cat: 'carry', img: ['bag'], title: t('حقيبة يومية', 'Day pack'), description: t(p('سعة ١٨ لترًا بقماش معاد تدويره.'), p('18 litres, recycled fabric, padded laptop sleeve.')), price: 8900, compareAt: 11000, featured: true, badge: t('جديد', 'New'), options: [opt('color', 'اللون', 'Color', [['ink', 'فحمي', 'Ink', '#262d37'], ['sage', 'زيتي', 'Sage', '#5d7f69']])], variants: [{ optionValueIds: ['ink'], stock: 20 }, { optionValueIds: ['sage'], stock: 7 }] },
+    { slug: 'day-pack', type: 'physical', cat: 'carry', img: ['backpack'], title: t('حقيبة يومية', 'Day pack'), description: t(p('سعة ١٨ لترًا بقماش معاد تدويره.'), p('18 litres, recycled fabric, padded laptop sleeve.')), price: 8900, compareAt: 11000, featured: true, badge: t('جديد', 'New'), options: [opt('color', 'اللون', 'Color', [['ink', 'فحمي', 'Ink', '#262d37'], ['sage', 'زيتي', 'Sage', '#5d7f69']])], variants: [{ optionValueIds: ['ink'], stock: 20 }, { optionValueIds: ['sage'], stock: 7 }] },
     { slug: 'steel-bottle', type: 'physical', cat: 'carry', img: ['bottle'], title: t('قارورة ستيل', 'Steel bottle'), description: t(p('تحفظ البرودة ٢٤ ساعة.'), p('Keeps drinks cold for 24 hours. 500 ml.')), price: 2800, stock: 80, featured: true },
     { slug: 'card-wallet', type: 'physical', cat: 'carry', img: ['wallet'], title: t('محفظة بطاقات', 'Card wallet'), description: t(p('ست بطاقات ونقود مطوية.'), p('Holds six cards and folded notes.')), price: 3900, stock: 30, featured: true },
     { slug: 'desk-lamp', type: 'physical', cat: 'home', img: ['lamp'], title: t('مصباح مكتب', 'Desk lamp'), description: t(p('ذراع قابلة للضبط.'), p('Adjustable, dimmable, warm to cool.')), price: 6400, stock: 15, featured: true },
@@ -83,7 +84,7 @@ const ATLAS = {
 async function seedStore(sv, owner, merchant, def) {
   const s = await sv.store.create(def.store, owner, sv.auth.members), id = s.id;
   const img = {};
-  for (const f of new Set([def.logo, ...def.categories.map((c) => `${c[3]}.svg`), ...def.products.flatMap((x) => x.img.map((i) => `${i}.svg`))])) img[f.replace('.svg', '')] = await sv.admin.uploads.create(id, await fs.readFile(path.join(ASSETS, f)), f, merchant);
+  for (const f of new Set([def.logo, ...def.categories.map((c) => `${c[3]}.webp`), ...def.products.flatMap((x) => x.img.map((i) => `${i}.webp`))])) img[path.parse(f).name] = await sv.admin.uploads.create(id, await fs.readFile(path.join(f === def.logo ? ASSETS : PICTURES, f)), f, merchant);
   await sv.store.update(id, { ...def.settings, logo: img[def.logo.replace('.svg', '')].url, favicon: img[def.logo.replace('.svg', '')].url }, merchant);
   const cat = {};
   for (const [i, [slug, ar, en, pic]] of def.categories.entries()) cat[slug] = (await sv.admin.categories.create(id, { slug, title: t(ar, en), image: img[pic].url, sort: i }, merchant)).id;

@@ -1,8 +1,19 @@
-// Dialogs and the drawer: focus trap, Escape, inert background, focus return, scroll lock.
+// Dialogs and the drawer: focus trap, Escape, inert background, focus return, scroll lock, drag to close.
+import { dragToClose } from './motion.js';
+
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function createOverlays(root) {
   const stack = []; // { element, opener, inerted, onClose }
+  const draggable = new WeakSet();
+  const phone = () => globalThis.matchMedia?.('(max-width: 767.98px)').matches ?? false;
+
+  function makeDraggable(element, panel) {
+    if (draggable.has(element) || panel === element) return;
+    draggable.add(element);
+    const head = panel.querySelector('.fs-modal__head');
+    dragToClose(panel, head ? { handle: head, axis: 'y', enabled: phone, onClose: () => close(element) } : { axis: 'x', onClose: () => close(element) });
+  }
 
   const focusables = (element) => [...element.querySelectorAll(FOCUSABLE)].filter((n) => !n.closest('[hidden]') && n.getClientRects().length > 0);
 
@@ -34,6 +45,7 @@ export function createOverlays(root) {
     if (stack.length === 1) lock();
     if (opener?.hasAttribute?.('aria-expanded')) opener.setAttribute('aria-expanded', 'true');
     const panel = element.querySelector('[data-fs-panel]') ?? element;
+    makeDraggable(element, panel);
     const body = panel.querySelector('.fs-modal__body');
     (element.querySelector('[data-fs-autofocus]') ?? (body && focusables(body)[0]) ?? focusables(panel)[0] ?? panel).focus({ preventScroll: true });
   }

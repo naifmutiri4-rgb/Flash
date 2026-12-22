@@ -8,8 +8,8 @@
   "section": "promo-banner",
   "settings": {
     "text": {
-      "ar": "اكتب هنا أوقات التوصيل ونطاقه",
-      "en": "Write delivery hours and area here"
+      "ar": "تظهر خيارات التوصيل عند إتمام الطلب",
+      "en": "Delivery options appear at checkout"
     },
     "tone": "secondary"
   }

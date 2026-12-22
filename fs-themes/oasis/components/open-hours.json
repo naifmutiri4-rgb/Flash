@@ -8,8 +8,8 @@
   "section": "booking-cta",
   "settings": {
     "hours": {
-      "ar": "السبت إلى الخميس، 10 صباحًا إلى 10 مساءً",
-      "en": "Saturday to Thursday, 10am to 10pm"
+      "ar": "تظهر الأوقات المتاحة عند اختيار الموعد",
+      "en": "Open times appear when you choose an appointment"
     }
   }
 }

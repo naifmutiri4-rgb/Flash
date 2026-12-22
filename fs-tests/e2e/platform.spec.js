@@ -19,7 +19,7 @@ for (const [lang, at] of [['ar', '/'], ['en', '/en']]) {
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('main figure')).toHaveCount(themes.length);
+    await expect(page.locator('main article[data-trade]')).toHaveCount(themes.length);
     await page.evaluate(() => { for (const i of document.images) i.loading = 'eager'; });
     await expect.poll(() => page.evaluate(() => [...document.images].filter((i) => !(i.complete && i.naturalWidth)).map((i) => i.src))).toEqual([]);
     await expect(page.locator(`a[href^="${origin('admin')}"]`).first()).toBeVisible();

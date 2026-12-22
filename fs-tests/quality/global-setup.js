@@ -1,17 +1,18 @@
 // Builds the fixtures through the public and admin APIs, the way a merchant and a shopper would:
-//   oasis  - copy of the demo catalogue with the oasis theme (no seeded store uses it)
+//   <theme>-qa - copy of the demo catalogue for every theme that no seeded store uses, published through the admin API
 //   poor   - copy of the demo catalogue with an unreadable palette
 //   bare   - a store without any product, for empty states
 //   a "every section" design of each theme, opened through a signed preview link
 import fs from 'node:fs';
 import path from 'node:path';
-import { DATA_DIR, REPORT_DIR, STATE_FILE } from './lib/env.js';
+import { DATA_DIR, REPORT_DIR, ROOT, STATE_FILE } from './lib/env.js';
+import { THEMES } from './lib/themes.js';
 import { Client, download } from './lib/http.js';
 import { sectionSchemas, sectionTypes } from '../../fs-custom/sections.schema.js';
 
 const MERCHANT = 'merchant@demo.test';
+const SEEDED = { aurora: 'demo', mono: 'atlas' };
 const PASSWORD = 'fs-dev-password';
-const THEMES = ['aurora', 'mono', 'oasis'];
 export const POOR = { color_primary: '#ffe66b', color_on_primary: '#ffffff', color_secondary: '#f4f4a8', color_on_secondary: '#ffffff', color_background: '#ffffff', color_surface: '#fafafa', color_text: '#c9c9c9', color_muted: '#dedede', color_border: '#f2f2f2', color_success: '#b6f0c8', color_danger: '#ffc9c9', color_warning: '#fff0b3' };
 
 async function adminLogin(email) {
@@ -26,10 +27,21 @@ const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefin
 
 async function upload(c, sid, bytes, name) { return c.request('POST', `/api/admin/v1/stores/${sid}/uploads`, bytes, { 'x-file-name': encodeURIComponent(name) }); }
 
+/** The platform owner opens a store and invites its merchant; the membership starts when that merchant, signed in, accepts the link. */
+async function openStore(owner, merchant, { slug, name }) {
+  const store = await owner.post('/api/admin/v1/stores', { name, slug, baseCurrency: 'SAR', defaultLocale: 'ar', country: 'SA', merchantEmail: MERCHANT });
+  const joined = await merchant.post('/api/admin/v1/auth/accept-invite', { token: store.invite.token });
+  if (joined.storeId !== store.id) throw new Error(`the invitation opened ${joined.storeId}, not ${store.id}`);
+  merchant.session = await merchant.get('/api/admin/v1/session');
+  merchant.csrf = merchant.session.csrf;
+  if (merchant.session.stores.find((s) => s.id === store.id)?.role !== 'merchant') throw new Error(`no merchant role in ${slug} after accepting`);
+  return store;
+}
+
 /** A new store with the catalogue, shipping and settings of `source`. */
 async function cloneStore(owner, c, source, { slug, name }) {
   const A = '/api/admin/v1/stores';
-  const store = await owner.post(A, { name, slug, baseCurrency: 'SAR', defaultLocale: 'ar', country: 'SA', merchantEmail: MERCHANT });
+  const store = await openStore(owner, c, { slug, name });
   const to = `${A}/${store.id}`; const from = `${A}/${source}`;
   const files = new Map();
   const copyFile = async (url) => {
@@ -143,10 +155,13 @@ export default async function setup() {
   const m = await adminLogin(MERCHANT);
   const atlasMerchant = await adminLogin('merchant@atlas.test');
   const stores = Object.fromEntries((await owner.get('/api/admin/v1/stores')).items.map((s) => [s.slug, s.id]));
-  stores.oasis = (await cloneStore(owner, m, stores.demo, { slug: 'oasis-qa', name: 'متجر واحة' })).id;
+  const installed = fs.readdirSync(path.join(ROOT, 'fs-themes'), { withFileTypes: true }).filter((e) => e.isDirectory() && fs.existsSync(path.join(ROOT, 'fs-themes', e.name, 'manifest.json'))).map((e) => e.name).sort();
+  if (installed.join() !== [...THEMES].sort().join()) throw new Error(`lib/themes.js covers ${THEMES}, installed are ${installed}`);
+  const copies = THEMES.filter((t) => !SEEDED[t]);
+  for (const theme of copies) stores[theme] = (await cloneStore(owner, m, stores.demo, { slug: `${theme}-qa`, name: 'متجر تجريبي' })).id;
   stores.poor = (await cloneStore(owner, m, stores.demo, { slug: 'poor-qa', name: 'متجر باهت' })).id;
-  stores.bare = (await owner.post('/api/admin/v1/stores', { name: 'متجر فارغ', slug: 'bare-qa', baseCurrency: 'SAR', defaultLocale: 'ar', country: 'SA', merchantEmail: MERCHANT })).id;
-  await makeCopy(m, stores.oasis, 'oasis', { name: 'Oasis', publish: true });
+  stores.bare = (await openStore(owner, m, { slug: 'bare-qa', name: 'متجر فارغ' })).id;
+  for (const theme of copies) await makeCopy(m, stores[theme], theme, { name: theme, publish: true });
   const poorCopy = await makeCopy(m, stores.poor, 'aurora', { name: 'Poor palette', publish: true, change: (c) => ({ settings: { ...c.settings, ...POOR } }) });
   await makeCopy(m, stores.bare, 'aurora', { name: 'Bare', publish: true });
 
@@ -158,7 +173,7 @@ export default async function setup() {
     sink[theme] = new URL((await m.post(`/api/admin/v1/stores/${stores.demo}/themes/copies/${copy.id}/preview`)).url).search;
   }
   const shops = {};
-  for (const [theme, host, id] of [['aurora', 'demo', stores.demo], ['mono', 'atlas', stores.atlas], ['oasis', 'oasis-qa', stores.oasis], ['poor', 'poor-qa', stores.poor]]) {
+  for (const [theme, host, id] of [...THEMES, 'poor'].map((t) => [t, SEEDED[t] ?? `${t}-qa`, stores[SEEDED[t] ?? t]])) {
     const by = theme === 'mono' ? atlasMerchant : m;
     const products = (await all(by, `/api/admin/v1/stores/${id}/products`)).sort((a, b) => a.sort - b.sort);
     shops[theme] = { host, id, defaultLocale: host === 'atlas' ? 'en' : 'ar', category: (await all(by, `/api/admin/v1/stores/${id}/categories`))[0].slug, ...await shoppers(host, products) };

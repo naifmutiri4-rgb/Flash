@@ -58,7 +58,7 @@ const list = [
     area('text', 'النص', 'Text', { maxLength: 300, default: L('', '') }),
     select('layout', 'التخطيط', 'Layout', [['split', 'نص بجانب صورة', 'Text beside image'], ['full', 'صورة عريضة ولوحة نص', 'Wide image with text panel'], ['center', 'نص في الوسط', 'Centred text']]),
     field('image', 'image', 'الصورة', 'Image'),
-    ...link('primary_', 'الزر الأساسي', 'Main button', L('تصفح المنتجات', 'Browse products'), '/products'),
+    ...link('primary_', 'الزر الأساسي', 'Main button', L('تصفّح المنتجات', 'Browse products'), '/products'),
     ...link('secondary_', 'الزر الثاني', 'Second button'),
     field('points', 'items', 'نقاط قصيرة', 'Short points', { max: 4, fields: [text('text', 'النص', 'Text', { required: true, maxLength: 60 })] }),
   ]),

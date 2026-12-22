@@ -72,6 +72,7 @@
   "core.cart.empty": "Your cart is empty",
   "core.cart.empty_text": "Add a product and it will show up here.",
   "core.cart.increase": "Increase quantity",
+  "core.cart.free_over": "Free delivery on orders from",
   "core.cart.items": {
     "one": "{count} item",
     "other": "{count} items"
@@ -84,6 +85,7 @@
   "core.cart.summary": "Cart summary",
   "core.cart.title": "Shopping cart",
   "core.cart.unavailable": "This quantity is not available now and is not included in the total.",
+  "core.cart.updated": "{title}: quantity {quantity}, cart total {total}.",
   "core.cart.view": "View cart",
   "core.checkout.address": "Delivery address",
   "core.checkout.contact": "Contact details",
@@ -104,6 +106,7 @@
   "core.coupon.label": "Discount code",
   "core.coupon.remove": "Remove code",
   "core.coupon.removed": "Discount code removed.",
+  "core.coupon.saved": "You save {amount}",
   "core.empty.title": "Nothing here yet",
   "core.error.code": "Error code:",
   "core.error.message": "We could not load this part. Try again in a moment.",
@@ -160,6 +163,7 @@
     "other": "{count} points"
   },
   "core.loyalty.title": "Loyalty points",
+  "core.loyalty.history": "Points history",
   "core.loyalty.worth": "Worth",
   "core.message.copied": "Copied.",
   "core.message.copy_failed": "Could not copy. Select the text and copy it yourself.",

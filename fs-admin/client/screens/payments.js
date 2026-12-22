@@ -2,8 +2,7 @@ import { h } from '../core/dom.js';
 import { t, tOr, loc, ltr } from '../core/i18n.js';
 import { app, sp } from '../core/app.js';
 import { page, panel, badge, asyncView, alertBox, emptyState } from '../core/ui.js';
-import { toast, confirmLeave } from '../core/overlay.js';
-import { copyBtn } from '../components/copy.js';
+import { copyBtn, toast, confirmLeave } from '../core/overlay.js';
 import { createForm } from '../components/form.js';
 import { parseCountries } from './shipping.js';
 

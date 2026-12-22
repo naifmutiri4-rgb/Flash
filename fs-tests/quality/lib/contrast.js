@@ -2,10 +2,14 @@
 // Two screenshots: as is, and with every text transparent. Pixels that differ are glyphs; the second picture is what lies behind them.
 import { decode, difference, ratio } from './png.js';
 
-const setTextHidden = (page, hidden) => page.evaluate((on) => {
-  window.qaHide ??= (() => { const s = new CSSStyleSheet(); s.replaceSync('*,*::before,*::after,*::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important;text-decoration-color:transparent!important}'); return s; })();
+/** Only the text under `root` is hidden: restyling a whole long page for one button takes the browser many seconds. */
+const setTextHidden = (page, hidden, root) => page.evaluate(([on, selector]) => {
+  if (on) {
+    window.qaHide = new CSSStyleSheet();
+    window.qaHide.replaceSync(`:is(${selector}, ${selector} *),:is(${selector}, ${selector} *)::before,:is(${selector}, ${selector} *)::after,:is(${selector}, ${selector} *)::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important;text-decoration-color:transparent!important}`);
+  }
   document.adoptedStyleSheets = on ? [...document.adoptedStyleSheets, window.qaHide] : document.adoptedStyleSheets.filter((s) => s !== window.qaHide);
-}, hidden);
+}, [hidden, root]);
 
 /** Visible texts in document coordinates, cut to what their scroll containers show. */
 const collect = (page, rootSelector) => page.evaluate((selector) => {
@@ -54,9 +58,9 @@ export async function textContrast(page, { root = 'body', min = 4.5, fullPage = 
   const texts = await collect(page, root);
   const shot = () => page.screenshot({ fullPage: clip ? false : fullPage, clip, animations: 'disabled', caret: 'hide', scale: 'css' });
   const normal = decode(await shot());
-  await setTextHidden(page, true);
+  await setTextHidden(page, true, root);
   const hidden = decode(await shot());
-  await setTextHidden(page, false);
+  await setTextHidden(page, false, root);
   if (fullPage && !clip) await settleBars(page, false);
   const offset = clip || !fullPage ? await page.evaluate(() => [scrollX, scrollY]) : [0, 0];
   const problems = new Map(); let measured = 0; const unmeasured = []; let lowest = 99;

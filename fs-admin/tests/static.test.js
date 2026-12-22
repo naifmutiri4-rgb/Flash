@@ -44,7 +44,7 @@ test('every dynamic key family is complete', () => {
     review: ['validated', 'preview', 'approved', 'published', 'rejected', 'rolled-back'], 'review.do': ['preview', 'approved', 'published', 'rejected', 'rolled-back'],
     'delivery.error': ['http', 'timeout', 'connection_failed', 'tls_error', 'dns_failed', 'blocked_address', 'https_required', 'port_not_allowed', 'invalid_url', 'redirect_refused', 'endpoint_disabled', 'endpoint_deleted', 'recipient_missing', 'sms_failed', 'sms_not_configured', 'worker_lost', 'internal_error'],
     'delivery.channel': ['webhook', 'customer_sms', 'merchant_sms'], 'webhook.done': ['active', 'disabled'],
-    nav: ['automation', 'dashboard', 'orders', 'products', 'categories', 'customers', 'reviews', 'coupons', 'themes', 'pages', 'shipping', 'payments', 'domains', 'members', 'settings', 'audit', 'sell', 'design', 'setup']
+    nav: ['automation', 'dashboard', 'orders', 'products', 'categories', 'customers', 'reviews', 'coupons', 'themes', 'pages', 'shipping', 'payments', 'domains', 'members', 'settings', 'audit', 'marketing', 'design', 'setup']
   };
   need.event = EVENT_TYPES; need.status.push('paused', 'disabled', 'running', 'retrying', 'succeeded', 'dead');
   for (const [p, keys] of Object.entries(need)) for (const k of keys) assert.ok(`${p}.${k}` in dict.ar, `${p}.${k}`);
@@ -66,9 +66,10 @@ test('CSS and JS use only the 30 registered admin blocks, and every block is use
 });
 
 test('no storefront class or token leaks into the admin', () => {
-  for (const { f, s } of css) {
+  // scale.css holds the type and spacing steps shared with the platform's public page. Only those names may be used besides the dashboard's own.
+  for (const { f, s } of css.filter((x) => !x.f.endsWith('styles/scale.css'))) {
     for (const m of s.matchAll(/\.(-?[_a-zA-Z][\w-]*)(?=[^{}]*\{)/g)) assert.match(m[1], /^fs-admin-/, `${f}: .${m[1]}`);
-    for (const m of s.matchAll(/--[\w-]+/g)) if (!/__[\w-]*$/.test(s.slice(Math.max(0, m.index - 40), m.index)) && !/[\w]$/.test(s[m.index - 1] || '')) assert.match(m[0], /^--fs-admin-/, `${f}: ${m[0]}`);
+    for (const m of s.matchAll(/--[\w-]+/g)) if (!/__[\w-]*$/.test(s.slice(Math.max(0, m.index - 40), m.index)) && !/[\w]$/.test(s[m.index - 1] || '')) assert.match(m[0], /^--fs-(?:admin|type|space|font|lead|track)-/, `${f}: ${m[0]}`);
   }
   for (const { f, s } of js) assert.doesNotMatch(code(s), /['" .]fs-(core|custom)-|--fs-(core|custom)-/, f);
 });
@@ -90,7 +91,7 @@ test('keyframes are prefixed and used variables are defined', () => {
   const all = css.map((x) => x.s).join('\n');
   for (const m of all.matchAll(/@keyframes\s+([\w-]+)/g)) assert.match(m[1], /^fs-admin-/);
   const set = new Set(['--fs-admin-drag', '--fs-admin-swatch']); // set at run time
-  for (const m of all.matchAll(/(--fs-admin-[\w-]+)\s*:/g)) set.add(m[1]);
+  for (const m of all.matchAll(/(--fs-[\w-]+)\s*:/g)) set.add(m[1]);
   for (const m of all.matchAll(/var\((--[\w-]+)/g)) assert.ok(set.has(m[1]), m[1]);
 });
 

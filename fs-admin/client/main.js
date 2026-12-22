@@ -4,15 +4,15 @@ import { createApi } from './core/api.js';
 import { createRouter } from './core/router.js';
 import { t, tOr, loadLang, rememberLang, getLang } from './core/i18n.js';
 import { icon } from './core/icons.js';
-import { button, emptyState, errorState, linkButton, page } from './core/ui.js';
+import { button, errorState, linkButton, page } from './core/ui.js';
 import { can, homeFor, isPlatform, mayOpen } from './core/permissions.js';
 import { schemeSwitch } from './components/scheme-switch.js';
 import { closeAllModals, confirmLeave } from './core/overlay.js';
 import { routes } from './routes.js';
 
 const NAV = [
-  ['', ['dashboard']], ['sell', ['orders', 'products', 'categories', 'customers', 'reviews', 'coupons']],
-  ['design', ['themes', 'pages']], ['setup', ['shipping', 'payments', 'domains', 'members', 'automation', 'settings', 'audit']]
+  ['', ['dashboard', 'orders', 'products', 'categories', 'customers']], ['marketing', ['coupons', 'reviews', 'automation']],
+  ['design', ['themes', 'pages']], ['setup', ['payments', 'shipping', 'domains', 'members', 'settings', 'audit']]
 ];
 const root = document.getElementById('fs-admin-app');
 let sidebar; let topbar; let main; let menuBtn;
@@ -65,8 +65,11 @@ function shell() {
 }
 function menu(open) {
   sidebar.dataset.open = String(open); menuBtn.setAttribute('aria-expanded', String(open));
+  main.inert = open; // the menu covers the page
   if (open) sidebar.querySelector('a')?.focus();
 }
+// On a wide window the menu is part of the page, so nothing may stay covered.
+window.matchMedia('(min-width: 1100px)').addEventListener('change', () => { if (sidebar?.dataset.open === 'true') menu(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sidebar?.dataset.open === 'true') { menu(false); menuBtn.focus(); } });
 document.addEventListener('click', (e) => { if (sidebar?.dataset.open === 'true' && !sidebar.contains(e.target) && !menuBtn.contains(e.target)) menu(false); });
 
@@ -86,7 +89,7 @@ function drawNav(area, path) {
   const shop = inStore && app.store.slug && h('a', { class: 'fs-admin-app__button fs-admin-app__button--quiet fs-admin-topbar__shop', href: storefrontUrl(), target: '_blank', rel: 'noopener' }, icon('external'), h('span', null, t('nav.viewStore')));
   replace(topbar, menuBtn, h('span', { class: 'fs-admin-topbar__where' }, inStore ? app.store.name : t('app.name')), h('div', { class: 'fs-admin-topbar__actions' }, shop,
     button(other === 'ar' ? 'العربية' : 'English', { kind: 'quiet', lang: other, onClick: () => switchLang(other) }), schemeSwitch(),
-    h('span', { class: 'fs-admin-topbar__user' }, h('span', null, app.session.user.name || app.session.user.email), h('span', { class: 'fs-admin-topbar__role' }, tOr(`role.${inStore ? app.store.role : app.session.user.platformRole}`, ''))),
+    h('span', { class: 'fs-admin-topbar__user' }, h('span', { class: 'fs-admin-topbar__face', 'aria-hidden': 'true' }, (app.session.user.name || app.session.user.email || '').trim().slice(0, 1).toUpperCase()), h('span', { class: 'fs-admin-topbar__name' }, app.session.user.name || app.session.user.email), h('span', { class: 'fs-admin-topbar__role' }, tOr(`role.${inStore ? app.store.role : app.session.user.platformRole}`, ''))),
     button(t('auth.logout'), { icon: 'logout', iconOnly: true, kind: 'quiet', onClick: () => logout() })));
 }
 /** admin.<root>:port -> <slug>.<root>:port, keeping scheme and port. */
@@ -117,8 +120,10 @@ async function onRoute(route, params, query) {
   if (!app.session && !route?.public) return app.router.go(`/login?next=${encodeURIComponent(location.pathname + location.search)}`, { replace: true });
   if (route?.public) {
     if (app.session && !route.any) return app.router.go('/', { replace: true });
+    const screen = route.screen || await route.load();
+    if (mine !== turn) return undefined;
     sidebar = null; root.dataset.fsState = 'ready';
-    const el = route.screen(query);
+    const el = screen(query);
     const toasts = root.querySelector('.fs-admin-app__toasts') || h('div', { class: 'fs-admin-app__toasts', role: 'status', 'aria-live': 'polite' });
     document.title = t(route.any ? 'invite.title' : 'auth.title');
     replace(root, h('main', { class: 'fs-admin-app__login', id: 'fs-admin-main', tabindex: '-1' }, el), toasts);
@@ -136,12 +141,12 @@ async function onRoute(route, params, query) {
   menu(false);
   try {
     if (params.sid) {
-      if (!(await openStore(params.sid))) return show(message(t('error.FORBIDDEN')), 'none');
+      if (!(await openStore(params.sid))) return show(message('noAccess'), 'none');
       if (mine !== turn) return undefined;
       if (route.area === 'dashboard' && !can(app.store, 'dashboard')) return app.router.go(storeUrl(homeFor(app.store)), { replace: true });
     }
-    if (!route) return show(message(t('error.NOT_FOUND')), 'none');
-    if (!mayOpen(route, app.session, app.store)) return show(message(t('error.FORBIDDEN')), 'none');
+    if (!route) return show(message('notFound'), 'none');
+    if (!mayOpen(route, app.session, app.store)) return show(message('noAccess'), 'none');
     const screen = route.screen || await route.load();
     if (mine !== turn) return undefined;
     show(screen(params, query), route.area, route.wide);
@@ -161,7 +166,7 @@ async function onRoute(route, params, query) {
     if (!first) (title || main).focus({ preventScroll: true });
   }
 }
-const message = (text) => page({ title: text }, emptyState(text, t('state.goBack'), linkButton(t('nav.stores'), '/stores')));
+const message = (kind) => page({ title: t(`state.${kind}Title`) }, h('div', { class: 'fs-admin-main__state' }, h('p', { class: 'fs-admin-main__state-text' }, t(`state.${kind}Text`)), linkButton(t('nav.stores'), '/stores')));
 
 async function start() {
   await loadLang(document.documentElement.lang === 'en' ? 'en' : 'ar');

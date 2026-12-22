@@ -3,6 +3,7 @@ import { t, getLang } from '../core/i18n.js';
 import { app } from '../core/app.js';
 import { button, alertBox } from '../core/ui.js';
 import { schemeSwitch } from '../components/scheme-switch.js';
+import { lattice } from '../components/lattice.js';
 import { createForm } from '../components/form.js';
 
 /** Only same-site paths may be used as the return address. */
@@ -14,14 +15,17 @@ export function prefs() {
   return h('div', { class: 'fs-admin-app__prefs' }, button(other === 'ar' ? 'العربية' : 'English', { kind: 'quiet', lang: other, onClick: () => app.switchLang(other) }), schemeSwitch({ text: true }));
 }
 
+/** The dashboard's ink drawn as a star lattice, with one star in brass. Decoration only. */
+const cover = () => h('div', { class: 'fs-admin-app__cover' }, lattice(9, 12), h('p', { class: 'fs-admin-app__motto' }, t('auth.lead')));
+
 export function loginScreen(query) {
   // Sent here by an invitation: its token waits in the fragment and goes back the same way.
   const invited = location.hash.length > 1 && `/invite${/^[a-z]+$/.test(query.start || '') ? `?start=${query.start}` : ''}${location.hash}`;
   const form = createForm({
-    guard: false, submitLabel: t('auth.login'), env: { locales: ['ar'] },
+    guard: false, track: false, submitLabel: t('auth.login'), env: { locales: ['ar'] },
     fields: [{ id: 'email', type: 'email', label: t('auth.email'), required: true, autocomplete: 'username' }, { id: 'password', type: 'password', label: t('auth.password'), required: true, autocomplete: 'current-password' }],
     onSubmit: async (v) => { await app.api.post('auth/login', { email: v.email.trim(), password: v.password }); await app.reloadSession(); app.router.go(invited || safeNext(query.next), { replace: true }); }
   });
-  return h('div', { class: 'fs-admin-app__login-box' }, h('h1', { class: 'fs-admin-main__title' }, t('auth.title')), h('p', { class: 'fs-admin-main__lead' }, t('auth.lead')),
-    invited && alertBox('info', t('auth.invited')), query.expired && alertBox('warning', t('auth.expired')), form.el, prefs());
+  return h('div', { class: 'fs-admin-app__entry' }, cover(), h('div', { class: 'fs-admin-app__login-box' }, h('h1', { class: 'fs-admin-main__title' }, t('auth.title')),
+    invited && alertBox('info', t('auth.invited')), query.expired && alertBox('warning', t('auth.expired')), form.el, prefs()));
 }

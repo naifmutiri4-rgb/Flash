@@ -8,6 +8,7 @@ import { permissionsOf } from '../../fs-server/services/rbac.js';
 const holder = (...roles) => ({ permissions: permissionsOf(...roles) });
 const can = (role, area) => canIn(holder(role), area);
 import { compile, match } from '../client/core/router.js';
+import { change } from '../client/screens/dashboard.js';
 import { safeNext } from '../client/screens/login.js';
 import { combinations, syncVariants, countVariants, generateSlots, toForm, toBody } from '../client/screens/product-model.js';
 import { parseCodes } from '../client/screens/product-model.js';
@@ -214,4 +215,10 @@ test('a route opens only by a rule it names; without one it is refused for every
   assert.equal(mayOpen({ signedIn: true }, null, null), false);
   assert.equal(mayOpen({ platform: true }, { user: {} }, everything), false);
   assert.equal(mayOpen({ platform: true }, owner, null), true);
+});
+
+test('home: the change compares with the days just before, and says nothing without a base', () => {
+  const days = (...a) => a.map((sales) => ({ sales }));
+  assert.equal(change(days(100, 100, 150, 150), 2, 'sales'), 50); assert.equal(change(days(9, 200, 0, 50, 50), 2, 'sales'), -50); assert.equal(change([{ sales: { amount: 5 } }, { sales: { amount: 5 } }], 1, 'sales'), 0);
+  for (const s of [undefined, days(1, 2, 3), days(0, 0, 5, 5)]) assert.equal(change(s, 2, 'sales'), null);
 });

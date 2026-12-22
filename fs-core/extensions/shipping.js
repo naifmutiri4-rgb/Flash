@@ -13,7 +13,7 @@ export function shipping(props = {}, ctx) {
     empty: { iconName: 'truck', title: place ? t('core.shipping.not_served', { place }) : t('core.shipping.none'), text: t('core.shipping.not_served_text') },
     ready: () => html`<legend class="fs-app__sr">${t('core.checkout.shipping')}</legend>
     <div class="fs-shipping__list">${methods.map((method) => choice({
-    name, value: method.id, checked: method.id === selected, title: localised(method.name, ctx), text: localised(method.estimate ?? method.description, ctx) || null, iconName: 'truck',
+    name, describedBy: `fs-${name}-error`, value: method.id, checked: method.id === selected, title: localised(method.name, ctx), text: localised(method.estimate ?? method.description, ctx) || null, iconName: 'truck',
     end: method.price ? (isZero(method.price) ? t('core.price.free') : money(method.price, ctx)) : null, attributes: { 'data-fs-action': 'cart.shipping' },
   }))}</div>
     <p class="fs-app__field-error" id="fs-${name}-error" hidden></p>`,

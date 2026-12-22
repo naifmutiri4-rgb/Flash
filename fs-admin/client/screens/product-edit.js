@@ -1,4 +1,4 @@
-import { h } from '../core/dom.js';
+import { h, replace } from '../core/dom.js';
 import { t, loc } from '../core/i18n.js';
 import { app, sp, seg, storeUrl } from '../core/app.js';
 import { page, linkButton, asyncView } from '../core/ui.js';
@@ -19,7 +19,7 @@ function editor({ product, type, onType, touched = false }) {
   const v = toForm({ ...product, type });
   let form;
   const touch = () => form?.state();
-  const images = imageList(v.images, touch);
+  const images = imageList(v.images, touch, () => loc(form?.get().title) || '');
   const booking = type === 'booking';
   const options = booking ? null : optionEditor({ options: v.options, variants: v.variants, subscription: type === 'subscription' }, touch, (has) => setSimple(!has));
   const codes = product?.digital?.kind === 'code' && !isNew ? codeEditor(product) : null;
@@ -32,7 +32,7 @@ function editor({ product, type, onType, touched = false }) {
 
   const groups = [
     { title: t('product.basics'), fields: [
-      isNew ? { id: 'type', type: 'select', label: t('product.type'), options: opts(TYPES, 'stores.type') } : { id: 'typeName', type: 'text', readOnly: true, label: t('product.type'), hint: t('product.typeLocked') },
+      ...(isNew ? [{ id: 'type', type: 'select', label: t('product.type'), options: opts(TYPES, 'stores.type') }] : []),
       { id: 'title', type: 'text', localized: true, label: t('product.title'), required: true, maxLength: 200 },
       { id: 'description', type: 'richtext', localized: true, label: t('field.description') }] },
     { title: t('product.images'), hint: t('product.imagesHint'), fields: [], node: images.el },
@@ -49,9 +49,9 @@ function editor({ product, type, onType, touched = false }) {
       { id: 'deliveryEstimate', type: 'text', localized: true, label: t('product.deliveryEstimate'), hint: t('product.deliveryEstimateHint'), maxLength: 200, when: (x) => byCode(x) && x.stockPolicy === 'manual' }], node: codeNode },
     booking && { title: t('product.booking'), fields: [], node: isNew ? note('product.slotsSaveFirst') : slotEditor(product.id) },
     { title: t('product.fields'), hint: t('product.fieldsHint'), fields: [{ id: 'fields', type: 'items', max: 10, label: t('product.fieldsList'), fields: [{ id: 'label', type: 'text', label: t('product.fieldLabel'), required: true, maxLength: 100 }, { id: 'type', type: 'select', default: 'text', label: t('product.fieldType'), options: opts(FIELD_TYPES, 'product.fieldType') }, { id: 'required', type: 'switch', default: false, label: t('product.fieldRequired') }] }] },
-    { title: t('product.organise'), fields: [{ id: 'status', type: 'select', label: t('field.status'), options: opts(['active', 'draft', 'archived'], 'status'), width: 'half' }, { id: 'badge', type: 'text', localized: true, label: t('product.badge'), hint: t('product.badgeHint'), maxLength: 30 },
+    { side: true, title: t('product.organise'), fields: [{ id: 'status', type: 'select', label: t('field.status'), options: opts(['active', 'draft', 'archived'], 'status') }, ...(isNew ? [] : [{ id: 'typeName', type: 'text', readOnly: true, label: t('product.type'), hint: t('product.typeLocked') }]), { id: 'badge', type: 'text', localized: true, label: t('product.badge'), hint: t('product.badgeHint'), maxLength: 30 },
       { id: 'categoryIds', type: 'categories', max: 20, label: t('nav.categories') }, { id: 'featured', type: 'switch', label: t('product.featured') }] },
-    { title: t('field.seo'), fields: [{ id: 'slug', type: 'code', label: t('field.slug'), hint: t('field.slugHint'), maxLength: 100 }, { id: 'seo.title', type: 'text', localized: true, label: t('field.seoTitle'), maxLength: 70 }, { id: 'seo.description', type: 'textarea', localized: true, label: t('field.seoDescription'), maxLength: 160 }] }
+    { side: true, title: t('field.seo'), fields: [{ id: 'slug', type: 'code', label: t('field.slug'), hint: t('field.slugHint'), maxLength: 100 }, { id: 'seo.title', type: 'text', localized: true, label: t('field.seoTitle'), maxLength: 70 }, { id: 'seo.description', type: 'textarea', localized: true, label: t('field.seoDescription'), maxLength: 160 }] }
   ].filter(Boolean);
 
   const languages = app.locales.length > 1 ? languageSwitch({ locales: app.locales, start: writing || app.defaultLocale, onChange: (l) => { writing = l; } }) : null;
@@ -79,7 +79,10 @@ export function productCreateScreen(params, query) {
 export function productEditScreen({ pid }) {
   const view = asyncView({ kind: 'form', load: (signal) => app.api.get(sp(`products/${seg(pid)}`), null, { signal }), render: (p) => {
     const title = document.querySelector('.fs-admin-main__title'); if (title) title.textContent = loc(p.title) || t('product.edit');
-    return h('div', { class: 'fs-admin-products' }, p.status === 'active' && h('p', { class: 'fs-admin-main__lead-action' }, linkButton(t('product.view'), `${location.protocol}//${app.store.slug}.${location.host.replace(/^admin\./, '')}/p/${encodeURIComponent(p.slug)}`, { icon: 'external', target: '_blank', rel: 'noopener' })), editor({ product: p, type: p.type }));
+    replace(view.closest('.fs-admin-main__page')?.querySelector('.fs-admin-main__actions') || h('div'), p.status === 'active' && linkButton(t('product.view'), `${location.protocol}//${app.store.slug}.${location.host.replace(/^admin\./, '')}/p/${encodeURIComponent(p.slug)}`, { icon: 'external', target: '_blank', rel: 'noopener', class: 'fs-admin-app__button fs-admin-app__button--plain fs-admin-products__view' }));
+    return h('div', { class: 'fs-admin-products' }, editor({ product: p, type: p.type }));
   } });
-  return page({ title: t('product.edit'), back: { href: storeUrl('products'), label: t('nav.products') } }, view);
+  // Keeps the place of the link until the product is known, so the form below does not move.
+  const place = linkButton(t('product.view'), storeUrl('products'), { icon: 'external' }); place.classList.add('fs-admin-products__view', 'fs-admin-products__pending');
+  return page({ title: t('product.edit'), back: { href: storeUrl('products'), label: t('nav.products') }, actions: place }, view);
 }

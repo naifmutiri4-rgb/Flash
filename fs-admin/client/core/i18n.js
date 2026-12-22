@@ -39,6 +39,9 @@ export function fmtDate(iso, withTime = true) {
   const d = new Date(iso);
   return Number.isNaN(+d) ? '—' : new Intl.DateTimeFormat(locale(), withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' }).format(d);
 }
+/** Items of a list in one line, with the comma of the page language. */
+export const joined = (items) => items.join(locale().startsWith('ar') ? '، ' : ', ');
+export const fmtTime = (iso) => new Intl.DateTimeFormat(locale(), { timeStyle: 'short' }).format(new Date(iso));
 /** File size for people: 850 KB, 4.2 MB. */
 export function fmtSize(bytes) {
   const mb = bytes >= 1e6;

@@ -1,5 +1,5 @@
 import { h } from '../core/dom.js';
-import { t, loc, ltr, getLang } from '../core/i18n.js';
+import { joined, t, loc, ltr, getLang } from '../core/i18n.js';
 import { app, sp, seg } from '../core/app.js';
 import { page, button, emptyState, badge } from '../core/ui.js';
 import { formModal } from '../components/form.js';
@@ -33,7 +33,7 @@ export function shippingScreen(params, query) {
   const list = listing({ query, caption: t('nav.shipping'), fetchPage: (s, signal) => app.api.get(sp('shipping-methods'), { page: s.page }, { signal }),
     empty: () => emptyState(t('shipping.empty'), t('shipping.emptyText'), button(t('shipping.add'), { kind: 'primary', onClick: () => { edit(null); } })),
     columns: [{ id: 'name', label: t('shipping.name'), primary: true, render: (r) => h('button', { type: 'button', class: 'fs-admin-table__link', on: { click: () => edit(r) } }, loc(r.name)) },
-      { id: 'where', label: t('shipping.where'), render: (r) => (r.countries?.length ? r.countries.map(country).join('، ') : t('shipping.everywhere')) }, { id: 'days', label: t('shipping.days'), render: (r) => (r.minDays == null && r.maxDays == null ? '—' : ltr([r.minDays, r.maxDays].filter((x) => x != null).join('–'))) },
+      { id: 'where', label: t('shipping.where'), render: (r) => (r.countries?.length ? joined(r.countries.map(country)) : t('shipping.everywhere')) }, { id: 'days', label: t('shipping.days'), render: (r) => (r.minDays == null && r.maxDays == null ? '—' : ltr([...new Set([r.minDays, r.maxDays].filter((x) => x != null))].join('–'))) },
       { id: 'price', label: t('shipping.price'), num: true, render: (r) => money(r.price) }, { id: 'free', label: t('shipping.freeOver'), num: true, render: (r) => money(r.freeOver) }, { id: 'status', label: t('field.status'), render: (r) => badge(r.active === false ? 'inactive' : 'active') },
       { id: 'act', actions: true, render: (r) => rowActions({ name: loc(r.name), onEdit: () => edit(r), onDelete: () => deleteRow({ path: sp(`shipping-methods/${seg(r.id)}`), name: loc(r.name), reload: list.reload }) }) }] });
   return page({ title: t('nav.shipping'), lead: t('shipping.lead'), actions: button(t('shipping.add'), { kind: 'primary', icon: 'plus', onClick: () => { edit(null); } }) }, h('div', { class: 'fs-admin-shipping' }, list));

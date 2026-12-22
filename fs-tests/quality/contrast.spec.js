@@ -1,5 +1,5 @@
 // Text contrast on hover and on focus, and a merchant palette that cannot be read. Contrast at rest is in pages.spec.js.
-import { test, expect, storefront, storefrontStates, none, record, state } from './lib/fixtures.js';
+import { test, expect, storefront, storefrontStates, SCHEMES, THEMES, none, record, state } from './lib/fixtures.js';
 import { textContrast } from './lib/contrast.js';
 
 const byId = (id) => [...storefront, ...storefrontStates].find((r) => r.id === id);
@@ -33,7 +33,7 @@ async function interactive(page, mode) {
   }
   return { total, problems };
 }
-for (const theme of ['aurora', 'mono', 'oasis']) for (const mode of ['hover', 'focus']) for (const id of ['home-every-section', 'product-options', 'products', 'cart-customer', 'account']) {
+for (const theme of THEMES) for (const mode of ['hover', 'focus']) for (const id of ['home-every-section', 'product-options', 'products', 'cart-customer', 'account']) {
   test(`contrast on ${mode}: ${theme} ${id}`, async ({ open }) => {
     test.setTimeout(120_000);
     const page = await open(byId(id), { theme, locale: 'ar', width: '1280' });
@@ -42,9 +42,14 @@ for (const theme of ['aurora', 'mono', 'oasis']) for (const mode of ['hover', 'f
     none(r.problems, `text under 4.5:1 on ${mode}`);
   });
 }
-for (const mode of ['hover', 'focus']) for (const id of ['dashboard', 'products', 'settings', 'customizer']) test(`contrast on ${mode}: admin ${id}`, async ({ openAdmin }) => {
+for (const scheme of SCHEMES) for (const mode of ['hover', 'focus']) for (const id of ['dashboard', 'products', 'settings', 'customizer']) test(`contrast on ${mode}: admin ${scheme} ${id}`, async ({ openAdmin }) => {
   test.setTimeout(120_000);
-  const r = await interactive(await openAdmin(id, { locale: 'ar', width: '1280' }), mode);
+  const r = await interactive(await openAdmin(id, { locale: 'ar', width: '1280', scheme }), mode);
+  none(r.problems, `text under 4.5:1 on ${mode}`);
+});
+
+for (const scheme of SCHEMES) for (const mode of ['hover', 'focus']) test(`contrast on ${mode}: platform page ${scheme}`, async ({ openPlatform }) => {
+  const r = await interactive(await openPlatform('/', { width: '1280', scheme }), mode);
   none(r.problems, `text under 4.5:1 on ${mode}`);
 });
 

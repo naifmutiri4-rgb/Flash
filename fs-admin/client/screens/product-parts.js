@@ -1,6 +1,6 @@
 // The parts of the product editor that are richer than a single field: images, options with variants, slots, codes.
 import { h, replace, uid } from '../core/dom.js';
-import { t, loc, ltr, fmtDate, fmtNumber } from '../core/i18n.js';
+import { joined, t, loc, ltr, fmtDate, fmtNumber } from '../core/i18n.js';
 import { app, sp, seg } from '../core/app.js';
 import { button, asyncView, emptyState, alertBox, errorText, facts } from '../core/ui.js';
 import { toast } from '../core/overlay.js';
@@ -8,6 +8,7 @@ import { latin, parseMajor, toMajor } from '../core/money.js';
 import { createFieldset, moveItem } from '../components/fields.js';
 import { fieldEnv } from '../components/env.js';
 import { dropZone, sendImage, checkImage, IMAGE_TYPES } from '../components/uploader.js';
+import { openCardDesigner } from '../components/card-designer.js';
 import { formModal } from '../components/form.js';
 import { deleteRow } from './catalog.js';
 import { asList } from '../components/table.js';
@@ -17,8 +18,8 @@ const input = (label, value, onInput, extra = {}) => h('input', { type: 'text', 
 const mark = (el, bad) => { if (bad) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); };
 const tool = (label, icon, onClick, disabled = false) => button(label, { icon, iconOnly: true, kind: 'quiet', disabled, onClick: () => { onClick(); } });
 
-/** Ordered gallery. The first image is the card image. */
-export function imageList(value, emit) {
+/** Ordered gallery. The first image is the card image. `title()` gives the product name for a new card. */
+export function imageList(value, emit, title = () => '') {
   let list = [...value];
   const grid = h('ul', { class: 'fs-admin-products__images' });
   const drop = dropZone({ id: uid('img'), accept: IMAGE_TYPES, label: t('product.addImage'), hint: t('upload.imageHint'),
@@ -28,7 +29,7 @@ export function imageList(value, emit) {
   function draw() {
     replace(grid, list.map((img, i) => {
       const n = `${t('field.image')} ${fmtNumber(i + 1)}`;
-      return h('li', { class: 'fs-admin-products__image' }, h('img', { src: img.url, alt: loc(img.alt) || n, loading: 'lazy' }),
+      return h('li', { class: 'fs-admin-products__image' }, h('img', { src: img.url, alt: loc(img.alt) || n, width: 160, height: 160, loading: i < 3 ? null : 'lazy' }),
         h('div', { class: 'fs-admin-products__image-tools' }, tool(`${t('product.moveEarlier')} — ${n}`, 'up', () => move(i, i - 1), i === 0), tool(`${t('product.moveLater')} — ${n}`, 'down', () => move(i, i + 1), i === list.length - 1),
           tool(`${t('action.remove')} — ${n}`, 'trash', () => { list.splice(i, 1); draw(); emit(); drop.input.focus(); })),
         app.locales.map((l) => input(`${t('product.imageAlt')} (${l}) — ${n}`, img.alt?.[l], (v) => { img.alt = { ...img.alt, [l]: v }; emit(); }, { lang: l, dir: l === 'ar' ? 'rtl' : 'ltr', maxlength: 300, placeholder: `${t('product.imageAlt')} (${l})` })));
@@ -36,7 +37,12 @@ export function imageList(value, emit) {
     grid.hidden = !list.length;
   }
   draw();
-  return { el: h('div', null, grid, drop.el), get: () => list };
+  const design = button(t('card.make'), { icon: 'edit', onClick: () => { openCardDesigner({ title: title(), use: async (file, words) => {
+    const r = await app.api.upload(sp('uploads'), file);
+    // Made to be the product's face, so it goes first; the other pictures stay after it.
+    list.unshift({ url: r.url, alt: { [app.defaultLocale || app.locales[0]]: words }, width: r.width ?? null, height: r.height ?? null }); draw(); emit(); toast(t('card.added'));
+  } }); } });
+  return { el: h('div', null, grid, drop.el, h('div', { class: 'fs-admin-products__card-open' }, design, h('p', { class: 'fs-admin-field__hint' }, t('card.makeHint')))), get: () => list };
 }
 
 /** Options and the variant table built from them. Raw text is kept until it parses, so nothing typed is lost. */
@@ -83,7 +89,7 @@ export function optionEditor({ options, variants, subscription }, emit, onHasOpt
           cell(heads[3], input(a(t('product.sku')), r.sku, (v) => { r.sku = v; emit(); }, { dir: 'ltr', maxlength: 64 })),
           subscription && [cell(t('product.planCount'), input(a(t('product.planCount')), r.countText ?? r.intervalCount ?? '', (v, el) => { r.countText = v; mark(el, parseRow(r).badCount); emit(); }, { ...num, inputmode: 'numeric' })),
             cell(t('product.planInterval'), h('select', { class: 'fs-admin-field__input', 'aria-label': a(t('product.planInterval')), value: r.interval ?? 'month', on: { change: (e) => { r.interval = e.target.value; emit(); } } }, ['week', 'month', 'year'].map((x) => h('option', { value: x }, t(`product.planInterval.${x}`)))))],
-          cell(t('product.variantActive'), h('input', { type: 'checkbox', role: 'switch', class: 'fs-admin-field__switch', 'aria-label': a(t('product.variantActive')), checked: r.active !== false, on: { change: (e) => { r.active = e.target.checked; emit(); } } })));
+          cell(t('product.variantActive'), h('label', { class: 'fs-admin-field__tap' }, h('input', { type: 'checkbox', role: 'switch', class: 'fs-admin-field__switch', 'aria-label': a(t('product.variantActive')), checked: r.active !== false, on: { change: (e) => { r.active = e.target.checked; emit(); } } }))));
       })))));
   }
   function changed() { rows = countVariants(opts) > MAX_VARIANTS ? rows : syncVariants(opts, rows); drawOptions(); drawVariants(); onHasOptions(opts.length > 0); emit(); }
@@ -166,7 +172,7 @@ export function codeEditor(product) {
     const { codes: text, variantId } = set.get();
     const { codes, lines, bad } = parseCodes(text, defs);
     const fail = (message) => { set.setErrors({ codes: message }); set.field('codes').focus(); };
-    if (bad.length) { fail(t('product.codesBadLines', { lines: bad.slice(0, 10).join('، '), n: defs.length })); return; }
+    if (bad.length) { fail(t('product.codesBadLines', { lines: joined(bad.slice(0, 10)), n: defs.length })); return; }
     if (!codes.length) { fail(t('field.required')); return; }
     try {
       const r = await app.api.patch(path, { codes, ...(variantId ? { variantId } : {}) });

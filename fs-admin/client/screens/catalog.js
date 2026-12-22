@@ -33,7 +33,7 @@ export function categoriesScreen(params, query) {
     empty: () => emptyState(t('category.empty'), t('category.emptyText'), button(t('category.add'), { kind: 'primary', onClick: () => { edit(null); } })),
     columns: [{ id: 'title', label: t('category.name'), primary: true, render: (r) => h('button', { type: 'button', class: 'fs-admin-table__link', on: { click: () => edit(r) } }, loc(r.title)) },
       { id: 'parent', label: t('category.parent'), render: (r) => loc(all.find((x) => x.id === r.parentId)?.title) || '—' },
-      { id: 'hidden', label: t('field.status'), render: (r) => badge(r.hidden ? 'hidden' : 'active') },
+      { id: 'hidden', label: t('field.status'), plain: true, render: (r) => (r.hidden ? badge('hidden') : h('span', { class: 'fs-admin-main__muted' }, t('status.active'))) },
       { id: 'act', actions: true, render: (r) => rowActions({ name: loc(r.title), onEdit: () => edit(r), onDelete: () => deleteRow({ path: sp(`categories/${seg(r.id)}`), name: loc(r.title), text: t('category.deleteText'), reload: list.reload }) }) }] });
   return page({ title: t('nav.categories'), actions: button(t('category.add'), { kind: 'primary', icon: 'plus', onClick: () => { edit(null); } }) }, list);
 }
@@ -42,9 +42,10 @@ export function reviewsScreen(params, query) {
   const set = async (r, status) => { try { await app.api.patch(sp(`reviews/${seg(r.id)}`), { status }); toast(t(`reviews.${status}Done`)); list.reload({ quiet: true }); } catch (e) { toastError(e); } };
   const list = listing({ query: { status: 'pending', ...query }, caption: t('nav.reviews'), filters: [{ id: 'status', label: t('field.status'), options: ['pending', 'approved', 'rejected'].map((v) => ({ value: v, label: t(`status.${v}`) })) }],
     fetchPage: (s, signal) => app.api.get(sp('reviews'), { status: s.status, page: s.page }, { signal }), empty: () => emptyState(t('reviews.empty'), t('reviews.emptyText')),
+    quiet: (s, showAll) => s.status === 'pending' && s.page === 1 && emptyState(t('reviews.noneWaiting'), null, button(t('reviews.all'), { onClick: () => { showAll(); } })),
     columns: [{ id: 'product', label: t('reviews.product'), primary: true, render: (r) => loc(r.productTitle ?? r.product?.title) || '—' }, { id: 'rating', label: t('reviews.rating'), render: (r) => ltr(`${r.rating} / 5`) },
       { id: 'body', label: t('reviews.body'), render: (r) => h('div', { class: 'fs-admin-table__text' }, h('p', { dir: 'auto' }, r.body || '—'), h('p', { class: 'fs-admin-main__muted' }, r.author || t('reviews.anonymous'), ' · ', timeEl(r.createdAt, false))) },
-      { id: 'status', label: t('field.status'), render: (r) => badge(r.status) },
+      { id: 'status', label: t('field.status'), plain: true, render: (r) => badge(r.status) },
       { id: 'act', actions: true, render: (r) => [r.status !== 'approved' && button(t('reviews.approve'), { icon: 'check', onClick: () => set(r, 'approved') }), r.status !== 'rejected' && button(t('reviews.reject'), { icon: 'close', onClick: () => set(r, 'rejected') })] }] });
   return page({ title: t('nav.reviews'), lead: t('reviews.lead') }, list);
 }

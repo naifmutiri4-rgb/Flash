@@ -3,7 +3,7 @@ import { test, expect, adminText as a } from '../support/test.js';
 import { ADMIN, STAFF, adminLogin, btn, field, loaded, openStore, toast } from '../support/admin.js';
 import { sql, staff } from '../support/api.js';
 
-const ALL = ['', 'orders', 'products', 'categories', 'customers', 'reviews', 'coupons', 'themes', 'pages', 'shipping', 'payments', 'domains', 'members', 'settings', 'audit'];
+const ALL = ['', 'orders', 'products', 'categories', 'customers', 'reviews', 'coupons', 'themes', 'pages', 'shipping', 'payments', 'domains', 'members', 'settings', 'audit', 'automation'];
 const ROLES = {
   merchant: { email: STAFF.merchant, sees: ALL },
   designer: { email: STAFF.designer, sees: ['themes', 'pages'] },
@@ -31,7 +31,7 @@ for (const [role, { email, sees, platform }] of Object.entries(ROLES)) {
     watch.allow('GET', /^\/api\/admin\/v1\/stores\//, 403);
     for (const area of ALL.filter((x) => x && !sees.includes(x))) await test.step(`closed: ${area}`, async () => {
       await page.goto(`${ADMIN}/s/${sid}/${area}`);
-      await expect(page.locator('#fs-admin-main')).toContainText(a('error.FORBIDDEN'));
+      await expect(page.locator('#fs-admin-main')).toContainText(a('state.noAccessTitle'));
     });
     if (!sees.includes('')) { // without an overview, the store opens on the first permitted area
       await page.goto(`${ADMIN}/s/${sid}`);

@@ -3,11 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test as base, expect } from '@playwright/test';
 import { REPORT_DIR, STATE_FILE, origin } from './env.js';
+import { THEMES } from './themes.js';
 
 let cache;
 export const state = () => (cache ??= JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')));
 
-export const THEMES = ['aurora', 'mono', 'oasis'];
+export { THEMES };
+export const SCHEMES = ['light', 'dark'];
 export const LOCALES = ['ar', 'en'];
 export const WIDTHS = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 900 } };
 export const matrix = THEMES.flatMap((theme) => LOCALES.flatMap((locale) => Object.keys(WIDTHS).map((width) => ({ theme, locale, width, id: `${theme}-${locale}-${width}` }))));
@@ -16,7 +18,7 @@ const add = async (page) => {
   await page.locator('form[data-fs-form="cart.add"] [data-fs-submit], form[data-fs-form="cart.add"] [type="submit"]').first().click();
   await expect(page.locator('[data-fs-toast]').first()).toBeVisible();
 };
-/** Presses a control that the page can show but the fixtures cannot reach (nothing renews by itself yet; no page manages addresses yet). The real delegated handler runs. */
+/** Presses a control that the page can show but the fixtures cannot reach (no subscription of the fixtures renews by itself). The real delegated handler runs. */
 const press = (page, box, action) => page.locator(box).first().evaluate((el, name) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'QA'; b.dataset.fsAction = name; b.dataset.fsId = '00000000-0000-4000-8000-000000000000'; b.dataset.qaOpener = ''; el.append(b); b.focus(); b.click(); }, action);
 const login = async (page, phone) => { await page.locator('.fs-login input[name="phone"]').fill(phone); await page.locator('.fs-login [type="submit"]').click(); };
 
@@ -55,6 +57,8 @@ export const storefront = [
   { id: 'subscriptions', path: () => '/subscriptions', as: 'full' },
   { id: 'wishlist', path: () => '/wishlist', as: 'full' },
   { id: 'wallet', path: () => '/wallet', as: 'full' },
+  { id: 'addresses', path: () => '/account/addresses', as: 'full' },
+  { id: 'addresses-empty', path: () => '/account/addresses', as: 'fresh' },
   { id: 'orders-empty', path: () => '/orders', as: 'fresh' },
   { id: 'subscriptions-empty', path: () => '/subscriptions', as: 'fresh' },
   { id: 'wishlist-empty', path: () => '/wishlist', as: 'fresh' },
@@ -68,7 +72,7 @@ export const storefrontStates = [
   { id: 'toast-added', path: (s) => `/p/${s.products.simpleSlug}`, act: add },
   { id: 'checkout-invalid', path: () => '/checkout', as: 'full', act: async (page) => { await page.locator('#fs-checkout-form [name="contact.name"]').fill(''); await page.locator('#fs-checkout-form [name="contact.phone"]').fill(''); await page.locator('button[form="fs-checkout-form"], #fs-checkout-form [type="submit"]').locator('visible=true').first().click(); await expect(page.locator('#fs-checkout-form [aria-invalid="true"]').first()).toBeVisible(); } },
   { id: 'address-new', path: () => '/checkout', as: 'full', act: async (page) => { await page.locator('#fs-checkout-form [name="addressId"][value="new"]').check({ force: true }); await expect(page.locator('[data-fs-new-address]')).toBeVisible(); } },
-  { id: 'address-dialog', path: () => '/account', as: 'full', act: async (page) => { await press(page, '.fs-account', 'address.new'); await expect(page.locator('.fs-modal')).toBeVisible(); } },
+  { id: 'address-dialog', path: () => '/account/addresses', as: 'full', act: async (page) => { await page.locator('[data-fs-action="address.new"]').first().click(); await expect(page.locator('.fs-modal')).toBeVisible(); } },
   { id: 'confirm-dialog', path: () => '/subscriptions', as: 'full', act: async (page) => { await press(page, '.fs-subscription-renewal__actions', 'subscription.cancel'); await expect(page.locator('.fs-modal')).toBeVisible(); } },
   { id: 'search-suggestions', path: () => '/search', act: async (page, s) => { const q = page.locator('[data-fs-search] input[type="search"]').locator('visible=true').first(); await q.fill(s.defaultLocale === 'en' ? 'lamp' : 'كوب'); await expect(page.locator('[data-fs-search-results]').locator('visible=true').first()).toBeVisible(); } },
   { id: 'cart-api-error', path: () => '/cart', as: 'guest', act: async (page) => { await page.route('**/api/v1/cart/**', (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":{"code":"INTERNAL","message":"x"}}' })); await page.locator('[data-fs-action="cart.increment"]').first().click(); await expect(page.locator('[data-fs-toast]').first()).toBeVisible(); } },
@@ -78,7 +82,7 @@ export const admin = (a) => [
   { id: 'login', path: '/login', as: null }, { id: 'invite', path: '/invite#token', as: null },
   { id: 'stores', path: '/stores', as: 'owner' }, { id: 'store-new', path: '/stores/new', as: 'owner' },
   { id: 'theme-reviews', path: '/platform/reviews', as: 'owner' }, { id: 'guard-log', path: '/platform/guard-log', as: 'owner' },
-  ...['', 'products', 'products/new', 'categories', 'orders', 'customers', 'coupons', 'shipping', 'payments', 'reviews', 'pages', 'domains', 'members', 'audit', 'settings', 'themes'].map((p) => ({ id: p.replace('/', '-') || 'dashboard', path: `/s/${a.sid}${p && `/${p}`}`, as: 'merchant' })),
+  ...['', 'products', 'products/new', 'categories', 'orders', 'customers', 'coupons', 'shipping', 'payments', 'reviews', 'pages', 'domains', 'members', 'automation', 'audit', 'settings', 'themes'].map((p) => ({ id: p.replace('/', '-') || 'dashboard', path: `/s/${a.sid}${p && `/${p}`}`, as: 'merchant' })),
   { id: 'product-edit', path: `/s/${a.sid}/products/${a.product}`, as: 'merchant' }, { id: 'order', path: `/s/${a.sid}/orders/${a.order}`, as: 'merchant' },
   { id: 'page-edit', path: `/s/${a.sid}/pages/${a.page}`, as: 'merchant' }, { id: 'customizer', path: `/s/${a.sid}/themes/${a.copy}`, as: 'merchant' },
   { id: 'not-found', path: `/s/${a.sid}/nothing`, as: 'merchant' },
@@ -111,6 +115,9 @@ export async function adminReady(page) {
   await page.evaluate(() => document.fonts.ready.then(() => true));
 }
 
+/** Embedded maps and videos of other companies are not under test, and a frame that never answers stops every screenshot: only this machine is reached. */
+const stayHere = (context) => context.route((url) => /^https?:$/.test(url.protocol) && !/(^|\.)localhost$/.test(url.hostname), (r) => r.abort());
+
 export const test = base.extend({
   /** open(route, { theme, locale, width, reducedMotion }) -> page ready for measuring */
   open: async ({ browser }, use, info) => {
@@ -120,6 +127,7 @@ export const test = base.extend({
       info.skip(!url, `${theme}: the store sells nothing of this type`);
       const context = await browser.newContext({ viewport: viewport ?? WIDTHS[width], hasTouch: Number(width) === 390, isMobile: Number(width) === 390, reducedMotion, locale: locale === 'ar' ? 'ar-SA' : 'en-US', storageState: route.as ? state().shops[theme][route.as] : undefined, ...options });
       made.push(context);
+      await stayHere(context);
       const page = await context.newPage();
       page.response0 = null;
       await before?.(page);
@@ -130,14 +138,32 @@ export const test = base.extend({
     });
     await Promise.all(made.map((c) => c.close()));
   },
+  /** The platform's own page at the root host. `scheme`: light or dark by the reader's choice, or null to follow the device (`colorScheme`). */
+  openPlatform: async ({ browser }, use) => {
+    const made = [];
+    await use(async (pathname, { width, scheme = null, before, ...options }) => {
+      const cookies = scheme ? [{ name: 'fs_admin_scheme', value: scheme, domain: 'localhost', path: '/', expires: -1, httpOnly: false, secure: false, sameSite: 'Lax' }] : [];
+      const context = await browser.newContext({ viewport: WIDTHS[width], hasTouch: Number(width) === 390, isMobile: Number(width) === 390, reducedMotion: 'reduce', storageState: { cookies, origins: [] }, ...options });
+      made.push(context);
+      await stayHere(context);
+      const page = await context.newPage();
+      await before?.(page);
+      await page.goto(origin('') + pathname);
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      return page;
+    });
+    await Promise.all(made.map((c) => c.close()));
+  },
   openAdmin: async ({ browser }, use) => {
     const made = [];
-    await use(async (id, { locale, width, viewport, reducedMotion = 'reduce', before, ...options }) => {
+    await use(async (id, { locale, width, scheme = 'light', viewport, reducedMotion = 'reduce', before, ...options }) => {
       const screen = admin(state().admin).find((x) => x.id === id);
       const saved = screen.as ? structuredClone(state().admin[screen.as]) : { cookies: [], origins: [] };
       saved.cookies.push({ name: 'fs_admin_lang', value: locale, domain: 'admin.localhost', path: '/', expires: -1, httpOnly: false, secure: false, sameSite: 'Lax' });
+      saved.cookies.push({ name: 'fs_admin_scheme', value: scheme, domain: 'admin.localhost', path: '/', expires: -1, httpOnly: false, secure: false, sameSite: 'Lax' });
       const context = await browser.newContext({ viewport: viewport ?? WIDTHS[width], hasTouch: Number(width) === 390, isMobile: Number(width) === 390, reducedMotion, storageState: saved, ...options });
       made.push(context);
+      await stayHere(context);
       const page = await context.newPage();
       await before?.(page);
       await page.goto(origin('admin') + screen.path);

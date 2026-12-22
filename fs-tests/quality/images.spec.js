@@ -1,35 +1,8 @@
-// Images and layout stability.
-import { test, expect, matrix, storefront, storefrontStates, none, record } from './lib/fixtures.js';
+// Layout stability in hard cases. Images and the shift of an ordinary load are checked on every page in pages.spec.js.
+import { test, expect, storefront, storefrontStates, none, record } from './lib/fixtures.js';
 import { read, watch } from './lib/vitals.js';
 
 const byId = (id) => [...storefront, ...storefrontStates].find((r) => r.id === id);
-const PAGES = ['home', 'home-every-section', 'products', 'category', 'product-options', 'plans', 'cart-guest', 'checkout-customer', 'order-paid', 'wishlist', 'account'];
-const CLS_LIMIT = 0.02; // 0.1 is the "good" border; a server-rendered page should stay at 0, so only rounding is allowed.
-
-for (const m of matrix) test.describe(`images ${m.id}`, () => {
-  for (const id of PAGES) test(id, async ({ open }) => {
-    const types = new Map();
-    const page = await open(byId(id), { ...m, before: async (p) => { await watch(p); p.on('response', (r) => { if (r.request().resourceType() === 'image') types.set(new URL(r.url()).pathname, r.headers()['content-type'] ?? ''); }); } });
-    await page.waitForLoadState('networkidle');
-    const vitals = await read(page);
-    const images = await page.evaluate(() => [...document.images].filter((i) => i.getClientRects().length).map((i) => {
-      const r = i.getBoundingClientRect();
-      return { what: `img.${[...i.classList].join('.')} (${i.getAttribute('src').split('/').pop().slice(0, 14)})`, sized: i.hasAttribute('width') && i.hasAttribute('height') && i.width > 0, alt: i.hasAttribute('alt'), lazy: i.loading === 'lazy', top: Math.round(r.top + scrollY), side: r.right < 0 || r.left > innerWidth, fold: innerHeight };
-    }));
-    const problems = [];
-    for (const i of images) {
-      if (!i.sized) problems.push(`no width/height: ${i.what}`);
-      if (!i.alt) problems.push(`no alt attribute: ${i.what}`);
-      if (!i.lazy && (i.top > i.fold * 1.5)) problems.push(`not lazy although it starts at ${i.top}px (screen ${i.fold}px): ${i.what}`);
-      if (i.lazy && i.top < i.fold * 0.5 && !i.side) problems.push(`lazy although it is on the first screen at ${i.top}px: ${i.what}`);
-    }
-    if (vitals.lcp?.image && vitals.lcp.loading === 'lazy') problems.push(`the largest paint is a lazy image: ${vitals.lcp.what}`);
-    for (const [path, type] of types) if (!path.startsWith('/uploads/') && !/svg|webp|avif/.test(type)) problems.push(`platform image is not svg, webp or avif: ${path} ${type}`);
-    if (vitals.cls > CLS_LIMIT) problems.push(`CLS ${vitals.cls.toFixed(4)}: ${vitals.shifts.slice(0, 4).join(' | ')}`);
-    record('images', `${m.id} ${id}`, { count: images.length, cls: +vitals.cls.toFixed(4), lcp: vitals.lcp?.what });
-    none(problems, `images and stability on ${id}`);
-  });
-});
 
 test('no layout shift while a slow connection delivers styles, fonts and images', async ({ open }) => {
   const page = await open(byId('home'), { theme: 'aurora', locale: 'ar', width: '390', before: async (p) => { await watch(p); await p.route(/\.(woff2|svg|webp|png)(\?|$)/, async (r) => { await new Promise((ok) => { setTimeout(ok, 700); }); await r.continue(); }); } });
@@ -55,8 +28,8 @@ test('changing the cart does not move what the shopper did not touch', async ({ 
 test('skeletons reserve space: the loading state is within 25% of the ready height', async ({ open }) => {
   const page = await open(byId('cart-guest'), { theme: 'aurora', locale: 'ar', width: '390' });
   const sizes = await page.evaluate(async () => {
-    const base = document.querySelector('link[rel=modulepreload][href*="/fs-core/index.js"]').getAttribute('href').replace('/fs-core/index.js', '');
-    const [core, custom, context, data] = [await import(`${base}/fs-core/index.js`), await import(`${base}/fs-custom/index.js`), await import(`${base}/fs-storefront/client/context.js`), JSON.parse(document.querySelector('#fs-data').textContent)];
+    const data = JSON.parse(document.querySelector('#fs-data').textContent); const base = data.config.assetBase;
+    const [core, custom, context] = [await import(`${base}/fs-core/index.js`), await import(`${base}/fs-custom/index.js`), await import(`${base}/fs-storefront/client/context.js`)];
     const dictionaries = await Promise.all(context.DICTIONARIES('ar').map(async (f) => (await fetch(`${base}/${f}`)).json()));
     const ctx = context.createContext({ locale: 'ar', currency: 'SAR', csrf: '', preview: false, store: data.store, theme: data.theme, customer: null, components: { ...core, ...custom }, dictionaries, onError: (e) => { throw e; } });
     const product = (await (await fetch('/api/v1/products/ceramic-mug')).json());

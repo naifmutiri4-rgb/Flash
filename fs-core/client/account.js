@@ -6,6 +6,9 @@ const listOf = (result) => (Array.isArray(result) ? result : result?.items ?? []
 
 /** Subscriptions, address book and wishlist. */
 export function accountBehaviour(env) {
+  // Phones: the sections scroll sideways, so the open one is brought into view (never moves the page).
+  const here = env.root.querySelector('.fs-account__side .fs-sidebar__link[aria-current="page"]');
+  here?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
   const { fs, root, ctx, components, t, toast } = env;
 
   async function refreshSubscriptions() {

@@ -28,7 +28,11 @@
 
 .fs-responsive { min-inline-size: 0; }
 .fs-responsive--scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
-@media (max-width: 767.98px) { .fs-responsive--from-tablet { display: none; } }
+@media (max-width: 767.98px) {
+  .fs-responsive--from-tablet { display: none; }
+}
+/* The path is one quiet line close to the header, so the title and the first products come up. */
+.fs-layout:has(> .fs-layout__crumbs) { gap: var(--fs-core-space-2); margin-block-start: calc(-1 * var(--fs-core-space-4)); }
 @media (max-width: 1279.98px) { .fs-responsive--from-desktop { display: none; } }
 @media (min-width: 768px) {
   .fs-responsive--until-tablet { display: none; }

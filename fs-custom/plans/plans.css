@@ -13,7 +13,7 @@
 .fs-plan-card__action { margin-block-start: auto; padding-block-start: 1.5rem; }
 
 .fs-plan-comparison { color: var(--fs-custom-color-text); }
-.fs-plan-comparison__scroll { position: relative; overflow-x: auto; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-background); }
+.fs-plan-comparison__scroll { position: relative; overflow-x: auto; scroll-padding-inline: 11rem 5rem; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-background); }
 .fs-plan-comparison__table { inline-size: 100%; min-inline-size: 36rem; border-collapse: separate; border-spacing: 0; }
 .fs-plan-comparison__table :is(th, td) { padding: 0.9rem 1rem; text-align: center; border-block-end: 1px solid var(--fs-custom-color-border); vertical-align: middle; }
 .fs-plan-comparison__table tfoot :is(th, td) { border-block-end: 0; }

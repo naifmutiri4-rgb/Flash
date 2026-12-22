@@ -59,8 +59,14 @@
   --fs-core-header-height: 64px;
   --fs-core-tabbar-height: 64px;
   --fs-core-focus-ring: 0 0 0 2px var(--fs-core-color-surface), 0 0 0 4px var(--fs-core-color-text);
-  --fs-core-duration: 160ms;
+  /* Motion: fast = press, hover, select; default = a state changes; slow = a sheet or drawer arrives; exit = anything leaves. */
+  --fs-core-duration-fast: 120ms;
+  --fs-core-duration: 200ms;
+  --fs-core-duration-slow: 320ms;
+  --fs-core-duration-exit: 160ms;
   --fs-core-easing: cubic-bezier(0.2, 0, 0, 1);
+  --fs-core-easing-arrive: cubic-bezier(0.22, 1, 0.36, 1);
+  --fs-core-easing-exit: cubic-bezier(0.4, 0, 1, 1);
 
   --fs-core-z-header: 100;
   --fs-core-z-overlay: 200;

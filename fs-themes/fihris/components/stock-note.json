@@ -8,8 +8,8 @@
   "section": "promo-banner",
   "settings": {
     "text": {
-      "ar": "اكتب هنا ملاحظة عن المخزون أو الشحن",
-      "en": "Write a stock or shipping note here"
+      "ar": "تظهر خيارات الشحن عند إتمام الطلب",
+      "en": "Shipping options appear at checkout"
     },
     "tone": "surface"
   }

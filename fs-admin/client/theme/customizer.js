@@ -3,6 +3,7 @@ import { h, replace, setVar, clone } from '../core/dom.js';
 import { t, loc, getLang } from '../core/i18n.js';
 import { app, sp, seg, storeUrl, onLeave } from '../core/app.js';
 import { icon } from '../core/icons.js';
+import { places, settle } from '../core/motion.js';
 import { button, asyncView, badge, tabs, alertBox, emptyState } from '../core/ui.js';
 import { openModal, confirmLeave, toast, toastError, announce } from '../core/overlay.js';
 import { can } from '../core/permissions.js';
@@ -139,19 +140,22 @@ function build({ base, cid, copy, schema }) {
     const listEl = h('ol', { class: 'fs-admin-section-builder__list', 'aria-label': t('sections.list') }, rows.map((x, i) => rowEl(x, i, rows)));
     replace(builder, h('label', { class: 'fs-admin-field__label', for: 'fs-admin-slot' }, t('sections.area')), pick,
       rows.length ? listEl : emptyState(t('sections.empty'), t('sections.emptyText')),
-      button(t('sections.add'), { icon: 'plus', kind: 'primary', onClick: () => { addDialog(); } }));
+      button(t('sections.add'), { icon: 'plus', onClick: () => { addDialog(); } }));
     showProblems();
     return undefined;
   }
   const update = (sections, key) => { commit({ sections }, key); };
-  function reorder(id, sections, focus) {
-    if (sections === history.value.sections) return;
+  const order = () => builder.querySelector('.fs-admin-section-builder__list');
+  /** `before`: where the rows were seen last, so each one travels from there. */
+  function reorder(id, sections, focus, before = places(order(), 'section')) {
+    if (sections === history.value.sections) { settle(order(), 'section', before); return; }
     update(sections); drawBuilder();
     const mates = ops.inSlot(sections, slot);
     const at = mates.findIndex((s) => s.id === id);
     announce(t('sections.moved', { name: nameOf(mates[at]), n: at + 1, total: mates.length }));
     const row = builder.querySelector(`[data-section="${CSS.escape(id)}"]`);
     (row?.querySelector(`[data-act="${focus}"]:not(:disabled)`) || row?.querySelector('.fs-admin-section-builder__open'))?.focus();
+    settle(order(), 'section', before);
   }
   function rowEl(s, i, rows) {
     const label = nameOf(s);
@@ -183,11 +187,11 @@ function build({ base, cid, copy, schema }) {
       const start = e.clientY;
       const from = [...list.children].indexOf(el);
       const box = el.getBoundingClientRect();
-      const height = box.height;
-      const centre = box.top + height / 2;
+      const height = box.height + (parseFloat(getComputedStyle(list).rowGap) || 0);
+      const centre = box.top + box.height / 2;
       let to = from;
       handle.setPointerCapture(e.pointerId);
-      el.classList.add('fs-admin-section-builder__row--dragging');
+      el.classList.add('fs-admin-section-builder__row--dragging'); list.setAttribute('data-dragging', '');
       const move = (ev) => {
         setVar(el, '--fs-admin-drag', `${ev.clientY - start}px`);
         to = ops.dropIndex(centre + ev.clientY - start, mids); // the row's own centre, so it does not matter where it was grabbed
@@ -195,9 +199,10 @@ function build({ base, cid, copy, schema }) {
       };
       const end = (ev) => {
         handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', end); handle.removeEventListener('pointercancel', end);
-        el.classList.remove('fs-admin-section-builder__row--dragging');
+        const before = places(list, 'section');
+        el.classList.remove('fs-admin-section-builder__row--dragging'); list.removeAttribute('data-dragging');
         for (const x of list.children) x.style.removeProperty('--fs-admin-drag');
-        if (ev.type === 'pointerup') reorder(id, ops.moveTo(history.value.sections, id, to), 'up');
+        if (ev.type === 'pointerup') reorder(id, ops.moveTo(history.value.sections, id, to), 'up', before); else settle(list, 'section', before);
       };
       handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
     });

@@ -4,11 +4,24 @@
 .fs-checkout__step { counter-increment: fs-core-step; flex: 1; display: flex; align-items: center; gap: var(--fs-core-space-2); padding-block-start: var(--fs-core-space-2); border-block-start: 3px solid var(--fs-core-color-border); color: var(--fs-core-color-muted); font-size: var(--fs-core-text-sm); }
 .fs-checkout__step[data-done="true"], .fs-checkout__step[aria-current="step"] { border-color: var(--fs-core-color-accent); color: var(--fs-core-color-text); }
 .fs-checkout__step[aria-current="step"] { font-weight: 700; }
+.fs-checkout__dot { flex: none; display: grid; place-items: center; inline-size: 22px; block-size: 22px; border: 2px solid var(--fs-core-color-border); border-radius: 50%; }
+.fs-checkout__step[aria-current="step"] .fs-checkout__dot { border: 6px solid var(--fs-core-color-accent); }
+.fs-checkout__step[data-done="true"] .fs-checkout__dot { border-color: var(--fs-core-color-accent); background: var(--fs-core-color-accent); color: var(--fs-core-color-on-accent); }
 .fs-checkout__columns { display: grid; gap: var(--fs-core-space-4); align-items: start; }
 .fs-checkout__main, .fs-checkout__aside { min-inline-size: 0; }
 
-.fs-checkout-form { display: grid; gap: var(--fs-core-space-4); min-inline-size: 0; }
-.fs-checkout-form__step { display: grid; gap: var(--fs-core-space-4); min-inline-size: 0; }
+.fs-checkout-form { display: grid; gap: var(--fs-core-space-5); min-inline-size: 0; }
+/* Steps are parted by a line and space: the choices inside them are the boxes. */
+.fs-checkout-form__step { display: grid; gap: var(--fs-core-space-4); min-inline-size: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.fs-checkout-form__step + .fs-checkout-form__step { padding-block-start: var(--fs-core-space-5); border-block-start: 1px solid var(--fs-core-color-border); }
+.fs-checkout-form__step > .fs-app__card-title { font-size: var(--fs-core-text-xl); }
+/* One group per question. Rows share a frame, so the chosen row is the only thing that stands out. */
+.fs-checkout-form :is(.fs-shipping__list, .fs-payment-methods__list, .fs-address__list) { gap: 0; border: 1px solid var(--fs-core-color-control); border-radius: var(--fs-core-radius-md); background: var(--fs-core-color-surface); }
+.fs-checkout-form :is(.fs-shipping__list, .fs-payment-methods__list, .fs-address__list) > .fs-app__choice { min-block-size: 68px; border: 0; border-radius: 0; transition: background-color var(--fs-core-duration-fast) var(--fs-core-easing); }
+.fs-checkout-form :is(.fs-shipping__list, .fs-payment-methods__list, .fs-address__list) > .fs-app__choice + .fs-app__choice { border-block-start: 1px solid var(--fs-core-color-border); }
+.fs-checkout-form :is(.fs-shipping__list, .fs-payment-methods__list, .fs-address__list) > .fs-app__choice:first-child { border-start-start-radius: calc(var(--fs-core-radius-md) - 1px); border-start-end-radius: calc(var(--fs-core-radius-md) - 1px); }
+.fs-checkout-form :is(.fs-shipping__list, .fs-payment-methods__list, .fs-address__list) > .fs-app__choice:last-child { border-end-start-radius: calc(var(--fs-core-radius-md) - 1px); border-end-end-radius: calc(var(--fs-core-radius-md) - 1px); }
+.fs-checkout-form .fs-app__choice:has(:checked) .fs-app__choice-icon { color: var(--fs-core-color-text); }
 .fs-checkout-form__fields { display: grid; gap: var(--fs-core-space-4); }
 .fs-checkout-form[aria-busy="true"] { opacity: 0.7; }
 
@@ -29,6 +42,12 @@
 .fs-coupon__applied { display: flex; align-items: center; gap: var(--fs-core-space-2); padding-inline-start: var(--fs-core-space-3); border: 1px dashed var(--fs-core-color-success-text); border-radius: var(--fs-core-radius-md); background: var(--fs-core-color-success-soft); color: var(--fs-core-color-success-text); }
 .fs-coupon__label { flex: 1; min-inline-size: 0; display: flex; flex-wrap: wrap; column-gap: var(--fs-core-space-2); font-size: var(--fs-core-text-sm); overflow-wrap: anywhere; }
 .fs-coupon__code { font-weight: 700; }
+/* Shipping that turns free at an amount the store set for the chosen method. */
+.fs-price-calculator__free { display: grid; gap: var(--fs-core-space-2); font-size: var(--fs-core-text-sm); }
+.fs-price-calculator__free-bar { appearance: none; display: block; inline-size: 100%; block-size: 6px; border: 0; border-radius: 3px; overflow: hidden; background: var(--fs-core-color-border); }
+.fs-price-calculator__free-bar::-webkit-progress-bar { background: var(--fs-core-color-border); }
+.fs-price-calculator__free-bar::-webkit-progress-value { background: var(--fs-core-color-success-text); }
+.fs-price-calculator__free-bar::-moz-progress-bar { background: var(--fs-core-color-success-text); }
 
 .fs-price-calculator { display: grid; gap: var(--fs-core-space-2); }
 .fs-price-calculator__row { display: flex; justify-content: space-between; gap: var(--fs-core-space-3); }
@@ -39,7 +58,26 @@
 .fs-price-calculator__row--total { align-items: baseline; padding-block-start: var(--fs-core-space-3); margin-block-start: var(--fs-core-space-1); border-block-start: 1px solid var(--fs-core-color-border); font-size: var(--fs-core-text-xl); font-weight: 700; }
 .fs-price-calculator__row--total dt { color: inherit; font-size: var(--fs-core-text-lg); }
 
+/* Phones: the submit button, which carries the total, stays pinned while the form scrolls. The tab bar gives way to it. */
+@media (max-width: 767.98px) {
+  .fs-checkout[data-fs-state="ready"] { display: flex; flex-direction: column; align-items: stretch; }
+  .fs-checkout[data-fs-state="ready"] :is(.fs-checkout__columns, .fs-checkout__aside, .fs-checkout-summary[data-fs-state="ready"]) { display: contents; }
+  .fs-checkout__steps { margin-block-end: var(--fs-core-space-3); }
+  .fs-checkout-summary__head { padding-block-start: var(--fs-core-space-4); border-block-start: 1px solid var(--fs-core-color-border); }
+  .fs-checkout-summary__items { max-block-size: none; }
+  .fs-checkout-summary__action { position: sticky; inset-block-end: 0; z-index: 2; margin-inline: calc(-1 * var(--fs-core-gutter)); padding: var(--fs-core-space-3) var(--fs-core-gutter) max(var(--fs-core-space-3), env(safe-area-inset-bottom, 0px)); background: var(--fs-core-color-background); border-block-start: 1px solid var(--fs-core-color-border); }
+  .fs-app:has(.fs-checkout-summary__action) .fs-mobile-nav--tabbar { display: none; }
+  html:has(.fs-checkout-summary__action) { scroll-padding-block-end: calc(92px + env(safe-area-inset-bottom, 0px)); }
+}
 @media (min-width: 768px) {
+  /* Where the shopper is: a quiet line beside the title. */
+  .fs-checkout[data-fs-state="ready"] { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--fs-core-space-5); row-gap: var(--fs-core-space-5); }
+  .fs-checkout[data-fs-state="ready"] > * { grid-column: 1 / -1; }
+  .fs-checkout[data-fs-state="ready"] > .fs-checkout__title { grid-area: 1 / 1; }
+  .fs-checkout[data-fs-state="ready"] > .fs-checkout__steps { grid-area: 1 / 2; align-items: center; }
+  .fs-checkout__step { flex: none; padding: 0; border: 0; }
+  .fs-checkout__step + .fs-checkout__step::before { content: ""; inline-size: 32px; block-size: 2px; background: var(--fs-core-color-border); }
+  .fs-checkout__step + .fs-checkout__step:is([data-done="true"], [aria-current="step"])::before { background: var(--fs-core-color-accent); }
   .fs-checkout-form__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fs-checkout-form__wide { grid-column: 1 / -1; }
   .fs-checkout__columns { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); }
@@ -47,5 +85,7 @@
 }
 @media (min-width: 1280px) {
   .fs-checkout__columns { grid-template-columns: minmax(0, 1fr) 400px; gap: var(--fs-core-space-6); }
-  .fs-checkout-form__step, .fs-checkout-summary { padding: var(--fs-core-space-5); }
+  .fs-checkout-summary { padding: var(--fs-core-space-5); }
+  .fs-checkout-form { gap: var(--fs-core-space-6); }
+  .fs-checkout-form__step + .fs-checkout-form__step { padding-block-start: var(--fs-core-space-6); }
 }

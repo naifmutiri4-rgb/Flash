@@ -138,7 +138,7 @@ export async function handleStorefront(req, { services: live, store, session = {
       return finish(await bare(ctx, { ...r, status: 404, title: ctx.t('page.preview.expired'), main: core.container({ size: 'narrow', children: core.error({ title: ctx.t('page.preview.expired'), message: ctx.t('page.preview.expired_text'), retry: false }, ctx) }, ctx) }));
     }
     // From here on every read goes to fixtures. The tenant's services are out of reach for page code.
-    services = createPreviewServices(null);
+    services = createPreviewServices(null, theme.themeId);
     customer = createFixtures({ locale: uiLocale(locale), currency }).customer;
   }
 

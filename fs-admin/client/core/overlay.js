@@ -1,6 +1,7 @@
 import { h, uid, replace } from './dom.js';
 import { t } from './i18n.js';
 import { button, errorText, alertBox } from './ui.js';
+import { takeAway } from './motion.js';
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[contenteditable="true"],[tabindex]:not([tabindex="-1"])';
 const root = () => document.getElementById('fs-admin-app');
@@ -24,7 +25,9 @@ export function openModal({ title, body, footer, size = 'md', role = 'dialog', o
     if (!force && beforeClose && !(await beforeClose())) return;
     open = false;
     stack.splice(stack.indexOf(handle), 1);
-    el.remove();
+    // The dialog and what it held, sometimes a secret, are gone at once; only the veil fades.
+    box.remove(); el.className = 'fs-admin-modal__leaving'; el.setAttribute('aria-hidden', 'true');
+    takeAway(el);
     sync();
     if (opener?.isConnected) opener.focus(); else document.querySelector('.fs-admin-main__title')?.focus();
     onClose?.(result);
@@ -78,13 +81,14 @@ function region() {
   if (!r) { r = h('div', { class: 'fs-admin-app__toasts', role: 'status', 'aria-live': 'polite' }); root().append(r); }
   return r;
 }
-export function toast(text, kind = 'success') {
-  const el = h('div', { class: ['fs-admin-app__toast', `fs-admin-app__toast--${kind}`] }, h('span', null, text), button(t('action.dismiss'), { kind: 'quiet', icon: 'close', iconOnly: true, onClick: () => { el.remove(); } }));
+/** `undo` adds a button that takes the change back; such a notice stays longer. */
+export function toast(text, kind = 'success', undo = null) {
+  const el = h('div', { class: ['fs-admin-app__toast', `fs-admin-app__toast--${kind}`] }, h('span', null, text), undo && button(t('action.undo'), { icon: 'undo', kind: 'quiet', onClick: async () => { el.remove(); try { await undo(); toast(t('state.undone')); } catch (e) { toastError(e); } } }), button(t('action.dismiss'), { kind: 'quiet', icon: 'close', iconOnly: true, onClick: () => { el.remove(); } }));
   // One confirmation at a time: a pile of them would cover the controls below.
   if (kind !== 'danger') for (const x of region().querySelectorAll('.fs-admin-app__toast:not(.fs-admin-app__toast--danger)')) x.remove();
   region().append(el);
   // Errors stay until dismissed; confirmations leave on their own.
-  if (kind !== 'danger') setTimeout(() => el.remove(), 5000);
+  if (kind !== 'danger') setTimeout(() => el.remove(), undo ? 10000 : 5000);
 }
 export const toastError = (e) => toast(errorText(e), 'danger');
 /** Speaks a change that is only visible on screen (reordering). */
@@ -94,3 +98,7 @@ export function announce(text) {
   r.textContent = '';
   setTimeout(() => { r.textContent = text; }, 50);
 }
+
+export const copyBtn = (value, label) => button(`${t('action.copy')} — ${label}`, { icon: 'copy', iconOnly: true, kind: 'quiet', onClick: async () => {
+  try { await navigator.clipboard.writeText(value); toast(t('state.copied')); } catch { toast(t('state.copyFailed'), 'danger'); announce(t('state.copyFailed')); }
+} });

@@ -1,7 +1,8 @@
 // Fictional data for theme previews and tests. Nothing here comes from any tenant.
 import { exponentOf } from '../../fs-core/shared/money.js';
+import { inTrade } from './trades.js';
 
-const IMG = '/assets/fs-storefront/preview/images/';
+const IMG = '/assets/fs-assets/custom/demo/'; // our own renders
 const L = (ar, en) => ({ ar, en });
 
 /** Prices are written in SAR minor units and shown in the preview currency at a fixed, made-up rate. */
@@ -19,12 +20,12 @@ const at = (days, hours = 0) => new Date(BASE + days * DAY + hours * 3600000).to
 const CATEGORIES = [
   { id: 'fx-c1', slug: 'home', name: L('المنزل', 'Home'), image: 'mug', productCount: 3 },
   { id: 'fx-c2', slug: 'digital', name: L('منتجات رقمية', 'Digital'), image: 'ebook', productCount: 2 },
-  { id: 'fx-c3', slug: 'services', name: L('خدمات ومواعيد', 'Services and bookings'), image: 'calendar', productCount: 2 },
-  { id: 'fx-c4', slug: 'plans', name: L('اشتراكات', 'Subscriptions'), image: 'screen', productCount: 3 },
+  { id: 'fx-c3', slug: 'services', name: L('خدمات ومواعيد', 'Services and bookings'), image: 'consult', productCount: 2 },
+  { id: 'fx-c4', slug: 'plans', name: L('اشتراكات', 'Subscriptions'), image: 'media', productCount: 3 },
 ];
 
 const plan = (id, slug, title, price, compareAt, interval, intervalCount, features, more = {}) => ({
-  id, slug, type: 'subscription', title, price, compareAt, image: 'screen', categoryIds: ['fx-c4'],
+  id, slug, type: 'subscription', title, price, compareAt, image: 'media', categoryIds: ['fx-c4'],
   description: L('<p>اشتراك يبدأ فور تأكيد الدفع، ويمكنك إلغاء التجديد في أي وقت.</p>', '<p>Starts as soon as payment is confirmed. You can cancel renewal at any time.</p>'),
   plan: { interval, intervalCount, features }, rating: { average: 4.6, count: 18 }, ...more,
 });
@@ -36,18 +37,18 @@ const PRODUCTS = [
     options: [{ id: 'fx-o1', name: L('اللون', 'Colour'), values: [{ id: 'fx-v1', label: L('أخضر', 'Green'), swatch: '#2f5d62' }, { id: 'fx-v2', label: L('رملي', 'Sand'), swatch: '#c9b48f' }] },
       { id: 'fx-o2', name: L('السعة', 'Size'), values: [{ id: 'fx-v3', label: L('350 مل', '350 ml') }, { id: 'fx-v4', label: L('500 مل', '500 ml') }] }],
     variants: [['fx-v1', 'fx-v3', 6900, true], ['fx-v1', 'fx-v4', 8400, true], ['fx-v2', 'fx-v3', 6900, true], ['fx-v2', 'fx-v4', 8400, false]] },
-  { id: 'fx-p2', slug: 'canvas-bag', type: 'physical', title: L('حقيبة قماش يومية بسعة كبيرة وجيب داخلي', 'Everyday canvas bag with a large inner pocket'), price: 14900, image: 'bag', categoryIds: ['fx-c1'], featured: true, rating: { average: 4.3, count: 9 },
+  { id: 'fx-p2', slug: 'canvas-bag', type: 'physical', title: L('حقيبة قماش يومية بسعة كبيرة وجيب داخلي', 'Everyday canvas bag with a large inner pocket'), price: 14900, image: 'backpack', categoryIds: ['fx-c1'], featured: true, rating: { average: 4.3, count: 9 },
     description: L('<p>قماش قطني سميك وحزام قابل للتعديل.</p>', '<p>Heavy cotton canvas with an adjustable strap.</p>') },
-  { id: 'fx-p3', slug: 'sold-out-bag', type: 'physical', title: L('حقيبة سفر صغيرة', 'Small travel bag'), price: 21900, image: 'bag', categoryIds: ['fx-c1'], inStock: false, rating: { average: 0, count: 0 },
+  { id: 'fx-p3', slug: 'sold-out-bag', type: 'physical', title: L('حقيبة سفر صغيرة', 'Small travel bag'), price: 21900, image: 'backpack', categoryIds: ['fx-c1'], inStock: false, rating: { average: 0, count: 0 },
     description: L('<p>حقيبة خفيفة لرحلات اليوم الواحد.</p>', '<p>A light bag for day trips.</p>') },
-  { id: 'fx-p4', slug: 'gift-card', type: 'digital', title: L('بطاقة هدية رقمية', 'Digital gift card'), price: 10000, image: 'card', categoryIds: ['fx-c2'], featured: true, rating: { average: 5, count: 4 },
+  { id: 'fx-p4', slug: 'gift-card', type: 'digital', title: L('بطاقة هدية رقمية', 'Digital gift card'), price: 10000, image: 'card-gift', categoryIds: ['fx-c2'], featured: true, rating: { average: 5, count: 4 },
     description: L('<p>يصلك الرمز في صفحة الطلب بعد تأكيد الدفع.</p>', '<p>The code appears on your order page once payment is confirmed.</p>') },
   { id: 'fx-p5', slug: 'cooking-ebook', type: 'digital', title: L('كتاب وصفات إلكتروني', 'Recipe e-book'), price: 3500, image: 'ebook', categoryIds: ['fx-c2'], rating: { average: 4.1, count: 12 },
     description: L('<p>ستون وصفة سهلة بصيغة PDF.</p>', '<p>Sixty easy recipes as a PDF.</p>') },
-  { id: 'fx-p6', slug: 'home-setup', type: 'service', title: L('تركيب وصيانة في المنزل', 'Home setup and repair'), price: 25000, image: 'tools', categoryIds: ['fx-c3'], featured: true, rating: { average: 4.7, count: 21 },
+  { id: 'fx-p6', slug: 'home-setup', type: 'service', title: L('تركيب وصيانة في المنزل', 'Home setup and repair'), price: 25000, image: 'cleaning', categoryIds: ['fx-c3'], featured: true, rating: { average: 4.7, count: 21 },
     description: L('<p>يزورك الفني في المدينة التي تحددها.</p>', '<p>A technician visits you in the city you choose.</p>'),
     fields: [{ id: 'fx-f1', label: L('وصف المشكلة', 'Describe the problem'), type: 'textarea', required: true }, { id: 'fx-f2', label: L('المدينة', 'City'), type: 'text', required: true }] },
-  { id: 'fx-p7', slug: 'consultation', type: 'booking', title: L('جلسة استشارية (45 دقيقة)', 'Consultation (45 minutes)'), price: 18000, image: 'calendar', categoryIds: ['fx-c3'], featured: true, rating: { average: 4.9, count: 15 },
+  { id: 'fx-p7', slug: 'consultation', type: 'booking', title: L('جلسة استشارية (45 دقيقة)', 'Consultation (45 minutes)'), price: 18000, image: 'consult', categoryIds: ['fx-c3'], featured: true, rating: { average: 4.9, count: 15 },
     description: L('<p>اختر الموعد المناسب، ونرسل لك رابط الجلسة بعد الدفع.</p>', '<p>Choose a time that suits you. We send the session link after payment.</p>'),
     slots: [[1, 0, 3], [1, 2, 1], [2, 1, 0], [3, 0, 4], [3, 3, 2]] },
   plan('fx-p8', 'monthly-plan', L('اشتراك شهري', 'Monthly plan'), 2900, null, 'month', 1, [L('جهاز واحد', 'One device'), L('جودة عالية', 'High definition')]),
@@ -63,12 +64,13 @@ const REVIEWS = [
 
 const PAGE_BODY = L('<h2>من نحن</h2><p>هذه صفحة تجريبية تعرض كيف تظهر النصوص في متجرك.</p><p>عدّل المحتوى من لوحة التحكم.</p>', '<h2>About us</h2><p>This sample page shows how text looks in your store.</p><p>Edit the content from your dashboard.</p>');
 
-export function createFixtures({ locale = 'ar', currency = 'SAR' } = {}) {
+export function createFixtures({ locale = 'ar', currency = 'SAR', themeId = null } = {}) {
+  const trade = inTrade(themeId, CATEGORIES, PRODUCTS);
   const tr = (v) => (v && typeof v === 'object' && 'ar' in v ? v[locale] ?? v.en : v);
   const money = (sar) => ({ amount: convert(sar, currency), currency });
-  const image = (name, alt) => ({ url: `${IMG}${name}.svg`, alt, width: 800, height: 800 });
+  const image = (name, alt) => ({ url: `${IMG}${name}.webp`, alt, width: 800, height: 800 });
 
-  const products = PRODUCTS.map((p) => ({
+  const products = trade.products.map((p) => ({
     id: p.id, slug: p.slug, type: p.type, title: tr(p.title), description: tr(p.description), price: money(p.price),
     compareAt: p.compareAt ? money(p.compareAt) : null, images: [image(p.image, tr(p.title))], categoryIds: p.categoryIds, rating: p.rating,
     inStock: p.inStock !== false, featured: Boolean(p.featured), badge: tr(p.badge) ?? null,
@@ -79,13 +81,13 @@ export function createFixtures({ locale = 'ar', currency = 'SAR' } = {}) {
     ...(p.fields && { fields: p.fields.map((f) => ({ ...f, label: tr(f.label) })) }),
   }));
   const byId = Object.fromEntries(products.map((p) => [p.id, p]));
-  const categories = CATEGORIES.map((c) => ({ id: c.id, slug: c.slug, name: tr(c.name), title: tr(c.name), description: '', image: image(c.image, tr(c.name)), productCount: c.productCount, parentId: null }));
+  const categories = trade.categories.map((c) => ({ id: c.id, slug: c.slug, name: tr(c.name), title: tr(c.name), description: '', image: image(c.image, tr(c.name)), productCount: c.productCount, parentId: null }));
 
   const line = (id, productId, quantity, optionsLabel = '') => {
     const p = byId[productId];
     return { id, productId, slug: p.slug, title: p.title, type: p.type, image: p.images[0], optionsLabel, unitPrice: p.price, quantity, maxQuantity: p.type === 'booking' ? 1 : 10, lineTotal: { amount: p.price.amount * quantity, currency } };
   };
-  const items = [line('fx-i1', 'fx-p1', 2, locale === 'ar' ? 'أخضر، 350 مل' : 'Green, 350 ml'), line('fx-i2', 'fx-p9', 1), line('fx-i3', 'fx-p7', 1)];
+  const items = [line('fx-i1', 'fx-p1', 2, trade.products[0].options.map((o) => tr(o.values[0].label)).join(locale === 'ar' ? '، ' : ', ')), line('fx-i2', 'fx-p9', 1), line('fx-i3', 'fx-p7', 1)];
   const sum = (list) => list.reduce((n, i) => n + i.lineTotal.amount, 0);
   const totals = (list, shippingSar) => {
     const subtotal = sum(list);
@@ -148,8 +150,8 @@ export function createFixtures({ locale = 'ar', currency = 'SAR' } = {}) {
 const NOT_FOUND = new Set(['missing', 'not-found']);
 
 /** Same surface as fs-server services for everything the storefront reads, backed only by fixtures. */
-export function createPreviewServices(themes) {
-  const fx = (opts) => createFixtures(opts);
+export function createPreviewServices(themes, themeId = null) {
+  const fx = (opts) => createFixtures({ ...opts, themeId });
   return {
     themes,
     catalog: {

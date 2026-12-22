@@ -44,11 +44,11 @@ export function productCard(props = {}, ctx) {
       const saving = hasPriceRange(product) ? 0 : savingPercent(product.price, product.compareAt);
       return html`<div class="fs-product-card__media">
   ${productImage({ image: product.images?.[0], alt: '', type: product.type, eager, sizes: '(min-width: 1280px) 280px, (min-width: 768px) 33vw, 50vw' }, ctx)}
-  <span class="fs-product-card__badges">${product.badge ? badge({ label: product.badge }, ctx) : ''}${saving ? badge({ label: ctx.t('custom.price.save', { percent: saving }), tone: 'primary' }, ctx) : ''}</span>
+  <span class="fs-product-card__badges">${product.badge ? badge({ label: product.badge }, ctx) : saving ? badge({ label: ctx.t('custom.price.save', { percent: saving }), tone: 'primary' }, ctx) : ''}</span>
 </div>
 <div class="fs-product-card__body">
   <p class="fs-product-card__type">${ctx.t(`custom.type.${product.type}`)}</p>
-  ${heading(level, 'fs-product-card__title', html`<a class="fs-product-card__link" href="${productUrl(product, ctx)}">${product.title}</a>`)}
+  ${heading(level, 'fs-product-card__title', html`<a class="fs-product-card__link" data-fs-cover href="${productUrl(product, ctx)}">${product.title}</a>`)}
   ${product.rating?.count > 0 ? rating({ ...product.rating, compact: true }, ctx) : ''}
   ${priceBlock(product, ctx)}
 </div>

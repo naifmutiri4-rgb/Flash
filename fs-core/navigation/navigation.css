@@ -38,8 +38,11 @@
 
 /* Drawer */
 .fs-mobile-nav { position: fixed; inset: 0; z-index: var(--fs-core-z-overlay); }
-.fs-mobile-nav__backdrop { position: absolute; inset: 0; background: var(--fs-core-color-scrim); animation: fs-core-fade var(--fs-core-duration) var(--fs-core-easing); }
-.fs-mobile-nav__panel { position: absolute; inset-block: 0; inset-inline-start: 0; display: flex; flex-direction: column; inline-size: min(86vw, 360px); padding-inline-start: var(--fs-core-safe-inline); background: var(--fs-core-color-surface); box-shadow: var(--fs-core-shadow-md); animation: fs-core-drawer 200ms var(--fs-core-easing); }
+.fs-mobile-nav__backdrop { position: absolute; inset: 0; background: var(--fs-core-color-scrim); animation: fs-core-fade var(--fs-core-duration-slow) var(--fs-core-easing); }
+.fs-mobile-nav__panel { position: absolute; inset-block: 0; inset-inline-start: 0; display: flex; flex-direction: column; inline-size: min(86vw, 360px); padding-inline-start: var(--fs-core-safe-inline); background: var(--fs-core-color-surface); box-shadow: var(--fs-core-shadow-md); animation: fs-core-drawer var(--fs-core-duration-slow) var(--fs-core-easing-arrive); }
+.fs-mobile-nav__panel, .fs-mobile-nav__panel * { touch-action: pan-y; } /* sideways belongs to closing it */
+.fs-mobile-nav[hidden] .fs-mobile-nav__panel { transform: translateX(-100%); }
+.fs-mobile-nav[hidden] .fs-mobile-nav__panel:dir(rtl) { transform: translateX(100%); }
 .fs-mobile-nav__panel:dir(rtl) { animation-name: fs-core-drawer-rtl; }
 .fs-mobile-nav__panel:focus { outline: none; }
 .fs-mobile-nav__head { display: flex; align-items: center; justify-content: space-between; gap: var(--fs-core-space-2); min-block-size: var(--fs-core-header-height); padding-inline: var(--fs-core-space-4) var(--fs-core-space-2); border-block-end: 1px solid var(--fs-core-color-border); }
@@ -59,7 +62,7 @@
 .fs-mobile-nav__tab { display: grid; justify-items: center; align-content: center; gap: 2px; min-block-size: var(--fs-core-tabbar-height); text-decoration: none; font-size: 12px; color: var(--fs-core-color-muted); }
 .fs-mobile-nav__tab[aria-current="page"] { color: var(--fs-core-color-text); font-weight: 700; box-shadow: inset 0 3px 0 var(--fs-core-color-accent); }
 .fs-mobile-nav__tab:focus-visible { outline-offset: -3px; }
-.fs-mobile-nav__tab-icon { position: relative; transition: transform var(--fs-core-duration) var(--fs-core-easing); }
+.fs-mobile-nav__tab-icon { position: relative; transition: transform var(--fs-core-duration-fast) var(--fs-core-easing); }
 .fs-mobile-nav__tab:active .fs-mobile-nav__tab-icon { transform: scale(0.88); }
 .fs-mobile-nav__tab-icon .fs-header__count { inset-block-start: -8px; inset-inline-end: -12px; }
 

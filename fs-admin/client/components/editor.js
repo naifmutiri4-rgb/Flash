@@ -4,6 +4,8 @@ import { t } from '../core/i18n.js';
 
 const TAGS = { P: 'p', DIV: 'p', BR: 'br', STRONG: 'strong', B: 'strong', EM: 'em', I: 'em', U: 'u', H2: 'h2', H3: 'h3', UL: 'ul', OL: 'ol', LI: 'li', A: 'a', BLOCKQUOTE: 'blockquote' };
 const DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'TEMPLATE', 'SVG', 'MATH', 'NOSCRIPT']);
+/** The name says what the button shows as well (H2, 1.), so that someone who speaks to the page can use either. */
+const named = (name, text) => (/\d/.test(text) ? `${name} ${text}` : name);
 export const okHref = (u) => /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i.test(u) && !/[\u0000-\u0020"'<>`\\]/.test(u);
 
 /** Copies `from` into `to`, keeping only known tags and safe links. */
@@ -29,7 +31,7 @@ export function richEditor({ value, emit, a11y = {} }) {
   } });
   const run = (cmd, arg) => { area.focus(); document.execCommand('styleWithCSS', false, false); document.execCommand(cmd, false, arg); emit(); marks(); };
   const block = (tag) => run('formatBlock', document.queryCommandValue('formatBlock').toLowerCase() === tag ? 'p' : tag);
-  const tool = (label, text, fn, cmd) => h('button', { type: 'button', class: 'fs-admin-editor__tool', 'aria-label': t(`editor.${label}`), title: t(`editor.${label}`), 'aria-pressed': cmd ? 'false' : null, 'data-cmd': cmd, on: { mousedown: (e) => e.preventDefault(), click: fn } }, text);
+  const tool = (label, text, fn, cmd) => h('button', { type: 'button', class: 'fs-admin-editor__tool', 'aria-label': named(t(`editor.${label}`), text), title: t(`editor.${label}`), 'aria-pressed': cmd ? 'false' : null, 'data-cmd': cmd, on: { mousedown: (e) => e.preventDefault(), click: fn } }, text);
   let range = null;
   const linkInput = h('input', { type: 'text', dir: 'ltr', class: 'fs-admin-field__input', 'aria-label': t('editor.linkUrl'), placeholder: 'https://', on: { keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); applyLink(); } } } });
   const linkRow = h('div', { class: 'fs-admin-editor__link', hidden: true }, linkInput, h('button', { type: 'button', class: 'fs-admin-app__button', on: { click: () => applyLink() } }, t('editor.applyLink')));
@@ -70,7 +72,7 @@ export function wrapSelection(text, start, end, kind, url = 'https://') {
 }
 export function markdownEditor({ value, emit, a11y = {}, maxLength }) {
   const area = h('textarea', { class: 'fs-admin-editor__area fs-admin-editor__area--text', rows: 6, maxlength: maxLength, value: value ?? '', ...a11y, on: { input: () => emit(true) } });
-  const tool = (kind, text) => h('button', { type: 'button', class: 'fs-admin-editor__tool', 'aria-label': t(`editor.${kind}`), title: t(`editor.${kind}`), on: { click: () => {
+  const tool = (kind, text) => h('button', { type: 'button', class: 'fs-admin-editor__tool', 'aria-label': named(t(`editor.${kind}`), text), title: t(`editor.${kind}`), on: { click: () => {
     const r = wrapSelection(area.value, area.selectionStart, area.selectionEnd, kind);
     if (maxLength && r.text.length > maxLength) return;
     area.value = r.text; area.focus(); area.setSelectionRange(r.start, r.end); emit();

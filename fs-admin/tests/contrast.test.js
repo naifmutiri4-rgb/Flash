@@ -17,14 +17,14 @@ const sheets = walk(path.join(ROOT, 'styles')).filter((f) => f.endsWith('.css') 
 
 const SURFACES = ['bg', 'sunken', 'surface', 'raised', 'overlay', 'hover'];
 const SOFT = ['accent-soft', 'good-soft', 'warn-soft', 'bad-soft', 'info-soft'];
-/** Text token -> backgrounds it may sit on. `brass` is used by the public page only. */
+/** Text token -> backgrounds it may sit on. `brass` colours text on the public page only; the sign-in page fills one star with it, on accent-soft. */
 const TEXT = {
   ink: [...SURFACES, ...SOFT, 'brass-soft'], muted: [...SURFACES, ...SOFT], accent: [...SURFACES, 'accent-soft'], 'accent-strong': [...SURFACES, 'accent-soft'],
   good: [...SURFACES, 'good-soft'], warn: [...SURFACES, 'warn-soft'], bad: [...SURFACES, 'bad-soft'], info: [...SURFACES, 'info-soft'], brass: [...SURFACES, 'brass-soft'],
   'on-accent': ['accent', 'accent-strong'], 'on-inverse': ['inverse'], 'on-bad': ['bad']
 };
-/** Borders of controls, the focus ring, chart lines and the switch -> what is behind them. `line` is decoration and exempt. */
-const PARTS = { control: [...SURFACES, 'accent-soft'], accent: [...SURFACES, 'accent-soft'], bad: SURFACES, good: SURFACES, knob: ['control', 'accent'] };
+/** Borders of controls, the focus ring, chart lines, the switch and the mark inside a ticked box -> what is behind them. `line` is decoration and exempt. */
+const PARTS = { control: [...SURFACES, 'accent-soft'], accent: [...SURFACES, 'accent-soft'], bad: SURFACES, good: SURFACES, knob: ['control', 'accent'], 'on-accent': ['accent'] };
 
 test('tokens.css: light is the default, both dark blocks are the same, and it holds nothing but variables', () => {
   assert.deepEqual(blocks.map((b) => [b.on, b.scheme]), [[':root', 'light'], [':root:not([data-fs-scheme="light"])', 'dark'], [':root[data-fs-scheme="dark"]', 'dark']]);

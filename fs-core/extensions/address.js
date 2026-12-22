@@ -1,6 +1,6 @@
 import { html, attrs } from '../shared/html.js';
 import { view, resolveState } from '../shared/state.js';
-import { choice, field, button, formAlert } from '../shared/ui.js';
+import { choice, field, button, empty, formAlert } from '../shared/ui.js';
 import { COUNTRIES, countryName } from '../shared/countries.js';
 
 export function addressLine(a, ctx) {
@@ -64,15 +64,14 @@ export function address(props = {}, ctx) {
     ready: () => {
       if (mode === 'select') return select({ addresses, selected: selected ?? addresses[0]?.id, country }, ctx);
       if (mode === 'form') return addressForm({ address: one, country }, ctx);
-      return html`${addresses.length === 0 && html`<p class="fs-address__none">${t('core.address.none')}</p>`}
-      <ul class="fs-address__book" role="list">${addresses.map((a) => html`<li class="fs-address__card fs-app__card" data-fs-address="${JSON.stringify(a)}">
+      return html`${addresses.length === 0 ? empty({ iconName: 'pin', title: t('core.address.none') }, ctx) : html`<ul class="fs-address__book" role="list">${addresses.map((a) => html`<li class="fs-address__card fs-app__card" data-fs-address="${JSON.stringify(a)}">
         <p class="fs-address__name">${a.label || a.name || a.city}${a.isDefault && html` <span class="fs-app__badge fs-app__badge--neutral">${t('core.address.default')}</span>`}</p>
         <p class="fs-address__line">${details(a, ctx)}</p>
         <div class="fs-address__actions">
           ${button({ label: t('core.action.edit'), variant: 'ghost', small: true, action: 'address.edit', iconName: 'edit', attributes: { 'data-fs-id': a.id, 'aria-label': `${t('core.action.edit')}: ${a.label || a.city}` } })}
           ${button({ label: t('core.action.remove'), variant: 'ghost', small: true, action: 'address.remove', iconName: 'trash', attributes: { 'data-fs-id': a.id, 'aria-label': `${t('core.action.remove')}: ${a.label || a.city}` } })}
-        </div></li>`)}</ul>
-      ${button({ label: t('core.address.new'), variant: 'secondary', action: 'address.new', iconName: 'plus' })}`;
+        </div></li>`)}</ul>`}
+      ${button({ label: t('core.address.new'), variant: addresses.length ? 'secondary' : 'primary', action: 'address.new', iconName: 'plus' })}`;
     },
   });
 }

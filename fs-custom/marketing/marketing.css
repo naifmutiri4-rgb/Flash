@@ -16,6 +16,7 @@
 }
 
 .fs-promo-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 1rem; padding: 0.35rem 1rem; min-block-size: 44px; background: var(--fs-custom-color-primary); color: var(--fs-custom-color-on-primary); text-align: center; }
+.fs-promo-banner :is(.fs-promo-banner__link, .fs-promo-banner__code):focus-visible { box-shadow: 0 0 0 6px var(--fs-custom-color-background); }
 .fs-promo-banner--secondary { background: var(--fs-custom-color-secondary); color: var(--fs-custom-color-on-secondary); }
 .fs-promo-banner--surface { background: var(--fs-custom-color-surface); color: var(--fs-custom-color-text); }
 .fs-promo-banner__text { margin: 0; font-weight: 700; line-height: 1.6; }
@@ -39,13 +40,13 @@
 .fs-faq__item:first-child { border-block-start: 1px solid var(--fs-custom-color-border); }
 .fs-faq__question { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 56px; padding-block: 0.75rem; font-weight: 700; line-height: 1.6; cursor: pointer; list-style: none; }
 .fs-faq__question::-webkit-details-marker { display: none; }
-.fs-faq__question .fs-icon { transition: transform 180ms ease; }
+.fs-faq__question .fs-icon { transition: transform var(--fs-core-duration) var(--fs-core-easing); }
 .fs-faq__item[open] .fs-faq__question .fs-icon { transform: rotate(180deg); }
 .fs-faq__answer { padding-block: 0 1.25rem; max-inline-size: 68ch; }
 @media (hover: hover) { .fs-faq__question:hover span { text-decoration: underline; text-underline-offset: 0.3em; } }
 @supports (interpolate-size: allow-keywords) {
   .fs-faq { interpolate-size: allow-keywords; }
-  .fs-faq__item::details-content { block-size: 0; overflow-y: clip; transition: block-size 220ms cubic-bezier(0.22, 1, 0.36, 1), content-visibility 220ms allow-discrete; }
+  .fs-faq__item::details-content { block-size: 0; overflow-y: clip; transition: block-size var(--fs-core-duration-slow) var(--fs-core-easing-arrive), content-visibility var(--fs-core-duration-slow) allow-discrete; }
   .fs-faq__item[open]::details-content { block-size: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .fs-faq__item::details-content { transition: none; } }

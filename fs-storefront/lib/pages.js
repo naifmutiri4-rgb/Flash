@@ -20,7 +20,7 @@ const categoryName = (c) => c.title ?? c.name;
 const noscript = (ctx) => html`<noscript>${core.notification({ message: ctx.t('page.nojs'), type: 'warning' }, ctx)}</noscript>`;
 const wrap = (children, ctx, size) => core.container({ children, size }, ctx);
 /** Same product list markup as merchant sections, so a theme styles both at once. */
-const productGrid = (products, env, { level = 2, eager = 4 } = {}) => html`<ul class="fs-section__grid fs-section__grid--cols-4">${products.map((product, i) => html`<li>${
+const productGrid = (products, env, { level = 2, eager = 4 } = {}) => html`<ul class="fs-section__grid fs-section__grid--cols-4">${products.map((product, i) => html`<li class="fs-section__item">${
   custom.productCard({ product, level, eager: i < eager, wished: env.wishlistIds.has(String(product.id)) }, env.ctx)}</li>`)}</ul>`;
 const stack = (...parts) => html`<div class="fs-layout">${parts.filter((p) => String(p ?? '')).map((p) => html`<div class="fs-layout__main">${p}</div>`)}</div>`;
 
@@ -171,16 +171,23 @@ async function search(env) {
   const box = custom.search({ value: q ?? '' }, ctx);
   const title = q ? ctx.t('page.search.results', { q }) : ctx.t('page.search.title');
   if (!q) {
-    return { title, noindex: true, current: 'search', main: wrap(core.layout({ title, main: stack(box, empty({ iconName: 'search', title: ctx.t('page.search.prompt'), text: ctx.t('page.search.prompt_text') }, ctx)) }, ctx), ctx) };
+    return { title, noindex: true, current: 'search', main: wrap(core.layout({ title, main: stack(box, env.categories.length > 1 ? custom.categoryPills({ categories: env.categories }, ctx) : '', empty({ iconName: 'search', title: ctx.t('page.search.prompt'), text: ctx.t('page.search.prompt_text') }, ctx)) }, ctx), ctx) };
   }
   const page = await listing(env, { path: '/search', title, before: box, crumbs: [] });
   return page && { ...page, noindex: true, jsonLd: [], current: 'search' };
 }
 
 async function cart(env) {
-  const { ctx } = env;
+  const { ctx, services, store, opts } = env;
   if (!env.cart) throw new Error('CART_UNAVAILABLE');
-  return { title: ctx.t('page.cart.title'), noindex: true, current: 'cart', main: wrap(html`${noscript(ctx)}${core.cart({ cart: env.cart }, ctx)}`, ctx) };
+  // More to look at, under the cart and outside its view, so cart updates leave it alone. The cart never waits on a failure here.
+  const inCart = new Set((env.cart.items ?? []).map((item) => String(item.productId)));
+  const list = await services.catalog.listProducts(store.id, { pageSize: 4 + Math.min(inCart.size, 20) }, opts).catch((error) => { env.onError(error, { part: 'cart' }); return null; });
+  const more = items(list).filter((p) => !inCart.has(String(p.id))).slice(0, 4);
+  return {
+    title: ctx.t('page.cart.title'), noindex: true, current: 'cart',
+    main: wrap(html`${noscript(ctx)}${core.cart({ cart: env.cart }, ctx)}${more.length ? custom.section({ id: 'fs-more', contained: true, title: ctx.t('page.related.title'), children: productGrid(more, env, { level: 3, eager: 0 }) }, ctx) : ''}`, ctx),
+  };
 }
 
 async function checkout(env) {
@@ -324,7 +331,7 @@ export function matchRoute(path) {
   return null;
 }
 
-const message = (ctx, key, action) => wrap(core.layout({ title: ctx.t(`page.${key}.title`), main: empty({ iconName: 'search', title: ctx.t(`page.${key}.text`), action }, ctx) }, ctx), ctx, 'narrow');
+const message = (ctx, key, action) => wrap(empty({ iconName: 'search', heading: 1, title: ctx.t(`page.${key}.title`), text: ctx.t(`page.${key}.text`), action }, ctx), ctx, 'narrow');
 
 export const notFoundPage = (ctx) => ({
   status: 404, name: 'not-found', title: ctx.t('page.notfound.title'), noindex: true, main: message(ctx, 'notfound', { label: ctx.t('page.notfound.action'), url: ctx.url('/products') }),

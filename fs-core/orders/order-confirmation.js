@@ -22,11 +22,12 @@ export function orderConfirmation(props = {}, ctx) {
       const status = shownStatus(order, payment);
       const unpaid = order.status === 'pending_payment' && status !== 'paid';
       const manual = isManual(order.payment);
+      const saidBelow = !refundOpen(order) && (order.status === 'paid' ? status === 'paid' : unpaid && status === 'pending'); // the payment panel says it once
       const line = [order.address?.building, order.address?.street, order.address?.district, order.address?.city, order.address?.postalCode].filter(Boolean);
       return html`<header class="fs-order-confirmation__head">
       <div><h1 class="fs-order-confirmation__title">${t(unpaid && order.payment?.method !== 'cod' ? 'core.order.awaiting' : ['cancelled', 'refunded'].includes(order.status) || refundOpen(order) ? 'core.order.title' : 'core.order.thanks')}</h1>
       <p class="fs-order-confirmation__meta">${t('core.order.number')} <bdi dir="ltr">#${order.number}</bdi> · ${dateTime(order.createdAt, ctx)}</p></div>
-      ${orderBadge(order, ctx)}
+      ${!saidBelow && orderBadge(order, ctx)}
     </header>
     ${(order.status !== 'cancelled' || refundOpen(order)) && paymentStatus(manual
       ? { status, poll: false, ...(status === 'pending' ? manualStatus(order.payment, ctx) : {}) }
@@ -37,12 +38,12 @@ export function orderConfirmation(props = {}, ctx) {
         ${manualPayment(order, ctx)}
         ${deliverables(order, ctx)}
         ${orderTracking({ order }, ctx)}
+        ${line.length > 0 && html`<section class="fs-order-confirmation__address fs-app__card"><h2 class="fs-app__card-title">${t('core.checkout.address')}</h2><p>${order.address.name ?? order.contact?.name}</p><p>${line.join(ctx.dir === 'rtl' ? '، ' : ', ')}${order.address.country && html` · ${countryName(order.address.country, ctx.locale)}`}</p></section>`}
       </div>
       <div class="fs-order-confirmation__aside fs-app__card">
         <h2 class="fs-app__card-title">${t('core.checkout.summary')}</h2>
         <ul class="fs-order-confirmation__items" role="list">${(order.items ?? []).map((item) => html`<li>${cartItem({ item, compact: true }, ctx)}</li>`)}</ul>
         ${priceCalculator({ totals: order.totals, walletApplied: order.walletApplied, amountDue: order.amountDue, taxIncluded: order.taxIncluded, coupon: order.coupon, requiresShipping: Boolean(order.shipping), shippingMethod: order.shipping }, ctx)}
-        ${line.length > 0 && html`<div class="fs-order-confirmation__address"><h3>${t('core.checkout.address')}</h3><p>${order.address.name ?? order.contact?.name}</p><p>${line.join(ctx.dir === 'rtl' ? '، ' : ', ')}${order.address.country && html` · ${countryName(order.address.country, ctx.locale)}`}</p></div>`}
       </div>
     </div>
     ${slot('order-confirmation.after', ctx)}

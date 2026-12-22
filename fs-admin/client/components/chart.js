@@ -23,7 +23,7 @@ export function lineChart({ title, points, format, axis = format, whole = false 
   const total = points.reduce((a, p) => a + p.value, 0);
   const peak = points.reduce((a, p) => (p.value > a.value ? p : a), points[0]);
   plot.setAttribute('aria-label', t('chart.summary', { title, from: fmtDay(points[0].date), to: fmtDay(points.at(-1).date), total: format(total), peak: format(peak.value), day: fmtDay(peak.date) }));
-  let at = null; let geo = null;
+  let at = null; let geo = null; let first = true;
   function draw() {
     const W = plot.clientWidth;
     if (!W) return;
@@ -35,11 +35,11 @@ export function lineChart({ title, points, format, axis = format, whole = false 
     const ticks = Array.from({ length: points.some((p) => p.value > 0) ? Math.round(y.max / y.step) + 1 : 1 }, (_, i) => i * y.step);
     const cross = h('line', { class: 'fs-admin-chart__cross', y1: M.t, y2: H - M.b, visibility: 'hidden' });
     const dot = h('circle', { class: 'fs-admin-chart__dot', r: 5, visibility: 'hidden' });
-    replace(plot, h('svg', { class: 'fs-admin-chart__svg', width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' },
+    replace(plot, h('svg', { class: ['fs-admin-chart__svg', first && 'fs-admin-chart__svg--first'], width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' },
       ticks.map((v) => h('g', null, h('line', { class: 'fs-admin-chart__grid', x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v) }), h('text', { class: 'fs-admin-chart__label', x: M.l - 8, y: Y(v) + 4, 'text-anchor': 'end' }, axis(v)))),
       points.map((p, i) => (points.length - 1 - i) % every === 0 && h('text', { class: 'fs-admin-chart__label', x: X(i), y: H - 8, 'text-anchor': i === 0 ? 'start' : X(i) > W - 40 ? 'end' : 'middle' }, fmtDay(p.date))),
-      h('path', { class: 'fs-admin-chart__area', d: `${path}L${X(points.length - 1)} ${H - M.b}L${X(0)} ${H - M.b}Z` }), h('path', { class: 'fs-admin-chart__line', d: path }), cross, dot), tip);
-    geo = { X, Y, W, cross, dot };
+      h('path', { class: 'fs-admin-chart__area', d: `${path}L${X(points.length - 1)} ${H - M.b}L${X(0)} ${H - M.b}Z` }), h('path', { class: 'fs-admin-chart__line', d: path }), h('circle', { class: 'fs-admin-chart__dot', r: 4, cx: X(points.length - 1), cy: Y(points.at(-1).value) }), cross, dot), tip);
+    geo = { X, Y, W, cross, dot }; first = false;
     if (at !== null) show(at);
   }
   function show(i, speak = false) {
@@ -64,6 +64,6 @@ export function lineChart({ title, points, format, axis = format, whole = false 
     e.preventDefault(); show(n, true);
   });
   new ResizeObserver(draw).observe(plot);
-  return h('figure', { class: 'fs-admin-chart' }, plot, live, h('details', { class: 'fs-admin-chart__data' }, h('summary', null, t('chart.table')),
-    h('div', { class: 'fs-admin-chart__scroll', tabindex: '0', role: 'region', 'aria-label': title }, h('table', null, h('caption', { class: 'fs-admin-app__sr' }, title), h('thead', null, h('tr', null, h('th', { scope: 'col' }, t('chart.day')), h('th', { scope: 'col' }, title))), h('tbody', null, points.map((p) => h('tr', null, h('th', { scope: 'row' }, fmtDay(p.date)), h('td', null, format(p.value)))))))));
+  return h('figure', { class: 'fs-admin-chart' }, plot, live, h('details', { class: 'fs-admin-chart__data', on: { toggle: (e) => { e.currentTarget.lastChild.hidden = !e.currentTarget.open; } } }, h('summary', null, t('chart.table')),
+    h('div', { class: 'fs-admin-chart__scroll', hidden: true, tabindex: '0', role: 'region', 'aria-label': title }, h('table', null, h('caption', { class: 'fs-admin-app__sr' }, title), h('thead', null, h('tr', null, h('th', { scope: 'col' }, t('chart.day')), h('th', { scope: 'col' }, title))), h('tbody', null, points.map((p) => h('tr', null, h('th', { scope: 'row' }, fmtDay(p.date)), h('td', null, format(p.value)))))))));
 }

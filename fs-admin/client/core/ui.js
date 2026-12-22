@@ -22,13 +22,13 @@ export const linkButton = (label, href, { kind = 'plain', icon: ic, ...attrs } =
   h('a', { href, class: ['fs-admin-app__button', `fs-admin-app__button--${kind}`], ...attrs }, ic && icon(ic), h('span', null, label));
 
 /** Human message for an ApiError: known code, then the server's own text, then status class. */
-export function errorText(e) {
+export function errorText(e, fallback = 'error.generic') {
   if (e?.code && has(`error.${e.code}`)) return t(`error.${e.code}`);
   if (e?.status === 403) return t('error.FORBIDDEN');
   if (e?.status === 404) return t('error.NOT_FOUND');
   if (e?.status === 429) return t('error.RATE_LIMITED');
   if (e?.status >= 400 && e.status < 500 && e.message && e.message !== e.code) return e.message;
-  return t('error.generic');
+  return t(fallback);
 }
 
 export function alertBox(kind, ...children) {
@@ -56,7 +56,7 @@ export function skeleton(kind = 'table') {
 export const emptyState = (title, text, action) => h('div', { class: 'fs-admin-main__state' },
   h('p', { class: 'fs-admin-main__state-title' }, title), text && h('p', { class: 'fs-admin-main__state-text' }, text), action);
 export const errorState = (e, retry) => h('div', { class: 'fs-admin-main__state fs-admin-main__state--error', role: 'alert' },
-  h('p', { class: 'fs-admin-main__state-title' }, t('state.errorTitle')), h('p', { class: 'fs-admin-main__state-text' }, errorText(e)),
+  h('p', { class: 'fs-admin-main__state-title' }, t('state.errorTitle')), h('p', { class: 'fs-admin-main__state-text' }, errorText(e, 'error.load')),
   retry && button(t('action.retry'), { icon: 'refresh', onClick: () => { retry(); } }));
 
 /**
@@ -88,7 +88,8 @@ export function asyncView({ load, render, empty, kind = 'table', label }) {
     } finally { if (mine === run) el.removeAttribute('aria-busy'); }
   }
   el.reload = reload;
-  reload();
+  /** Settles after the first load, whatever its result. */
+  el.first = reload();
   return el;
 }
 
@@ -106,7 +107,7 @@ export const panel = (title, ...children) => h('section', { class: 'fs-admin-mai
 export const facts = (rows) => h('dl', { class: 'fs-admin-main__facts' }, rows.filter(Boolean).map(([k, v]) => h('div', { class: 'fs-admin-main__fact' }, h('dt', null, k), h('dd', null, v ?? '—'))));
 
 /** Less used actions behind one button. items: falsy or [label, icon, onClick, danger]. Escape and leaving close it. */
-export function moreMenu(name, items) {
+export function moreMenu(name, items, { iconOnly = false } = {}) {
   const list = h('ul', { class: 'fs-admin-toolbar__menu', hidden: true }, items.filter(Boolean).map(([label, ic, run, danger]) => h('li', null, button(label, { icon: ic, kind: danger ? 'danger' : 'quiet', onClick: () => { show(false); trigger.focus(); run(); } }))));
   const show = (on) => {
     list.hidden = !on; trigger.setAttribute('aria-expanded', String(on));
@@ -116,7 +117,7 @@ export function moreMenu(name, items) {
     const r = list.getBoundingClientRect(); if (r.left < 8 || r.right > document.documentElement.clientWidth - 8) list.classList.add('fs-admin-toolbar__menu--end');
     list.querySelector('button')?.focus();
   };
-  const trigger = button(t('action.more'), { icon: 'more', 'aria-label': t('action.moreFor', { name }), 'aria-expanded': 'false', onClick: () => { show(list.hidden); } });
+  const trigger = button(t('action.more'), { icon: 'more', iconOnly, ...(iconOnly && { kind: 'quiet' }), 'aria-label': t('action.moreFor', { name }), 'aria-expanded': 'false', onClick: () => { show(list.hidden); } });
   return h('div', { class: 'fs-admin-toolbar__more', on: { keydown: (e) => { if (e.key === 'Escape' && !list.hidden) { e.stopPropagation(); show(false); trigger.focus(); } }, focusout: (e) => { if (!list.hidden && !e.currentTarget.contains(e.relatedTarget)) show(false); } } }, trigger, list);
 }
 

@@ -18,8 +18,8 @@
           "en": "How do I measure?"
         },
         "answer": {
-          "ar": "اكتبي هنا طريقة أخذ المقاس.",
-          "en": "Describe how to measure here."
+          "ar": "قيسي محيط الصدر والخصر والورك بشريط قياس، وقارني الأرقام بمقاسات القطعة.",
+          "en": "Measure your bust, waist and hips with a tape, then compare them with the sizes of the piece."
         }
       },
       {
@@ -28,8 +28,8 @@
           "en": "How does it fit?"
         },
         "answer": {
-          "ar": "اكتبي هنا وصف القصّة.",
-          "en": "Describe the fit here."
+          "ar": "تفاصيل القصّة في وصف كل قطعة.",
+          "en": "The fit is described on each product page."
         }
       }
     ]

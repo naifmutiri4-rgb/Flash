@@ -1,3 +1,5 @@
+import { confirmChange } from '../../fs-core/client/motion.js';
+
 /** Pure matching logic, tested in Node. A variant matches when it holds every chosen value. */
 export function matchVariant(variants, chosen) {
   return variants.find((v) => chosen.length === v.values.length && chosen.every((id) => v.values.includes(id))) ?? null;
@@ -34,7 +36,9 @@ export function initOptions(root, { ctx }) {
       // Text prepared by the server; the browser never computes a price.
       page.querySelectorAll('[data-fs-price-now]').forEach((el) => {
         const target = el.querySelector('bdi') ?? el;
+        const changed = target.textContent.trim() !== variant.price.trim();
         target.textContent = variant.price;
+        if (event && changed) confirmChange(el);
       });
       page.querySelectorAll('[data-fs-delivery]').forEach((el) => { if (variant.delivery && el.textContent !== variant.delivery) el.textContent = variant.delivery; });
       page.querySelectorAll('[data-fs-price-was],[data-fs-price-saving]').forEach((el) => { el.hidden = variant.price !== originalPrice; });

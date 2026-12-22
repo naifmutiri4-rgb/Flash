@@ -16,7 +16,7 @@
 
 .fs-wishlist--toggle { display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; padding: 0; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-sm); background: var(--fs-custom-color-background); color: var(--fs-custom-color-text); cursor: pointer; touch-action: manipulation; }
 .fs-wishlist--toggle[hidden] { display: none; }
-.fs-wishlist--toggle .fs-icon { transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.fs-wishlist--toggle .fs-icon { transition: transform var(--fs-core-duration-fast) var(--fs-core-easing); }
 .fs-wishlist--toggle:active .fs-icon { transform: scale(0.8); }
 .fs-wishlist--toggle:hover { border-color: currentColor; }
 .fs-wishlist--toggle[aria-pressed="true"] { color: var(--fs-custom-color-danger); }
@@ -40,28 +40,78 @@
 .fs-search__result-price { flex: none; font-weight: 700; }
 .fs-search__all { display: flex; align-items: center; min-block-size: 44px; padding-inline: 0.75rem; color: inherit; font-weight: 700; }
 
-.fs-filters { margin-block: 1rem; }
+.fs-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; margin-block: 0 0.5rem; }
+/* Sections of the store, one tap away. The row scrolls by touch; its end fades so the reader sees that it goes on. */
+.fs-filters__places { margin-inline: calc(-1 * var(--fs-core-gutter)); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding-inline: var(--fs-core-gutter); }
+.fs-filters__places::-webkit-scrollbar { display: none; }
+.fs-filters__place-list { display: flex; gap: 0.5rem; inline-size: max-content; margin: 0; padding: 4px var(--fs-core-gutter); list-style: none; }
+.fs-filters__place { display: flex; align-items: center; gap: 0.4rem; min-block-size: 44px; min-inline-size: 44px; justify-content: center; padding-inline: 1rem; border: 1px solid var(--fs-custom-color-border); border-radius: 999px; color: inherit; text-decoration: none; white-space: nowrap; transition: background-color var(--fs-core-duration-fast) var(--fs-core-easing); }
+.fs-filters__place-count { font-size: 0.8125em; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--fs-custom-color-muted); }
+.fs-filters__place[aria-current="page"] .fs-filters__place-count { color: inherit; }
+.fs-filters__place:hover { background: var(--fs-custom-color-surface); }
+.fs-filters__place[aria-current="page"] { border-color: var(--fs-custom-color-text); background: var(--fs-custom-color-text); color: var(--fs-custom-color-background); font-weight: 700; }
+.fs-filters__active { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.fs-filters__chip { display: flex; align-items: center; gap: 0.5rem; min-block-size: 44px; padding-inline: 1rem 0.75rem; border-radius: 999px; background: color-mix(in srgb, var(--fs-custom-color-text) 8%, var(--fs-custom-color-background)); color: inherit; text-decoration: none; }
+.fs-filters__chip:hover span { text-decoration: line-through; }
+.fs-filters__number { display: inline-grid; place-items: center; min-inline-size: 1.5rem; block-size: 1.5rem; margin-inline-start: 0.25rem; border-radius: 999px; background: var(--fs-custom-color-primary); color: var(--fs-custom-color-on-primary); font-size: 0.8125rem; line-height: 1; }
 .fs-filters__form { display: grid; gap: 1rem; }
 .fs-filters__bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem; }
 .fs-filters__total { margin: 0; padding-block: 0.6rem; color: var(--fs-custom-color-muted); }
 .fs-filters__field { display: grid; align-content: end; gap: 0.3rem; min-inline-size: 0; }
 .fs-filters__label { font-size: calc(0.875rem * var(--fs-custom-font-scale)); color: var(--fs-custom-color-muted); }
 .fs-filters__control { inline-size: 100%; min-block-size: 44px; padding: 0.45rem 0.7rem; border: 1px solid var(--fs-custom-color-muted); border-radius: var(--fs-custom-radius-sm); background: var(--fs-custom-color-background); color: var(--fs-custom-color-text); font: inherit; }
-.fs-filters__panel { border-block: 1px solid var(--fs-custom-color-border); }
+.fs-filters__panel { min-inline-size: 0; }
 .fs-filters__toggle { display: flex; align-items: center; gap: 0.5rem; min-block-size: 48px; font-weight: 700; cursor: pointer; list-style: none; }
 .fs-filters__toggle::-webkit-details-marker { display: none; }
 .fs-filters__toggle { inline-size: fit-content; padding-inline-end: 0.5rem; }
-/* Wide screens: count and sort share the line of the filter switch, so products start higher. */
-@media (min-width: 768px) {
-  .fs-filters__form { grid-template-columns: minmax(0, 1fr); }
-  .fs-filters__bar, .fs-filters__panel { grid-area: 1 / 1; }
-  .fs-filters__bar { position: relative; z-index: 1; align-self: start; justify-self: end; align-items: center; gap: 1.5rem; padding-block-start: 7px; }
-  .fs-filters__bar .fs-filters__field { grid-auto-flow: column; align-items: center; gap: 0.6rem; }
-  .fs-filters__toggle { min-block-size: 58px; }
+/* Phones: filter, count and sort on one line. */
+@media (max-width: 767.98px) {
+  .fs-filters__form { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.75rem; }
+  .fs-filters__panel { order: -1; }
+  .fs-filters__panel[open] { grid-column: 1 / -1; order: 0; }
+  .fs-filters__form:has(> .fs-filters__panel[open]) > .fs-filters__bar { grid-column: 1 / -1; }
+  .fs-filters__panel > .fs-filters__toggle { min-block-size: 44px; padding-inline: 0.75rem 1rem; border: 1px solid var(--fs-custom-color-muted); border-radius: var(--fs-custom-radius-sm); }
+  .fs-filters__bar { flex-wrap: nowrap; align-items: center; }
+  .fs-filters__total { min-inline-size: 0; padding: 0; font-size: calc(0.875rem * var(--fs-custom-font-scale)); white-space: nowrap; }
+  .fs-filters__bar .fs-filters__label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fs-filters__bar .fs-filters__control { inline-size: auto; min-inline-size: 0; max-inline-size: 9.5rem; }
 }
+/* The filters as a sheet (phones, with JS). The script moves the same fields in and back, so nothing is asked twice. */
+.fs-filters__sheet { position: fixed; inset: auto 0 0; inline-size: 100%; max-inline-size: none; max-block-size: 85dvh; margin: 0; padding: 0; border: 0; border-start-start-radius: var(--fs-custom-radius-lg); border-start-end-radius: var(--fs-custom-radius-lg); background: var(--fs-custom-color-background); color: var(--fs-custom-color-text); overflow: clip; transform: translateY(100%); transition: transform var(--fs-core-duration-exit) var(--fs-core-easing-exit), overlay var(--fs-core-duration-exit) allow-discrete, display var(--fs-core-duration-exit) allow-discrete; }
+.fs-filters__sheet[open] { display: flex; flex-direction: column; transform: none; transition-duration: var(--fs-core-duration-slow); transition-timing-function: var(--fs-core-easing-arrive); }
+@starting-style { .fs-filters__sheet[open] { transform: translateY(100%); } }
+.fs-filters__sheet::backdrop { background: rgb(12 14 18 / 0.56); }
+.fs-filters__sheet-head { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 1rem 0.5rem 0.25rem 0; padding-inline: 1rem 0.5rem; touch-action: none; }
+.fs-filters__sheet-head::before { content: ""; position: absolute; inset-block-start: 6px; inset-inline: 0; margin-inline: auto; inline-size: 36px; block-size: 4px; border-radius: 999px; background: var(--fs-custom-color-border); }
+.fs-filters__sheet-title { margin: 0; font-family: var(--fs-custom-font-heading); font-size: calc(1.25rem * var(--fs-custom-font-scale)); }
+.fs-filters__close { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.fs-filters__sheet .fs-filters__fields { overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem 1rem 0; }
+.fs-filters__sheet .fs-filters__actions { position: sticky; inset-block-end: 0; margin-inline: -1rem; padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px)); border-block-start: 1px solid var(--fs-custom-color-border); background: var(--fs-custom-color-background); }
+.fs-filters__sheet .fs-filters__actions .fs-button-style { flex: 1; }
+/* Wide screens: sections, filter, count and sort share one line, and the filters open over the page, so products start high and never jump. */
+@media (min-width: 768px) {
+  .fs-filters { position: relative; z-index: 3; }
+  .fs-filters__form { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem; }
+  .fs-filters__panel { order: -1; }
+  .fs-filters__panel > .fs-filters__toggle { min-block-size: 44px; padding-inline: 0.875rem 1rem; border: 1px solid var(--fs-custom-color-muted); border-radius: var(--fs-custom-radius-sm); }
+  .fs-filters__panel[open] > .fs-filters__toggle { border-color: var(--fs-custom-color-text); background: var(--fs-custom-color-surface); }
+  .fs-filters__bar { flex-wrap: nowrap; align-items: center; justify-content: end; gap: 1rem; }
+  .fs-filters__total { white-space: nowrap; }
+  .fs-filters__bar .fs-filters__label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fs-filters__panel > .fs-filters__fields { position: absolute; inset-block-start: calc(100% + 0.5rem); inset-inline-end: 0; inline-size: min(100%, 34rem); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 1.5rem; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-background); box-shadow: var(--fs-custom-shadow-md); animation: fs-custom-open var(--fs-core-duration) var(--fs-core-easing); }
+  .fs-filters__panel > .fs-filters__fields .fs-filters__actions { grid-column: 1 / -1; }
+}
+@media (min-width: 768px) and (max-width: 1279.98px) { .fs-filters__panel > .fs-filters__fields { inset-inline: 0 auto; } }
+@media (min-width: 1280px) {
+  .fs-filters { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; margin-block-end: 1rem; }
+  .fs-filters__places { margin-inline: 0; }
+  .fs-filters__place-list { padding-inline: 0; }
+  .fs-filters__form { grid-column: 2; }
+  .fs-filters__active { grid-column: 1 / -1; }
+}
+@keyframes fs-custom-open { from { opacity: 0; transform: translateY(-6px); } }
 .fs-filters__fields { display: grid; gap: 0.9rem; padding-block: 0.5rem 1.25rem; }
 .fs-filters__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-self: end; }
-@media (min-width: 768px) { .fs-filters__fields { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); } }
 
 .fs-reviews__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-block-end: 1.25rem; }
 .fs-reviews__title { margin: 0; font-family: var(--fs-custom-font-heading); font-size: calc(1.375rem * var(--fs-custom-font-scale)); line-height: 1.5; }

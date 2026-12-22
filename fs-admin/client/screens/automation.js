@@ -3,12 +3,11 @@ import { t, tOr, timeEl, ltr, fmtNumber, getLang } from '../core/i18n.js';
 import { app, sp, seg, storeUrl } from '../core/app.js';
 import { page, panel, facts, button, emptyState, badge, asyncView, alertBox, tabs } from '../core/ui.js';
 import { can } from '../core/permissions.js';
-import { confirmDialog, confirmLeave, openModal, toast, toastError } from '../core/overlay.js';
+import { copyBtn, confirmDialog, confirmLeave, openModal, toast, toastError } from '../core/overlay.js';
 import { createForm, formModal } from '../components/form.js';
 import { createFieldset } from '../components/fields.js';
 import { fieldEnv } from '../components/env.js';
 import { listing, asList } from '../components/table.js';
-import { copyBtn } from '../components/copy.js';
 
 const STATUSES = ['pending', 'running', 'retrying', 'succeeded', 'dead'];
 const CHANNELS = ['webhook', 'customer_sms', 'merchant_sms'];
@@ -81,7 +80,8 @@ function webhooks(write) {
     write && h('div', { class: 'fs-admin-main__actions' }, button(t('action.edit'), { icon: 'edit', onClick: () => { edit(w); } }), button(t('webhook.rotate'), { icon: 'refresh', onClick: () => rotate(w) }),
       w.status === 'disabled' ? button(t('webhook.enable'), { icon: 'check', onClick: () => set(w, 'active') }) : button(t('webhook.disable'), { icon: 'eyeoff', onClick: () => set(w, 'disabled') }), button(t('action.delete'), { kind: 'danger', icon: 'trash', onClick: () => remove(w) })));
   const view = asyncView({ kind: 'cards', load: async (signal) => { const d = await app.api.get(sp('webhooks'), null, { signal }); types = d.eventTypes || []; return asList(d).items; },
-    empty: (d) => (d.length ? null : emptyState(t('webhook.empty'), t('webhook.emptyText'), add('primary'))),
+    empty: (d) => (d.length ? null : [emptyState(t('webhook.empty'), t('webhook.emptyText'), add('primary')),
+      types.length > 0 && h('section', { class: 'fs-admin-settings__events' }, h('h2', { class: 'fs-admin-main__panel-title' }, t('webhook.canSend')), h('ul', null, types.map((e) => h('li', null, eventName(e)))))]),
     render: (rows) => [write && h('div', { class: 'fs-admin-toolbar' }, h('p', { class: 'fs-admin-main__muted' }, t('webhook.lead')), add('primary')), rows.map(card)] });
   return view;
 }

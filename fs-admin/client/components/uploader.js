@@ -46,7 +46,7 @@ export function imageUploader({ value, emit, a11y = {}, upload, locales = ['ar',
   function draw() {
     if (!current?.url) return replace(el, drop.el);
     const alt = typeof current.alt === 'object' && current.alt ? current.alt : { ar: current.alt || '', en: current.alt || '' };
-    replace(el, h('div', { class: 'fs-admin-uploader__current' }, h('img', { class: 'fs-admin-uploader__thumb', src: current.url, alt: '' }),
+    replace(el, h('div', { class: 'fs-admin-uploader__current' }, h('img', { class: 'fs-admin-uploader__thumb', src: current.url, alt: '', width: 88, height: 88 }),
       h('div', { class: 'fs-admin-uploader__meta' }, current.width && h('span', { class: 'fs-admin-uploader__hint', dir: 'ltr' }, `${current.width} × ${current.height}`), note && h('span', { class: 'fs-admin-uploader__hint', role: 'status' }, note),
         button(t('action.remove'), { icon: 'trash', onClick: () => { current = null; note = ''; draw(); emit(); drop.input.focus(); } }))),
     withAlt && locales.map((l) => h('label', { class: 'fs-admin-uploader__alt' }, h('span', null, `${t('upload.alt')} (${l})`), h('input', { type: 'text', class: 'fs-admin-field__input', lang: l, dir: l === 'ar' ? 'rtl' : 'ltr', value: alt[l] || '', maxlength: 300, on: { input: (e) => { current = { ...current, alt: { ...alt, ...current.alt, [l]: e.target.value } }; emit(true); } } }))));

@@ -1,4 +1,5 @@
 import { lockSubmit, replaceView, validate, values, whileBusy } from './dom.js';
+import { confirmChange } from './motion.js';
 
 /** Cart behaviours. The page shows amounts from the last server cart only. */
 export function cartBehaviour(env) {
@@ -7,6 +8,17 @@ export function cartBehaviour(env) {
 
   const views = () => root.querySelectorAll('[data-fs-view="cart"], [data-fs-view="checkout-summary"]');
   const markBusy = (busy) => { for (const view of views()) { if (busy) view.setAttribute('aria-busy', 'true'); else view.removeAttribute('aria-busy'); } };
+
+  /** Spoken after the server confirms a quantity; the numbers on screen already show it. */
+  const spoken = document.createElement('p');
+  spoken.className = 'fs-app__sr';
+  spoken.setAttribute('role', 'status');
+  root.append(spoken);
+  function say(id) {
+    const cart = fs.cart.current;
+    const item = cart?.items.find((i) => i.id === id);
+    if (item) spoken.textContent = t('core.cart.updated', { title: item.title, quantity: item.quantity, total: ctx.formatMoney(cart.totals.total) });
+  }
 
   function syncStepper(input) {
     const value = Number(input.value);
@@ -30,17 +42,23 @@ export function cartBehaviour(env) {
   function render(cart) {
     for (const node of root.querySelectorAll('[data-fs-bind="cart.count"]')) {
       const count = Number(cart.itemCount) || 0;
+      const label = node.querySelector('bdi') ?? node;
+      const changed = label.textContent !== String(count);
       node.hidden = count === 0;
-      (node.querySelector('bdi') ?? node).textContent = String(count);
+      label.textContent = String(count);
+      if (changed && count) confirmChange(node);
     }
     const page = root.querySelector('.fs-checkout');
     if (page && cart.items.length === 0) { replaceView(page, components.checkout({ cart, customer: ctx.customer }, ctx)); return; }
     const method = env.paymentQuote?.(cart);
+    const totalNode = () => root.querySelector('.fs-price-calculator__row--total dd');
+    const totalBefore = totalNode()?.textContent;
     for (const view of views()) {
       if (view.dataset.fsView === 'cart') replaceView(view, components.cart({ cart }, ctx));
       else replaceView(view, components.checkoutSummary({ cart, submit: view.dataset.fsSubmit === 'true', method }, ctx));
     }
     for (const node of root.querySelectorAll('[data-fs-bind="cart.total"]')) node.textContent = ctx.formatMoney(method?.total ?? cart.totals.total);
+    if (totalBefore && totalBefore !== totalNode()?.textContent) confirmChange(totalNode());
     if (cart.shippingMethod) for (const radio of root.querySelectorAll('.fs-shipping input[type="radio"]')) radio.checked = radio.value === cart.shippingMethod.id;
     paintQuantities();
     // A checkout form being submitted, or waiting for delivery methods, keeps its (re-rendered) button locked.
@@ -68,7 +86,7 @@ export function cartBehaviour(env) {
     const mark = { quantity: next };
     wanted.set(id, mark);
     markBusy(true);
-    try { await fs.cart.setQuantity(id, next); } catch (error) { if (wanted.get(id) === mark) fail(error); } finally {
+    try { await fs.cart.setQuantity(id, next); if (wanted.get(id) === mark) say(id); } catch (error) { if (wanted.get(id) === mark) fail(error); } finally {
       if (wanted.get(id) === mark) wanted.delete(id);
       if (!wanted.size) markBusy(false);
       paintQuantities();

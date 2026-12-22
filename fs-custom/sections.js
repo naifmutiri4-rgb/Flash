@@ -35,6 +35,8 @@ const action = (s, ctx, prefix = '') => {
 const here = (ctx) => ctx.section ?? {};
 /** The first section of the home page carries the page's h1 and its LCP image. */
 const isLead = (ctx) => here(ctx).index === 0 && here(ctx).slot === 'home.main';
+/** The section after the opening one often starts on the first screen: load its first pictures now, without outranking the opening picture. */
+const eagerAt = (ctx, i) => (isLead(ctx) ? i < 2 : here(ctx).index === 1 && here(ctx).slot === 'home.main' && i < 3 && 'soon');
 const CONTAINED = new Set(['product.after-details', 'cart.before-items', 'cart.after-summary', 'checkout.before', 'order-confirmation.after', 'account.after', 'category.before-grid']);
 
 function frame(s, ctx, children, extra = {}) {
@@ -49,14 +51,15 @@ function withRows(list, ctx, s, draw, empty) {
   if (list.length === 0) return ctx.preview ? frame(s, ctx, empty()) : html``;
   return frame(s, ctx, draw(list), { action: action(s, ctx, 'more_') });
 }
-const cardLevel = (s, ctx) => (loc(s.title, ctx) ? 3 : 2);
-const productGrid = (items, s, ctx) => html`<ul class="fs-section__grid fs-section__grid--cols-${s.columns ?? 4}">${items.map((product, i) => html`<li>${productCard({ product, level: cardLevel(s, ctx), eager: isLead(ctx) && i < 2 }, ctx)}</li>`)}</ul>`;
+// Cards sit one level under the title above them; a lead section holds the page h1.
+const cardLevel = (s, ctx) => (loc(s.title, ctx) && !isLead(ctx) ? 3 : 2);
+const productGrid = (items, s, ctx) => html`<ul class="fs-section__grid fs-section__grid--cols-${s.columns ?? 4}">${items.map((product, i) => html`<li class="fs-section__item">${productCard({ product, level: cardLevel(s, ctx), eager: eagerAt(ctx, i) }, ctx)}</li>`)}</ul>`;
 const emptyProducts = (ctx) => () => productCard({ state: 'empty' }, ctx);
 const itemsOf = (s, ctx, map) => (s.items ?? []).map((item) => map(item, ctx));
 const listSection = (component, variant, map) => (s, _data, ctx) => {
   const items = itemsOf(s, ctx, map);
   if (!items.length && !ctx.preview) return html``;
-  return frame(s, ctx, component({ items, variant, columns: s.columns, level: loc(s.title, ctx) ? 3 : 2 }, ctx), variant === 'bar' ? { name: 'compact' } : {});
+  return frame(s, ctx, component({ items, variant, columns: s.columns, level: cardLevel(s, ctx) }, ctx), variant === 'bar' ? { name: 'compact' } : {});
 };
 
 const renderers = {
@@ -77,12 +80,12 @@ const renderers = {
   'product-carousel': [carousel, (s, data, ctx) => withRows(rows(data, 'products'), ctx, s,
     (list) => carousel({ label: loc(s.title, ctx), items: list.map((product) => productCard({ product, level: cardLevel(s, ctx) }, ctx)) }, ctx), emptyProducts(ctx))],
   plans: [planCard, (s, data, ctx) => withRows(rows(data, 'plans') ?? rows(data, 'products'), ctx, s,
-    (list) => html`<ul class="fs-section__grid fs-section__grid--plans fs-section__grid--cols-${Math.min(4, Math.max(2, list.length))}">${list.map((plan) => html`<li>${planCard({ plan, highlighted: Boolean(s.highlight) && plan.id === s.highlight, highlightLabel: loc(s.highlight_label, ctx), level: cardLevel(s, ctx) }, ctx)}</li>`)}</ul>`,
+    (list) => html`<ul class="fs-section__grid fs-section__grid--plans fs-section__grid--cols-${Math.min(4, Math.max(2, list.length))}">${list.map((plan) => html`<li class="fs-section__item">${planCard({ plan, highlighted: Boolean(s.highlight) && plan.id === s.highlight, highlightLabel: loc(s.highlight_label, ctx), level: cardLevel(s, ctx) }, ctx)}</li>`)}</ul>`,
     () => planCard({ state: 'empty' }, ctx))],
   'plan-comparison': [planComparison, (s, data, ctx) => withRows(rows(data, 'plans') ?? rows(data, 'products'), ctx, s,
     (list) => planComparison({ plans: list.slice(0, 4), caption: loc(s.title, ctx) || undefined }, ctx), () => planComparison({ plans: [] }, ctx))],
   platforms: [platformCard, (s, _d, ctx) => ((s.items ?? []).length || ctx.preview ? frame(s, ctx, s.items?.length
-    ? html`<ul class="fs-section__grid fs-section__grid--tiles">${s.items.map((p) => html`<li>${platformCard({ name: loc(p.name, ctx), logo: picture(p.logo, ctx), iconName: p.icon, note: loc(p.note, ctx), url: p.url, level: cardLevel(s, ctx) }, ctx)}</li>`)}</ul>`
+    ? html`<ul class="fs-section__grid fs-section__grid--tiles">${s.items.map((p) => html`<li class="fs-section__item">${platformCard({ name: loc(p.name, ctx), logo: picture(p.logo, ctx), iconName: p.icon, note: loc(p.note, ctx), url: p.url, level: cardLevel(s, ctx) }, ctx)}</li>`)}</ul>`
     : platformCard({ state: 'empty' }, ctx)) : html``)],
   features: [features, listSection(features, 'grid', (f, ctx) => ({ icon: f.icon, title: loc(f.title, ctx), text: loc(f.text, ctx) }))],
   'trust-bar': [features, listSection(features, 'bar', (f, ctx) => ({ icon: f.icon, title: loc(f.title, ctx) }))],

@@ -1,0 +1,47 @@
+.fs-admin-orders__number { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.fs-admin-orders__states { display: flex; flex-wrap: wrap; gap: 4px; }
+.fs-admin-orders__detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; }
+.fs-admin-orders__col { min-inline-size: 0; }
+.fs-admin-orders__col:not(.fs-admin-orders__col--side) .fs-admin-main__facts { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.fs-admin-orders__status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: -16px 16px; }
+.fs-admin-orders__item { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; gap: 4px 12px; padding-block: 12px; border-block-end: 1px solid var(--fs-admin-line); }
+.fs-admin-orders__item:first-child { padding-block-start: 0; }
+.fs-admin-orders__what { min-inline-size: 0; overflow-wrap: anywhere; line-height: 1.5; }
+.fs-admin-orders__what a { display: inline-flex; align-items: center; min-block-size: var(--fs-admin-target); }
+.fs-admin-orders__price { display: grid; justify-items: end; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.fs-admin-orders__totals { max-inline-size: 360px; margin-block-start: 12px; margin-inline-start: auto; }
+.fs-admin-orders__total { display: flex; justify-content: space-between; gap: 16px; padding-block: 4px; font-variant-numeric: tabular-nums; }
+.fs-admin-orders__total--sum { margin-block-start: 4px; padding-block-start: 8px; border-block-start: 1px solid var(--fs-admin-line); font-weight: 700; font-size: var(--fs-admin-text-section); }
+.fs-admin-orders__who { font-weight: 700; }
+.fs-admin-orders__reach { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: var(--fs-admin-target); }
+.fs-admin-orders__reach a { display: inline-flex; align-items: center; min-block-size: var(--fs-admin-target); overflow-wrap: anywhere; }
+.fs-admin-orders__reach + .fs-admin-main__facts { margin-block-start: 8px; }
+.fs-admin-orders__timeline li { position: relative; padding-block-end: 16px; padding-inline-start: 24px; }
+.fs-admin-orders__timeline li::before { content: ""; position: absolute; inset-block-start: 8px; inset-inline-start: 0; inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--fs-admin-control); }
+.fs-admin-orders__timeline li:last-child::before { background: var(--fs-admin-accent); }
+.fs-admin-orders__timeline li:not(:last-child)::after { content: ""; position: absolute; inset-block: 22px -4px; inset-inline-start: 4px; inline-size: 2px; background: var(--fs-admin-line); }
+.fs-admin-orders__timeline li:last-child { padding-block-end: 0; }
+.fs-admin-orders__timeline strong { margin-inline-end: 8px; }
+.fs-admin-orders__deliverables li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding-block: 8px; overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  /* Number and total, then customer and status. */
+  .fs-admin-orders .fs-admin-table__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; padding: 6px 14px 10px; }
+  .fs-admin-orders .fs-admin-table__row::after { content: ""; order: 1; flex: 0 0 100%; }
+  .fs-admin-orders .fs-admin-table__cell--pick { margin-inline: -12px -8px; }
+  .fs-admin-orders .fs-admin-table__row .fs-admin-table__cell--primary { flex: 1 1 0; min-inline-size: 0; }
+  .fs-admin-orders .fs-admin-table__cell--end { padding: 0; }
+  .fs-admin-orders .fs-admin-table__cell--plain { order: 2; flex: 1 1 0; min-inline-size: 88px; }
+  .fs-admin-orders .fs-admin-table__cell--plain:has(.fs-admin-orders__states) { flex: none; max-inline-size: 72%; }
+  .fs-admin-orders__number time, .fs-admin-orders__number .fs-admin-main__muted { white-space: nowrap; }
+  .fs-admin-orders__number { gap: 0 8px; }
+  .fs-admin-orders__states { justify-content: end; }
+}
+@media (min-width: 1100px) {
+  .fs-admin-orders__detail { grid-template: auto auto 1fr / minmax(0, 1fr) 360px; }
+  .fs-admin-orders__status { grid-column: 1 / -1; }
+  .fs-admin-orders__col--side { grid-column: 2; grid-row: 2 / 4; }
+}
+.fs-admin-orders__step { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 768px) {
+  .fs-admin-orders__step { margin-inline-start: auto; }
+}

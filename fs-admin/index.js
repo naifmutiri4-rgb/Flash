@@ -5,7 +5,7 @@ const TEXT = {
   ar: { title: 'لوحة إدارة المتجر', noscript: 'لوحة الإدارة تحتاج إلى تفعيل JavaScript في المتصفح.', loading: 'جارٍ تحميل لوحة الإدارة…', skip: 'تخطَّ إلى المحتوى' },
   en: { title: 'Store admin', noscript: 'The admin needs JavaScript enabled in your browser.', loading: 'Loading the admin…', skip: 'Skip to content' }
 };
-const STYLES = ['tokens', 'base', 'layout', 'data', 'forms', 'studio'];
+const STYLES = ['tokens', 'scale', 'base', 'layout', 'data', 'forms']; // the others come with their screens (client/routes.js)
 
 /** Page background per scheme, read from the one file that holds the colours. */
 const css = readFileSync(new URL('./styles/tokens.css', import.meta.url), 'utf8');
@@ -56,7 +56,8 @@ export async function handleAdminPage(req) {
 <title>${x.title}</title>
 <link rel="icon" href="/assets/fs-admin/styles/icon.svg" type="image/svg+xml">
 ${STYLES.map((s) => `<link rel="stylesheet" href="/assets/fs-admin/styles/${s}.css">`).join('\n')}
-<link rel="modulepreload" href="/assets/fs-admin/client/main.js">
+${['alexandria-*-700', 'ibm-plex-sans-arabic-*-400', 'ibm-plex-sans-arabic-*-700'].map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fs-assets/custom/fonts/${f.replace('*', lang === 'ar' ? 'arabic' : 'latin')}.woff2">`).join('\n')}
+${['main', 'routes', 'core/dom', 'core/i18n', 'core/ui', 'core/api', 'core/router'].map((m) => `<link rel="modulepreload" href="/assets/fs-admin/client/${m}.js">`).join('\n')}
 <script type="module" src="/assets/fs-admin/client/main.js"></script>
 </head>
 <body>

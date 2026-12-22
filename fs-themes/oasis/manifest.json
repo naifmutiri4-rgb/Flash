@@ -24,7 +24,7 @@
   ],
   "schema": "theme.schema.json",
   "assets": [
-    "assets/palms.svg",
+    "assets/hero.webp",
     "assets/preview.svg"
   ],
   "preview": "assets/preview.svg",

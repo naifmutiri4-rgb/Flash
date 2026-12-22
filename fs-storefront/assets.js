@@ -6,6 +6,8 @@ import { promisify } from 'node:util';
 import zlib from 'node:zlib';
 import postcss from 'postcss';
 import { LAYER_DECL, minify, rewriteUrls, wrapInLayer, assertBalanced } from './lib/css.js';
+import { bundleModules } from './lib/bundle-js.js';
+import { safeCoreCss } from './lib/safe-colors.js';
 import { storeScheme } from './lib/scheme.js';
 import { IMAGE_EXT, MIME, ROOT, cleanPath, resolveInside, sha256, walk } from './lib/files.js';
 
@@ -166,7 +168,18 @@ export async function getBuild() {
   }
   const version = scripts.digest();
   const base = `/assets/v-${version}`;
-  built = { sig, bundle, version, scriptBase: base, main: `${base}/fs-storefront/client/main.js`, preload: (await moduleGraph(ROOT)).map((m) => `${base}/${m}`) };
+  const entry = 'fs-storefront/client/main.js';
+  let script = null; let main = `${base}/${entry}`; let preload;
+  try {
+    const js = await bundleModules(entry, (f) => fs.readFile(path.join(ROOT, f), 'utf8'));
+    main = `/assets/bundle/storefront.${sha256(js).slice(0, 12)}.js`;
+    script = { js, url: main }; preload = [main];
+  } catch (error) {
+    // The shop still works from the separate modules, only slower.
+    console.error('[fs] storefront script not bundled:', error.message);
+    preload = (await moduleGraph(ROOT)).map((m) => `${base}/${m}`);
+  }
+  built = { sig, bundle, script, version, scriptBase: base, main, preload };
   return built;
 }
 function createScriptHash() {
@@ -243,7 +256,7 @@ async function storeCss(m, services, store, reqHeaders) {
   const schema = await themeSchema(services, pub.themeId, pub.version);
   const look = storeScheme(pub.settings, schema);
   // On :root, because scrollbars and the canvas belong to the document, not to .fs-app.
-  const css = wrapInLayer('fs-store', [look ? `:root{color-scheme:${look.scheme}}` : '', settingsToCss(schema, pub.settings ?? {}, pub.themeId)]);
+  const css = wrapInLayer('fs-store', [look ? `:root{color-scheme:${look.scheme}}` : '', settingsToCss(schema, pub.settings ?? {}, pub.themeId), safeCoreCss(pub.settings, schema, pub.themeId)]);
   return respond(css, '.css', m[1].startsWith('preview-') ? 'private, no-store' : IMMUTABLE, reqHeaders);
 }
 
@@ -286,7 +299,8 @@ export async function serveAsset(pathname, { services, store = null, host = 'sto
   if (host !== 'platform' && (m = THEME_FILE.exec(p))) return themeFile(m, services, reqHeaders);
   if (host === 'store') {
     if (p.startsWith('/assets/bundle/')) {
-      const { bundle } = await getBuild();
+      const { bundle, script } = await getBuild();
+      if (script && p === script.url) return respond(script.js, '.js', IMMUTABLE, reqHeaders);
       return p === bundle.url ? respond(bundle.css, '.css', IMMUTABLE, reqHeaders) : null;
     }
     if ((m = THEME_CSS.exec(p))) return themeCss(m, services, reqHeaders);

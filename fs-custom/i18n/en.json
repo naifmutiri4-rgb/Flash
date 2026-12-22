@@ -18,6 +18,7 @@
   "custom.filters.max": "Price to ({currency})",
   "custom.filters.min": "Price from ({currency})",
   "custom.filters.none": "No filters available",
+  "custom.filters.remove": "Remove {label}",
   "custom.filters.sort": "Sort by",
   "custom.filters.total": {
     "one": "1 result",

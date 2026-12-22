@@ -1,9 +1,9 @@
 // Keyboard: visible focus, order, no traps, skip link, focus never under a sticky bar, dialogs keep and return focus.
-import { test, expect, storefront, storefrontStates, THEMES, WIDTHS, none, record } from './lib/fixtures.js';
+import { test, expect, storefront, storefrontStates, SCHEMES, THEMES, WIDTHS, none, record } from './lib/fixtures.js';
 import { walk } from './lib/focus.js';
 
 const byId = (id) => [...storefront, ...storefrontStates].find((r) => r.id === id);
-const PAGES = ['home', 'home-every-section', 'products', 'product-options', 'product-booking', 'plans', 'login', 'otp-step', 'cart-guest', 'checkout-customer', 'order-paid', 'account', 'subscriptions', 'wishlist', 'not-found'];
+const PAGES = ['home', 'home-every-section', 'products', 'product-options', 'product-booking', 'plans', 'login', 'otp-step', 'cart-guest', 'checkout-customer', 'order-paid', 'account', 'addresses', 'subscriptions', 'wishlist', 'not-found'];
 
 test.describe.configure({ timeout: 150_000 });
 for (const theme of THEMES) for (const width of Object.keys(WIDTHS)) for (const id of PAGES) {
@@ -38,14 +38,19 @@ const dialog = async (page, box, opener) => {
 test('drawer keeps focus and returns it', async ({ open }) => { await dialog(await open(byId('drawer-open'), { theme: 'aurora', width: '390', locale: 'ar' }), '#fs-mobile-nav', '[data-fs-action="nav.open"]'); });
 test('confirmation keeps focus and returns it', async ({ open }) => { await dialog(await open(byId('confirm-dialog'), { theme: 'aurora', width: '1280', locale: 'ar' }), '.fs-modal', '[data-qa-opener]'); });
 
-for (const id of ['login', 'stores', 'dashboard', 'products', 'product-edit', 'orders', 'order', 'settings', 'themes', 'shipping', 'members']) for (const width of Object.keys(WIDTHS)) {
-  test(`tab through admin ${id} ${width}`, async ({ openAdmin }) => {
-    const page = await openAdmin(id, { locale: 'ar', width });
+for (const id of ['login', 'stores', 'dashboard', 'products', 'product-edit', 'orders', 'order', 'settings', 'themes', 'shipping', 'members']) for (const width of Object.keys(WIDTHS)) for (const scheme of SCHEMES) {
+  test(`tab through admin ${id} ${width} ${scheme}`, async ({ openAdmin }) => {
+    const page = await openAdmin(id, { locale: 'ar', width, scheme });
     const r = await walk(page);
-    record('focus', `admin-${width} ${id}`, { stops: r.stops, looksCompared: r.looks });
+    record('focus', `admin-${width}-${scheme} ${id}`, { stops: r.stops, looksCompared: r.looks });
     none(r.problems, `keyboard problems in admin ${id}`);
   });
 }
+for (const width of Object.keys(WIDTHS)) for (const scheme of SCHEMES) test(`tab through platform page ${width} ${scheme}`, async ({ openPlatform }) => {
+  const r = await walk(await openPlatform('/', { width, scheme }));
+  expect(r.stops).toBeGreaterThan(3);
+  none(r.problems, 'keyboard problems on the platform page');
+});
 test('admin customizer: every control before the preview is reachable and visible', async ({ openAdmin }) => {
   const page = await openAdmin('customizer', { locale: 'ar', width: '1280' });
   const r = await walk(page);

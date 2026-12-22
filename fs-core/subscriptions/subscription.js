@@ -16,7 +16,7 @@ export function subscription(props = {}, ctx) {
       <h2 class="fs-subscription__title">${sub.productTitle}</h2>
       ${subscriptionStatus({ subscription: sub, now }, ctx)}
       ${sub.awaitingDelivery && html`<p>${badge(t('core.subscription.awaiting'), 'info')}</p>`}
-      ${sub.deliverables?.length > 0 && deliverableList(sub.deliverables, ctx)}
+      ${sub.deliverables?.length > 0 && deliverableList(sub.deliverables, ctx, { under: sub.productTitle })}
       ${subscriptionRenewal({ subscription: sub }, ctx)}
     </li>`)}</ul>`,
   });

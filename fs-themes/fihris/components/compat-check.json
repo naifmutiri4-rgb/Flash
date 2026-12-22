@@ -18,8 +18,8 @@
           "en": "Will this fit my device?"
         },
         "answer": {
-          "ar": "اكتب هنا الأجهزة والموديلات المتوافقة.",
-          "en": "List the compatible devices and models here."
+          "ar": "راجع وصف المنتج ومواصفاته قبل الشراء.",
+          "en": "Check the product description and specifications before you buy."
         }
       },
       {
@@ -28,8 +28,8 @@
           "en": "What does the warranty cover?"
         },
         "answer": {
-          "ar": "اكتب هنا مدة الضمان وشروطه.",
-          "en": "Write the warranty period and terms here."
+          "ar": "تفاصيل الضمان، إن وُجد، في وصف المنتج.",
+          "en": "Warranty details, where one applies, are in the product description."
         }
       }
     ]

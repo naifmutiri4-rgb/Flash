@@ -2,7 +2,7 @@
 [data-fs-theme="oasis"] .fs-hero { background: var(--fs-custom-color-background); }
 [data-fs-theme="oasis"] .fs-hero__title { font-size: calc(clamp(2rem, 1.3rem + 3.4vw, 3.625rem) * var(--fs-custom-font-scale)); line-height: 1.38; }
 [data-fs-theme="oasis"] .fs-hero--split .fs-hero__media .fs-product-image { aspect-ratio: 4 / 5; border-start-start-radius: var(--fs-custom-arch); border-start-end-radius: var(--fs-custom-arch); }
-[data-fs-theme="oasis"] .fs-hero--plain .fs-hero__inner::after { content: ""; justify-self: center; inline-size: min(100%, 24rem); aspect-ratio: 5 / 6; border-radius: var(--fs-custom-radius-lg); border-start-start-radius: var(--fs-custom-arch); border-start-end-radius: var(--fs-custom-arch); background: url("assets/palms.svg") center bottom / cover no-repeat; }
+[data-fs-theme="oasis"] .fs-hero--plain .fs-hero__inner::after { content: ""; justify-self: center; inline-size: min(100%, 24rem); aspect-ratio: 5 / 6; border-radius: var(--fs-custom-radius-lg); border-start-start-radius: var(--fs-custom-arch); border-start-end-radius: var(--fs-custom-arch); background: url("assets/hero.webp") center 68% / cover no-repeat; }
 
 [data-fs-theme="oasis"] .fs-button-style { border-radius: 999px; }
 [data-fs-theme="oasis"] .fs-button-style--link { border-radius: 0; color: var(--fs-custom-color-primary); }
@@ -63,3 +63,18 @@
   [data-fs-theme="oasis"] .fs-features--steps .fs-features__text { grid-column: 1; margin: 0; max-inline-size: 26ch; }
   [data-fs-theme="oasis"] .fs-features--steps .fs-features__item:not(:last-child)::after { content: ""; position: absolute; inset-block-start: 1.5rem; inset-inline: 4rem -1rem; border-block-start: 3px dotted var(--fs-custom-color-secondary); }
 }
+
+/* The arcade: every picture of a service or product stands in an arch. */
+[data-fs-theme="oasis"] .fs-product-card__media .fs-product-image { border-radius: var(--fs-custom-radius-md); border-start-start-radius: var(--fs-custom-arch); border-start-end-radius: var(--fs-custom-arch); }
+@media (min-width: 768px) {
+  [data-fs-theme="oasis"] .fs-hero--plain .fs-hero__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem; }
+  [data-fs-theme="oasis"] .fs-hero--plain .fs-hero__inner::after { inline-size: min(100%, 30rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-fs-theme="oasis"] .fs-section--booking .fs-section__inner::before { animation: oasis-rise linear backwards; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+  }
+}
+@keyframes oasis-rise { from { transform: translateY(60%); } }
+/* Designed cards carry words up to their edges: nothing may cover or round them away. */
+[data-fs-theme="oasis"] .fs-product-card__media .fs-product-image--art { border-radius: var(--fs-custom-radius-md); }

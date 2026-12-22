@@ -15,6 +15,7 @@ export function productGallery(props = {}, ctx) {
   ${images.map((image, i) => html`<div class="fs-product-gallery__item" data-fs-slide>${productImage({ image, alt: image.alt || title, type, ratio: 'square', eager: i === 0, sizes: '(min-width: 768px) 50vw, 100vw' }, ctx)}</div>`)}
 </div>
 ${many ? html`<div class="fs-product-gallery__controls" data-fs-controls hidden>
+  <p class="fs-product-gallery__count" aria-hidden="true"><bdi><span data-fs-now>1</span> / ${images.length}</bdi></p>
   <div class="fs-product-gallery__thumbs">${images.map((image, i) => html`<button type="button" class="fs-product-gallery__thumb" data-fs-goto="${i}" aria-label="${ctx.t('custom.gallery.show', { n: i + 1, total: images.length })}"${i === 0 ? html` aria-current="true"` : ''}>${productImage({ image, alt: '', ratio: 'square' }, ctx)}</button>`)}</div>
   <div class="fs-product-gallery__arrows"><button type="button" class="fs-product-gallery__arrow" data-fs-step="-1" aria-label="${ctx.t('custom.slider.prev')}">${icon({ name: 'prev' }, ctx)}</button><button type="button" class="fs-product-gallery__arrow" data-fs-step="1" aria-label="${ctx.t('custom.slider.next')}">${icon({ name: 'next' }, ctx)}</button></div>
 </div>` : ''}`,

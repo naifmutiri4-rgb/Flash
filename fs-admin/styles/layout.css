@@ -1,54 +1,57 @@
-.fs-admin-sidebar { overscroll-behavior: contain; position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 30; inline-size: min(300px, 86vw); padding: 12px; overflow-y: auto; background: var(--fs-admin-surface); border-inline-end: 1px solid var(--fs-admin-line); box-shadow: var(--fs-admin-shadow); visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; }
-.fs-admin-sidebar[data-open="true"] { visibility: visible; opacity: 1; }
+.fs-admin-sidebar { overscroll-behavior: contain; position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 30; inline-size: min(300px, 86vw); padding: 12px; overflow-y: auto; background: var(--fs-admin-surface); border-inline-end: 1px solid var(--fs-admin-line); visibility: hidden; transform: translateX(-100%); transition: transform var(--fs-admin-duration-leave) var(--fs-admin-ease-in), visibility var(--fs-admin-duration-leave); }
+[dir="rtl"] .fs-admin-sidebar { transform: translateX(100%); }
+.fs-admin-sidebar.fs-admin-sidebar[data-open="true"] { visibility: visible; transform: none; box-shadow: 0 0 0 100vmax var(--fs-admin-scrim); transition: transform var(--fs-admin-duration-arrive) var(--fs-admin-ease-arrive), visibility 0s; }
 .fs-admin-sidebar__store { display: flex; align-items: center; gap: 10px; min-block-size: 56px; padding: 6px 8px; margin-block-end: 8px; border-radius: var(--fs-admin-radius); color: inherit; text-decoration: none; }
 .fs-admin-sidebar__store:hover { background: var(--fs-admin-hover); }
 .fs-admin-sidebar__mark { display: grid; place-items: center; inline-size: 36px; block-size: 36px; flex: none; border-radius: var(--fs-admin-radius); background: var(--fs-admin-inverse); color: var(--fs-admin-on-inverse); font-weight: 700; }
 .fs-admin-sidebar__store-text { min-inline-size: 0; display: grid; line-height: 1.35; }
 .fs-admin-sidebar__store-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fs-admin-sidebar__store-text span { font-size: 13px; color: var(--fs-admin-muted); }
+.fs-admin-sidebar__store-text span { font-size: var(--fs-admin-text-small); color: var(--fs-admin-muted); }
 .fs-admin-sidebar__group { padding-block-end: 12px; }
-.fs-admin-sidebar__title { padding: 6px 10px 2px; font-size: 13px; color: var(--fs-admin-muted); }
+.fs-admin-sidebar__title { padding: 6px 10px 2px; font-size: var(--fs-admin-text-small); color: var(--fs-admin-muted); }
 .fs-admin-sidebar__link { display: flex; align-items: center; gap: 10px; min-block-size: var(--fs-admin-target); padding: 4px 10px; border-radius: var(--fs-admin-radius); color: var(--fs-admin-ink); text-decoration: none; }
 .fs-admin-sidebar__link .fs-admin-app__icon { color: var(--fs-admin-muted); }
 .fs-admin-sidebar__link:hover { background: var(--fs-admin-hover); }
-.fs-admin-sidebar__link[aria-current="page"] { background: var(--fs-admin-accent-soft); color: var(--fs-admin-accent-strong); font-weight: 700; }
+.fs-admin-sidebar__link[aria-current="page"] { background: var(--fs-admin-accent); color: var(--fs-admin-on-accent); font-weight: 700; }
 .fs-admin-sidebar__link[aria-current="page"] .fs-admin-app__icon { color: inherit; }
 
 .fs-admin-topbar { position: sticky; inset-block-start: 0; z-index: 20; display: flex; align-items: center; gap: 8px; min-block-size: 56px; padding: 4px 8px; background: var(--fs-admin-surface); border-block-end: 1px solid var(--fs-admin-line); }
 .fs-admin-topbar__where { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 .fs-admin-topbar__actions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
 .fs-admin-topbar__user, .fs-admin-topbar__shop { display: none; }
-.fs-admin-topbar__role { font-size: 13px; color: var(--fs-admin-muted); }
+.fs-admin-topbar__face { display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 50%; background: var(--fs-admin-accent-soft); color: var(--fs-admin-accent-strong); font-weight: 700; }
+.fs-admin-topbar__role { font-size: var(--fs-admin-text-small); color: var(--fs-admin-muted); }
 
 .fs-admin-main { flex: 1; padding: 20px 16px 48px; }
 .fs-admin-main:focus { outline: none; box-shadow: none; }
-.fs-admin-main__page { max-inline-size: 1120px; margin-inline: auto; }
-.fs-admin-main__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-block-end: 20px; }
-.fs-admin-main__heading { flex: 1 1 260px; min-inline-size: 0; }
-.fs-admin-main__title { text-wrap: balance; font-size: 24px; line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
+.fs-admin-main__page { max-inline-size: 1280px; margin-inline: auto; }
+.fs-admin-main__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-block-end: 24px; }
+.fs-admin-main__heading { flex: 1 1 140px; min-inline-size: 0; }
+.fs-admin-main__title { font-family: var(--fs-font-display); text-wrap: balance; font-size: var(--fs-admin-text-title); line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
 .fs-admin-main__title:focus { outline: none; box-shadow: none; }
 .fs-admin-main__lead { max-inline-size: 65ch; color: var(--fs-admin-muted); }
 .fs-admin-main__back { display: inline-flex; align-items: center; gap: 4px; min-block-size: var(--fs-admin-target); color: var(--fs-admin-accent); text-decoration: none; }
 .fs-admin-main__back:hover span { text-decoration: underline; }
 .fs-admin-main__actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.fs-admin-main__muted { color: var(--fs-admin-muted); font-size: 14px; }
+.fs-admin-main__muted { color: var(--fs-admin-muted); font-size: var(--fs-admin-text-small); }
 .fs-admin-main__lead-action { margin-block-end: 16px; }
+/* White on the tinted page is edge enough. The clear border comes back in forced colours. */
 .fs-admin-main__panel { padding: 16px; margin-block-end: 16px; background: var(--fs-admin-surface); border: 1px solid var(--fs-admin-line); border-radius: var(--fs-admin-radius-lg); }
-.fs-admin-main__panel-title { text-wrap: balance; font-size: 17px; font-weight: 700; margin-block-end: 10px; }
+.fs-admin-main__panel-title { text-wrap: balance; font-size: var(--fs-admin-text-section); font-weight: 700; line-height: 1.35; margin-block-end: 12px; }
 .fs-admin-main__panel p + .fs-admin-app__button, .fs-admin-main__facts + .fs-admin-app__button { margin-block-start: 12px; }
 .fs-admin-main__facts + .fs-admin-main__actions { margin-block-start: 16px; }
 .fs-admin-main__row { display: flex; align-items: center; gap: 12px; }
 .fs-admin-main__row .fs-admin-main__panel-title { margin: 0; overflow-wrap: anywhere; }
 .fs-admin-main__row .fs-admin-app__button { margin-inline-start: auto; }
 .fs-admin-main__facts { display: grid; gap: 10px; }
-.fs-admin-main__fact dt { font-size: 13px; color: var(--fs-admin-muted); }
+.fs-admin-main__fact dt { font-size: var(--fs-admin-text-small); color: var(--fs-admin-muted); }
 .fs-admin-main__fact dd { overflow-wrap: anywhere; }
-.fs-admin-main__pre { max-block-size: 320px; margin-block: 8px 16px; padding: 12px; overflow: auto; background: var(--fs-admin-bg); border: 1px solid var(--fs-admin-line); border-radius: var(--fs-admin-radius); font: 13px/1.6 ui-monospace, Consolas, monospace; text-align: start; }
-.fs-admin-main__code { display: inline-flex; align-items: center; gap: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
-.fs-admin-main__state { display: grid; justify-items: center; gap: 8px; padding: 48px 20px; text-align: center; background: var(--fs-admin-surface); border: 1px dashed var(--fs-admin-control); border-radius: var(--fs-admin-radius-lg); }
+.fs-admin-main__pre { max-block-size: 320px; margin-block: 8px 16px; padding: 12px; overflow: auto; background: var(--fs-admin-bg); border: 1px solid var(--fs-admin-line); border-radius: var(--fs-admin-radius); font: 14px/1.6 ui-monospace, Consolas, monospace; text-align: start; }
+.fs-admin-main__code { display: inline-flex; align-items: center; gap: 4px; font-family: ui-monospace, Consolas, monospace; font-size: var(--fs-admin-text-small); overflow-wrap: anywhere; }
+.fs-admin-main__state { display: grid; justify-items: center; gap: 8px; padding: 48px 16px; text-align: center; background: var(--fs-admin-surface); border: 1px solid var(--fs-admin-line); border-radius: var(--fs-admin-radius-lg); }
 .fs-admin-main__panel .fs-admin-main__state, .fs-admin-section-builder .fs-admin-main__state, .fs-admin-modal .fs-admin-main__state { padding: 24px 12px; border: 0; }
 .fs-admin-main__state--error { border-color: var(--fs-admin-bad); }
-.fs-admin-main__state-title { font-size: 17px; font-weight: 700; }
+.fs-admin-main__state-title { font-size: var(--fs-admin-text-section); font-weight: 700; }
 .fs-admin-main__state-text { max-inline-size: 52ch; color: var(--fs-admin-muted); margin-block-end: 8px; }
 .fs-admin-main__skeleton { display: grid; gap: 8px; }
 .fs-admin-main__skeleton-row { block-size: 52px; border-radius: var(--fs-admin-radius); background: var(--fs-admin-hover); animation: fs-admin-pulse 1.4s ease-in-out infinite; }
@@ -58,16 +61,19 @@
 .fs-admin-main__skeleton--tiles .fs-admin-main__skeleton-row { block-size: 88px; }
 @keyframes fs-admin-pulse { 50% { opacity: .5; } }
 .fs-admin-main__stores { display: grid; gap: 10px; }
-.fs-admin-main__store { display: grid; gap: 2px; min-block-size: 88px; padding: 14px 16px; background: var(--fs-admin-surface); border: 1px solid var(--fs-admin-line); border-radius: var(--fs-admin-radius-lg); color: inherit; text-decoration: none; }
+.fs-admin-main__store { display: grid; gap: 4px; min-block-size: 88px; padding: 16px; background: var(--fs-admin-surface); border: 1px solid var(--fs-admin-line); border-radius: var(--fs-admin-radius-lg); color: inherit; text-decoration: none; }
 .fs-admin-main__store:hover { border-color: var(--fs-admin-accent); }
-.fs-admin-main__store strong { font-size: 17px; }
-.fs-admin-main__store bdi, .fs-admin-main__store-role { color: var(--fs-admin-muted); font-size: 14px; justify-self: start; }
+.fs-admin-main__store strong { font-size: var(--fs-admin-text-section); }
+.fs-admin-main__store bdi, .fs-admin-main__store-role { color: var(--fs-admin-muted); font-size: var(--fs-admin-text-small); justify-self: start; }
 
-.fs-admin-modal { position: fixed; inset: 0; z-index: 40; display: grid; align-items: end; background: var(--fs-admin-scrim); }
-.fs-admin-modal__box { display: flex; flex-direction: column; inline-size: 100%; max-block-size: 92vh; max-block-size: 92dvh; background: var(--fs-admin-overlay); border-start-start-radius: 14px; border-start-end-radius: 14px; box-shadow: var(--fs-admin-shadow); }
+.fs-admin-modal, .fs-admin-modal__leaving { position: fixed; inset: 0; z-index: 40; display: grid; align-items: end; background: var(--fs-admin-scrim); animation: fs-admin-scrim var(--fs-admin-duration-state) var(--fs-admin-ease-out); }
+.fs-admin-modal__leaving { opacity: 0; pointer-events: none; transition: opacity var(--fs-admin-duration-leave) var(--fs-admin-ease-in); animation: none; }
+@keyframes fs-admin-scrim { from { background-color: transparent; } }
+@keyframes fs-admin-sheet { from { transform: translateY(100%); } }
+.fs-admin-modal__box { display: flex; flex-direction: column; inline-size: 100%; max-block-size: 92vh; max-block-size: 92dvh; background: var(--fs-admin-overlay); border-start-start-radius: 14px; border-start-end-radius: 14px; box-shadow: var(--fs-admin-shadow); animation: fs-admin-sheet var(--fs-admin-duration-arrive) var(--fs-admin-ease-arrive); }
 .fs-admin-modal__box:focus { outline: none; }
 .fs-admin-modal__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; padding-inline: 16px 8px; border-block-end: 1px solid var(--fs-admin-line); }
-.fs-admin-modal__title { text-wrap: balance; font-size: 18px; font-weight: 700; }
+.fs-admin-modal__title { text-wrap: balance; font-size: var(--fs-admin-text-section); font-weight: 700; }
 .fs-admin-modal__body { overscroll-behavior: contain; padding: 16px; overflow-y: auto; }
 .fs-admin-modal__text { margin-block-end: 12px; }
 .fs-admin-modal__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 8px; padding: 12px 16px; border-block-start: 1px solid var(--fs-admin-line); }
@@ -79,15 +85,21 @@
   .fs-admin-main__stores { grid-template-columns: repeat(2, 1fr); }
   .fs-admin-main__skeleton--tiles { grid-template-columns: repeat(4, 1fr); }
   .fs-admin-topbar { padding-inline: 16px; }
-  .fs-admin-topbar__user { display: grid; line-height: 1.3; padding-inline: 8px; }
+  .fs-admin-topbar__user { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 8px; line-height: 1.3; padding-inline: 8px; }
+  .fs-admin-topbar__face { grid-row: 1 / 3; }
+  .fs-admin-topbar__name { align-self: end; }
+  .fs-admin-topbar__name:last-child { grid-row: 1 / 3; align-self: center; }
+  .fs-admin-topbar__role { align-self: start; }
   .fs-admin-topbar__shop { display: inline-flex; }
   .fs-admin-modal { place-items: center; padding: 24px; }
-  .fs-admin-modal__box { inline-size: min(560px, 100%); border-radius: var(--fs-admin-radius-lg); max-block-size: calc(100vh - 48px); }
+  .fs-admin-modal__box { inline-size: min(560px, 100%); border-radius: var(--fs-admin-radius-lg); max-block-size: calc(100vh - 48px); animation-name: fs-admin-rise; }
   .fs-admin-modal__box--sm { inline-size: min(440px, 100%); }
   .fs-admin-modal__box--lg { inline-size: min(760px, 100%); }
 }
 @media (min-width: 1100px) {
-  .fs-admin-sidebar { position: sticky; inset-block: 0 auto; block-size: 100vh; inline-size: var(--fs-admin-sidebar); flex: none; visibility: visible; opacity: 1; box-shadow: none; }
+  .fs-admin-sidebar { position: sticky; inset-block: 0 auto; block-size: 100vh; inline-size: var(--fs-admin-sidebar); flex: none; visibility: visible; transform: none; box-shadow: none; }
+  [dir="rtl"] .fs-admin-sidebar { transform: none; }
+  .fs-admin-main { padding: 32px 32px 64px; }
   .fs-admin-topbar__menu, .fs-admin-topbar__where { display: none; }
 }
 @media print { .fs-admin-sidebar, .fs-admin-topbar, .fs-admin-app__toasts, .fs-admin-main__actions { display: none; } }

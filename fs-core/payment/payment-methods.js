@@ -27,7 +27,7 @@ export function paymentMethods(props = {}, ctx) {
     const key = ALIASES[method.id] ?? method.id;
     const known = KNOWN[key];
     return choice({
-      name, value: method.id, checked: method.id === active, disabled: method.disabled, attributes: { 'data-fs-action': 'payment.choose' }, iconName: known ?? 'card',
+      name, describedBy: `fs-${name}-error`, value: method.id, checked: method.id === active, disabled: method.disabled, attributes: { 'data-fs-action': 'payment.choose' }, iconName: known ?? 'card',
       title: localised(method.label, ctx) || (known ? t(`core.payment.method.${key}`) : method.id),
       end: method.fee ? html`<span class="fs-app__sr">${t('core.price.payment_fee')} </span>+${money(method.fee, ctx)}` : null,
       text: method.reason === 'not_in_area' ? t('core.payment.not_in_area') : localised(method.description, ctx) || (known ? t(`core.payment.method_text.${key}`) : null),

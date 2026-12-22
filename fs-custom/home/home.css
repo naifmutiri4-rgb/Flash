@@ -20,6 +20,8 @@
 .fs-section__fact-link { display: inline-flex; align-items: center; min-block-size: 44px; color: inherit; font-weight: 700; text-underline-offset: 0.3em; }
 /* On the brand colour every inherited role has to switch to its pair. */
 .fs-section--brand :is(.fs-section-title__text, .fs-typography, .fs-features__text) { color: inherit; }
+/* The text-coloured ring is weak on the brand colour, so there it sits in a band of the brand's own text colour. */
+.fs-section--brand :is(.fs-section__fact-link, .fs-section-title__link, .fs-button-style, .fs-typography a):focus-visible { box-shadow: 0 0 0 6px var(--fs-custom-color-on-primary); }
 .fs-section--brand .fs-custom-section .fs-button-style--primary { background: var(--fs-custom-color-on-primary); color: var(--fs-custom-color-primary); }
 .fs-section--brand :is(.fs-product-card, .fs-plan-card, .fs-category-card, .fs-testimonials__item, .fs-faq, .fs-platform-card, .fs-plan-comparison) { color: var(--fs-custom-color-text); }
 /* Cards keep their own ground on the brand colour; no text may sit on an unpaired background. */
@@ -45,7 +47,7 @@
   /* Two products lie down: picture beside text, so nothing is blown up or cropped to fill the row. Themes read --fs-custom-card-lying (1 here, unset elsewhere). */
   :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card { --fs-custom-card-lying: 1; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 2fr) minmax(0, 3fr); }
   :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card__media { grid-row: 1 / -1; }
-  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card__media .fs-product-image { block-size: 100%; }
+  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card__media .fs-product-image { inline-size: 100%; block-size: 100%; } /* both: height alone would set the width through aspect-ratio and push the photo over the text */
   :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card__body { padding-inline: 1.25rem 3.5rem; }
   :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card__actions { padding-inline-start: 1.25rem; }
   .fs-carousel__track:has(> :last-child:nth-child(-n + 3)):not(:has(> :only-child)) .fs-carousel__item { flex: 1 1 0; }
@@ -130,13 +132,12 @@
 }
 
 /* Entrances move, they never hide: text keeps its contrast from the first frame, and browsers without scroll timelines simply show it in place. */
-@keyframes fs-custom-settle { from { transform: translateY(var(--fs-custom-settle, 1.25rem)); } }
+@keyframes fs-custom-settle { from { transform: translateY(1.25rem); } }
 @media (prefers-reduced-motion: no-preference) {
-  .fs-hero__content > * { animation: fs-custom-settle 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .fs-hero__content > * { animation: fs-custom-settle 560ms var(--fs-core-easing-arrive) backwards; }
   .fs-hero__content > :nth-child(2) { animation-delay: 50ms; }
   .fs-hero__content > :nth-child(n + 3) { animation-delay: 100ms; }
   @supports (animation-timeline: view()) {
     .fs-section__grid > li, .fs-category-grid__item, .fs-features--grid .fs-features__item, .fs-features--steps .fs-features__item, .fs-custom-section__media, .fs-banner { animation: fs-custom-settle linear backwards; animation-timeline: view(); animation-range: entry 0% entry 60%; }
-    .fs-section__grid > :nth-child(even), .fs-category-grid__item:nth-child(even), .fs-features__item:nth-child(even) { --fs-custom-settle: 2.25rem; }
   }
 }

@@ -1,8 +1,7 @@
 import { h } from '../core/dom.js';
 import { t, ltr } from '../core/i18n.js';
 import { app } from '../core/app.js';
-import { openModal } from '../core/overlay.js';
-import { copyBtn } from './copy.js';
+import { copyBtn, openModal } from '../core/overlay.js';
 
 /** The token travels in the fragment, so it never reaches a server log or a Referer header. */
 export const inviteUrl = (token, start) => `${location.origin}/invite${start ? `?start=${start}` : ''}#${encodeURIComponent(token)}`;

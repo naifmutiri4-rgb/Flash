@@ -38,7 +38,8 @@ const ui = (name, fn) => test(name, async (t) => { if (why) return t.skip(why); 
 const ids = (p) => p.$$eval('[data-section]', (x) => x.map((e) => e.dataset.section));
 const saved = (p) => p.waitForFunction(() => document.querySelector('.fs-admin-theme-customizer__status')?.dataset.state === 'saved');
 const customizer = async (p, n = 0) => { await p.goto(`${p.store}/themes/${server.copies[n].id}`); await p.waitForSelector('[data-section]'); };
-const last = (method, re) => server.log.filter((x) => x.method === method && re.test(x.path)).at(-1);
+/** The last such request; the counters of the order tabs ask for one row each and do not count. */
+const last = (method, re) => server.log.filter((x) => x.method === method && re.test(x.path) && !/pageSize=1(?!\d)/.test(x.search || '')).at(-1);
 
 ui('login: the button is as wide as the fields and a wrong password is explained', async () => {
   const c = await browser.newContext(); contexts.push(c);
@@ -156,7 +157,7 @@ ui('navigation follows the role and a direct address is refused', async () => {
   const d = await open('designer@demo.test'); assert.deepEqual(await nav(d), ['Store design', 'Pages']);
   const s = await open('support@demo.test'); assert.deepEqual(await nav(s), ['Orders', 'Customers']);
   const before = server.log.length;
-  await s.goto(`${s.store}/payments`); await s.waitForSelector('text=You do not have permission');
+  await s.goto(`${s.store}/payments`); await s.waitForSelector('text=No access');
   assert.ok(!server.log.slice(before).some((x) => /payments/.test(x.path)));
 });
 
@@ -268,6 +269,57 @@ ui('codes with several values: a short line is refused by number, a good paste i
   assert.equal(await box.inputValue(), ''); assert.deepEqual(p.problems, []);
 });
 
+ui('home: what needs doing leads with one primary action, and the figures say how they changed', async () => {
+  const p = await open(); await p.goto(p.store); await p.waitForSelector('.fs-admin-stats__task');
+  assert.deepEqual(await p.$$eval('h2', (e) => e.map((x) => x.textContent)), ['Needs you now', 'Store performance', 'Latest orders', 'Top products']);
+  // The counter, the title, the hint and the action are separate things, not one run of text.
+  const boxes = await p.locator('.fs-admin-stats__task').first().evaluate((a) => ['.fs-admin-stats__count', 'strong', 'strong + span', '.fs-admin-stats__go'].map((q) => { const r = a.querySelector(q).getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; }));
+  assert.ok(boxes[0][1] <= boxes[1][0] && boxes[1][3] <= boxes[2][2] + 1 && boxes[2][1] <= boxes[3][0], JSON.stringify(boxes));
+  assert.equal(await p.locator('.fs-admin-stats__task--first').count(), 1); assert.match(await p.locator('.fs-admin-stats__task--first').getAttribute('href'), /awaiting_confirmation/);
+  assert.equal(await p.locator('.fs-admin-kpi__delta').count(), 2); await p.getByRole('radio', { name: '90 days' }).check(); await p.waitForFunction(() => !document.querySelector('.fs-admin-kpi__delta')); // nothing longer to compare with
+  await p.route('**/orders?*', (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":{"code":"INTERNAL","message":"x"}}' })); await p.goto(p.store); await p.waitForSelector('.fs-admin-stats__side [role=alert]'); assert.ok(await p.locator('.fs-admin-chart').isVisible());
+});
+ui('orders: the work queues are one press away and stay in the address; a repeated status is shown once', async () => {
+  const p = await open(); await p.goto(`${p.store}/orders`); await p.waitForSelector('tbody tr'); await p.getByRole('radio', { name: 'To prepare' }).check(); await p.waitForFunction(() => /todo=to_prepare/.test(location.href));
+  await p.waitForFunction(() => document.querySelector('.fs-admin-main__data')?.dataset.fsState !== 'loading'); assert.match(last('GET', /\/orders$/).search, /status=paid/); await p.reload(); await p.waitForSelector('.fs-admin-filters'); assert.ok(await p.getByRole('radio', { name: 'To prepare' }).isChecked());
+  await p.goto(`${p.store}/orders`); await p.waitForSelector('tbody tr'); for (const x of await p.$$eval('.fs-admin-orders__states', (e) => e.map((c) => [...c.children].map((y) => y.textContent)))) assert.equal(new Set(x).size, x.length, x.join());
+});
+ui('orders: tabs count what waits, ticked orders move together, and a row has its own next steps', async () => {
+  const p = await open(); await p.goto(`${p.store}/orders`); await p.waitForSelector('tbody tr'); await p.waitForFunction(() => [...document.querySelectorAll('.fs-admin-filters__count')].every((e) => /^\d+$/.test(e.textContent)));
+  const paid = p.locator('tbody tr', { has: p.locator('.fs-admin-status-badge', { hasText: /^Paid$/ }) }); const n = await paid.count(); assert.ok(n > 0);
+  await p.locator('thead input').check(); const all = await p.locator('tbody tr').count(); await p.waitForSelector(`text=Selected: ${all}`); assert.equal(await p.locator('[role=search]').isVisible(), false);
+  await p.getByRole('button', { name: 'Clear selection' }).click(); assert.equal(await p.locator('tbody input:checked').count(), 0); assert.ok(await p.locator('[role=search]').isVisible());
+  await paid.first().locator('input').check(); const number = (await paid.first().locator('th a').textContent()).replace(/\D/g, ''); await p.getByLabel('New status').selectOption('processing'); await p.getByRole('button', { name: 'Change status' }).click();
+  await p.locator('.fs-admin-modal .fs-admin-app__button--primary').click(); await p.waitForSelector('text=Orders changed: 1'); assert.deepEqual(last('PATCH', new RegExp(`/orders/${number}$`)).body, { status: 'processing' });
+  const s = await open('support@demo.test'); await s.goto(`${s.store}/orders`); await s.waitForSelector('tbody tr'); assert.equal(await s.locator('.fs-admin-table__pick').count() > 0, await s.evaluate(() => Boolean(document.querySelector('thead input')))); assert.deepEqual(p.problems, []);
+});
+ui('products: the price is changed from the list as exact minor units, without touching anything else', async () => {
+  const p = await open(); await p.goto(`${p.store}/products`); await p.waitForSelector('.fs-admin-products__quick'); await p.locator('.fs-admin-products__quick').first().click();
+  await p.fill('.fs-admin-modal [data-field="price"] input', '12.35'); await p.locator('.fs-admin-modal .fs-admin-app__button--primary').click(); await p.waitForSelector('.fs-admin-modal', { state: 'detached' });
+  const { body } = last('PATCH', /\/products\/[^/]+$/); assert.equal(body.price, 1235); assert.ok(Object.keys(body).every((k) => ['price', 'stock'].includes(k)));
+  await p.locator('.fs-admin-app__toast').getByRole('button', { name: 'Undo' }).click(); await p.waitForSelector('text=Change undone'); assert.notEqual(last('PATCH', /\/products\/[^/]+$/).body.price, 1235);
+});
+ui('on a phone every row can still be selected at once, and the links of the overview are tall enough', async () => {
+  const p = await open('merchant@demo.test', { width: 390 }); await p.goto(`${p.store}/orders`); await p.waitForSelector('tbody tr'); assert.ok(await p.getByText('Select all rows').isVisible());
+  const box = await p.locator('thead label').boundingBox(); assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= 390, JSON.stringify(box));
+  await p.goto(p.store); await p.waitForSelector('.fs-admin-stats__order'); for (const l of await p.locator('.fs-admin-stats__order').all()) assert.ok((await l.boundingBox()).height >= 44);
+});
+ui('the phone menu covers the page, and a wider window gives the page back', async () => {
+  const p = await open('merchant@demo.test', { width: 390 }); await p.goto(p.store); await p.waitForSelector('.fs-admin-stats__today'); const inert = () => p.locator('#fs-admin-main').evaluate((m) => m.inert);
+  await p.locator('.fs-admin-topbar__menu').click(); assert.equal(await inert(), true); await p.keyboard.press('Escape'); assert.equal(await inert(), false);
+  await p.locator('.fs-admin-topbar__menu').click(); await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForFunction(() => !document.getElementById('fs-admin-main').inert);
+});
+ui('the overview opens with the figures of today, and the activity log groups its entries by day', async () => {
+  const p = await open(); await p.goto(`${p.store}`); await p.waitForSelector('.fs-admin-stats__today'); assert.deepEqual(await p.locator('.fs-admin-stats__today dt').allInnerTexts(), ['Sales today', 'Orders today', 'Waiting for you']);
+  await p.goto(`${p.store}/audit`); await p.waitForSelector('.fs-admin-main__log li'); const log = p.locator('.fs-admin-main__log'); assert.equal(await log.locator('h2').count(), await log.locator('ol').count());
+  assert.equal(await log.locator('li time').count(), await log.locator('ol > li').count()); assert.deepEqual(p.problems, []);
+});
+ui('theme copies: every copy has its picture and its own colours, and the live one comes first', async () => {
+  const p = await open(); await p.goto(`${p.store}/themes`); await p.waitForSelector('.fs-admin-theme-customizer__copy'); const all = p.locator('.fs-admin-theme-customizer__copy');
+  assert.match(await all.first().getAttribute('class'), /--live/); assert.equal(await all.locator('.fs-admin-theme-customizer__thumb').count(), await all.count());
+  assert.equal(await p.locator('.fs-admin-theme-customizer__copies .fs-admin-app__button--primary').count(), 1); assert.ok(await p.getByRole('img', { name: 'Colours of this copy' }).count() > 0); assert.deepEqual(p.problems, []);
+});
+
 ui('the overview links to the orders that need work, and the list asks for exactly those', async () => {
   const p = await open(); await p.goto(p.store); await p.click('a[href*="todo=awaiting_stock"]');
   await p.waitForFunction(() => /orders\?todo=awaiting_stock/.test(location.href)); await p.waitForSelector('.fs-admin-filters');
@@ -304,7 +356,7 @@ ui('every route x every role: allowed screens open, all others show the no-permi
     for (const path of guarded) {
       const where = `${role} ${path}`; const url = Object.entries(fill).reduce((u, [k, v]) => u.replace(k, v), path); const from = server.log.length;
       await p.goto(base + url); await p.waitForSelector('.fs-admin-main__title, .fs-admin-theme-customizer');
-      const refused = await p.locator('.fs-admin-main__title', { hasText: 'You do not have permission' }).count() > 0;
+      const refused = await p.locator('.fs-admin-main__title', { hasText: 'No access' }).count() > 0;
       // The store overview sends people without it to their first screen instead of refusing them.
       if (path === '/s/:sid' && !WHO[path].includes(role)) { assert.ok(!refused && new URL(p.url()).pathname !== url, where); continue; }
       assert.equal(refused, !WHO[path].includes(role), where);
@@ -477,7 +529,7 @@ ui('product texts: one language on screen, both saved, and a problem in the hidd
 });
 ui('theme copies: less used actions sit in a menu, and an unchanged live copy offers no Publish', async () => {
   const p = await open(); await p.goto(`${p.store}/themes`); const live = p.locator('.fs-admin-theme-customizer__copy--live'); await live.waitFor();
-  assert.equal(await live.getByRole('button', { name: 'Publish', exact: true }).count(), 0); assert.ok(await p.getByRole('button', { name: 'Publish', exact: true }).count() > 0);
+  assert.equal(await live.getByRole('button', { name: 'Apply to store', exact: true }).count(), 0); assert.ok(await p.getByRole('button', { name: 'Apply to store', exact: true }).count() > 0);
   const more = live.getByRole('button', { name: /^More options/ }); assert.equal(await live.getByRole('button', { name: 'Duplicate' }).count(), 0);
   await more.focus(); await p.keyboard.press('Enter'); await live.getByRole('button', { name: 'Schedule' }).waitFor(); assert.equal(await more.getAttribute('aria-expanded'), 'true'); assert.equal(await live.getByRole('button', { name: 'Delete' }).count(), 0);
   await p.keyboard.press('Escape'); assert.equal(await more.getAttribute('aria-expanded'), 'false'); assert.ok(await more.evaluate((x) => x === document.activeElement));
@@ -501,4 +553,34 @@ ui('the actions menu stays on the screen on a phone, in both directions', async 
     for (const more of await p.locator('.fs-admin-toolbar__more').all()) { await more.locator('button').first().click(); const b = await more.locator('ul').boundingBox(); assert.ok(b.x >= 0 && b.x + b.width <= 390, `${lang} ${JSON.stringify(b)}`); await p.keyboard.press('Escape'); }
     assert.ok(await p.locator('.fs-admin-toolbar__more').count() > 0);
   }
+});
+
+ui('quiet states and plain records: reviews, domains, activity log, order history and delivery days', async () => {
+  const p = await open(); const { db } = server; const keep = { reviews: db.reviews.splice(0), domains: db.domains.splice(0) }; const order = db.orders[0]; const timeline = order.timeline; const method = db['shipping-methods'][0]; const days = [method.minDays, method.maxDays];
+  try {
+    db.reviews.push({ ...keep.reviews[0], status: 'approved' });
+    await p.goto(`${p.store}/reviews`); await p.getByText('No reviews are waiting for your approval').waitFor(); assert.equal(await p.getByText('No matches').count(), 0);
+    await p.getByRole('button', { name: 'All reviews' }).click(); await p.waitForSelector('tbody tr'); assert.equal(await p.locator('.fs-admin-filters select').inputValue(), '');
+    await p.locator('.fs-admin-filters select').selectOption('rejected'); await p.getByRole('button', { name: 'Clear' }).waitFor();
+    await p.goto(`${p.store}/domains`); await p.getByText('No connected domain').waitFor(); assert.equal(await p.getByRole('button', { name: 'Connect a domain' }).count(), 1);
+    db.domains.push(...keep.domains); await p.reload(); await p.getByText('shop.example.com').first().waitFor(); assert.equal(await p.getByRole('button', { name: 'Connect a domain' }).count(), 1);
+    order.timeline = [{ status: 'pending_payment', at: order.createdAt }, { status: 'pending_payment', at: order.createdAt, note: 'transfer_submitted' }, { status: 'pending_payment', at: order.createdAt }, { status: 'paid', at: order.createdAt, note: 'payment_confirmed' }];
+    await p.goto(`${p.store}/orders/${order.number}`); await p.waitForSelector('.fs-admin-orders__timeline li'); assert.deepEqual(await p.locator('.fs-admin-orders__timeline strong').allInnerTexts(), ['Awaiting payment', 'Customer reported a transfer', 'Paid']);
+    Object.assign(method, { minDays: 1, maxDays: 1 }); await p.goto(`${p.store}/shipping`); await p.waitForSelector('tbody tr'); assert.equal(await p.locator('tbody td[data-label="Delivery days"]').first().innerText(), '1');
+    const names = await p.evaluate(async () => { const { subjectOf } = await import('/assets/fs-admin/client/screens/store-admin.js'); return [{ after: { themeId: 'aurora', version: '1.0.0', hash: 'x' } }, { before: { code: 'EID' } }, { after: { title: { ar: 'كوب', en: 'Mug' } } }, { after: { name: 'Eid', themeId: 'mono', version: '1.0.0' } }, { before: { price: 1 }, after: { price: 2 } }, {}].map(subjectOf); });
+    assert.deepEqual(names, ['aurora 1.0.0', 'EID', 'Mug', 'Eid mono 1.0.0', null, null]); assert.deepEqual(p.problems, []);
+  } finally { db.reviews.splice(0, db.reviews.length, ...keep.reviews); db.domains.splice(0, db.domains.length, ...keep.domains); order.timeline = timeline; [method.minDays, method.maxDays] = days; }
+});
+
+ui('login and invitations say only what is true: no unsaved changes, a dead link has no retry, a load error does not speak of saving', async () => {
+  const c = await browser.newContext(); contexts.push(c); await c.addCookies([{ name: 'fs_admin_lang', value: 'en', url: base }]); const p = await c.newPage(); p.setDefaultTimeout(6000);
+  await p.goto(`${base}/login`); await p.fill('input[type=email]', 'merchant@demo.test'); await p.fill('input[type=password]', 'wrong'); await p.click('button[type=submit]'); await p.waitForSelector('.fs-admin-form__summary [role=alert]'); assert.equal(await p.getByText('Unsaved').count(), 0);
+  for (const status of [400, 404, 422]) {
+    await p.route('**/auth/invite', (r) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ error: { code: 'VALIDATION', message: 'x', fields: { token: 'invalid' } } }) }), { times: 1 });
+    await p.goto('about:blank'); await p.goto(`${base}/invite#bad`); await p.getByText('Ask the person who invited you for a new one.').waitFor(); assert.equal(await p.getByRole('button', { name: 'Try again' }).count(), 0); assert.equal(await p.getByRole('link', { name: 'Log in' }).count(), 1);
+    const gap = await p.evaluate(() => document.querySelector('.fs-admin-app__alert').getBoundingClientRect().top - document.querySelector('h1').getBoundingClientRect().bottom); assert.ok(gap >= 12, String(gap));
+  }
+  await p.route('**/auth/invite', (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":{"code":"INTERNAL","message":"x"}}' }), { times: 1 });
+  await p.goto('about:blank'); await p.goto(`${base}/invite#later`); await p.getByRole('button', { name: 'Try again' }).waitFor(); await p.getByText('Something went wrong on our side. Try again.').waitFor(); assert.equal(await p.getByText('nothing was saved').count(), 0);
+  const m = await open(); await m.goto(`${m.store}/nothing-here`); await m.getByRole('heading', { name: 'Page not found' }).waitFor(); assert.equal(await m.getByText('Page not found').count(), 1);
 });

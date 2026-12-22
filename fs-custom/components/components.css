@@ -9,7 +9,7 @@
   background: var(--fs-custom-color-primary); color: var(--fs-custom-color-on-primary);
   font: 700 calc(1rem * var(--fs-custom-font-scale)) / 1.35 var(--fs-custom-font-body);
   text-align: center; text-decoration: none; cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease;
+  transition: background-color var(--fs-core-duration-fast) var(--fs-core-easing), border-color var(--fs-core-duration-fast) var(--fs-core-easing), color var(--fs-core-duration-fast) var(--fs-core-easing), transform var(--fs-core-duration-fast) var(--fs-core-easing);
   touch-action: manipulation;
 }
 .fs-button-style[hidden] { display: none; }
@@ -26,7 +26,7 @@
 .fs-button-style--lg { min-block-size: 52px; padding-inline: 1.75em; font-size: calc(1.0625rem * var(--fs-custom-font-scale)); }
 .fs-button-style--block { inline-size: 100%; }
 .fs-button-style:active:not(:disabled, .fs-button-style--link) { transform: scale(0.975); }
-.fs-button-style .fs-icon--directional { transition: transform 160ms ease; }
+.fs-button-style .fs-icon--directional { transition: transform var(--fs-core-duration-fast) var(--fs-core-easing); }
 @media (hover: hover) {
   .fs-button-style:hover .fs-icon--directional { transform: translateX(3px); }
   [dir="rtl"] .fs-button-style:hover .fs-icon--directional { transform: translateX(-3px); }
@@ -62,8 +62,8 @@
 .fs-gradient { background: linear-gradient(160deg, var(--fs-custom-color-primary), color-mix(in srgb, var(--fs-custom-color-primary) 82%, var(--fs-custom-color-text))); color: var(--fs-custom-color-on-primary); }
 .fs-gradient--fade { background: linear-gradient(to bottom, var(--fs-custom-color-surface), var(--fs-custom-color-background)); color: var(--fs-custom-color-text); }
 
-.fs-transition { transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease; }
-.fs-transition--lift { transition: transform 200ms ease, box-shadow 200ms ease; }
+.fs-transition { transition: background-color var(--fs-core-duration-fast) var(--fs-core-easing), color var(--fs-core-duration-fast) var(--fs-core-easing), border-color var(--fs-core-duration-fast) var(--fs-core-easing); }
+.fs-transition--lift { transition: transform var(--fs-core-duration) var(--fs-core-easing), box-shadow var(--fs-core-duration) var(--fs-core-easing); }
 
 .fs-shadow { box-shadow: var(--fs-custom-shadow-sm); }
 .fs-shadow--md { box-shadow: var(--fs-custom-shadow-md); }
@@ -74,16 +74,16 @@
 .fs-border--strong { border: 2px solid var(--fs-custom-color-text); }
 
 @media (hover: hover) {
-  .fs-hover--lift { transition: transform 200ms ease, box-shadow 200ms ease; }
+  .fs-hover--lift { transition: transform var(--fs-core-duration) var(--fs-core-easing), box-shadow var(--fs-core-duration) var(--fs-core-easing); }
   .fs-hover--lift:hover { transform: translateY(-3px); box-shadow: var(--fs-custom-shadow-md); }
   .fs-hover--outline:hover { box-shadow: 0 0 0 2px var(--fs-custom-color-primary); }
-  .fs-hover--dim { transition: opacity 160ms ease; }
+  .fs-hover--dim { transition: opacity var(--fs-core-duration-fast) var(--fs-core-easing); }
   .fs-hover--dim:hover { opacity: 0.82; }
 }
 
 .fs-animation[data-fs-animate="wait"] { opacity: 0; }
 .fs-animation--rise[data-fs-animate="wait"] { transform: translateY(18px); }
-.fs-animation[data-fs-animate="in"] { animation: fs-custom-fade 420ms ease both; }
+.fs-animation[data-fs-animate="in"] { animation: fs-custom-fade var(--fs-core-duration-slow) var(--fs-core-easing-arrive) both; }
 .fs-animation--rise[data-fs-animate="in"] { animation-name: fs-custom-rise; }
 @keyframes fs-custom-fade { from { opacity: 0; } }
 @keyframes fs-custom-rise { from { opacity: 0; transform: translateY(18px); } }

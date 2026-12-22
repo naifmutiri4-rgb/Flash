@@ -1,10 +1,9 @@
 import { h, replace } from '../core/dom.js';
-import { t, tOr, timeEl, ltr } from '../core/i18n.js';
+import { t, tOr, loc, timeEl, ltr, fmtDate, fmtTime } from '../core/i18n.js';
 import { app, sp, seg } from '../core/app.js';
 import { page, button, emptyState, badge, asyncView, panel } from '../core/ui.js';
-import { toast, toastError } from '../core/overlay.js';
+import { copyBtn, toast, toastError } from '../core/overlay.js';
 import { can } from '../core/permissions.js';
-import { copyBtn } from '../components/copy.js';
 import { showInvite } from '../components/invite.js';
 import { formModal } from '../components/form.js';
 import { listing, asList, dataTable } from '../components/table.js';
@@ -23,11 +22,13 @@ export function domainsScreen() {
     if (!/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/.test(domain)) { f.field('domain').setError(t('domains.invalid')); f.field('domain').focus(); return false; }
     return app.api.post(sp('domains'), { domain });
   } });
-  const view = asyncView({ kind: 'cards', load: async (signal) => asList(await app.api.get(sp('domains'), null, { signal })).items, empty: (d) => (d.length ? null : emptyState(t('domains.empty'), t('domains.emptyText', { host: target }), button(t('domains.add'), { kind: 'primary', onClick: () => { add(); } }))),
+  // An empty list has its own button, so the one in the header waits for the first domain.
+  const top = button(t('domains.add'), { kind: 'primary', icon: 'plus', hidden: true, onClick: () => { add(); } });
+  const view = asyncView({ kind: 'cards', load: async (signal) => asList(await app.api.get(sp('domains'), null, { signal })).items, empty: (d) => { top.hidden = !d.length; return d.length ? null : emptyState(t('domains.empty'), t('domains.emptyText', { host: target }), button(t('domains.add'), { kind: 'primary', onClick: () => { add(); } })); },
     render: (rows) => rows.map((d) => h('section', { class: 'fs-admin-main__panel' }, h('div', { class: 'fs-admin-main__row' }, h('h2', { class: 'fs-admin-main__panel-title' }, ltr(d.domain)), badge(d.status), button(`${t('action.delete')} — ${d.domain}`, { icon: 'trash', iconOnly: true, kind: 'quiet', onClick: () => deleteRow({ path: sp(`domains/${seg(d.id)}`), name: d.domain, text: t('domains.deleteText'), reload: view.reload }) })),
       d.status !== 'verified' && [h('p', null, t('domains.steps')), h('div', { class: 'fs-admin-table' }, h('table', { class: 'fs-admin-table__table' }, h('caption', { class: 'fs-admin-app__sr' }, t('domains.records')), h('thead', null, h('tr', null, ['type', 'name', 'value'].map((k) => h('th', { scope: 'col', class: 'fs-admin-table__head' }, t(`domains.${k}`))))),
         h('tbody', null, dnsRecords(d, target).map((r) => h('tr', { class: 'fs-admin-table__row' }, h('th', { scope: 'row', class: 'fs-admin-table__cell fs-admin-table__cell--primary' }, ltr(r.type)), ['name', 'value'].map((k) => h('td', { class: 'fs-admin-table__cell', 'data-label': t(`domains.${k}`) }, h('span', { class: 'fs-admin-main__code' }, ltr(r[k]), copyBtn(r[k], t(`domains.${k}`)))))))))), h('p', { class: 'fs-admin-main__muted' }, t('domains.wait')), button(t('domains.verify'), { kind: 'primary', icon: 'refresh', onClick: () => verify(d) })])) });
-  return page({ title: t('nav.domains'), lead: t('domains.lead', { host: target }), actions: button(t('domains.add'), { kind: 'primary', icon: 'plus', onClick: () => { add(); } }) }, view);
+  return page({ title: t('nav.domains'), lead: t('domains.lead', { host: target }), actions: top }, view);
 }
 
 /* ---- members ---- */
@@ -50,9 +51,12 @@ export function membersScreen(params, query) {
   render: (rows) => dataTable({ caption: t('members.pending'), rows, columns: [{ id: 'email', label: t('field.email'), primary: true, render: (r) => [ltr(r.email), r.name && h('p', { class: 'fs-admin-main__muted' }, r.name)] }, { id: 'role', label: t('members.role'), render: (r) => tOr(`role.${r.role}`, r.role) }, { id: 'until', label: t('members.expires'), render: (r) => timeEl(r.expiresAt) },
     { id: 'act', actions: true, render: (r) => [button(`${t('members.newLink')} — ${r.email}`, { icon: 'link', iconOnly: true, kind: 'quiet', onClick: () => renew(r) }), button(`${t('members.cancel')} — ${r.email}`, { icon: 'trash', iconOnly: true, kind: 'quiet', onClick: () => deleteRow({ path: sp(`invites/${seg(r.id)}`), name: r.email, text: t('members.cancelText'), reload: () => invites.reload({ quiet: true }) }) })] }] }) });
   const list = mayRead && listing({ query, caption: t('nav.members'), fetchPage: (s, signal) => app.api.get(sp('members'), { page: s.page }, { signal }), empty: () => emptyState(t('members.empty')),
-    columns: [{ id: 'name', label: t('field.name'), primary: true, render: (r) => (r.name ?? r.user?.name) || '—' }, { id: 'email', label: t('field.email'), render: (r) => ltr(r.email ?? r.user?.email) }, { id: 'role', label: t('members.role'), render: (r) => tOr(`role.${r.role}`, r.role) }, { id: 'since', label: t('members.since'), render: (r) => timeEl(r.createdAt, false) },
+    columns: [{ id: 'name', label: t('field.name'), primary: true, render: (r) => (r.name ?? r.user?.name) || '—' }, { id: 'email', label: t('field.email'), line: true, render: (r) => ltr(r.email ?? r.user?.email) }, { id: 'role', label: t('members.role'), render: (r) => tOr(`role.${r.role}`, r.role) }, { id: 'since', label: t('members.since'), render: (r) => timeEl(r.createdAt, false) },
       { id: 'act', actions: true, render: (r) => ((r.userId ?? r.user?.id) === app.session.user.id ? h('span', { class: 'fs-admin-main__muted' }, t('members.you')) : mayWrite && rowActions({ name: r.name || r.email, onEdit: () => edit(r), onDelete: () => deleteRow({ path: sp(`members/${seg(r.id)}`), name: r.name || r.email, text: t('members.deleteText'), reload: list.reload }) })) }] });
-  return page({ title: t('nav.members'), lead: t('members.lead'), actions: mayInvite && button(t('members.add'), { kind: 'primary', icon: 'plus', onClick: () => { add(); } }) }, list, invites && panel(t('members.pending'), invites));
+  const waiting = invites && panel(t('members.pending'), invites);
+  // It stands under the list, so it comes in once the list has its height.
+  if (waiting && list) { waiting.hidden = true; list.first.then(() => { waiting.hidden = false; }); }
+  return page({ title: t('nav.members'), lead: t('members.lead'), actions: mayInvite && button(t('members.add'), { kind: 'primary', icon: 'plus', onClick: () => { add(); } }) }, list, waiting);
 }
 
 /* ---- audit log ---- */
@@ -61,9 +65,21 @@ export function changes(before, after) {
   const keys = [...new Set([...Object.keys(before || {}), ...Object.keys(after || {})])];
   return keys.filter((k) => flat(before?.[k]) !== flat(after?.[k])).map((k) => ({ key: k, from: flat(before?.[k]).slice(0, 200), to: flat(after?.[k]).slice(0, 200) }));
 }
+/** The name the entry itself recorded for its item; null when it holds none. */
+export function subjectOf({ before, after }) {
+  const d = { ...before, ...after };
+  if (d.themeId) return [d.name, d.themeId, d.version].filter(Boolean).join(' ');
+  return loc(d.name) || loc(d.title) || d.code || d.domain || d.email || d.description || d.url || null;
+}
+/** What happened, newest first, under the day it happened on. */
+function activity(rows) {
+  const days = []; const now = fmtDate(new Date().toISOString(), false);
+  for (const r of rows) { const at = r.at ?? r.createdAt; const day = fmtDate(at, false); if (days.at(-1)?.day !== day) days.push({ day, rows: [] }); days.at(-1).rows.push({ ...r, at }); }
+  const subject = (r) => r.entityId && (tOr(`pay.${r.entityId}`, '') || (subjectOf(r) ? h('bdi', null, subjectOf(r)) : ltr(r.entityId.slice(0, 8))));
+  const detail = (r) => { const c = changes(r.before, r.after); if (!c.length) return null; const box = h('div'); const d = h('details', { class: 'fs-admin-table__diff', on: { toggle: () => { if (d.open && !box.firstChild) replace(box, h('ul', null, c.map((x) => h('li', null, ltr(x.key), ': ', h('bdi', null, x.from), ' ← ', h('bdi', null, x.to))))); } } }, h('summary', null, t('audit.count', { n: c.length })), box); return d; };
+  return h('section', { class: 'fs-admin-main__panel fs-admin-main__log' }, days.map((d) => [h('h2', null, d.day === now ? t('audit.today') : d.day), h('ol', null, d.rows.map((r) => h('li', null, h('time', { datetime: r.at }, fmtTime(r.at)),
+    h('div', null, h('p', null, h('strong', null, tOr(`audit.act.${r.action.split('.').pop()}`, r.action)), ' ', tOr(`entity.${r.entity}`, r.entity), ' ', subject(r)), h('p', { class: 'fs-admin-main__muted' }, (r.actorName ?? r.actor?.name) || t('audit.system')), detail(r)))))]));
+}
 export function auditScreen(params, query) {
-  const list = listing({ query, caption: t('nav.audit'), fetchPage: (s, signal) => app.api.get(sp('audit-log'), { page: s.page }, { signal }), empty: () => emptyState(t('audit.empty')),
-    columns: [{ id: 'action', label: t('audit.action'), primary: true, render: (r) => tOr(`audit.act.${r.action.split('.').pop()}`, r.action) }, { id: 'entity', label: t('audit.entity'), render: (r) => [tOr(`entity.${r.entity}`, r.entity), ' ', r.entityId && (tOr(`pay.${r.entityId}`, '') || ltr(r.entityId.slice(0, 8)))] }, { id: 'actor', label: t('audit.actor'), render: (r) => (r.actorName ?? r.actor?.name) || t('audit.system') }, { id: 'at', label: t('field.time'), render: (r) => timeEl(r.at ?? r.createdAt) },
-      { id: 'diff', label: t('audit.changes'), render: (r) => { const c = changes(r.before, r.after); if (!c.length) return '—'; const box = h('div'); const d = h('details', { class: 'fs-admin-table__diff', on: { toggle: () => { if (d.open && !box.firstChild) replace(box, h('ul', null, c.map((x) => h('li', null, ltr(x.key), ': ', h('bdi', null, x.from), ' ← ', h('bdi', null, x.to))))); } } }, h('summary', null, t('audit.count', { n: c.length })), box); return d; } }] });
-  return page({ title: t('nav.audit'), lead: t('audit.lead') }, list);
+  return page({ title: t('nav.audit'), lead: t('audit.lead') }, listing({ query, caption: t('nav.audit'), fetchPage: (s, signal) => app.api.get(sp('audit-log'), { page: s.page }, { signal }), empty: () => emptyState(t('audit.empty')), rows: activity }));
 }

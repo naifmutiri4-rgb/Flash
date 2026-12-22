@@ -36,7 +36,7 @@ export { hover } from './components/hover.js';
 export { shadow } from './components/shadow.js';
 export { border } from './components/border.js';
 export { search } from './extensions/search.js';
-export { filters } from './extensions/filters.js';
+export { categoryPills, filters } from './extensions/filters.js';
 export { wishlist } from './extensions/wishlist.js';
 export { reviews } from './extensions/reviews.js';
 export { rating } from './extensions/rating.js';

@@ -1,0 +1,13 @@
+/* The sign-in page: a star lattice in the ink of the dashboard beside the form. */
+.fs-admin-app__login:has(.fs-admin-app__entry) { display: grid; place-items: stretch; padding: 0; }
+.fs-admin-app__entry { display: grid; grid-template-rows: 200px 1fr; min-block-size: 100vh; min-block-size: 100dvh; background: var(--fs-admin-surface); }
+.fs-admin-app__entry .fs-admin-app__login-box { justify-self: center; border: 0; padding: 24px 16px; }
+.fs-admin-app__entry .fs-admin-main__title { margin-block-end: 24px; }
+.fs-admin-app__cover { position: relative; display: grid; align-content: end; overflow: hidden; padding: 16px; background: var(--fs-admin-accent-soft); }
+.fs-admin-app__motto { position: relative; justify-self: start; max-inline-size: 18ch; padding: 8px 12px; border-radius: var(--fs-admin-radius); background: var(--fs-admin-accent-soft); color: var(--fs-admin-accent-strong); font-size: var(--fs-admin-text-section); font-weight: 700; line-height: 1.5; text-wrap: balance; }
+@media (min-width: 900px) {
+  .fs-admin-app__entry { grid-template: minmax(0, 1fr) / minmax(440px, 42%) minmax(0, 1fr); }
+  .fs-admin-app__entry .fs-admin-app__login-box { align-self: center; }
+  .fs-admin-app__cover { order: 1; padding: 48px; }
+  .fs-admin-app__motto { padding: 12px 20px; font-size: var(--fs-admin-text-figure); line-height: 1.4; }
+}

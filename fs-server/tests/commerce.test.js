@@ -43,7 +43,7 @@ test('exclusive tax, coupon and shipping are computed by the server', async () =
   await c.post('/cart/coupon', { code: 'welcome10' });
   const address = { name: 'A', country: 'US', city: 'Austin', street: '1 Main St', phone: '+12025550147' };
   const o = (await c.post('/orders', { contact: { name: 'A', phone: '+12025550147' }, address, shippingMethodId: await shipTo(c, address), paymentMethod: 'sandbox' }, { key: uniq() })).body;
-  assert.deepEqual(Object.fromEntries(Object.entries(o.totals).map(([k, x]) => [k, x.amount])), { subtotal: 5600, discount: 560, shipping: 600, tax: 451, total: 6091 });
+  assert.deepEqual(Object.fromEntries(Object.entries(o.totals).map(([k, x]) => [k, x.amount])), { subtotal: 5600, discount: 560, shipping: 600, paymentFee: 0, tax: 451, total: 6091 });
 });
 test('amounts sent by the client are refused everywhere', async () => {
   const c = await t.shop().login();

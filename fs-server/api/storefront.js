@@ -41,6 +41,11 @@ export const storefrontRoutes = [
     return list(await services.cart.shippingMethods(store.id, session, { ...opts, country: q.country.toUpperCase() || undefined, city: q.city || undefined }));
   } },
 
+  { method: 'GET', path: '/checkout/payment-methods', run: async ({ services, store, session, query, opts }) => {
+    const q = check({ country: v.opt(v.str({ max: 2, re: /^([A-Za-z]{2})?$/ }), ''), city: v.opt(v.str({ max: 100 }), '') }, { country: query.country, city: query.city });
+    return list(await services.cart.paymentMethods(store.id, session, { ...opts, country: q.country.toUpperCase() || undefined, city: q.city || undefined }));
+  } },
+
   { method: 'GET', path: '/addresses', login: true, run: async ({ services, store, session, opts }) => list(await services.engagement.addresses(store.id, session?.customerId, opts)) },
   { method: 'POST', path: '/addresses', login: true, status: 201, run: ({ live, store, session, body }) => live.engagement.addAddress(store.id, session.customerId, body) },
   { method: 'PATCH', path: '/addresses/:id', login: true, run: ({ live, store, session, params, body }) => live.engagement.updateAddress(store.id, session.customerId, uuid(params.id), body) },
@@ -49,6 +54,7 @@ export const storefrontRoutes = [
   { method: 'POST', path: '/orders', login: true, once: true, run: ({ live, store, session, key, body, opts }) => live.orders.create(store.id, session, key, body, opts) },
   { method: 'GET', path: '/orders', login: true, run: ({ services, store, session, query, opts }) => services.orders.list(store.id, session?.customerId, { ...query, ...opts }) },
   { method: 'GET', path: '/orders/:number', login: true, run: async ({ services, store, session, params, opts }) => { const o = await services.orders.get(store.id, session?.customerId, params.number, opts); if (!o) throw notFound('Order not found.'); return o; } },
+  { method: 'POST', path: '/orders/:number/transfer', login: true, run: async ({ live, store, session, params, body, opts, ip }) => { await live.limit([['transfer', `${store.id}|${ip}`, 30, 3600]]); return live.orders.submitTransfer(store.id, session.customerId, params.number, body, opts); } },
   { method: 'POST', path: '/payments', login: true, once: true, run: ({ live, store, session, key, body }) => live.payments.create(store.id, session, key, body) },
   { method: 'GET', path: '/payments/:id', login: true, live: true, run: ({ live, store, session, params }) => live.payments.get(store.id, session.customerId, uuid(params.id)) },
   { method: 'GET', path: '/subscriptions', login: true, run: async ({ services, store, session, opts }) => list(await services.subscriptions.list(store.id, session?.customerId, opts)) },

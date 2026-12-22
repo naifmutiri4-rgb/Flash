@@ -77,7 +77,7 @@ test('production configuration fails closed', async () => {
   await assert.rejects(sv.auth.requestOtp(t.demo.id, g.session, { phone: phone() }, { ip: '1', locale: 'ar' }), (e) => e.status === 503);
   const sent = [], live = createServices(t.app.pool, { config: loadConfig(env), log: { error() {}, info() {}, warn() {} }, sms: { name: 'x', enabled: true, send: async (m) => sent.push(m) } });
   const r = await live.auth.requestOtp(t.demo.id, g.session, { phone: phone() }, { ip: '1', locale: 'ar' }); assert.equal(sent.length, 1); assert.ok(!('devCode' in r));
-  assert.equal((await live.payments.methods(t.demo.id)).length, 1, 'sandbox store'); await t.q('UPDATE store_settings SET sandbox = false WHERE store_id = $1', [t.atlas.id]);
+  assert.ok((await live.payments.methods(t.demo.id)).some((x) => x.id === 'sandbox'), 'sandbox store'); await t.q('UPDATE store_settings SET sandbox = false WHERE store_id = $1', [t.atlas.id]);
   assert.deepEqual(await live.payments.methods(t.atlas.id), [], 'no sandbox payments for a live store in production');
 });
 test('log redaction', () => {

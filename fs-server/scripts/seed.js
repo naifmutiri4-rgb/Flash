@@ -48,7 +48,13 @@ const DEMO = {
       options: [opt('term', 'المدة', 'Term', [['m1', 'شهري', 'Monthly'], ['m3', 'كل ٣ أشهر', 'Every 3 months'], ['y1', 'سنوي', 'Yearly']])],
       variants: [{ optionValueIds: ['m1'], price: null, interval: 'month', intervalCount: 1 }, { optionValueIds: ['m3'], price: 26900, interval: 'month', intervalCount: 3 }, { optionValueIds: ['y1'], price: 94900, interval: 'year', intervalCount: 1 }] },
     { slug: 'fitness-plan', type: 'subscription', cat: 'plans', img: ['fitness'], title: t('برنامج تدريب منزلي', 'Home training programme'), description: t(p('خطة أسبوعية وتمارين مصوّرة ومتابعة.'), p('A weekly plan, video exercises and follow-up.')), price: 14900, plan: { interval: 'month', intervalCount: 1, features: [t('خطة أسبوعية جديدة', 'New weekly plan'), t('متابعة عبر الرسائل', 'Follow-up by message')] } },
+    { slug: 'media-library-pass', type: 'subscription', cat: 'plans', img: ['ebook'], title: t('عضوية مكتبة الوسائط', 'Media library pass'), description: t(p('حساب خاص بك يظهر على صفحة الطلب، ويستمر نفسه عند التجديد.'), p('Your own account appears on the order page and stays the same when you renew.')), price: 3900, plan: { interval: 'month', intervalCount: 1, features: [t('حساب خاص', 'Private account'), t('تجديد دون تغيير البيانات', 'Renew and keep your details')] },
+      digital: { kind: 'code', renewal: 'extend', fields: [{ id: 'username', label: t('اسم المستخدم', 'User name') }, { id: 'password', label: t('كلمة المرور', 'Password'), secret: true }, { id: 'host', label: t('الخادم', 'Server') }] },
+      codes: Array.from({ length: 12 }, (_, n) => ({ username: `demo-user-${n + 1}`, password: `demo-pass-${n + 1}`, host: 'media.example.com' })) },
+    { slug: 'photo-presets', type: 'digital', cat: 'digital', img: ['camera'], title: t('مفتاح حزمة فلاتر الصور', 'Photo presets licence'), description: t(p('مفتاح يصدر باسمك.'), p('A licence key issued for you.')), price: 5900, digital: { kind: 'code' }, stockPolicy: 'manual', deliveryEstimate: t('خلال ٢٤ ساعة من تأكيد الدفع', 'Within 24 hours of payment confirmation') },
   ],
+  manualMethods: [{ id: 'bank_transfer', enabled: true, config: { accounts: [{ bankName: 'بنك تجريبي', accountName: 'متجر ديمو', iban: 'SA0380000000608010167519' }], instructions: t('اكتب رقم الطلب في خانة الملاحظات. هذا حساب تجريبي، لا تحوّل إليه.', 'Write the order number in the transfer note. This is a sample account, do not send money to it.'), expiryHours: 48 } },
+    { id: 'cod', enabled: true, config: { fee: 1500, countries: ['SA'] } }],
   coupons: [{ code: 'WELCOME10', type: 'percent', value: 1000, maxDiscount: 10000, perCustomerLimit: 1 }, { code: 'SHIPFREE', type: 'free_shipping', minSubtotal: 15000 }, { code: 'SAVE25', type: 'fixed', value: 2500, minSubtotal: 20000 }],
   shipping: [{ name: t('توصيل قياسي', 'Standard delivery'), description: t('خلال ٢ إلى ٥ أيام عمل', 'In 2 to 5 working days'), price: 2500, freeOver: 30000, countries: ['SA'], minDays: 2, maxDays: 5 }, { name: t('توصيل سريع', 'Express delivery'), description: t('الرياض وجدة خلال يوم', 'Riyadh and Jeddah, next day'), price: 4500, countries: ['SA'], cities: ['الرياض', 'جدة', 'Riyadh', 'Jeddah'], minDays: 1, maxDays: 1, sort: 1 }, { name: t('شحن دول الخليج', 'GCC shipping'), price: 6500, countries: ['AE', 'KW', 'QA', 'BH', 'OM'], minDays: 4, maxDays: 8, sort: 2 }],
   pages: [{ slug: 'about', title: t('من نحن', 'About us'), body: t(p('متجر تجريبي يعرض إمكانات المنصة: منتجات مادية ورقمية وخدمات وحجوزات واشتراكات.'), p('A sample store that shows what the platform can do: physical and digital products, services, bookings and subscriptions.')) }],
@@ -85,12 +91,13 @@ async function seedStore(sv, owner, merchant, def) {
   for (const [i, { cat: k, img: pics, codes, slots, ...body }] of def.products.entries()) {
     const x = await sv.admin.products.create(id, { ...body, sort: i, categoryIds: [cat[k]], images: pics.map((n) => ({ url: img[n].url, alt: body.title, width: 800, height: 800 })) }, merchant);
     bySlug[x.slug] = x;
-    if (codes) await sv.admin.products.updateInventory(id, x.id, { codes: Array.from({ length: codes }, (_, n) => `DEMO-GIFT-${String(n + 1).padStart(4, '0')}`) }, merchant);
+    if (codes) await sv.admin.products.updateInventory(id, x.id, { codes: Array.isArray(codes) ? codes : Array.from({ length: codes }, (_, n) => `DEMO-GIFT-${String(n + 1).padStart(4, '0')}`) }, merchant);
     if (slots) for (let d = 1; d <= slots.days; d++) for (const h of slots.hours) {
       const a = new Date(); a.setUTCHours(h - 3, 0, 0, 0); a.setUTCDate(a.getUTCDate() + d);
       await sv.admin.bookingSlots.create(id, { productId: x.id, startsAt: a.toISOString(), endsAt: new Date(a.getTime() + slots.minutes * 60000).toISOString(), capacity: slots.capacity }, merchant);
     }
   }
+  if (def.manualMethods) await sv.payments.settings.update(id, { manualMethods: def.manualMethods }, merchant);
   for (const x of def.coupons) await sv.admin.coupons.create(id, x, merchant);
   for (const x of def.shipping) await sv.admin.shippingMethods.create(id, x, merchant);
   for (const x of def.pages) await sv.admin.pages.create(id, x, merchant);
@@ -107,7 +114,8 @@ async function seedStore(sv, owner, merchant, def) {
 /** Real orders through the real services, including a signed sandbox webhook, so the dashboard has something to show. */
 async function seedOrders(sv, { id, bySlug }) {
   const buyers = [['+966500000001', 'سارة العتيبي'], ['+966500000002', 'خالد المطيري']];
-  const carts = [[['ceramic-mug', 2], ['coffee-beans', 1]], [['gift-card', 1]], [['coffee-box', 1]], [['table-lamp', 1]]];
+  const carts = [[['ceramic-mug', 2], ['coffee-beans', 1]], [['gift-card', 1]], [['coffee-box', 1]], [['table-lamp', 1]], [['media-library-pass', 1]], [['photo-presets', 1]], [['home-organising-guide', 1]], [['ceramic-mug', 1]]];
+  const manual = { 6: 'bank_transfer', 7: 'cod' };   // 5 is paid but waits for a code
   const contact = { phone: '0500000001' };
   const methods = await sv.payments.methods(id);
   if (!methods.length) return;
@@ -119,7 +127,9 @@ async function seedOrders(sv, { id, bySlug }) {
     await sv.db.withStore(id, (c) => c.query('UPDATE sessions SET customer_id = $2 WHERE id = $1', [session.id, customer.id]));
     for (const [slug, quantity] of lines) await sv.cart.addItem(id, as, { productId: bySlug[slug].id, quantity, ...(bySlug[slug].variants.length ? { variantId: bySlug[slug].variants[0].id } : {}) }, { locale: 'ar' });
     const shipping = (await sv.cart.shippingMethods(id, as, { locale: 'ar', country: 'SA', city: 'الرياض' }))[0];
-    const order = await sv.orders.create(id, as, `seed-order-${n}-000000`, { contact: { ...contact, phone, name }, address: { name, country: 'SA', city: 'الرياض', district: 'النرجس', street: 'شارع الأمير', phone }, shippingMethodId: shipping?.id ?? null, paymentMethod: methods[0].id }, { locale: 'ar' });
+    const order = await sv.orders.create(id, as, `seed-order-${n}-000000`, { contact: { ...contact, phone, name }, address: { name, country: 'SA', city: 'الرياض', district: 'النرجس', street: 'شارع الأمير', phone }, shippingMethodId: shipping?.id ?? null, paymentMethod: manual[n] ?? methods[0].id }, { locale: 'ar' });
+    if (manual[n] === 'bank_transfer') await sv.orders.submitTransfer(id, customer.id, order.body.number, { reference: 'TRX-100200', senderName: name });
+    if (manual[n]) continue;   // both wait for the merchant to confirm
     if (n === 3) continue;   // one order stays unpaid and expires on its own
     const pay = await sv.payments.create(id, as, `seed-payment-${n}-0000`, { orderNumber: order.body.number });
     const { raw } = await sv.payments.sandboxEvent(id, customer.id, pay.body.id, 'paid');

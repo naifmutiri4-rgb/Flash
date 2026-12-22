@@ -4,7 +4,7 @@ import { check, v } from '../lib/validate.js';
 import { badRequest, conflict, invalid, notFound, unprocessable } from '../lib/errors.js';
 import { canonicalJson, sha256hex } from '../lib/crypto.js';
 import { displayOpts, readStore } from './store.js';
-import { STOCK_SQL } from './catalog.js';
+import { CODES_SQL, deliveryOf, STOCK_SQL } from './catalog.js';
 
 const MAX_LINES = 50, MAX_QTY = 99;
 
@@ -20,12 +20,19 @@ async function ensureCart(c, storeId, session) {
   return findCart(c, session, { lock: true });
 }
 
+/** The one place an order total is computed. `fee` is the payment method's own charge, taxed like the rest. */
+export function totalsOf(store, { subtotal, discount, shipping, fee = 0 }) {
+  const taxable = subtotal - discount + shipping + fee;
+  const tax = taxOf(taxable, store.tax.rateBps, store.tax.included);
+  return { subtotal, discount, shipping, fee, tax, total: store.tax.included ? taxable : taxable + tax };
+}
+
 /** Price, validate and total a cart from database state only. Used for display and, under locks, for order creation. */
 export async function priceCart(c, store, cart, o, { customerId = null, destination = null, shippingMethodId } = {}) {
   const l = (x) => pick(x, o.locale, o.fallback);
   const conv = (n) => convert(n, o.base, o.currency, o.rate);
-  const { rows } = cart ? await c.query(`SELECT i.*, p.slug, p.title, p.type, p.price AS product_price, p.options, p.plan, p.digital, p.status AS product_status, p.deleted_at, p.fields AS field_defs,
-      v.price AS variant_price, v.option_value_ids, v.active, v.sku, v.plan_interval, v.plan_interval_count, ${STOCK_SQL} AS available,
+  const { rows } = cart ? await c.query(`SELECT i.*, p.slug, p.title, p.type, p.price AS product_price, p.options, p.plan, p.digital, p.stock_policy, p.delivery_estimate, p.status AS product_status, p.deleted_at, p.fields AS field_defs,
+      v.price AS variant_price, v.option_value_ids, v.active, v.sku, v.plan_interval, v.plan_interval_count, ${STOCK_SQL} AS available, ${CODES_SQL} AS codes,
       s.starts_at, s.ends_at, s.capacity, s.booked, img.url, img.alt, img.width, img.height
     FROM cart_items i JOIN product_variants v ON v.store_id = i.store_id AND v.id = i.variant_id JOIN products p ON p.store_id = i.store_id AND p.id = i.product_id
     LEFT JOIN booking_slots s ON s.store_id = i.store_id AND s.id = i.booking_slot_id
@@ -47,7 +54,7 @@ export async function priceCart(c, store, cart, o, { customerId = null, destinat
         id: r.id, productId: r.product_id, variantId: r.variant_id, slug: r.slug, title, type: r.type,
         image: r.url ? { url: r.url, alt: l(r.alt) || title, width: r.width, height: r.height } : null,
         optionsLabel: optionsLabelFor(o.locale), unitPrice: money(unit, o.currency), quantity: r.quantity, maxQuantity: max, lineTotal: money(unit * r.quantity, o.currency),
-        available: r.quantity <= max, ...(r.starts_at ? { booking: { startsAt: r.starts_at, endsAt: r.ends_at } } : {}),
+        available: r.quantity <= max, delivery: max ? deliveryOf(r, r.codes, r.quantity, o) : null, ...(r.starts_at ? { booking: { startsAt: r.starts_at, endsAt: r.ends_at } } : {}),
       },
     };
   });
@@ -77,12 +84,10 @@ export async function priceCart(c, store, cart, o, { customerId = null, destinat
     const { rows: [m] } = await c.query('SELECT * FROM shipping_methods WHERE id = $1 AND active', [methodId]);
     if (m && covers(m, dest)) { shippingMethod = methodOut(m, o, { net: subtotal - discount, freeShipping }); shipping = shippingMethod.price.amount; }
   }
-  const taxable = subtotal - discount + shipping;
-  const tax = taxOf(taxable, store.tax.rateBps, store.tax.included);
-  const total = store.tax.included ? taxable : taxable + tax;
+  const { tax, total } = totalsOf(store, { subtotal, discount, shipping });
   const amt = (n) => money(n, o.currency);
   return {
-    lines, coupon, couponIssue, shippingMethod, requiresShipping, amounts: { subtotal, discount, shipping, tax, total },
+    lines, coupon, couponIssue, shippingMethod, requiresShipping, destination: dest, physicalOnly: usable.length > 0 && usable.every((x) => x.row.type === 'physical'), amounts: { subtotal, discount, shipping, tax, total },
     view: {
       id: cart?.id ?? null, currency: o.currency, items: lines.map((x) => x.view), coupon: coupon && !couponIssue ? coupon.view : null, ...(couponIssue ? { couponIssue: { code: coupon.code, reason: couponIssue } } : {}),
       requiresShipping, shippingMethod, shippingCountry: cart?.country ?? null, shippingCity: cart?.city ?? null,
@@ -150,7 +155,7 @@ function cleanFields(defs, input = {}) {
   return out;
 }
 
-export function createCartService({ db }) {
+export function createCartService({ db, payments }) {
   const mutate = (storeId, session, opts, fn) => db.withStore(storeId, async (c) => {
     const store = await readStore(c, storeId);
     const cart = await ensureCart(c, storeId, session);
@@ -241,6 +246,13 @@ export function createCartService({ db }) {
         await c.query('UPDATE carts SET shipping_method_id = $2, country = $3, city = $4 WHERE id = $1', [cart.id, b.methodId, b.country.toUpperCase() || null, b.city || null]);
       });
     },
+    /** Methods for this cart and destination, each with its fee and the total the server would charge. `available: false` carries a reason. */
+    paymentMethods: (storeId, session, opts = {}) => db.withStore(storeId, async (c) => {
+      const store = await readStore(c, storeId); const o = displayOpts(store, opts);
+      const p = await priceCart(c, store, await findCart(c, session), o, { customerId: session?.customerId, destination: opts?.country ? { country: opts.country, city: opts.city } : null });
+      return (await payments.methodsFor(c, store, { o, all: true, physicalOnly: p.physicalOnly, destination: p.destination }))
+        .map((m) => ({ ...m, total: money(totalsOf(store, { ...p.amounts, fee: m.fee?.amount ?? 0 }).total, o.currency) }));
+    }),
     shippingMethods: (storeId, session, opts = {}) => db.withStore(storeId, async (c) => {
       const store = await readStore(c, storeId); const o = displayOpts(store, opts);
       const cart = await findCart(c, session);

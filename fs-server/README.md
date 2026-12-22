@@ -59,9 +59,24 @@ Integers in minor units (KWD has 3 decimals, JPY 0). Prices come from the databa
 
 An order stores its currency, rate, tax and totals, so later changes never alter it.
 
+## Digital delivery
+
+Digital and subscription products can deliver encrypted codes. `digital.fields` turns one code into several labelled values, for example a user name, a password and a server. A renewal keeps the same credentials unless `digital.renewal` is `new`.
+
+`stockPolicy` decides what happens without codes. `deny` (the default) shows the product as sold out. `manual` accepts the order: once it is paid it is `fulfilment: 'awaiting_stock'`, and new codes go to the oldest paid order first. A first subscription period starts when its credentials arrive. Nothing digital is delivered before payment.
+
 ## Payments
 
-An order becomes paid only through a webhook whose signature, time, amount, currency and order number all match. Events are deduplicated. Money that arrives for a cancelled or already paid order is refunded automatically. Refunds are written first and sent afterwards, with retries.
+**An order becomes paid in only two ways: through a verified webhook, or through an audited merchant confirmation.** (An order with nothing left to pay, because of the wallet or a full discount, is settled by the server.)
+
+A webhook counts only when its signature, time, amount, currency and order number all match. Events are deduplicated. Money that arrives for a cancelled or already paid order is refunded automatically. Refunds are written first and sent afterwards, with retries.
+
+Bank transfer and cash on delivery have no gateway. The merchant confirms them with `POST orders/:number/confirm-payment`, which needs the `orders:payment` permission, an `Idempotency-Key` and the exact amount due. The entry is audited, and the database refuses such a payment without a named person.
+
+- Bank details appear only on the unpaid order, to its owner. A customer's transfer reference is a note; it never changes the payment.
+- Cash on delivery is for carts with physical products only. The server prices its fee and checks its countries and cities. The order may ship before it is paid, but it cannot be completed.
+- Unconfirmed orders expire after `expiryHours` (48 hours for transfers and 14 days for cash by default), except cash orders already being processed.
+- A refund of either to the original method is only recorded: the merchant returns the money themselves.
 
 Only `sandbox` is included. In production it works only for a store whose `sandbox` setting is on.
 

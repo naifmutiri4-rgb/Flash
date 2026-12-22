@@ -1,17 +1,38 @@
 // State changes shared by orders, payments, subscriptions and jobs. Every function expects the order row to be locked by the caller.
-// Lock order everywhere: idempotency key -> cart -> order -> payment -> wallet -> variants (by id) -> slots -> codes -> coupon -> counter.
+// Lock order everywhere: idempotency key -> cart -> order -> payment -> wallet -> per product: code lock, variants (by id), slots, codes -> coupon -> counter.
 import { addEntry } from './engagement.js';
 import { exponent } from '../lib/money.js';
 import { conflict } from '../lib/errors.js';
 
 export const addEvent = (c, storeId, orderId, status, note = '') => c.query('INSERT INTO order_events (store_id, order_id, status, note) VALUES ($1,$2,$3,$4)', [storeId, orderId, status, note]);
 export const lockOrder = async (c, by, value, { skip = false } = {}) => (await c.query(`SELECT * FROM orders WHERE ${by === 'id' ? 'id' : 'number'} = $1 FOR UPDATE${skip ? ' SKIP LOCKED' : ''}`, [value])).rows[0];
-const itemsOf = async (c, orderId) => (await c.query('SELECT * FROM order_items WHERE order_id = $1 ORDER BY variant_id, id', [orderId])).rows;
+const itemsOf = async (c, orderId) => (await c.query('SELECT * FROM order_items WHERE order_id = $1 ORDER BY product_id, variant_id, id', [orderId])).rows;
 const soldOut = (item) => conflict('OUT_OF_STOCK', 'An item just sold out. Review your cart and try again.', { fields: { [item.slug]: 'out of stock' } });
+
+/** Serialises everything that hands out or adds codes of one product, so nobody jumps the queue and no arrival is missed. */
+export const lockCodes = (c, productId) => c.query("SELECT pg_advisory_xact_lock(hashtextextended('fs-codes:' || $1::text, 0))", [productId]);
+/**
+ * Allocate up to `want` codes to an order line, first come first served: codes that earlier paid orders are waiting for are left alone.
+ * The caller holds lockCodes(product). Codes made for the variant go first, shared ones after.
+ */
+async function takeCodes(c, it, want, status) {
+  const { rows: [n] } = await c.query(`WITH me AS (SELECT paid_at, id FROM orders WHERE id = $4),
+      free AS (SELECT count(*) FILTER (WHERE variant_id = $2)::int AS own, count(*) FILTER (WHERE variant_id IS NULL)::int AS shared FROM digital_codes WHERE product_id = $1 AND status = 'available'),
+      ahead AS (SELECT coalesce(sum(i.codes_awaiting) FILTER (WHERE i.variant_id = $2), 0)::int AS same, coalesce(sum(i.codes_awaiting) FILTER (WHERE i.variant_id IS DISTINCT FROM $2), 0)::int AS other
+        FROM order_items i JOIN orders o ON o.store_id = i.store_id AND o.id = i.order_id, me
+        WHERE i.product_id = $1 AND i.codes_awaiting > 0 AND i.id <> $3 AND o.payment_status = 'paid' AND (me.paid_at IS NULL OR (o.paid_at, o.id) < (me.paid_at, me.id)))
+    SELECT * FROM free, ahead`, [it.product_id, it.variant_id, it.id, it.order_id]);
+  const limit = Math.min(want, n.own + n.shared - n.same - Math.min(n.shared, n.other));
+  if (limit <= 0) return 0;
+  return (await c.query(`UPDATE digital_codes SET status = $5, order_item_id = $1, delivered_at = CASE WHEN $5 = 'delivered' THEN now() END WHERE id IN (
+    SELECT id FROM digital_codes WHERE product_id = $2 AND status = 'available' AND (variant_id IS NULL OR variant_id = $3) ORDER BY (variant_id IS NULL), created_at, id LIMIT $4 FOR UPDATE)`, [it.id, it.product_id, it.variant_id, limit, status])).rowCount;
+}
+const setAwaiting = (c, it, n) => c.query('UPDATE order_items SET codes_awaiting = $2 WHERE id = $1', [it.id, n]);
 
 /** Take stock, booking seats and codes. Conditional updates make overselling impossible regardless of concurrency. */
 export async function reserve(c, storeId, orderId, expiresAt) {
   for (const it of await itemsOf(c, orderId)) {
+    if (it.digital?.kind === 'code') await lockCodes(c, it.product_id);
     const { rows: [vr] } = await c.query('UPDATE product_variants SET stock = stock - $2 WHERE id = $1 AND (stock IS NULL OR stock >= $2) RETURNING stock', [it.variant_id, it.quantity]);
     if (!vr) throw soldOut(it);
     if (vr.stock !== null) await c.query('UPDATE order_items SET stock_held = $2 WHERE id = $1', [it.id, it.quantity]);
@@ -20,13 +41,21 @@ export async function reserve(c, storeId, orderId, expiresAt) {
       await c.query('INSERT INTO booking_holds (store_id, slot_id, order_item_id, quantity, expires_at) VALUES ($1,$2,$3,$4,$5)', [storeId, it.booking_slot_id, it.id, it.quantity, expiresAt]);
     }
     if (it.digital?.kind === 'code') {
-      const { rowCount } = await c.query(`UPDATE digital_codes SET status = 'reserved', order_item_id = $1 WHERE id IN (
-        SELECT id FROM digital_codes WHERE product_id = $2 AND status = 'available' AND (variant_id IS NULL OR variant_id = $3) ORDER BY created_at, id LIMIT $4 FOR UPDATE SKIP LOCKED)`, [it.id, it.product_id, it.variant_id, it.quantity]);
-      if (rowCount !== it.quantity) throw soldOut(it);
+      await reserveCodes(c, it);
     }
   }
 }
+/** Hold codes for one line. Short of codes, the product's policy decides: refuse, or accept the order and owe the rest. */
+export async function reserveCodes(c, it) {
+  await lockCodes(c, it.product_id);
+  const missing = it.quantity - await takeCodes(c, it, it.quantity, 'reserved');
+  if (!missing) return;
+  const { rows: [p] } = await c.query('SELECT stock_policy FROM products WHERE id = $1', [it.product_id]);
+  if (p?.stock_policy !== 'manual') throw soldOut(it);
+  await setAwaiting(c, it, missing);
+}
 async function giveBack(c, orderId, { codes }) {
+  await c.query('UPDATE order_items SET codes_awaiting = 0 WHERE order_id = $1 AND codes_awaiting > 0', [orderId]);
   for (const it of await itemsOf(c, orderId)) {
     if (it.stock_held) {
       await c.query('UPDATE product_variants SET stock = stock + $2 WHERE id = $1 AND stock IS NOT NULL', [it.variant_id, it.stock_held]);
@@ -39,9 +68,12 @@ async function giveBack(c, orderId, { codes }) {
   }
 }
 
+/** Cash on delivery moves on before it is paid, so "unpaid" is a matter of the payment, not of the order status. */
+export const isUnpaid = (order) => ['pending', 'failed'].includes(order.payment_status) && !['cancelled', 'refunded'].includes(order.status);
+
 /** Cancel an unpaid order and return everything it held. Idempotent through the status check. */
 export async function cancelUnpaid(c, order, note) {
-  if (order.status !== 'pending_payment') return false;
+  if (!isUnpaid(order)) return false;
   await c.query("UPDATE orders SET status = 'cancelled', expires_at = NULL WHERE id = $1", [order.id]);
   await c.query("UPDATE payments SET status = 'failed', updated_at = now() WHERE order_id = $1 AND status = 'pending'", [order.id]);
   // Wallet before stock: the same order createOrder uses, so the two can never deadlock.
@@ -55,20 +87,41 @@ export async function cancelUnpaid(c, order, note) {
 
 const pointsFor = (order, store) => (store.loyalty?.enabled ? Math.floor(order.base_total / 10 ** exponent(store.baseCurrency)) * (store.loyalty.pointsPerUnit || 0) : 0);
 
-/** The only place an order becomes paid. Callers: verified webhook, or an order with nothing left to pay. */
+/** The only place an order becomes paid. Callers: verified webhook, audited merchant confirmation, or an order with nothing left to pay. */
 export async function markPaid(c, order, store, note = '') {
-  const { rowCount } = await c.query("UPDATE orders SET status = 'paid', payment_status = 'paid', paid_at = now(), expires_at = NULL WHERE id = $1 AND status = 'pending_payment'", [order.id]);
+  const { rowCount } = await c.query("UPDATE orders SET status = CASE WHEN status = 'pending_payment' THEN 'paid' ELSE status END, payment_status = 'paid', paid_at = now(), expires_at = NULL WHERE id = $1 AND payment_status IN ('pending','failed') AND status NOT IN ('cancelled','refunded')", [order.id]);
   if (!rowCount) return false;
   const s = order.store_id;
   await addEvent(c, s, order.id, 'paid', note);
   for (const it of await itemsOf(c, order.id)) {
     await c.query("UPDATE digital_codes SET status = 'delivered', delivered_at = now() WHERE order_item_id = $1 AND status = 'reserved'", [it.id]);
+    if (it.codes_awaiting) { await lockCodes(c, it.product_id); await setAwaiting(c, it, it.codes_awaiting - await takeCodes(c, it, it.codes_awaiting, 'delivered')); }
     await c.query("UPDATE booking_holds SET status = 'confirmed', expires_at = NULL WHERE order_item_id = $1 AND status = 'held'", [it.id]);
     if (it.product_id) await c.query('UPDATE products SET sales_count = sales_count + $2 WHERE id = $1', [it.product_id, it.quantity]);
     if (it.type === 'subscription') await activateSubscription(c, order, it);
   }
   await addEntry(c, s, order.customer_id, 'loyalty', pointsFor(order, store), 'earned', { orderId: order.id, dedupe: `earned:${order.id}` });
   return true;
+}
+
+/** Give a paid order the codes it is waiting for. Returns how many it received. */
+export async function fulfilWaiting(c, order) {
+  if (order.payment_status !== 'paid') return 0;
+  let sent = 0, left = 0;
+  for (const it of await itemsOf(c, order.id)) {
+    if (!it.codes_awaiting) continue;
+    await lockCodes(c, it.product_id);
+    const got = await takeCodes(c, it, it.codes_awaiting, 'delivered');
+    left += it.codes_awaiting - got;
+    if (!got) continue;
+    sent += got;
+    await setAwaiting(c, it, it.codes_awaiting - got);
+    // The customer paid for a full period of use: a first period starts when the credentials arrive, not while waiting for them.
+    if (it.type === 'subscription' && order.kind === 'order') await c.query(`UPDATE subscriptions s SET starts_at = now(), ends_at = s.ends_at + (now() - s.starts_at), status = CASE WHEN s.status = 'cancelled' THEN s.status ELSE 'active' END
+      FROM subscription_periods p WHERE p.subscription_id = s.id AND p.order_item_id = $1`, [it.id]);
+  }
+  if (sent) await addEvent(c, order.store_id, order.id, order.status, left ? 'codes_partly_delivered' : 'codes_delivered');
+  return sent;
 }
 
 const step = "make_interval(weeks => CASE WHEN $2 = 'week' THEN $3::int ELSE 0 END, months => CASE WHEN $2 = 'month' THEN $3::int ELSE 0 END, years => CASE WHEN $2 = 'year' THEN $3::int ELSE 0 END)";
@@ -89,7 +142,10 @@ async function activateSubscription(c, order, it) {
 /** Effects of a full refund on a paid order. */
 export async function reverseFulfilment(c, order, { restock }) {
   if (restock) await giveBack(c, order.id, { codes: 'revoke' });
-  else await c.query("UPDATE digital_codes SET status = 'revoked' WHERE order_item_id IN (SELECT id FROM order_items WHERE order_id = $1)", [order.id]);
+  else {
+    await c.query('UPDATE order_items SET codes_awaiting = 0 WHERE order_id = $1 AND codes_awaiting > 0', [order.id]);
+    await c.query("UPDATE digital_codes SET status = 'revoked' WHERE order_item_id IN (SELECT id FROM order_items WHERE order_id = $1)", [order.id]);
+  }
   // A refunded first purchase ends the subscription; a refunded renewal gives back only the period it paid for.
   if (order.kind === 'renewal') {
     await c.query(`UPDATE subscriptions s SET ends_at = s.ends_at - (p.ends_at - p.starts_at) FROM subscription_periods p JOIN order_items i ON i.store_id = p.store_id AND i.id = p.order_item_id

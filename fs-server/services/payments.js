@@ -3,8 +3,9 @@ import { check, v } from '../lib/validate.js';
 import { ApiError, badRequest, conflict, invalid, notFound, unauthorized } from '../lib/errors.js';
 import { sha256hex } from '../lib/crypto.js';
 import { providers, getProvider } from '../providers/payments/index.js';
-import { readStore } from './store.js';
+import { displayOpts, readStore } from './store.js';
 import { lockOrder, markPaid } from './fulfilment.js';
+import { cleanConfig, configured, isManual, publicMethod, readManual, refusal } from './manual-payments.js';
 import { once } from './idempotency.js';
 
 const MAX_REFUND_ATTEMPTS = 8;
@@ -21,11 +22,19 @@ export function createPaymentsService({ db, audit, config, vault, log }) {
   const out = (p, orderNumber) => ({ id: p.id, status: p.status, redirectUrl: p.status === 'pending' ? p.redirect_url : null, orderNumber, amount: money(p.amount, p.currency) });
 
   const service = {
-    /** Methods a customer can really use now: provider allowed here, enabled by the merchant, and fully configured. */
-    async methodsFor(c, store) {
+    /**
+     * Methods a customer can really use now: provider allowed here, enabled by the merchant, and fully configured. Gateways come first.
+     * ctx = { o, physicalOnly, destination, all } narrows manual methods to one order; `all` keeps refused ones with their reason.
+     */
+    async methodsFor(c, store, ctx = null) {
       const list = [];
-      for (const p of providers.values()) if (p.available({ config, store }) && ready(p, await configOf(c, store.id, p))) list.push({ id: p.id, label: p.label });
-      return list;
+      for (const p of providers.values()) if (p.available({ config, store }) && ready(p, await configOf(c, store.id, p))) list.push({ id: p.id, label: p.label, kind: 'online' });
+      for (const m of await readManual(c)) {
+        if (!m.enabled || !configured(m.id, m.config)) continue;
+        const reason = refusal(m, ctx);
+        if (!reason || ctx.all) list.push({ ...publicMethod(m, ctx?.o ?? displayOpts(store)), ...(reason ? { available: false, reason } : {}) });
+      }
+      return list.map((m) => ({ available: true, ...m }));
     },
     methods: (storeId) => db.withStore(storeId, async (c) => service.methodsFor(c, await readStore(c, storeId))),
     sandboxSecret: (storeId) => vault.hmac('sandbox-webhook', storeId).toString('hex'),
@@ -36,6 +45,8 @@ export function createPaymentsService({ db, audit, config, vault, log }) {
         const order = await lockOrder(c, 'number', orderNumber);
         if (!order || order.customer_id !== session.customerId) throw notFound('Order not found.');
         if (order.status !== 'pending_payment' || (order.expires_at && new Date(order.expires_at) <= new Date())) throw conflict('ORDER_NOT_PAYABLE', 'This order is not awaiting payment.');
+        // Nothing to start: the order page shows how to pay, and the merchant confirms.
+        if (isManual(order.payment_method)) return { status: 200, body: { id: null, status: 'pending', kind: 'manual', redirectUrl: null, orderNumber: order.number, amount: money(order.total - order.wallet_applied, order.currency) } };
         const { rows: [open] } = await c.query("SELECT * FROM payments WHERE order_id = $1 AND status = 'pending'", [order.id]);
         if (open) return { status: 200, body: out(open, order.number) };
         const store = await readStore(c, storeId);
@@ -113,6 +124,9 @@ export function createPaymentsService({ db, audit, config, vault, log }) {
     settings: {
       read: (storeId) => db.withStore(storeId, (c) => readSettings(c, storeId)),
       update: (storeId, body, actor) => db.withStore(storeId, async (c) => {
+        const manual = Array.isArray(body?.manualMethods) ? body.manualMethods : isManual(body?.id) ? [body] : null;
+        if (manual) await saveManual(c, storeId, manual, actor);
+        if (manual && !Array.isArray(body.providers)) return readSettings(c, storeId);
         const { providers: list } = check({ providers: v.arr(v.obj({ id: v.str({ max: 40 }), enabled: v.opt(v.bool()), secrets: v.opt(v.record({ maxLen: 500 }), {}), publicConfig: v.opt(v.record({ maxLen: 500 }), {}) }), { max: 20 }) }, Array.isArray(body?.providers) ? body : { providers: [body] });
         for (const x of list) {
           const p = getProvider(x.id);
@@ -137,7 +151,20 @@ export function createPaymentsService({ db, audit, config, vault, log }) {
       list.push({ id: p.id, label: p.label, available: p.available({ config, store }), enabled: cfg.enabled, configured: p.secretFields.every((f) => cfg.secrets[f]), publicConfig: cfg.publicConfig,
         secretFields: p.secretFields.map((f) => ({ id: f, set: Boolean(cfg.secrets[f]), masked: cfg.secrets[f] ? '••••••••' : null })), webhookPath: `/webhooks/payments/${p.id}` });
     }
-    return { providers: list };
+    return { providers: list, manualMethods: (await readManual(c)).map((m) => ({ ...m, configured: configured(m.id, m.config) })) };
+  }
+  async function saveManual(c, storeId, input, actor) {
+    const list = check({ manualMethods: v.arr(v.obj({ id: v.oneOf(['bank_transfer', 'cod']), enabled: v.opt(v.bool()), config: v.opt(v.record({ maxLen: 1000 })) }), { max: 2 }) }, { manualMethods: input }).manualMethods;
+    const all = await readManual(c);
+    for (const x of list) {
+      const cur = all.find((m) => m.id === x.id), config_ = x.config ? cleanConfig(x.id, x.config) : cur.config, enabled = x.enabled ?? cur.enabled;
+      if (enabled && !configured(x.id, config_)) throw invalid({ accounts: 'add a bank account before enabling this method' });
+      await c.query('INSERT INTO payment_settings (store_id, provider, enabled, public_config) VALUES ($1,$2,$3,$4) ON CONFLICT (store_id, provider) DO UPDATE SET enabled=EXCLUDED.enabled, public_config=EXCLUDED.public_config, updated_at=now()', [storeId, x.id, enabled, config_]);
+      // Changing where customers send money is worth seeing in the log; the last digits are enough to recognise it.
+      const tail = (s) => (s ? `…${s.slice(-4)}` : '');
+      const view = (on, k) => ({ enabled: on, fee: k.fee, expiryHours: k.expiryHours, accounts: k.accounts?.map((a) => `${a.bankName} ${tail(a.iban || a.accountNumber)}`) });
+      await audit(c, actor, 'payment_settings.update', 'payment_provider', x.id, view(cur.enabled, cur.config), view(enabled, config_));
+    }
   }
 
   async function apply(c, storeId, store, order, p, e) {

@@ -8,9 +8,19 @@ const SORTS = {
   price_asc: 'p.price', price_desc: 'p.price DESC', rating: 'p.rating_average DESC, p.rating_count DESC', popular: 'p.sales_count DESC, p.rating_count DESC', best_selling: 'p.sales_count DESC',
   featured: 'p.featured DESC, p.sort',
 };
-// Sellable units of a variant: tracked stock, capped by unallocated codes for code products.
-export const STOCK_SQL = `LEAST(v.stock, CASE WHEN p.digital->>'kind' = 'code' THEN
-  (SELECT count(*)::int FROM digital_codes d WHERE d.store_id = v.store_id AND d.product_id = v.product_id AND d.status = 'available' AND (d.variant_id IS NULL OR d.variant_id = v.id)) END)`;
+/** Unallocated codes a variant can use; NULL when the product does not deliver codes. */
+export const CODES_SQL = `CASE WHEN p.digital->>'kind' = 'code' THEN
+  (SELECT count(*)::int FROM digital_codes d WHERE d.store_id = v.store_id AND d.product_id = v.product_id AND d.status = 'available' AND (d.variant_id IS NULL OR d.variant_id = v.id)) END`;
+// Sellable units of a variant: tracked stock, capped by unallocated codes unless the merchant accepts orders without them.
+export const STOCK_SQL = `LEAST(v.stock, CASE WHEN p.stock_policy = 'deny' THEN ${CODES_SQL} END)`;
+
+/** What a customer may be told about a digital delivery. "instant" only when every unit is in stock right now; null when nothing is delivered digitally. */
+export function deliveryOf(p, codes, quantity, o) {
+  const ar = o.locale === 'ar';
+  if (p.digital?.kind === 'link' || (p.digital?.kind === 'code' && codes >= quantity)) return { mode: 'instant', text: ar ? 'يصلك على صفحة الطلب فور تأكيد الدفع' : 'On your order page as soon as payment is confirmed' };
+  if (p.digital?.kind !== 'code' || p.stock_policy !== 'manual') return null;
+  return { mode: 'manual', text: pick(p.delivery_estimate, o.locale, o.fallback) || (ar ? 'يجهّزه المتجر بعد تأكيد الدفع، ثم يظهر على صفحة الطلب' : 'Prepared by the store after payment is confirmed, then shown on your order page') };
+}
 
 const group = (rows, key) => { const m = new Map(); for (const r of rows) { if (!m.has(r[key])) m.set(r[key], []); m.get(r[key]).push(r); } return m; };
 
@@ -19,7 +29,7 @@ export async function hydrateProducts(c, rows, o, { full = false } = {}) {
   const ids = rows.map((r) => r.id);
   const q = (sql) => c.query(sql, [ids]).then((r) => r.rows);
   const images = group(await q('SELECT * FROM product_images WHERE product_id = ANY($1) ORDER BY sort, id'), 'product_id');
-  const variants = group(await q(`SELECT v.*, ${STOCK_SQL} AS available FROM product_variants v JOIN products p ON p.store_id = v.store_id AND p.id = v.product_id WHERE v.product_id = ANY($1) AND v.active ORDER BY v.sort, v.id`), 'product_id');
+  const variants = group(await q(`SELECT v.*, ${STOCK_SQL} AS available, ${CODES_SQL} AS codes FROM product_variants v JOIN products p ON p.store_id = v.store_id AND p.id = v.product_id WHERE v.product_id = ANY($1) AND v.active ORDER BY v.sort, v.id`), 'product_id');
   const cats = group(await q('SELECT product_id, category_id FROM product_categories WHERE product_id = ANY($1)'), 'product_id');
   const slots = group(await q(`SELECT * FROM booking_slots WHERE product_id = ANY($1) AND starts_at > now() ORDER BY starts_at LIMIT ${full ? 400 : 1000}`), 'product_id');
   const l = (x) => pick(x, o.locale, o.fallback);
@@ -32,14 +42,16 @@ export async function hydrateProducts(c, rows, o, { full = false } = {}) {
     const has = (x) => x.available === null || x.available > 0;
     const inStock = p.type === 'booking' ? mySlots.some((s) => s.booked < s.capacity) : pool.some(has);
     const title = l(p.title);
+    const deliveries = pool.filter((x) => has(x)).map((x) => deliveryOf(p, x.codes, 1, o));
     return {
       id: p.id, slug: p.slug, type: p.type, title, description: l(p.description), price: m(p.price),
       compareAt: p.compare_at !== null && p.compare_at > p.price ? m(p.compare_at) : null,
       images: (images.get(p.id) || []).map((i) => ({ url: i.url, alt: l(i.alt) || title, width: i.width, height: i.height })),
       categoryIds: (cats.get(p.id) || []).map((x) => x.category_id),
       rating: { average: Number(p.rating_average), count: p.rating_count }, inStock,
+      delivery: deliveries.find((x) => x?.mode === 'manual') ?? deliveries[0] ?? null,
       options: p.options.map((op) => ({ id: op.id, name: l(op.name), values: op.values.map((val) => ({ id: val.id, label: l(val.label), ...(val.swatch ? { swatch: val.swatch } : {}) })) })),
-      variants: extra.map((x) => ({ id: x.id, optionValueIds: x.option_value_ids, price: m(x.price ?? p.price), inStock: has(x),
+      variants: extra.map((x) => ({ id: x.id, optionValueIds: x.option_value_ids, price: m(x.price ?? p.price), inStock: has(x), delivery: has(x) ? deliveryOf(p, x.codes, 1, o) : null,
         ...(x.plan_interval ? { plan: { interval: x.plan_interval, intervalCount: x.plan_interval_count ?? 1 } } : {}) })),
       plan: p.plan ? { interval: p.plan.interval, intervalCount: p.plan.intervalCount, features: (p.plan.features || []).map(l), ...(p.plan.platform ? { platform: p.plan.platform } : {}) } : null,
       ...(p.type === 'booking' ? { bookingSlots: mySlots.map((s) => ({ id: s.id, startsAt: s.starts_at, endsAt: s.ends_at, remaining: s.capacity - s.booked })) } : {}),

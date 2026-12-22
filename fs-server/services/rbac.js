@@ -12,7 +12,7 @@ export const PERMISSIONS = {
   'pages:read': ['merchant', 'designer'], 'pages:write': ['merchant', 'designer'],
   'booking:read': ['merchant'], 'booking:write': ['merchant'],
   'reviews:read': ['merchant'], 'reviews:write': ['merchant'],
-  'orders:read': ['merchant', 'support'], 'orders:write': ['merchant', 'support'], 'orders:refund': ['merchant'],
+  'orders:read': ['merchant', 'support'], 'orders:write': ['merchant', 'support'], 'orders:refund': ['merchant'], 'orders:payment': ['merchant'],
   'payments:read': ['merchant'], 'payments:write': ['merchant'],
   'stats:read': ['merchant'], 'audit:read': ['merchant', 'platform_owner'],
   'uploads:write': ['merchant', 'designer'], 'uploads:read': ['merchant', 'designer'],

@@ -5,10 +5,11 @@ import { check, paging, partial, SLUG, UUID, v } from '../lib/validate.js';
 import { ApiError, conflict, invalid, notFound } from '../lib/errors.js';
 import { normalizeSearch, pick } from '../lib/i18n.js';
 import { cleanHtml } from '../lib/sanitize.js';
-import { sha256hex } from '../lib/crypto.js';
+import { canonicalJson, sha256hex } from '../lib/crypto.js';
+import { lockCodes } from './fulfilment.js';
 import { loadGuards } from '../lib/guards.js';
 import { refreshRating } from './engagement.js';
-import { STOCK_SQL } from './catalog.js';
+import { CODES_SQL } from './catalog.js';
 
 const MAX_PRICE = 1e12;
 const slug = v.str({ min: 1, max: 100, re: SLUG, lower: true });
@@ -28,7 +29,10 @@ const productShape = {
     interval: v.opt(v.nullable(v.oneOf(['week', 'month', 'year'])), null), intervalCount: v.opt(v.nullable(v.int({ min: 1, max: 60 })), null), active: v.opt(v.bool(), true) }), { max: 200 }), []),
   stock: v.opt(v.nullable(stock), null), sku: v.opt(v.nullable(v.str({ max: 64 })), ''),
   plan: v.opt(v.nullable(v.obj(planShape)), null),
-  digital: v.opt(v.nullable(v.obj({ kind: v.oneOf(['code', 'link']), url: v.opt(v.nullable(v.url({ max: 1000 }))) })), null),
+  digital: v.opt(v.nullable(v.obj({ kind: v.oneOf(['code', 'link']), url: v.opt(v.nullable(v.url({ max: 1000 }))),
+    // Several values sold as one unit (user name, password, server). `renewal`: subscriptions keep them, or get new ones each time.
+    fields: v.opt(v.arr(v.obj({ id, label: v.loc({ max: 80, required: true }), secret: v.opt(v.bool(), false) }), { max: 10 })), renewal: v.opt(v.oneOf(['extend', 'new'])) })), null),
+  stockPolicy: v.opt(v.oneOf(['deny', 'manual']), 'deny'), deliveryEstimate: v.opt(v.nullable(v.loc({ max: 200 })), {}),
   fields: v.opt(v.arr(v.obj({ id, label: v.loc({ max: 120, required: true }), type: v.oneOf(['text', 'textarea', 'email', 'tel', 'number', 'select', 'date']), required: v.opt(v.bool(), false), options: v.opt(v.arr(v.obj({ value: id, label: v.loc({ max: 80 }) }), { max: 50 })) }), { max: 15 }), []),
   featured: v.opt(v.bool(), false), badge: v.opt(v.nullable(v.loc({ max: 40 })), null), status: v.opt(v.oneOf(['active', 'draft', 'archived']), 'active'), sort: v.opt(v.int({ min: -1e6, max: 1e6 }), 0), seo: v.opt(seoShape, {}),
 };
@@ -91,7 +95,21 @@ function crud({ db, audit, table, entity, shape, cols, out, order, prepare = asy
   };
 }
 
-export function createAdminCatalog({ db, audit, config, vault }) {
+/** One deliverable as stored text. Errors name the entry and the field, never the value. */
+function encodeCode(x, defs, i) {
+  if (!defs.length) { if (typeof x !== 'string') throw invalid({ codes: `entry ${i + 1}: must be text` }); return [x, 'text']; }
+  if (typeof x === 'string') throw invalid({ codes: `entry ${i + 1}: send an object with ${defs.map((f) => f.id).join(', ')}` });
+  const value = {};
+  for (const f of defs) {
+    const s = typeof x[f.id] === 'string' ? x[f.id].trim() : '';
+    if (!s || s.length > 500) throw invalid({ codes: `entry ${i + 1}: ${f.id} is ${s ? 'too long' : 'required'}` });
+    value[f.id] = s;
+  }
+  if (Object.keys(x).some((k) => !Object.hasOwn(value, k))) throw invalid({ codes: `entry ${i + 1}: unknown field` });
+  return [canonicalJson(value), 'fields'];
+}
+
+export function createAdminCatalog({ db, audit, config, vault, orders }) {
   const categories = crud({ db, audit, table: 'categories', entity: 'category', shape: categoryShape, order: 'sort, created_at', search: 'title::text',
     cols: { slug: 'slug', title: 'title', description: 'description', image: 'image', parentId: 'parent_id', sort: 'sort', hidden: 'hidden' },
     out: (r) => ({ id: r.id, slug: r.slug, title: r.title, description: r.description, image: r.image, parentId: r.parent_id, sort: r.sort, hidden: r.hidden }),
@@ -139,14 +157,14 @@ export function createAdminCatalog({ db, audit, config, vault }) {
     const ids = rows.map((r) => r.id);
     const all = async (sql) => (await c.query(sql, [ids])).rows;
     const imgs = await all('SELECT * FROM product_images WHERE product_id = ANY($1) ORDER BY sort'), cats = await all('SELECT * FROM product_categories WHERE product_id = ANY($1)');
-    const vars = await all(`SELECT v.*, ${STOCK_SQL} AS available FROM product_variants v JOIN products p ON p.store_id = v.store_id AND p.id = v.product_id WHERE v.product_id = ANY($1) AND v.removed_at IS NULL ORDER BY v.sort, v.id`);
+    const vars = await all(`SELECT v.*, LEAST(v.stock, ${CODES_SQL}) AS available FROM product_variants v JOIN products p ON p.store_id = v.store_id AND p.id = v.product_id WHERE v.product_id = ANY($1) AND v.removed_at IS NULL ORDER BY v.sort, v.id`);
     return rows.map((p) => {
       const mine = vars.filter((x) => x.product_id === p.id), dflt = mine.find((x) => x.is_default), extra = mine.filter((x) => !x.is_default), on = extra.filter((x) => x.active);
       const available = extra.length ? (on.some((x) => x.available === null) ? null : on.reduce((n, x) => n + x.available, 0)) : dflt?.available ?? null;
       return { id: p.id, slug: p.slug, type: p.type, title: p.title, description: p.description, price: p.price, compareAt: p.compare_at,
         images: imgs.filter((x) => x.product_id === p.id).map((x) => ({ url: x.url, alt: x.alt, width: x.width, height: x.height })), categoryIds: cats.filter((x) => x.product_id === p.id).map((x) => x.category_id),
         options: p.options, variants: extra.map((x) => ({ id: x.id, optionValueIds: x.option_value_ids, price: x.price, stock: x.stock, available: x.available, sku: x.sku, interval: x.plan_interval, intervalCount: x.plan_interval_count, active: x.active })),
-        stock: dflt?.stock ?? null, available, sku: dflt?.sku ?? '', plan: p.plan, digital: p.digital, fields: p.fields, featured: p.featured, badge: p.badge, status: p.status, sort: p.sort, seo: p.seo,
+        stock: dflt?.stock ?? null, available, sku: dflt?.sku ?? '', plan: p.plan, digital: p.digital, stockPolicy: p.stock_policy, deliveryEstimate: p.delivery_estimate, fields: p.fields, featured: p.featured, badge: p.badge, status: p.status, sort: p.sort, seo: p.seo,
         rating: { average: Number(p.rating_average), count: p.rating_count }, salesCount: p.sales_count, createdAt: p.created_at, updatedAt: p.updated_at };
     });
   }
@@ -155,7 +173,12 @@ export function createAdminCatalog({ db, audit, config, vault }) {
   function crossCheck(p) {
     const e = {};
     if (p.type === 'subscription' && !p.plan) e.plan = 'a subscription needs a plan';
-    if (p.digital && p.type !== 'digital') e.digital = 'only for digital products';
+    if (p.digital && !(p.type === 'digital' || (p.type === 'subscription' && p.digital.kind === 'code'))) e.digital = 'only for digital products, or codes for subscriptions';
+    if (p.digital?.kind !== 'code' && p.stockPolicy === 'manual') e.stockPolicy = 'only for products that deliver codes';
+    if (p.digital?.kind !== 'code' && p.digital?.fields?.length) e['digital.fields'] = 'only for codes';
+    if (p.digital?.renewal && p.type !== 'subscription') e['digital.renewal'] = 'only for subscriptions';
+    const ids = (p.digital?.fields ?? []).map((f) => f.id);
+    if (new Set(ids).size !== ids.length) e['digital.fields'] = 'field ids must be unique';
     if (p.digital?.kind === 'link' && !p.digital.url) e['digital.url'] = 'required';
     const values = p.options.map((o) => new Set(o.values.map((x) => x.id)));
     const flat = p.options.flatMap((o) => o.values.map((x) => x.id));
@@ -196,7 +219,7 @@ export function createAdminCatalog({ db, audit, config, vault }) {
     }
   }
   const searchText = (p) => normalizeSearch([...Object.values(p.title), ...Object.values(p.description || {}).map((x) => x.slice(0, 2000)), p.slug, p.sku, p.plan?.platform].filter(Boolean).join(' '));
-  const PCOLS = { slug: 'slug', type: 'type', title: 'title', description: 'description', price: 'price', compareAt: 'compare_at', options: 'options', plan: 'plan', digital: 'digital', fields: 'fields', featured: 'featured', badge: 'badge', status: 'status', sort: 'sort', seo: 'seo', searchText: 'search_text' };
+  const PCOLS = { slug: 'slug', type: 'type', title: 'title', description: 'description', price: 'price', compareAt: 'compare_at', options: 'options', plan: 'plan', digital: 'digital', stockPolicy: 'stock_policy', deliveryEstimate: 'delivery_estimate', fields: 'fields', featured: 'featured', badge: 'badge', status: 'status', sort: 'sort', seo: 'seo', searchText: 'search_text' };
   const J = (k, x) => (['options', 'fields'].includes(k) ? JSON.stringify(x) : x);
 
   const products = {
@@ -213,7 +236,7 @@ export function createAdminCatalog({ db, audit, config, vault }) {
     }),
     get: (storeId, pid) => db.withStore(storeId, (c) => readOne(c, pid)),
     create: (storeId, body, actor) => db.withStore(storeId, async (c) => {
-      const p = check(productShape, body); crossCheck(p);
+      const p = check(productShape, body); p.deliveryEstimate ??= {}; crossCheck(p);
       p.slug = await freeSlug(c, 'products', p.slug, p.title); p.searchText = searchText(p);
       const w = Object.entries(PCOLS).filter(([k]) => p[k] !== undefined);
       const { rows: [r] } = await c.query(`INSERT INTO products (store_id, ${w.map(([, col]) => col).join(', ')}) VALUES ($1, ${w.map((_, i) => `$${i + 2}`).join(', ')}) RETURNING id`, [storeId, ...w.map(([k]) => J(k, p[k]))]);
@@ -226,6 +249,7 @@ export function createAdminCatalog({ db, audit, config, vault }) {
       if (!(await c.query('SELECT 1 FROM products WHERE id = $1 AND deleted_at IS NULL FOR UPDATE', [pid])).rowCount) throw notFound('Product not found.');
       const before = await readOne(c, pid);
       const patch = check(partial(productShape), body);
+      if (patch.deliveryEstimate === null) patch.deliveryEstimate = {};
       if (patch.type && patch.type !== before.type) throw invalid({ type: 'cannot change after creation' });
       const p = { ...before, ...patch }; crossCheck(p);
       if (patch.slug === null) patch.slug = p.slug = await freeSlug(c, 'products', null, p.title);
@@ -245,17 +269,23 @@ export function createAdminCatalog({ db, audit, config, vault }) {
       await audit(c, actor, 'product.delete', 'product', pid, { title: p.title, slug: p.slug, price: p.price }, null);
     }, { userId: actor?.id }),
     inventory: (storeId, pid) => db.withStore(storeId, (c) => readInventory(c, pid)),
-    updateInventory: (storeId, pid, body, actor) => db.withStore(storeId, async (c) => {
-      const b = check({ variants: v.opt(v.arr(v.obj({ id: v.uuid(), stock: v.nullable(stock) }), { max: 200 }), []), stock: v.opt(v.nullable(stock)), codes: v.opt(v.arr(v.str({ min: 1, max: 500 }), { max: 5000 }), []), variantId: v.opt(v.nullable(v.uuid()), null) }, body);
+    async updateInventory(storeId, pid, body, actor) {
+      const out = await this.saveInventory(storeId, pid, body, actor);
+      // In its own transactions, order by order, after the codes are safely stored.
+      return { ...out, fulfilledOrders: out.addedCodes ? await orders.fulfilProduct(storeId, pid) : 0 };
+    },
+    saveInventory: (storeId, pid, body, actor) => db.withStore(storeId, async (c) => {
+      const b = check({ variants: v.opt(v.arr(v.obj({ id: v.uuid(), stock: v.nullable(stock) }), { max: 200 }), []), stock: v.opt(v.nullable(stock)), codes: v.opt(v.arr((x) => (typeof x === 'string' ? v.str({ min: 1, max: 500 })(x) : v.record({ maxKeys: 10, maxLen: 500 })(x)), { max: 5000 }), []), variantId: v.opt(v.nullable(v.uuid()), null) }, body);
       const before = await readInventory(c, pid);
+      await lockCodes(c, pid);
       for (const x of b.variants) if (!(await c.query('UPDATE product_variants SET stock = $3 WHERE id = $1 AND product_id = $2', [x.id, pid, x.stock])).rowCount) throw invalid({ variants: 'unknown variant' });
       if (b.stock !== undefined) await c.query('UPDATE product_variants SET stock = $2 WHERE product_id = $1 AND is_default', [pid, b.stock]);
       let added = 0;
       if (b.codes.length) {
-        const { rows: [p] } = await c.query("SELECT digital->>'kind' AS kind FROM products WHERE id = $1", [pid]);
+        const { rows: [p] } = await c.query("SELECT digital->>'kind' AS kind, digital->'fields' AS fields FROM products WHERE id = $1", [pid]);
         if (p.kind !== 'code') throw invalid({ codes: 'this product does not deliver codes' });
-        for (const code of new Set(b.codes)) added += (await c.query('INSERT INTO digital_codes (store_id, product_id, variant_id, code_enc, fingerprint) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING',
-          [storeId, pid, b.variantId, vault.encrypt(code, `code:${storeId}:${pid}`), vault.hmac('code', `${storeId}:${code}`).toString('hex')])).rowCount;
+        for (const [code, format] of new Map(b.codes.map((x, i) => encodeCode(x, p.fields ?? [], i)))) added += (await c.query('INSERT INTO digital_codes (store_id, product_id, variant_id, code_enc, fingerprint, format, created_at) VALUES ($1,$2,$3,$4,$5,$6, clock_timestamp()) ON CONFLICT DO NOTHING',
+          [storeId, pid, b.variantId, vault.encrypt(code, `code:${storeId}:${pid}`), vault.hmac('code', `${storeId}:${code}`).toString('hex'), format])).rowCount;
       }
       const after = await readInventory(c, pid);
       await audit(c, actor, 'product.inventory', 'product', pid, before, { ...after, added });
@@ -308,12 +338,12 @@ export function createAdminCatalog({ db, audit, config, vault }) {
     const since = "date_trunc('day', now()) - make_interval(days => $1)", a = [range - 1];
     const { rows: [t] } = await c.query(`SELECT count(*) AS orders, coalesce(sum(base_total), 0)::bigint AS sales, count(DISTINCT customer_id) AS buyers FROM orders WHERE payment_status = 'paid' AND paid_at >= ${since}`, a);
     const { rows: [k] } = await c.query(`SELECT count(*) AS n FROM customers WHERE created_at >= ${since}`, a);
-    const { rows: [p] } = await c.query("SELECT count(*) FILTER (WHERE status = 'pending_payment') AS pending, count(*) FILTER (WHERE status = 'paid') AS to_process FROM orders");
+    const { rows: [p] } = await c.query("SELECT count(*) FILTER (WHERE status = 'pending_payment') AS pending, count(*) FILTER (WHERE status = 'paid') AS to_process, count(*) FILTER (WHERE payment_method IN ('bank_transfer','cod') AND payment_status IN ('pending','failed') AND status NOT IN ('cancelled','refunded')) AS to_confirm, (SELECT count(DISTINCT i.order_id) FROM order_items i JOIN orders o ON o.store_id = i.store_id AND o.id = i.order_id WHERE i.codes_awaiting > 0 AND o.payment_status = 'paid') AS awaiting_stock FROM orders");
     const { rows: series } = await c.query(`SELECT to_char(d, 'YYYY-MM-DD') AS date, coalesce(sum(o.base_total), 0)::bigint AS sales, count(o.id) AS orders
       FROM generate_series(${since}, date_trunc('day', now()), interval '1 day') d LEFT JOIN orders o ON o.payment_status = 'paid' AND o.paid_at >= d AND o.paid_at < d + interval '1 day' GROUP BY d ORDER BY d`, a);
     const { rows: top } = await c.query(`SELECT i.product_id AS id, (array_agg(i.title))[1] AS title, sum(i.quantity)::int AS quantity, coalesce(sum(round(i.line_total * o.base_total::numeric / NULLIF(o.total, 0))), 0)::bigint AS sales
       FROM order_items i JOIN orders o ON o.store_id = i.store_id AND o.id = i.order_id WHERE o.payment_status = 'paid' AND o.paid_at >= ${since} GROUP BY i.product_id ORDER BY quantity DESC, sales DESC LIMIT 5`, a);
-    return { range, currency: cur.base_currency, sales: m(t.sales), orders: t.orders, customers: k.n, buyers: t.buyers, averageOrder: m(t.orders ? Math.round(t.sales / t.orders) : 0), pendingOrders: p.pending, ordersToProcess: p.to_process,
+    return { range, currency: cur.base_currency, sales: m(t.sales), orders: t.orders, customers: k.n, buyers: t.buyers, averageOrder: m(t.orders ? Math.round(t.sales / t.orders) : 0), pendingOrders: p.pending, ordersToProcess: p.to_process, ordersAwaitingStock: p.awaiting_stock, paymentsToConfirm: p.to_confirm,
       series: series.map((s) => ({ date: s.date, sales: s.sales, orders: s.orders })), topProducts: top.map((x) => ({ id: x.id, title: x.title, quantity: x.quantity, sales: m(x.sales) })) };
   });
   const upOut = (u) => ({ id: u.id, url: `/uploads/${u.store_id}/${u.file}`, name: u.original_name, mime: u.mime, bytes: u.bytes, width: u.width, height: u.height, createdAt: u.created_at });

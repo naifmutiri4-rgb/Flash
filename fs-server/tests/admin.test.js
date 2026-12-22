@@ -46,7 +46,7 @@ test('products: options, variants, validation, sanitised HTML, soft delete', asy
 test('search ignores Arabic diacritics and letter forms; filters and sorting work', async () => {
   const c = t.shop(); const slugs = async (q) => (await c.get(`/products?${q}`)).body.items.map((p) => p.slug);
   assert.ok((await slugs(`q=${encodeURIComponent('قَهوه')}`)).includes('coffee-beans')); assert.deepEqual(await slugs(`q=${encodeURIComponent("%' OR 1=1 --")}`), []);
-  assert.deepEqual(new Set(await slugs('type=subscription')), new Set(['coffee-box', 'fitness-plan']));
+  assert.deepEqual(new Set(await slugs('type=subscription')), new Set(['coffee-box', 'fitness-plan', 'media-library-pass']));
   const prices = (await c.get('/products?sort=price_asc&pageSize=50')).body.items.map((p) => p.price.amount); assert.deepEqual(prices, [...prices].sort((a, b) => a - b));
   assert.equal((await c.get('/products?page=-1&pageSize=99999')).status < 500, true);
 });

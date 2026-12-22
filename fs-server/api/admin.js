@@ -29,7 +29,7 @@ export const adminRoutes = [
   { method: 'PATCH', path: `${S}/products/:id/inventory`, can: 'products:write', bodyLimit: 1024 * 1024, run: ({ sv, sid, params, body, actor }) => sv.admin.products.updateInventory(sid, params.id, body, actor) },
   { method: 'POST', path: `${S}/products/:id/codes`, can: 'products:write', bodyLimit: 1024 * 1024, run: async ({ sv, sid, params, body, actor }) => {
     const r = await sv.admin.products.updateInventory(sid, params.id, { codes: body.codes, variantId: body.variantId ?? null }, actor);
-    return { ...r.codes, added: r.addedCodes, skipped: r.skippedCodes };
+    return { ...r.codes, added: r.addedCodes, skipped: r.skippedCodes, fulfilledOrders: r.fulfilledOrders };
   } },
 
   { method: 'GET', path: `${S}/members`, can: 'members:read', run: async ({ sv, sid }) => list(await sv.auth.members.list(sid)) },
@@ -50,6 +50,7 @@ export const adminRoutes = [
   { method: 'GET', path: `${S}/orders/:number`, can: 'orders:read', run: ({ sv, sid, params, opts }) => sv.orders.admin.get(sid, params.number, opts) },
   { method: 'PATCH', path: `${S}/orders/:number`, can: 'orders:write', run: ({ sv, sid, params, body, actor, opts }) => sv.orders.admin.update(sid, params.number, body, actor, opts) },
   { method: 'POST', path: `${S}/orders/:number/refund`, can: 'orders:refund', run: ({ sv, sid, params, body, actor, key, opts }) => sv.orders.admin.refund(sid, params.number, body, actor, key, opts) },
+  { method: 'POST', path: `${S}/orders/:number/confirm-payment`, can: 'orders:payment', run: ({ sv, sid, params, body, actor, key, opts }) => sv.orders.admin.confirmPayment(sid, params.number, body, actor, key, opts) },
   { method: 'GET', path: `${S}/payments-settings`, can: 'payments:read', run: ({ sv, sid }) => sv.payments.settings.read(sid) },
   ...['PATCH', 'PUT'].map((method) => ({ method, path: `${S}/payments-settings`, can: 'payments:write', run: ({ sv, sid, body, actor }) => sv.payments.settings.update(sid, body, actor) })),
   { method: 'GET', path: `${S}/stats`, can: 'stats:read', run: ({ sv, sid, query }) => sv.admin.stats(sid, query) },

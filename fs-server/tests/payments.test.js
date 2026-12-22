@@ -76,7 +76,7 @@ test('refunds: partial, over-refund, idempotent, full; codes and stock', async (
 test('provider settings: secrets never come back; methods follow the switch', async () => {
   const s = (await m.get(`/stores/${demo}/payments-settings`)).body; assert.equal(s.providers[0].id, 'sandbox'); assert.ok(!JSON.stringify(s).includes(t.sv.payments.sandboxSecret(demo)));
   assert.equal((await m.patch(`/stores/${demo}/payments-settings`, { id: 'sandbox', enabled: false })).status, 200);
-  assert.deepEqual((await t.shop().get('/store')).body.paymentMethods, []);
+  assert.deepEqual((await t.shop().get('/store')).body.paymentMethods.filter((x) => x.kind === 'online'), []);
   const c = await t.shop().login(); await c.post('/cart/items', { productId: P['gift-card'].id, quantity: 1 }); assert.ok((await order(c, { physical: false })).status >= 400);
   assert.equal((await m.patch(`/stores/${demo}/payments-settings`, { id: 'sandbox', enabled: true })).status, 200);
   assert.ok((await m.patch(`/stores/${demo}/payments-settings`, { id: 'stripe', enabled: true })).status >= 400);

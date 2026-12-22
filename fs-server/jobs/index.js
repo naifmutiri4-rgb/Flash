@@ -6,6 +6,7 @@ export function createJobs({ db, services, log, intervalMs = 15000 }) {
     order_expiry: (s, id) => services.orders.expire(s, id),
     booking_hold: (s, id) => services.orders.expireHold(s, id),
     subscription: (s, id) => services.subscriptions.refresh(s, id),
+    awaiting_stock: (s, id) => services.orders.fulfilWaiting(s, id),
     refund: (s, id) => services.payments.processRefund(s, id),
   };
   async function runOnce(kinds = Object.keys(handlers)) {

@@ -3,53 +3,106 @@
   "title": "FS Platform: run several online stores",
   "description": "A private platform that runs several online stores from one dashboard, each with its own design, name and domain.",
   "skip": "Skip to content",
-  "language": { "other": "العربية" },
-  "scheme": { "label": "Appearance", "system": "Auto", "light": "Light", "dark": "Dark", "apply": "Apply" },
+  "language": {
+    "other": "العربية"
+  },
+  "scheme": {
+    "label": "Appearance",
+    "system": "Auto",
+    "light": "Light",
+    "dark": "Dark",
+    "apply": "Apply"
+  },
+  "nav": {
+    "label": "Page sections",
+    "themes": "Themes",
+    "works": "Features",
+    "missing": "Still to come",
+    "login": "Log in"
+  },
   "hero": {
     "heading": "All your stores in one dashboard, each with its own look",
     "text": "Products, orders, payments and design in one place. Your customers see only your store’s name and logo.",
     "action": "Open the dashboard",
-    "picture": "A street of shops on one shared base, each built in a different style",
-    "note": "This platform is private. Its owner invites every user."
+    "picture": "The dashboard home: store sales and latest orders",
+    "note": "This platform is private. Its owner invites every user.",
+    "more": "See the themes"
   },
   "themes": {
     "heading": "Same dashboard, a theme for every store",
     "text": "Pick a theme, change its colours, fonts and sections, and preview it before customers see it.",
-    "shots": "The pictures show a demo store. Its products and prices are samples.",
-    "alt": "Demo store in the {name} theme",
-    "studioAlt": "The design studio in the dashboard, showing the demo store in the {name} theme",
-    "drawingAlt": "Layout drawing of the {name} theme",
-    "drawing": "Layout drawing, not a screenshot"
+    "drawing": "Layout drawing, not a screenshot",
+    "alts": {
+      "photo": "A product from the trade the {name} theme is made for",
+      "drawing": "Layout drawing of the {name} theme"
+    }
   },
   "works": {
     "heading": "What works today",
+    "orders": "The order list in the dashboard",
+    "studio": "The design editor with a live store preview",
     "groups": [
-      { "title": "Selling", "items": [
-        "Physical and digital products, services, bookings by appointment, and renewing subscriptions.",
-        "Digital codes reach the customer after payment. When they run out, stop selling or take the order and deliver later.",
-        "Coupons, reviews, wishlists and a customer wallet." ] },
-      { "title": "Payment and shipping", "items": [
-        "Bank transfer and cash on delivery. You confirm each payment in the dashboard.",
-        "Shipping zones with their own prices, and a tracking number on the order.",
-        "Tax and several currencies. The server calculates every amount." ] },
-      { "title": "Design", "items": [
-        "Edit and preview before publishing, then publish now or on a date.",
-        "Go back to any design you published before.",
-        "Stores in Arabic and English, each in its own reading direction." ] },
-      { "title": "Team and safety", "items": [
-        "Permissions for each team member, and a log of who changed what and when.",
-        "Each store’s data is isolated from the other stores.",
-        "A custom domain for each store, once you prove you own it." ] }
+      {
+        "title": "Selling",
+        "items": [
+          "Physical and digital products, services, bookings by appointment, and renewing subscriptions.",
+          "Digital codes reach the customer after payment. When they run out, stop selling or take the order and deliver later.",
+          "Coupons, reviews, wishlists and a customer wallet."
+        ]
+      },
+      {
+        "title": "Payment and shipping",
+        "items": [
+          "Bank transfer and cash on delivery. You confirm each payment in the dashboard.",
+          "Shipping zones with their own prices, and a tracking number on the order.",
+          "Tax and several currencies. The server calculates every amount."
+        ]
+      },
+      {
+        "title": "Design",
+        "items": [
+          "Edit and preview before publishing, then publish now or on a date.",
+          "Go back to any design you published before.",
+          "Stores in Arabic and English, each in its own reading direction."
+        ]
+      },
+      {
+        "title": "Team and safety",
+        "items": [
+          "Permissions for each team member, and a log of who changed what and when.",
+          "Each store’s data is isolated from the other stores.",
+          "A custom domain for each store, once you prove you own it."
+        ]
+      }
     ]
   },
   "missing": {
     "heading": "What is still missing",
     "items": [
-      { "title": "Card payments", "text": "The included gateway is for testing only. Real payments need an account with a payment provider and an integration." },
-      { "title": "Text messages", "text": "Sign-in codes arrive by SMS, and sending them needs an account with an SMS provider." },
-      { "title": "Shipping companies", "text": "There is no direct connection. Tracking numbers are typed in by hand." }
+      {
+        "title": "Card payments",
+        "text": "The included gateway is for testing only. Real payments need an account with a payment provider and an integration."
+      },
+      {
+        "title": "Text messages",
+        "text": "Sign-in codes arrive by SMS, and sending them needs an account with an SMS provider."
+      },
+      {
+        "title": "Shipping companies",
+        "text": "There is no direct connection. Tracking numbers are typed in by hand."
+      }
     ]
   },
-  "footer": { "shopper": "Want to buy from a store? Open that store’s own link. This page is for managing stores." },
-  "notFound": { "title": "Page not found", "text": "The link is wrong or the page has moved.", "action": "Back to the home page" }
+  "footer": {
+    "about": "A private platform for running several stores from one place.",
+    "page": "On this page",
+    "manage": "Management",
+    "buying": "For shoppers",
+    "shopper": "Looking to buy? Open the store’s own address."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The link is wrong or the page has moved.",
+    "action": "Back to the home page"
+  }
 }

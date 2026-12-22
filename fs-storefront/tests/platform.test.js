@@ -31,10 +31,7 @@ test('the animation library is never in the page itself, only asked for later by
   const read = async (p) => (await get(`/assets/fs-storefront/platform/${p}`)).body.toString();
   const page = await read('client/page.js');
   for (const gate of [/prefers-reduced-motion: no-preference/, /saveData/, /hover: hover/, /min-width: 64rem/]) assert.match(page, gate);
-  const { SHOPS } = await import('../platform/media/shops.js');
-  assert.equal(SHOPS.length, 8);
-  const files = ['client/live.js', 'vendor/gsap/gsap.min.js', 'vendor/gsap/ScrollTrigger.min.js', 'media/shops.js',
-    ...['light', 'dark'].flatMap((s) => [`media/shops/slab-${s}.webp`, ...SHOPS.map(({ id }) => `media/shops/${id}-${s}.webp`)])];
+  const files = ['client/live.js', 'vendor/gsap/gsap.min.js', 'vendor/gsap/ScrollTrigger.min.js'];
   for (const f of files) assert.equal((await get(`/assets/fs-storefront/platform/${f}`)).status, 200, f);
 });
 
@@ -45,12 +42,10 @@ test('the vendored files are the recorded ones, with their licence beside them',
   assert.match(await fs.readFile(new URL('LICENSE.txt', dir), 'utf8'), /GSAP License/);
 });
 
-test('the street picture follows the saved scheme, and every studio screen exists', async () => {
-  const media = async (cookie) => Object.fromEntries([...(await get('/', cookie ? { cookie } : {})).body.matchAll(/srcset="[^"]*\/([a-z-]+)\.webp" media="([^"]+)"/g)].map((m) => [m[1], m[2]]));
-  assert.deepEqual(await media('fs_admin_scheme=dark'), { 'street-dark': '(min-width: 48rem)', 'block-dark': 'all', 'street-light': 'not all' });
-  assert.deepEqual(await media('fs_admin_scheme=light'), { 'street-dark': 'not all', 'block-dark': 'not all', 'street-light': '(min-width: 48rem)' });
-  assert.equal((await media())['block-dark'], '(prefers-color-scheme: dark)');
-  for (const t of (await installedThemes()).filter((x) => x.studio)) for (const l of ['ar', 'en']) for (const s of ['light', 'dark']) assert.equal((await get(`${t.studio}${l}-${s}.webp`)).status, 200, `${t.id} ${l} ${s}`);
+test('the dashboard pictures follow the saved scheme, and exist in every language and scheme', async () => {
+  const media = async (cookie) => [...(await get('/', cookie ? { cookie } : {})).body.matchAll(/<source srcset="([^"]+)" media="([^"]+)" data-dark/g)].map((m) => [m[1], m[2]]);
+  for (const [cookie, want] of [['fs_admin_scheme=dark', 'all'], ['fs_admin_scheme=light', 'not all'], ['', '(prefers-color-scheme: dark)']]) assert.deepEqual((await media(cookie)).map((m) => m[1]), [want, want, want]);
+  for (const n of ['home', 'orders', 'studio']) for (const l of ['ar', 'en']) for (const s of ['light', 'dark']) assert.equal((await get(`/assets/fs-storefront/platform/media/screens/${n}-${l}-${s}.webp`)).status, 200, `${n} ${l} ${s}`);
 });
 
 test('one call to action, to the dashboard login, and nothing that offers an account', async () => {
@@ -81,18 +76,16 @@ test('every installed theme is shown with a picture that loads', async () => {
   for (const [, url] of css.matchAll(/url\("([^"]+)"\)/g)) assert.equal((await get(url)).status, 200, url);
 });
 
-test('demo screenshots are served, and nothing else from their folder', async () => {
-  const dir = new URL('../platform/shots/', import.meta.url);
-  const shots = (await installedThemes()).filter((t) => t.taken);
-  assert.ok(shots.length, 'no screenshot is stored');
-  for (const t of shots) {
+test('every theme has its own photograph, and nothing but pictures is served from that folder', async () => {
+  const dir = new URL('../platform/media/photos/', import.meta.url);
+  for (const t of await installedThemes()) {
     const r = await get(t.image);
-    assert.deepEqual([r.status, r.headers['content-type']], [200, 'image/webp'], t.id);
+    assert.deepEqual([t.kind, r.status, r.headers['content-type']], ['photo', 200, 'image/webp'], t.id);
   }
-  const others = ['zz-test.png', 'zz-test.svg', 'zz-test.js', 'zz-test.json'];
+  const others = ['zz-test.png', 'zz-test.svg', 'zz-test.json'];
   try {
     for (const f of others) await fs.writeFile(new URL(f, dir), 'x');
-    for (const f of others) assert.equal((await get(`/assets/fs-storefront/platform/shots/${f}`)).status, 404, f);
+    for (const f of others) assert.equal((await get(`/assets/fs-storefront/platform/media/photos/${f}`)).status, 404, f);
   } finally { for (const f of others) await fs.rm(new URL(f, dir), { force: true }); }
 });
 
@@ -144,7 +137,7 @@ test('www, robots, sitemap, unknown paths and methods', async () => {
 test('the root host serves no uploads, stored theme packages, sources or store bundle', async () => {
   const services = { themes: { getFiles: async () => assert.fail('theme packages are private') } };
   for (const p of ['/uploads/s1/x.png', '/assets/theme/private-theme/1.0.0/files/assets/a.png', '/assets/fs-themes/aurora/manifest.json', '/assets/fs-storefront/platform/index.js', '/assets/fs-storefront/platform/i18n/ar.json',
-    '/assets/fs-storefront/platform/tools/street-scene.js', '/assets/fs-storefront/platform/vendor/gsap/NOTICE.txt',
+    '/assets/fs-storefront/platform/tools/make-screens.mjs', '/assets/fs-storefront/platform/vendor/gsap/NOTICE.txt',
     '/assets/fs-admin/client/main.js', '/assets/fs-storefront/client/main.js', '/assets/fs-server/config.js', '/assets/bundle/storefront.000000000000.css']) {
     assert.equal(await serveAsset(p, { services, host: 'platform' }), null, p);
   }

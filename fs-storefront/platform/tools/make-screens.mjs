@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Photographs the real theme studio of the demo store once per theme, language and colour scheme: media/studio/<theme>-<lang>-<scheme>.webp.
+// Photographs the real dashboard of the demo store (home, orders, design editor) per language and colour scheme: media/screens/<name>-<lang>-<scheme>.webp.
 //   node fs-server/scripts/seed.js, start the server, then:
 //   FS_SHOT_EMAIL=… FS_SHOT_PASSWORD=… node fs-storefront/platform/tools/make-screens.mjs http://admin.localhost:4100
-// It adds one copy of each theme to the first store of that account and removes it again. Use a development database.
+// It adds one copy of a theme to the first store of that account and removes it again. Use a development database.
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
@@ -10,7 +10,7 @@ import { chromium } from '@playwright/test';
 const admin = process.argv[2];
 const { FS_SHOT_EMAIL: email, FS_SHOT_PASSWORD: password } = process.env;
 if (!admin || !email || !password) { console.error('usage: FS_SHOT_EMAIL= FS_SHOT_PASSWORD= make-screens.mjs <admin origin>'); process.exit(2); }
-const OUT = path.join(import.meta.dirname, '../media/studio');
+const OUT = path.join(import.meta.dirname, '../media/screens');
 await fs.mkdir(OUT, { recursive: true });
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -36,21 +36,21 @@ const api = (method, url, body) => page.evaluate(async ([m, u, b]) => {
 }, [method, url, body]);
 
 const market = await api('GET', `${store}/themes/market`);
-for (const theme of (market.items ?? market).filter((t) => t.isGlobal)) {
-  const copy = await api('POST', `${store}/themes/copies`, { name: theme.name.ar, themeId: theme.themeId, version: theme.version });
-  try {
-    for (const lang of ['ar', 'en']) {
-      await context.addCookies([{ name: 'fs_admin_lang', value: lang, url: admin }]);
-      for (const scheme of ['light', 'dark']) {
-        await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-        await page.goto(`${admin}/s/${store}/themes/${copy.id}`, { waitUntil: 'networkidle' });
-        await page.waitForTimeout(1200);
-        const name = `${theme.themeId}-${lang}-${scheme}.webp`;
-        const data = Buffer.from(await encode(await page.screenshot()), 'base64');
-        await fs.writeFile(path.join(OUT, name), data);
-        console.log(name, data.length);
-      }
+const theme = (market.items ?? market).find((t) => t.isGlobal && t.themeId === (process.env.FS_SHOT_THEME || 'tayya'));
+const copy = await api('POST', `${store}/themes/copies`, { name: theme.name.ar, themeId: theme.themeId, version: theme.version });
+const SCREENS = { home: '', orders: '/orders', studio: `/themes/${copy.id}` };
+try {
+  for (const lang of ['ar', 'en']) {
+    await context.addCookies([{ name: 'fs_admin_lang', value: lang, url: admin }]);
+    for (const scheme of ['light', 'dark']) for (const [screen, url] of Object.entries(SCREENS)) {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      await page.goto(`${admin}/s/${store}${url}`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(800);
+      const name = `${screen}-${lang}-${scheme}.webp`;
+      const data = Buffer.from(await encode(await page.screenshot()), 'base64');
+      await fs.writeFile(path.join(OUT, name), data);
+      console.log(name, data.length);
     }
-  } finally { await api('DELETE', `${store}/themes/copies/${copy.id}`); }
-}
+  }
+} finally { await api('DELETE', `${store}/themes/copies/${copy.id}`); }
 await browser.close();

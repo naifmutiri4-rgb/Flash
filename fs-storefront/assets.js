@@ -264,9 +264,9 @@ const STATIC = {
   ],
   // The root domain knows no store: built-in theme pictures, demo screenshots and its own style only, no uploads and no stored theme packages.
   platform: [
-    ['fs-storefront/platform/shots/', ['.webp']], ['fs-storefront/platform/media/', ['.webp', '.js']],
+    ['fs-storefront/platform/media/', ['.webp']],
     ['fs-storefront/platform/client/', ['.js']], ['fs-storefront/platform/vendor/', ['.js']],
-    ['fs-storefront/platform/page.css', ['.css']], ['fs-admin/styles/tokens.css', ['.css']], ['fs-admin/styles/icon.svg', ['.svg']],
+    ['fs-storefront/platform/page.css', ['.css']], ['fs-admin/styles/tokens.css', ['.css']], ['fs-admin/styles/scale.css', ['.css']], ['fs-admin/styles/icon.svg', ['.svg']],
     ['fs-admin/client/scheme.js', ['.js']], ['fs-themes/', IMAGE_EXT], ['fs-assets/custom/fonts/', ['.woff2']],
   ],
 };

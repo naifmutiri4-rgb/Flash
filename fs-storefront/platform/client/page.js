@@ -1,19 +1,15 @@
-// Small enough for every visitor. It keeps the hero picture in step with the colour scheme, and asks for the
+// Small enough for every visitor. It keeps the dashboard pictures in step with the colour scheme, and asks for the
 // motion layer only where it is worth its weight: a wide screen with a mouse, no reduced motion, no data saving.
 const root = document.documentElement;
-const street = document.querySelector('[data-part="street"]');
 
-/** Same rule as street() in ../index.js. */
-function light() {
+/** Same rule as screen() in ../index.js. */
+function repaint() {
   const own = root.dataset.fsScheme;
-  for (const s of street.querySelectorAll('source')) {
-    const { scheme, wide } = s.dataset;
-    s.media = own && own !== scheme ? 'not all' : [!own && `(prefers-color-scheme: ${scheme})`, wide !== undefined && '(min-width: 48rem)'].filter(Boolean).join(' and ') || 'all';
-  }
+  for (const s of document.querySelectorAll('source[data-dark]')) s.media = own ? (own === 'dark' ? 'all' : 'not all') : '(prefers-color-scheme: dark)';
 }
+new MutationObserver(repaint).observe(root, { attributeFilter: ['data-fs-scheme'] });
 
-if (street) {
-  new MutationObserver(light).observe(root, { attributeFilter: ['data-fs-scheme'] });
+if (document.querySelector('[data-part="stage"]')) {
   const roomy = matchMedia('(min-width: 64rem) and (min-height: 38rem) and (hover: hover) and (prefers-reduced-motion: no-preference)');
   const net = navigator.connection;
   const spare = !net?.saveData && !/2g|3g/.test(net?.effectiveType ?? '') && (navigator.hardwareConcurrency ?? 4) > 2 && (navigator.deviceMemory ?? 4) > 2;

@@ -1,0 +1,10 @@
+GSAP 3.15.1: gsap.min.js, ScrollTrigger.min.js
+Source: npm package gsap@3.15.1, folder dist/, copied unchanged.
+sha256 gsap.min.js          3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b
+sha256 ScrollTrigger.min.js b5bb360661f478f0ff6ffa11500d8ce5e2b6aaf6f7288237cdca3aac9548035a
+Used on: the platform's own public page only (client/live.js). Never in a store, a theme, the theme studio or the dashboard.
+
+Licence: proprietary, no charge. The npm package contains no licence file, only a link to https://gsap.com/standard-license.
+LICENSE.txt is the text dated April 30, 2025 as recorded by the ScanCode licence database (PyPI licensedcode-data 33.0.0,
+key gsap-standard-no-charge-2025). It was not compared with the live page: gsap.com was not reachable when this was added.
+The licence prohibits use in tools that let users build visual animations without code. Do not offer GSAP through the theme customizer.

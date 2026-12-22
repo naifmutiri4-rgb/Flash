@@ -9,13 +9,15 @@
     "heading": "All your stores in one dashboard, each with its own look",
     "text": "Products, orders, payments and design in one place. Your customers see only your store’s name and logo.",
     "action": "Open the dashboard",
+    "picture": "A street of shops on one shared base, each built in a different style",
     "note": "This platform is private. Its owner invites every user."
   },
   "themes": {
-    "heading": "Installed themes",
+    "heading": "Same dashboard, a theme for every store",
     "text": "Pick a theme, change its colours, fonts and sections, and preview it before customers see it.",
     "shots": "The pictures show a demo store. Its products and prices are samples.",
     "alt": "Demo store in the {name} theme",
+    "studioAlt": "The design studio in the dashboard, showing the demo store in the {name} theme",
     "drawingAlt": "Layout drawing of the {name} theme",
     "drawing": "Layout drawing, not a screenshot"
   },

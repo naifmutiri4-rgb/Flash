@@ -20,6 +20,9 @@ All three resolve to `{ status, headers, body }`. The HTTP server adds the CSP.
 | `assets.js`, `lib/css.js`, `lib/files.js` | Bundle, theme and store CSS, versioned modules, uploads |
 | `client/` | Browser entry; `context.js` and `urls.js` are shared with the server |
 | `platform/` | The platform's own page at the root domain: `handlePlatform(req, { origin, adminUrl })`. Texts in `platform/i18n/`; the gallery lists every `fs-themes/*` that has a preview |
+| `platform/client/` | `page.js` (everyone, under 1 KB gzipped) and `live.js` (motion: wide screen with a mouse, no reduced motion, no Save-Data) |
+| `platform/vendor/gsap/` | Pinned GSAP with licence and checksums. This page only |
+| `platform/media/` | Rendered pictures. Street: `tools/make-street.mjs`. Dashboard screens: `tools/make-screens.mjs`, run again after a visible change to the theme studio or a theme |
 | `preview/fixtures.js` | Sample data and `createPreviewServices()`; also used by the tests |
 
 **Caching.** Bundle, theme CSS, store CSS and `/assets/v-<hash>/…` modules are content-addressed and immutable. Unversioned

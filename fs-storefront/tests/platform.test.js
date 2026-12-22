@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,9 +21,36 @@ test('the root page is Arabic first, English at /en, and has one address per lan
     assert.ok(!r.body.includes('evil.example'), 'the Host header never reaches the page');
     assert.equal((r.body.match(/<h1/g)).length, 1);
     assert.doesNotMatch(r.body, /undefined|\[object |\sstyle=|\son[a-z]+=|<style|class=/);
-    assert.deepEqual([...r.body.matchAll(/<script[^>]*>/g)].map((m) => m[0]), ['<script type="module" src="/assets/fs-admin/client/scheme.js">']);
+    assert.deepEqual([...r.body.matchAll(/<script[^>]*>/g)].map((m) => m[0]), ['<script type="module" src="/assets/fs-admin/client/scheme.js">', '<script type="module" src="/assets/fs-storefront/platform/client/page.js">']);
     assert.doesNotMatch(r.headers['content-security-policy'], /unsafe|\*|https?:/);
   }
+});
+
+test('the animation library is never in the page itself, only asked for later by its own scripts', async () => {
+  for (const url of ['/', '/en']) assert.doesNotMatch((await get(url)).body, /gsap|ScrollTrigger|live\.js/i);
+  const read = async (p) => (await get(`/assets/fs-storefront/platform/${p}`)).body.toString();
+  const page = await read('client/page.js');
+  for (const gate of [/prefers-reduced-motion: no-preference/, /saveData/, /hover: hover/, /min-width: 64rem/]) assert.match(page, gate);
+  const { SHOPS } = await import('../platform/media/shops.js');
+  assert.equal(SHOPS.length, 8);
+  const files = ['client/live.js', 'vendor/gsap/gsap.min.js', 'vendor/gsap/ScrollTrigger.min.js', 'media/shops.js',
+    ...['light', 'dark'].flatMap((s) => [`media/shops/slab-${s}.webp`, ...SHOPS.map(({ id }) => `media/shops/${id}-${s}.webp`)])];
+  for (const f of files) assert.equal((await get(`/assets/fs-storefront/platform/${f}`)).status, 200, f);
+});
+
+test('the vendored files are the recorded ones, with their licence beside them', async () => {
+  const dir = new URL('../platform/vendor/gsap/', import.meta.url);
+  const notice = await fs.readFile(new URL('NOTICE.txt', dir), 'utf8');
+  for (const f of ['gsap.min.js', 'ScrollTrigger.min.js']) assert.ok(notice.includes(createHash('sha256').update(await fs.readFile(new URL(f, dir))).digest('hex')), f);
+  assert.match(await fs.readFile(new URL('LICENSE.txt', dir), 'utf8'), /GSAP License/);
+});
+
+test('the street picture follows the saved scheme, and every studio screen exists', async () => {
+  const media = async (cookie) => Object.fromEntries([...(await get('/', cookie ? { cookie } : {})).body.matchAll(/srcset="[^"]*\/([a-z-]+)\.webp" media="([^"]+)"/g)].map((m) => [m[1], m[2]]));
+  assert.deepEqual(await media('fs_admin_scheme=dark'), { 'street-dark': '(min-width: 48rem)', 'block-dark': 'all', 'street-light': 'not all' });
+  assert.deepEqual(await media('fs_admin_scheme=light'), { 'street-dark': 'not all', 'block-dark': 'not all', 'street-light': '(min-width: 48rem)' });
+  assert.equal((await media())['block-dark'], '(prefers-color-scheme: dark)');
+  for (const t of (await installedThemes()).filter((x) => x.studio)) for (const l of ['ar', 'en']) for (const s of ['light', 'dark']) assert.equal((await get(`${t.studio}${l}-${s}.webp`)).status, 200, `${t.id} ${l} ${s}`);
 });
 
 test('one call to action, to the dashboard login, and nothing that offers an account', async () => {
@@ -116,6 +144,7 @@ test('www, robots, sitemap, unknown paths and methods', async () => {
 test('the root host serves no uploads, stored theme packages, sources or store bundle', async () => {
   const services = { themes: { getFiles: async () => assert.fail('theme packages are private') } };
   for (const p of ['/uploads/s1/x.png', '/assets/theme/private-theme/1.0.0/files/assets/a.png', '/assets/fs-themes/aurora/manifest.json', '/assets/fs-storefront/platform/index.js', '/assets/fs-storefront/platform/i18n/ar.json',
+    '/assets/fs-storefront/platform/tools/street-scene.js', '/assets/fs-storefront/platform/vendor/gsap/NOTICE.txt',
     '/assets/fs-admin/client/main.js', '/assets/fs-storefront/client/main.js', '/assets/fs-server/config.js', '/assets/bundle/storefront.000000000000.css']) {
     assert.equal(await serveAsset(p, { services, host: 'platform' }), null, p);
   }

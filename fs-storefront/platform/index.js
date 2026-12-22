@@ -1,4 +1,5 @@
-// The platform's own public page at the root domain. Readable without a script; no session, no database.
+// The platform's own public page at the root domain. Complete without a script; no session, no database.
+// client/page.js adds motion on capable desktops only; see README.md for the pictures and how to make them again.
 // Registered fs-* classes belong to stores and the dashboard, so this page is styled through elements and data-part.
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -34,7 +35,10 @@ export async function installedThemes(root = ROOT) {
       // A picture of the demo store if there is one; otherwise the package's own layout drawing, labelled as such.
       const shot = `fs-storefront/platform/shots/${id}.webp`;
       const taken = await fs.access(path.join(root, shot)).then(() => true, () => false);
-      return { id, name: m.name, description: m.description ?? {}, taken, image: `/assets/${taken ? shot : `fs-themes/${id}/${preview}`}` };
+      // The same theme open in the dashboard's design studio, for the scroll showcase.
+      const studio = `fs-storefront/platform/media/studio/${id}-`;
+      const filmed = await fs.access(path.join(root, `${studio}ar-light.webp`)).then(() => true, () => false);
+      return { id, name: m.name, description: m.description ?? {}, taken, studio: filmed ? `/assets/${studio}` : null, image: `/assets/${taken ? shot : `fs-themes/${id}/${preview}`}` };
     } catch { return null; }
   }));
   return found.filter(Boolean);
@@ -43,6 +47,17 @@ const themes = cached(() => installedThemes());
 
 /** Same cookie as the dashboard (fs-admin/client/scheme.js); no cookie follows the device. */
 const pickScheme = (headers = {}) => /(?:^|;\s*)fs_admin_scheme=(light|dark)(?:;|$)/.exec(headers.cookie || '')?.[1] ?? null;
+
+const MEDIA = '/assets/fs-storefront/platform/media';
+/** The order of the shops in media/street-*.webp, left to right in both languages. */
+const STREET = ['oasis', 'mono', 'ramz', 'aurora', 'tayya', 'fihris', 'sofra', 'dukhoon'];
+
+/** Day or night, wide street or compact block. client/page.js rewrites the same media queries when the scheme changes. */
+function street({ t, scheme }) {
+  const media = (s, wide) => (scheme && scheme !== s ? 'not all' : [!scheme && `(prefers-color-scheme: ${s})`, wide && '(min-width: 48rem)'].filter(Boolean).join(' and ') || 'all');
+  const source = (s, wide) => html`<source srcset="${MEDIA}/${wide ? 'street' : 'block'}-${s}.webp" media="${media(s, wide)}" width="${wide ? 1840 : 860}" height="${wide ? 320 : 700}" data-scheme="${s}"${wide ? raw(' data-wide') : ''}>`;
+  return html`<picture>${source('dark', true)}${source('dark', false)}${source('light', true)}<img src="${MEDIA}/block-light.webp" alt="${t.hero.picture}" width="860" height="700" fetchpriority="high" decoding="async"></picture>`;
+}
 
 function layout({ t, lang, scheme, bg, title, head = '', main }) {
   const other = lang === 'ar' ? 'en' : 'ar';
@@ -56,10 +71,12 @@ ${head}
 <meta name="theme-color" content="${bg.light}" media="${media('light')}">
 <meta name="theme-color" content="${bg.dark}" media="${media('dark')}">
 <link rel="icon" href="/assets/fs-admin/styles/icon.svg" type="image/svg+xml">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fs-assets/custom/fonts/ibm-plex-sans-arabic-${lang === 'ar' ? 'arabic' : 'latin'}-700.woff2">
+${[700, 400].map((w) => html`<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fs-assets/custom/fonts/ibm-plex-sans-arabic-${lang === 'ar' ? 'arabic' : 'latin'}-${w}.woff2">
+`)}
 <link rel="stylesheet" href="/assets/fs-admin/styles/tokens.css">
 <link rel="stylesheet" href="/assets/fs-storefront/platform/page.css">
 <script type="module" src="/assets/fs-admin/client/scheme.js"></script>
+<script type="module" src="/assets/fs-storefront/platform/client/page.js"></script>
 </head>
 <body>
 <a data-part="skip" href="#main">${t.skip}</a>
@@ -80,11 +97,12 @@ ${head}
 `}`;
 }
 
-function homePage({ t, lang, list, adminUrl }) {
-  const picture = (theme, i) => html`<li><figure>
-      <img src="${theme.image}" alt="${t.themes[theme.taken ? 'alt' : 'drawingAlt'].replace('{name}', () => theme.name[lang])}" width="800" height="500" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async">
+function homePage({ t, lang, list, adminUrl, scheme }) {
+  const picture = (theme, i) => html`<li id="theme-${theme.id}"${theme.studio ? html` data-studio="${theme.studio}${lang}-" data-alt="${t.themes.studioAlt.replace('{name}', () => theme.name[lang])}"` : ''}><figure>
+      <img src="${theme.image}" alt="${t.themes[theme.taken ? 'alt' : 'drawingAlt'].replace('{name}', () => theme.name[lang])}" width="1120" height="700" loading="lazy" decoding="async">
       <figcaption><b>${theme.name[lang]}</b>${theme.taken ? '' : html`<small>${t.themes.drawing}</small>`}${theme.description[lang] ? html`<span>${theme.description[lang]}</span>` : ''}</figcaption>
     </figure></li>`;
+  const byId = new Map(list.map((x) => [x.id, x]));
   return html`
 <section data-part="hero">
   <h1>${t.hero.heading}</h1>
@@ -93,10 +111,14 @@ function homePage({ t, lang, list, adminUrl }) {
     <a data-part="action" href="${adminUrl}/login">${t.hero.action}</a>
     <small>${t.hero.note}</small>
   </div>
+  <div data-part="street">
+    ${street({ t, scheme })}
+    <nav aria-label="${t.themes.heading}">${STREET.map((id) => (byId.has(id) ? html`<a href="#theme-${id}">${byId.get(id).name[lang]}</a>` : html`<span></span>`))}</nav>
+  </div>
 </section>
 ${list.length ? html`<section data-part="themes" aria-labelledby="themes">
   <header><h2 id="themes">${t.themes.heading}</h2><p>${t.themes.text}${list.some((x) => x.taken) ? ` ${t.themes.shots}` : ''}</p></header>
-  <ul role="list">${list.map(picture)}</ul>
+  <div data-part="reel"><div data-part="view"><ul role="list" tabindex="0" aria-labelledby="themes">${list.map(picture)}</ul></div></div>
 </section>` : ''}
 <section data-part="works" aria-labelledby="works">
   <h2 id="works">${t.works.heading}</h2>
@@ -159,5 +181,5 @@ export async function handlePlatform(req, { origin, adminUrl }) {
     const main = html`<section data-part="hero"><h1>${t.notFound.title}</h1><div data-part="offer"><p>${t.notFound.text}</p><a data-part="action" href="${HOME[lang]}">${t.notFound.action}</a></div></section>`;
     return finish(page(404, lang, layout({ ...common, title: `${t.notFound.title} | ${t.name}`, head: html`<meta name="robots" content="noindex">`, main })));
   }
-  return finish(page(200, lang, layout({ ...common, title: t.title, head: meta({ t, lang, origin }), main: homePage({ t, lang, list: await themes(), adminUrl }) })));
+  return finish(page(200, lang, layout({ ...common, title: t.title, head: meta({ t, lang, origin }), main: homePage({ t, lang, list: await themes(), adminUrl, scheme: common.scheme }) })));
 }

@@ -103,6 +103,11 @@ function detail(o, path, reload) {
   const transfer = o.payment?.transfer;
   const canConfirm = o.canConfirmPayment === true && can(app.store, 'orders.payment');
   const row = (k, v, strong) => v != null && h('div', { class: ['fs-admin-orders__total', strong && 'fs-admin-orders__total--sum'] }, h('dt', null, t(`totals.${k}`)), h('dd', null, money(v, o.currency)));
+  // While money is awaited, confirming it is the next step, so it comes before the update form in the document itself.
+  const payment = panel(t('orders.payment'), facts([[t('orders.method'), tOr(`pay.${o.payment?.method ?? o.paymentMethod}`, o.payment?.method ?? o.paymentMethod)], (o.shipping?.name || o.shipping?.method || o.shippingMethod) && [t('orders.shipping'), loc(o.shipping?.name ?? o.shipping?.method?.name ?? o.shipping?.method ?? o.shippingMethod?.name)], o.coupon && [t('coupons.code'), ltr(o.coupon.code)],
+    transfer && [t('confirmPay.reference'), ltr(transfer.reference || '—')], transfer?.senderName && [t('orders.sender'), transfer.senderName], transfer?.submittedAt && [t('orders.transferAt'), timeEl(transfer.submittedAt)],
+    o.payment?.confirmedAt && [t('orders.confirmedAt'), timeEl(o.payment.confirmedAt)], o.payment?.confirmedAt && o.payment.reference && o.payment.reference !== transfer?.reference && [t('orders.confirmedRef'), ltr(o.payment.reference)]]),
+    canConfirm && button(t('confirmPay.open'), { kind: 'primary', icon: 'check', onClick: confirmPayment }), refundable && button(t('refund.open'), { kind: 'danger', onClick: refund }));
   return h('div', { class: 'fs-admin-orders__detail' },
     h('div', { class: 'fs-admin-orders__col' },
       panel(null, h('div', { class: 'fs-admin-orders__status' }, badge(o.status), payStatus && payStatus !== o.status && badge(payStatus, tOr(`payStatus.${payStatus}`, payStatus)), o.fulfilment === 'awaiting_stock' && badge('pending', t('orders.awaitingStock')), h('span', { class: 'fs-admin-main__muted' }, timeEl(o.createdAt)))),
@@ -112,11 +117,9 @@ function detail(o, path, reload) {
       o.deliverables?.length > 0 && panel(t('orders.deliverables'), h('ul', { class: 'fs-admin-orders__deliverables' }, o.deliverables.map((d) => h('li', null, h('span', null, loc(d.productTitle)), deliverable(d))))),
       panel(t('orders.timeline'), h('ol', { class: 'fs-admin-orders__timeline' }, (o.timeline || []).map((e) => h('li', null, h('strong', null, tOr(`status.${e.status}`, e.status)), h('span', { class: 'fs-admin-main__muted' }, timeEl(e.at)), e.note && h('p', { dir: 'auto' }, noteText(e.note, o.currency))))))),
     h('div', { class: 'fs-admin-orders__col fs-admin-orders__col--side' },
+      canConfirm && payment,
       form && panel(t('orders.manage'), form.el), !form && !next.length && alertBox('info', t('orders.final')),
       panel(t('orders.customer'), facts([[t('field.name'), o.contact?.name], [t('field.phone'), ltr(o.contact?.phone)], [t('field.email'), ltr(o.contact?.email || '—')], o.address && [t('orders.address'), address(o.address)]])),
-      panel(t('orders.payment'), facts([[t('orders.method'), tOr(`pay.${o.payment?.method ?? o.paymentMethod}`, o.payment?.method ?? o.paymentMethod)], (o.shipping?.name || o.shipping?.method || o.shippingMethod) && [t('orders.shipping'), loc(o.shipping?.name ?? o.shipping?.method?.name ?? o.shipping?.method ?? o.shippingMethod?.name)], o.coupon && [t('coupons.code'), ltr(o.coupon.code)],
-        transfer && [t('confirmPay.reference'), ltr(transfer.reference || '—')], transfer?.senderName && [t('orders.sender'), transfer.senderName], transfer?.submittedAt && [t('orders.transferAt'), timeEl(transfer.submittedAt)],
-        o.payment?.confirmedAt && [t('orders.confirmedAt'), timeEl(o.payment.confirmedAt)], o.payment?.confirmedAt && o.payment.reference && o.payment.reference !== transfer?.reference && [t('orders.confirmedRef'), ltr(o.payment.reference)]]),
-        canConfirm && button(t('confirmPay.open'), { kind: 'primary', icon: 'check', onClick: confirmPayment }), refundable && button(t('refund.open'), { kind: 'danger', onClick: refund })),
+      !canConfirm && payment,
       o.refunds?.length > 0 && panel(t('refund.list'), h('ul', { class: 'fs-admin-orders__deliverables' }, o.refunds.map((r) => h('li', null, money(r.amount, r.currency || o.currency), badge(r.status, r.manual ? t('refund.manualDone') : undefined), timeEl(r.createdAt || r.at)))))));
 }

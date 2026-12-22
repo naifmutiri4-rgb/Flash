@@ -274,3 +274,15 @@ ui('the overview links to the orders that need work, and the list asks for exact
   await p.goto(p.store); await p.click('a[href*="todo=awaiting_confirmation"]'); await p.waitForSelector('.fs-admin-table');
   assert.match(last('GET', /\/orders$/).search, /payment=awaiting_confirmation/);
 });
+
+ui('a pending payment comes before the update form in the document, and after it once paid', async () => {
+  const o = server.db.orders[2]; const set = (status, open) => { Object.assign(o, { status, canConfirmPayment: open, amountDue: { amount: open ? 13800 : 0, currency: 'SAR' } }); o.payment.status = open ? 'pending' : 'paid'; };
+  const p = await open(undefined, { width: 390 }); const order = () => p.$$eval('.fs-admin-orders__col--side h2', (a) => a.map((e) => e.textContent));
+  set('pending_payment', true); await p.goto(`${p.store}/orders/${o.number}`); await p.waitForSelector('button:has-text("Confirm payment received")');
+  let heads = await order(); assert.equal(heads[0], 'Payment'); assert.ok(heads.includes('Update order')); assert.equal(heads.filter((x) => x === 'Payment').length, 1);
+  const y = async (text) => (await p.locator(`button:has-text("${text}")`).boundingBox()).y; assert.ok(await y('Confirm payment received') < await y('Save update'));
+  await p.focus('button:has-text("Confirm payment received")'); await p.keyboard.press('Tab');
+  assert.equal(await p.evaluate(() => Boolean(document.activeElement.closest('.fs-admin-main__panel')?.querySelector('h2')?.textContent === 'Update order')), true);
+  set('paid', false); await p.reload(); await p.waitForSelector('.fs-admin-orders__detail'); heads = await order(); assert.ok(heads.indexOf('Payment') > heads.indexOf('Update order'));
+  assert.deepEqual(p.problems, []);
+});

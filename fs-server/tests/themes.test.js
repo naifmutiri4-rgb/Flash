@@ -12,7 +12,7 @@ const copies = async () => (await m.get(S('copies'))).body.items;
 const live = async () => (await t.sv.themes.getActive(demo));
 
 test('copies: optimistic revision and validated settings', async () => {
-  const c = (await m.post(S('copies'), { name: 'A', themeId: 'mono', version: '1.0.0' })).body; const u = S(`copies/${c.id}`);
+  const c = (await m.post(S('copies'), { name: 'A', themeId: 'mono', version: '1.1.0' })).body; const u = S(`copies/${c.id}`);
   const full = (await m.get(u)).body; const ok = await m.put(u, { name: 'B', settings: full.settings, sections: full.sections, revision: full.revision }); assert.equal(ok.status, 200, ok.text); assert.equal(ok.body.revision, full.revision + 1);
   const stale = await m.put(u, { name: 'C', revision: full.revision }); assert.equal(stale.status, 409);
   const two = await Promise.all([1, 2].map((i) => m.put(u, { name: `R${i}`, revision: ok.body.revision }))); assert.deepEqual(two.map((r) => r.status).sort(), [200, 409]);
@@ -21,7 +21,7 @@ test('copies: optimistic revision and validated settings', async () => {
   assert.equal((await m.del(u)).status, 204);
 });
 test('rich text: stored as typed, escaped when rendered', async () => {
-  const c = (await m.post(S('copies'), { name: 'Rich', themeId: 'aurora', version: '1.0.0' })).body, u = S(`copies/${c.id}`), cur = (await m.get(u)).body;
+  const c = (await m.post(S('copies'), { name: 'Rich', themeId: 'aurora', version: '1.1.0' })).body, u = S(`copies/${c.id}`), cur = (await m.get(u)).body;
   const text = 'Tom & Jerry > all <b>x</b> <script>alert(1)</script> <img src=x onerror=alert(2)> [l](javascript:alert(3)) [q](https://a.example/"onmouseover="alert(4))';
   const put = await m.put(u, { sections: [{ id: 'r1', type: 'rich-text', settings: { title: { en: 'T', ar: 'T' }, body: { en: text, ar: text } } }], revision: cur.revision }); assert.equal(put.status, 200, put.text);
   const back = (await m.get(u)).body; assert.equal(back.sections[0].settings.body.ar, text);

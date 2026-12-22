@@ -8,7 +8,7 @@ const ROLES = {
   merchant: { email: STAFF.merchant, sees: ALL },
   designer: { email: STAFF.designer, sees: ['themes', 'pages'] },
   support: { email: STAFF.support, sees: ['orders', 'customers'] },
-  owner: { email: STAFF.owner, sees: ['themes', 'settings', 'audit'], platform: true },
+  owner: { email: STAFF.owner, sees: ['themes', 'settings', 'audit', 'members'], platform: true }, // members: to invite the first merchant of a store
 };
 const demoId = async () => (await sql("SELECT id FROM stores WHERE slug = 'demo'"))[0].id;
 

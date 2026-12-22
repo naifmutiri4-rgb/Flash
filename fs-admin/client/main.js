@@ -147,6 +147,7 @@ async function onRoute(route, params, query) {
     }
     if (!route) return show(message('notFound'), 'none');
     if (!mayOpen(route, app.session, app.store)) return show(message('noAccess'), 'none');
+    drawNav(route.area?.split('.')[0], location.pathname); // the menu follows at once, before the screen's own file arrives
     const screen = route.screen || await route.load();
     if (mine !== turn) return undefined;
     show(screen(params, query), route.area, route.wide);

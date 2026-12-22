@@ -8,7 +8,6 @@ import { latin, parseMajor, toMajor } from '../core/money.js';
 import { createFieldset, moveItem } from '../components/fields.js';
 import { fieldEnv } from '../components/env.js';
 import { dropZone, sendImage, checkImage, IMAGE_TYPES } from '../components/uploader.js';
-import { openCardDesigner } from '../components/card-designer.js';
 import { formModal } from '../components/form.js';
 import { deleteRow } from './catalog.js';
 import { asList } from '../components/table.js';
@@ -37,11 +36,16 @@ export function imageList(value, emit, title = () => '') {
     grid.hidden = !list.length;
   }
   draw();
-  const design = button(t('card.make'), { icon: 'edit', onClick: () => { openCardDesigner({ title: title(), use: async (file, words) => {
-    const r = await app.api.upload(sp('uploads'), file);
-    // Made to be the product's face, so it goes first; the other pictures stay after it.
-    list.unshift({ url: r.url, alt: { [app.defaultLocale || app.locales[0]]: words }, width: r.width ?? null, height: r.height ?? null }); draw(); emit(); toast(t('card.added'));
-  } }); } });
+  const design = button(t('card.make'), { icon: 'edit', onClick: async () => {
+    // Fetched on first use: most visits to a product never open it.
+    const { openCardDesigner } = await import('../components/card-designer.js').catch(() => ({}));
+    if (!openCardDesigner) { toast(t('error.load'), 'danger'); return; }
+    openCardDesigner({ title: title(), use: async (file, words) => {
+      const r = await app.api.upload(sp('uploads'), file);
+      // Made to be the product's face, so it goes first; the other pictures stay after it.
+      list.unshift({ url: r.url, alt: { [app.defaultLocale || app.locales[0]]: words }, width: r.width ?? null, height: r.height ?? null }); draw(); emit(); toast(t('card.added'));
+    } });
+  } });
   return { el: h('div', null, grid, drop.el, h('div', { class: 'fs-admin-products__card-open' }, design, h('p', { class: 'fs-admin-field__hint' }, t('card.makeHint')))), get: () => list };
 }
 

@@ -95,7 +95,7 @@
   "custom.product.quantity": "الكمية",
   "custom.product.request": "اطلب الخدمة",
   "custom.product.subscribe": "اشترك الآن",
-  "custom.promo.copy": "نسخ رمز الخصم {code}",
+  "custom.promo.copy": "نسخ كود الخصم {code}",
   "custom.reviews.anonymous": "عميل",
   "custom.reviews.average": {
     "zero": "التقييم {average} من 5",
@@ -120,7 +120,7 @@
   "custom.reviews.moderated": "نراجع التقييم قبل نشره",
   "custom.reviews.rating": "تقييمك",
   "custom.reviews.send": "أرسل التقييم",
-  "custom.reviews.sent": "وصلنا تقييمك وسينشر بعد المراجعة",
+  "custom.reviews.sent": "وصلنا تقييمك وسيُنشر بعد المراجعة",
   "custom.reviews.stars": {
     "one": "نجمة واحدة",
     "two": "نجمتان",

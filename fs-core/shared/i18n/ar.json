@@ -114,7 +114,7 @@
   "core.empty.title": "لا يوجد محتوى هنا بعد",
   "core.error.code": "رمز الخطأ:",
   "core.error.message": "لم نتمكن من تحميل هذا الجزء. أعد المحاولة بعد لحظات.",
-  "core.error.title": "تعذّر إكمال الطلب",
+  "core.error.title": "تعذّر التحميل",
   "core.errors.CART_CHANGED": "تغيّر توفر بعض المنتجات. راجع ملخص الطلب ثم أعد المحاولة.",
   "core.errors.CART_EMPTY": "سلتك فارغة.",
   "core.errors.CART_FULL": "السلة ممتلئة. احذف منتجًا لإضافة غيره.",

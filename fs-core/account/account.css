@@ -7,7 +7,9 @@
 .fs-account__phone { color: var(--fs-core-color-muted); font-size: var(--fs-core-text-sm); }
 .fs-account__form { display: grid; gap: var(--fs-core-space-4); max-inline-size: 560px; }
 .fs-account__form > .fs-app__btn { justify-self: start; }
-@media (max-width: 767.98px) { .fs-account__side > .fs-app__btn { justify-self: start; inline-size: auto; } }
+/* Sign-out lines up with the menu links above it. */
+.fs-account__side > .fs-app__btn { justify-content: start; gap: var(--fs-core-space-2); padding-inline: var(--fs-core-space-3); border-inline-width: 0; font-weight: 500; text-align: start; }
+.fs-account__side > .fs-app__btn .fs-app__icon { inline-size: 22px; block-size: 22px; }
 @media (min-width: 768px) {
   .fs-account:not([data-fs-state="empty"], [data-fs-state="error"], [data-fs-state="loading"]) { grid-template-columns: 240px minmax(0, 1fr); gap: var(--fs-core-space-6); }
 }

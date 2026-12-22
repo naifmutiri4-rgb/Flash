@@ -4,9 +4,10 @@ import { ApiError, badRequest, conflict, invalid, notFound, unauthorized } from 
 import { sha256hex } from '../lib/crypto.js';
 import { providers, getProvider } from '../providers/payments/index.js';
 import { displayOpts, readStore } from './store.js';
-import { lockOrder, markPaid } from './fulfilment.js';
+import { lockOrder, markPaid, settleRefund } from './fulfilment.js';
 import { cleanConfig, configured, isManual, publicMethod, readManual, refusal } from './manual-payments.js';
 import { once } from './idempotency.js';
+import { refundEvent } from './events.js';
 
 const MAX_REFUND_ATTEMPTS = 8;
 
@@ -18,6 +19,7 @@ export function createPaymentsService({ db, audit, config, vault, log }) {
     if (provider.id === 'sandbox') secrets.webhookSecret = vault.hmac('sandbox-webhook', storeId).toString('hex');
     return { enabled: r ? r.enabled : provider.id === 'sandbox', secrets, publicConfig: r?.public_config || {} };
   }
+  const orderOf = (r) => ({ id: r.order_id, number: r.number, customer_id: r.customer_id, store_id: r.store_id });
   const ready = (p, cfg) => cfg.enabled && p.secretFields.every((f) => cfg.secrets[f]);
   const out = (p, orderNumber) => ({ id: p.id, status: p.status, redirectUrl: p.status === 'pending' ? p.redirect_url : null, orderNumber, amount: money(p.amount, p.currency) });
 
@@ -107,16 +109,24 @@ export function createPaymentsService({ db, audit, config, vault, log }) {
     async processRefund(storeId, id) {
       try {
         return await db.withStore(storeId, async (c) => {
-          const { rows: [r] } = await c.query("SELECT r.*, p.provider, p.provider_ref AS payment_ref FROM refunds r JOIN payments p ON p.store_id = r.store_id AND p.id = r.payment_id WHERE r.id = $1 AND r.status = 'pending' FOR UPDATE OF r SKIP LOCKED", [id]);
+          const { rows: [r] } = await c.query("SELECT r.*, p.provider, p.provider_ref AS payment_ref, o.number, o.customer_id FROM refunds r JOIN payments p ON p.store_id = r.store_id AND p.id = r.payment_id JOIN orders o ON o.store_id = r.store_id AND o.id = r.order_id WHERE r.id = $1 AND r.status = 'pending' FOR UPDATE OF r SKIP LOCKED", [id]);
           if (!r) return false;
           const provider = getProvider(r.provider);
           const done = await provider.refund({ refundId: r.id, providerRef: r.payment_ref, amount: money(r.amount, r.currency), secrets: (await configOf(c, storeId, provider)).secrets });
           await c.query("UPDATE refunds SET status = 'succeeded', provider_ref = $2, attempts = attempts + 1, last_error = NULL WHERE id = $1", [r.id, done.providerRef]);
+          await refundEvent(c, orderOf(r), r);
+          await settleRefund(c, r.order_id);
           return true;
         });
       } catch (e) {
-        await db.withStore(storeId, (c) => c.query(`UPDATE refunds SET attempts = attempts + 1, last_error = $2, status = CASE WHEN attempts + 1 >= ${MAX_REFUND_ATTEMPTS} THEN 'failed' ELSE status END,
-          next_attempt_at = now() + make_interval(mins => (2 ^ LEAST(attempts, 8))::int) WHERE id = $1 AND status = 'pending'`, [id, String(e.message).slice(0, 300)]));
+        await db.withStore(storeId, async (c) => {
+          const { rows: [r] } = await c.query(`UPDATE refunds SET attempts = attempts + 1, last_error = $2, status = CASE WHEN attempts + 1 >= ${MAX_REFUND_ATTEMPTS} THEN 'failed' ELSE status END,
+          next_attempt_at = now() + make_interval(mins => (2 ^ LEAST(attempts, 8))::int) WHERE id = $1 AND status = 'pending' RETURNING *`, [id, String(e.message).slice(0, 300)]);
+          if (r?.status === 'failed') {
+            await refundEvent(c, (await c.query('SELECT * FROM orders WHERE id = $1', [r.order_id])).rows[0], r, 'failed');
+            await settleRefund(c, r.order_id);
+          }
+        });
         throw e;
       }
     },

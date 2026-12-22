@@ -1,0 +1,345 @@
+{
+  "$version": "1.0.0",
+  "groups": [
+    {
+      "id": "colors",
+      "fields": [
+        {
+          "id": "color_primary",
+          "default": "#223f86"
+        },
+        {
+          "id": "color_on_primary",
+          "default": "#ffffff"
+        },
+        {
+          "id": "color_secondary",
+          "default": "#ffb9a6"
+        },
+        {
+          "id": "color_on_secondary",
+          "default": "#33150c"
+        },
+        {
+          "id": "color_background",
+          "default": "#eff4fb"
+        },
+        {
+          "id": "color_surface",
+          "default": "#ffffff"
+        },
+        {
+          "id": "color_text",
+          "default": "#162038"
+        },
+        {
+          "id": "color_muted",
+          "default": "#4d5975"
+        },
+        {
+          "id": "color_border",
+          "default": "#c4cfe2"
+        },
+        {
+          "id": "color_success",
+          "default": "#17633f"
+        },
+        {
+          "id": "color_danger",
+          "default": "#a8243a"
+        },
+        {
+          "id": "color_warning",
+          "default": "#704800"
+        }
+      ]
+    },
+    {
+      "id": "typography",
+      "fields": [
+        {
+          "id": "font_heading",
+          "default": "readex-pro"
+        },
+        {
+          "id": "font_body",
+          "default": "readex-pro"
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "fields": [
+        {
+          "id": "radius_sm",
+          "default": 10
+        },
+        {
+          "id": "radius_md",
+          "default": 18
+        },
+        {
+          "id": "radius_lg",
+          "default": 24
+        },
+        {
+          "id": "shadow",
+          "default": "none"
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "fields": [
+        {
+          "id": "container_width",
+          "default": 1200
+        },
+        {
+          "id": "space_section",
+          "default": 3.5
+        },
+        {
+          "id": "card_ratio",
+          "default": "landscape"
+        }
+      ]
+    },
+    {
+      "id": "ramz",
+      "label": {
+        "ar": "خاص برمز",
+        "en": "Ramz options"
+      },
+      "fields": [
+        {
+          "id": "scratch",
+          "type": "select",
+          "label": {
+            "ar": "شريط الكشط",
+            "en": "Scratch strip"
+          },
+          "default": "on",
+          "cssVar": "--fs-custom-scratch-size",
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "ar": "ظاهر",
+                "en": "Visible"
+              },
+              "css": "12px"
+            },
+            {
+              "value": "off",
+              "label": {
+                "ar": "مخفي",
+                "en": "Hidden"
+              },
+              "css": "0px"
+            }
+          ]
+        },
+        {
+          "id": "face_fit",
+          "type": "select",
+          "label": {
+            "ar": "ملء وجه البطاقة",
+            "en": "Card face image"
+          },
+          "default": "contain",
+          "cssVar": "--fs-custom-face-fit",
+          "options": [
+            {
+              "value": "contain",
+              "label": {
+                "ar": "الصورة كاملة",
+                "en": "Whole image"
+              },
+              "css": "contain"
+            },
+            {
+              "value": "cover",
+              "label": {
+                "ar": "ملء البطاقة",
+                "en": "Fill the card"
+              },
+              "css": "cover"
+            }
+          ]
+        },
+        {
+          "id": "hero_ground",
+          "type": "select",
+          "label": {
+            "ar": "خلفية الواجهة",
+            "en": "Hero background"
+          },
+          "default": "brand",
+          "options": [
+            {
+              "value": "brand",
+              "label": {
+                "ar": "لون المتجر",
+                "en": "Brand colour"
+              },
+              "cssVars": {
+                "--fs-custom-hero-ground": "var(--fs-custom-color-primary)",
+                "--fs-custom-hero-ink": "var(--fs-custom-color-on-primary)"
+              }
+            },
+            {
+              "value": "plain",
+              "label": {
+                "ar": "خلفية المتجر",
+                "en": "Store background"
+              },
+              "cssVars": {
+                "--fs-custom-hero-ground": "var(--fs-custom-color-background)",
+                "--fs-custom-hero-ink": "var(--fs-custom-color-text)"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sections": {
+    "allowed": [
+      "hero",
+      "slider",
+      "banner",
+      "promo-banner",
+      "category-grid",
+      "product-grid",
+      "product-carousel",
+      "plans",
+      "plan-comparison",
+      "platforms",
+      "features",
+      "trust-bar",
+      "stats",
+      "steps",
+      "testimonials",
+      "faq",
+      "rich-text",
+      "custom-section",
+      "landing",
+      "services",
+      "booking-cta"
+    ],
+    "default": [
+      {
+        "id": "hero-1",
+        "type": "hero",
+        "settings": {
+          "layout": "split",
+          "title": {
+            "ar": "بطاقات رقمية وشحن ألعاب",
+            "en": "Digital cards and game credit"
+          },
+          "text": {
+            "ar": "اختر البطاقة وفئتها، وبعد الدفع تجد الرمز في صفحة طلبك.",
+            "en": "Pick a card and its value. After payment the code is on your order page."
+          },
+          "primary_label": {
+            "ar": "تصفح البطاقات",
+            "en": "Browse cards"
+          },
+          "primary_url": "/products?type=digital"
+        }
+      },
+      {
+        "id": "category-grid-2",
+        "type": "category-grid",
+        "settings": {
+          "title": {
+            "ar": "اختر البطاقة",
+            "en": "Choose a card"
+          },
+          "columns": 3,
+          "limit": 6
+        }
+      },
+      {
+        "id": "product-grid-3",
+        "type": "product-grid",
+        "settings": {
+          "title": {
+            "ar": "البطاقات",
+            "en": "Cards"
+          },
+          "columns": 4,
+          "limit": 8,
+          "product_type": "digital"
+        }
+      },
+      {
+        "id": "steps-4",
+        "type": "steps",
+        "settings": {
+          "title": {
+            "ar": "من الاختيار إلى الرمز",
+            "en": "From choice to code"
+          },
+          "tone": "surface",
+          "items": [
+            {
+              "title": {
+                "ar": "اختر البطاقة",
+                "en": "Choose a card"
+              },
+              "text": {
+                "ar": "تأكد من الفئة والدولة قبل الشراء",
+                "en": "Check the value and the country first"
+              }
+            },
+            {
+              "title": {
+                "ar": "أكمل الدفع",
+                "en": "Complete payment"
+              },
+              "text": {
+                "ar": "بالوسيلة التي تناسبك",
+                "en": "With the method that suits you"
+              }
+            },
+            {
+              "title": {
+                "ar": "افتح صفحة الطلب",
+                "en": "Open the order page"
+              },
+              "text": {
+                "ar": "ستجد الرمز فيها وفي حسابك",
+                "en": "Your code is there and in your account"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "product-carousel-5",
+        "type": "product-carousel",
+        "settings": {
+          "title": {
+            "ar": "اشتراكات",
+            "en": "Subscriptions"
+          },
+          "product_type": "subscription"
+        }
+      },
+      {
+        "id": "promo-banner-6",
+        "type": "promo-banner",
+        "settings": {
+          "tone": "secondary"
+        }
+      },
+      {
+        "id": "faq-7",
+        "type": "faq",
+        "settings": {}
+      }
+    ]
+  }
+}

@@ -14,9 +14,9 @@ export function manualStatus(payment, ctx) {
 const paragraph = (text) => html`<p>${text.split('\n').map((line, i) => html`${i > 0 && html`<br>`}${line}`)}</p>`;
 
 function account(a, ctx) {
-  const row = (key, value, shown) => value && copyRow({ label: ctx.t(`core.payment.account.${key}`), value, shown, context: a.bankName }, ctx);
+  const row = (key, value, shown, plain) => value && copyRow({ label: ctx.t(`core.payment.account.${key}`), value, shown, plain, context: a.bankName }, ctx);
   return html`<li class="fs-order-confirmation__delivery"><p class="fs-order-confirmation__delivery-title">${a.bankName}</p>
-    ${row('name', a.accountName)}${row('iban', a.iban, a.iban?.replace(/(.{4})(?=.)/g, '$1 '))}${row('number', a.accountNumber)}${row('swift', a.swift)}</li>`;
+    ${row('name', a.accountName, undefined, true)}${row('iban', a.iban, a.iban?.replace(/(.{4})(?=.)/g, '$1 '))}${row('number', a.accountNumber)}${row('swift', a.swift)}</li>`;
 }
 
 function transferForm(order, ctx) {
@@ -26,7 +26,7 @@ function transferForm(order, ctx) {
   return html`<form class="fs-order-confirmation__deliverables" data-fs-form="transfer.submit" data-fs-order="${order.number}" method="post" novalidate aria-label="${t('core.payment.transfer.form')}">
     <h3 class="fs-order-confirmation__delivery-title">${t('core.payment.transfer.form')}</h3>
     ${formAlert()}
-    ${input('reference', { required: true, hint: t('core.payment.transfer.reference_hint'), attributes: { maxlength: 100, autocomplete: 'off', dir: 'auto' } })}
+    ${input('reference', { required: true, hint: t('core.payment.transfer.reference_hint'), attributes: { maxlength: 100, autocomplete: 'off', spellcheck: 'false', dir: 'auto' } })}
     ${input('senderName', { optionalLabel: t('core.form.optional'), attributes: { maxlength: 120, autocomplete: 'name' } })}
     ${button({ label: t(transfer ? 'core.payment.transfer.update' : 'core.payment.transfer.submit'), type: 'submit', variant: transfer ? 'secondary' : 'primary' })}
   </form>`;

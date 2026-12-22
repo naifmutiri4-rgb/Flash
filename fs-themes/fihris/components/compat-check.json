@@ -1,0 +1,37 @@
+{
+  "id": "compat-check",
+  "label": {
+    "ar": "التوافق والضمان",
+    "en": "Fit and warranty"
+  },
+  "slot": "product.after-details",
+  "section": "faq",
+  "settings": {
+    "title": {
+      "ar": "التوافق والضمان",
+      "en": "Fit and warranty"
+    },
+    "items": [
+      {
+        "question": {
+          "ar": "هل القطعة تناسب جهازي؟",
+          "en": "Will this fit my device?"
+        },
+        "answer": {
+          "ar": "اكتب هنا الأجهزة والموديلات المتوافقة.",
+          "en": "List the compatible devices and models here."
+        }
+      },
+      {
+        "question": {
+          "ar": "وش يشمل الضمان؟",
+          "en": "What does the warranty cover?"
+        },
+        "answer": {
+          "ar": "اكتب هنا مدة الضمان وشروطه.",
+          "en": "Write the warranty period and terms here."
+        }
+      }
+    ]
+  }
+}

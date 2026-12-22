@@ -39,13 +39,17 @@ export function orderTracking(props = {}, ctx) {
       // A second entry in the same status is an event of its own, so its note becomes the title.
       const title = (step, i) => (step.note && steps[i - 1]?.status === step.status ? noteText(step.note, ctx) : null);
       const last = steps.filter((s) => s.done).length - 1;
+      const label = (step, i) => {
+        if (step.status === 'pending_payment' && i < last) return t('core.order.received'); // no longer awaited
+        return ORDER_STATUSES.includes(step.status) ? t(`core.order.status.${step.status}`) : step.status;
+      };
       return html`<h2 class="fs-app__card-title">${t('core.order.tracking')}</h2>
     ${order.trackingNumber && html`<div class="fs-order-tracking__parcel">${icon('truck')}<p>${t('core.order.tracking_number')} <bdi dir="ltr" class="fs-order-tracking__number">${order.trackingNumber}</bdi></p>
       <button type="button" class="fs-app__icon-btn" data-fs-action="copy" data-fs-value="${order.trackingNumber}" aria-label="${t('core.action.copy')}: ${order.trackingNumber}">${icon('copy', { size: 20 })}</button>
       ${order.trackingUrl && html`<a class="fs-app__btn fs-app__btn--secondary fs-app__btn--small" href="${safeUrl(order.trackingUrl)}" target="_blank" rel="noopener noreferrer"><span>${t('core.order.track')}</span></a>`}</div>`}
     <ol class="fs-order-tracking__steps">${steps.map((step, i) => html`<li class="fs-order-tracking__step" data-done="${step.done ? 'true' : 'false'}"${i === last ? html` aria-current="step"` : ''}>
       <span class="fs-order-tracking__dot">${step.done && icon('check', { size: 16 })}</span>
-      <div><p class="fs-order-tracking__label">${title(step, i) ?? (ORDER_STATUSES.includes(step.status) ? t(`core.order.status.${step.status}`) : step.status)}${!step.done && html`<span class="fs-app__sr"> (${t('core.order.upcoming')})</span>`}</p>
+      <div><p class="fs-order-tracking__label">${title(step, i) ?? label(step, i)}${!step.done && html`<span class="fs-app__sr"> (${t('core.order.upcoming')})</span>`}</p>
       ${step.at && html`<p class="fs-order-tracking__time"><time datetime="${step.at}">${dateTime(step.at, ctx)}</time></p>`}${step.note && !title(step, i) && html`<p class="fs-order-tracking__note">${noteText(step.note, ctx)}</p>`}</div>
     </li>`)}</ol>`;
     },

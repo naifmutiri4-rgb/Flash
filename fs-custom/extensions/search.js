@@ -13,7 +13,7 @@ export function search(props = {}, ctx) {
     ready: () => html`<form class="fs-search__form" action="${ctx.url('/search')}" method="get">
   <label class="fs-app__sr" for="${id}">${ctx.t('custom.search.label')}</label>
   <span class="fs-search__icon">${icon({ name: 'search' }, ctx)}</span>
-  <input${attrs({ class: 'fs-search__input', id, name: 'q', type: 'search', value, placeholder: ctx.t('custom.search.placeholder'), maxlength: 100, autocomplete: 'off', enterkeyhint: 'search' })}>
+  <input${attrs({ class: 'fs-search__input', id, name: 'q', type: 'search', value, placeholder: ctx.t('custom.search.placeholder'), maxlength: 100, autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search' })}>
   ${buttonStyle({ label: ctx.t('custom.search.submit'), type: 'submit' }, ctx)}
 </form><div class="fs-search__results" data-fs-search-results hidden></div><p class="fs-app__sr" role="status" data-fs-search-status></p>`,
   });

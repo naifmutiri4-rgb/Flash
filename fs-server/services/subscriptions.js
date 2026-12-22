@@ -3,6 +3,7 @@ import { pick } from '../lib/i18n.js';
 import { conflict, notFound } from '../lib/errors.js';
 import { displayOpts, readStore } from './store.js';
 import { once } from './idempotency.js';
+import { subscriptionEvent } from './events.js';
 
 export function createSubscriptionsService({ db, orders }) {
   // Status is computed from the dates as well, so a late job run never shows an expired plan as active.
@@ -32,13 +33,16 @@ export function createSubscriptionsService({ db, orders }) {
       const o = displayOpts(await readStore(c, storeId), opts);
       const s = await own(c, session.customerId, id);
       if (s.status === 'expired') throw conflict('SUBSCRIPTION_EXPIRED', 'This subscription has already ended.');
-      return out((await c.query("UPDATE subscriptions SET status = 'cancelled', auto_renew = false, cancelled_at = coalesce(cancelled_at, now()) WHERE id = $1 RETURNING *", [id])).rows[0], o);
+      const { rows: [next] } = await c.query("UPDATE subscriptions SET status = 'cancelled', auto_renew = false, cancelled_at = coalesce(cancelled_at, now()) WHERE id = $1 RETURNING *", [id]);
+      if (s.status !== 'cancelled') await subscriptionEvent(c, next, 'subscription.cancelled', next.cancelled_at);
+      return out(next, o);
     }),
     refresh: (storeId, id) => db.withStore(storeId, async (c) => {
       const { rows: [s] } = await c.query("SELECT * FROM subscriptions WHERE id = $1 AND status IN ('active','expiring') FOR UPDATE SKIP LOCKED", [id]);
       const next = s && statusOf(s);
       if (!s || next === s.status) return false;
       await c.query('UPDATE subscriptions SET status = $2 WHERE id = $1', [id, next]);
+      if (next !== 'active') await subscriptionEvent(c, { ...s, status: next }, `subscription.${next}`, s.ends_at);   // expiring | expired, once per period
       return true;
     }),
   };

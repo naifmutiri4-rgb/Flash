@@ -12,7 +12,8 @@ export function createRouter(routes) {
       if (!m) continue;
       if (r.method !== method) { allow.push(r.method); continue; }
       const params = {};
-      try { r.names.forEach((n, i) => { params[n] = decodeURIComponent(m[i + 1]); }); } catch { return { status: 400 }; }
+      try { r.names.forEach((n, i) => { params[n] = decodeURIComponent(m[i + 1]); }); } catch { return { status: 404 }; }
+      if (Object.values(params).some((x) => /[\u0000-\u001f\u007f]/.test(x))) return { status: 404 };   // no id or slug has control characters
       return { route: r, params };
     }
     return allow.length ? { status: 405, allow } : { status: 404 };

@@ -165,7 +165,11 @@ export async function seed(config, { reset = false, orders = true, log = console
   try {
     const sv = createServices(pool, { config, log: createLogger('error') }), owner = users['owner@fs.test'];
     const demo = await seedStore(sv, owner, users['merchant@demo.test'], DEMO), atlas = await seedStore(sv, owner, users['merchant@atlas.test'], ATLAS);
-    for (const [store, email, role] of [[demo, 'merchant@demo.test', 'merchant'], [demo, 'designer@demo.test', 'designer'], [demo, 'support@demo.test', 'support'], [atlas, 'merchant@atlas.test', 'merchant']]) await sv.db.withStore(store.id, (x) => sv.auth.members.add(x, store.id, { email, role }, owner), { userId: owner.id });
+    // Demo accounts already have a password, so they join directly, with the migration role. Real people accept an invitation.
+    const root = new pg.Client({ connectionString: config.adminDbUrl }); await root.connect();
+    try {
+      for (const [store, email, role] of [[demo, 'merchant@demo.test', 'merchant'], [demo, 'designer@demo.test', 'designer'], [demo, 'support@demo.test', 'support'], [atlas, 'merchant@atlas.test', 'merchant']]) await root.query('INSERT INTO store_members (store_id, user_id, role) VALUES ($1,$2,$3)', [store.id, users[email].id, role]);
+    } finally { await root.end(); }
     if (orders) await seedOrders(sv, demo);
     log('seeded stores: demo, atlas');
     return { demo, atlas, users };

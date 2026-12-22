@@ -5,6 +5,7 @@ import { ApiError, conflict, forbidden, invalid, notFound, unprocessable } from 
 import { check, paging, v } from '../lib/validate.js';
 import { requestScope } from '../db/pool.js';
 import { hashFiles, loadGuards } from '../lib/guards.js';
+import { themeEvent } from './events.js';
 
 const PREVIEW_TTL = 30 * 60 * 1000;
 const engine = async () => {
@@ -68,6 +69,7 @@ export function createThemesService({ db, audit, config, vault, log }) {
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
     [storeId, copy.id, copy.name, copy.revision, version.id, version.theme_id, version.version, version.hash, clean.settings, JSON.stringify(clean.sections), actorId, scheduled]);
     await activate(c, storeId, pub.id);
+    await themeEvent(c, pub, 'theme.published', pub.id);
     return pub;
   }
   async function move(c, t, to, actor, note, self = false) {
@@ -228,6 +230,7 @@ export function createThemesService({ db, audit, config, vault, log }) {
       await loadVerified(c, version);
       const before = await activeId(c);
       await activate(c, storeId, pid);
+      await themeEvent(c, p, 'theme.rolled_back', crypto.randomUUID());
       await audit(c, actor, 'theme.rollback', 'theme_publication', pid, { publicationId: before }, { publicationId: pid });
       return pubOut(p, pid);
     }, { userId: actor?.id }),
@@ -246,7 +249,7 @@ export function createThemesService({ db, audit, config, vault, log }) {
           return true;
         });
       } catch (e) {
-        if (!(e instanceof ApiError)) throw e;   // infrastructure trouble: stays pending and is retried on the next tick
+        if (!(e instanceof ApiError)) throw e;   // infrastructure trouble: stays pending; the job runner tries again after a growing delay
         const reason = `${e.code}: ${e.message}${e.fields ? ` ${JSON.stringify(e.fields)}` : ''}`.slice(0, 500);
         await db.withStore(storeId, async (c) => {
           const r = await c.query("UPDATE theme_schedules SET status = 'failed', error = $2 WHERE id = $1 AND status = 'pending'", [scheduleId, reason]);
@@ -264,8 +267,8 @@ export function createThemesService({ db, audit, config, vault, log }) {
       if (current !== s.publication_id) error = 'A newer publication is active; nothing was reverted.';
       else if (!s.previous_publication_id) error = 'There was no earlier publication to restore.';
       else {
-        const { rows: [ok] } = await c.query("SELECT v.* FROM theme_publications p JOIN theme_versions v ON v.id = p.theme_version_id AND v.hash = p.hash AND v.status = 'published' WHERE p.id = $1", [s.previous_publication_id]);
-        try { if (!ok) throw conflict('THEME_NOT_PUBLISHED'); await loadVerified(c, ok); await activate(c, storeId, s.previous_publication_id); status = 'reverted'; }
+        const { rows: [ok] } = await c.query("SELECT v.*, p.scheduled FROM theme_publications p JOIN theme_versions v ON v.id = p.theme_version_id AND v.hash = p.hash AND v.status = 'published' WHERE p.id = $1", [s.previous_publication_id]);
+        try { if (!ok) throw conflict('THEME_NOT_PUBLISHED'); await loadVerified(c, ok); await activate(c, storeId, s.previous_publication_id); await themeEvent(c, { ...ok, id: s.previous_publication_id, store_id: storeId }, 'theme.rolled_back', s.id); status = 'reverted'; }
         catch (e) { if (!(e instanceof ApiError)) throw e; status = 'failed'; error = `${e.code}: the earlier theme version is no longer valid.`; }
       }
       await c.query('UPDATE theme_schedules SET status = $2, error = $3 WHERE id = $1', [s.id, status, error]);

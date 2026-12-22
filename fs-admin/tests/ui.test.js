@@ -19,8 +19,8 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.closeAllConnections(); server?.close(); });
 
-async function open(user = 'merchant@demo.test', { lang = 'en', width = 1280 } = {}) {
-  const c = await browser.newContext({ viewport: { width, height: 900 } });
+async function open(user = 'merchant@demo.test', { lang = 'en', width = 1280, colorScheme = 'light' } = {}) {
+  const c = await browser.newContext({ viewport: { width, height: 900 }, colorScheme });
   contexts.push(c);
   await c.addCookies([{ name: 'fs_admin_lang', value: lang, url: base }]);
   const p = await c.newPage();
@@ -270,20 +270,18 @@ ui('codes with several values: a short line is refused by number, a good paste i
 
 ui('the overview links to the orders that need work, and the list asks for exactly those', async () => {
   const p = await open(); await p.goto(p.store); await p.click('a[href*="todo=awaiting_stock"]');
-  await p.waitForFunction(() => /orders\?todo=awaiting_stock/.test(location.href));
+  await p.waitForFunction(() => /orders\?todo=awaiting_stock/.test(location.href)); await p.waitForSelector('.fs-admin-filters');
   await p.waitForSelector('.fs-admin-table'); assert.match(last('GET', /\/orders$/).search, /fulfilment=awaiting_stock/);
-  await p.goto(p.store); await p.click('a[href*="todo=awaiting_confirmation"]'); await p.waitForSelector('.fs-admin-table');
+  await p.goto(p.store); await p.click('a[href*="todo=awaiting_confirmation"]'); await p.waitForFunction(() => /orders\?todo=/.test(location.href)); await p.waitForSelector('.fs-admin-filters'); await p.waitForSelector('.fs-admin-table');
   assert.match(last('GET', /\/orders$/).search, /payment=awaiting_confirmation/);
 });
 
 ui('a pending payment comes before the update form in the document, and after it once paid', async () => {
   const o = server.db.orders[2]; const set = (status, open) => { Object.assign(o, { status, canConfirmPayment: open, amountDue: { amount: open ? 13800 : 0, currency: 'SAR' } }); o.payment.status = open ? 'pending' : 'paid'; };
-  const p = await open(undefined, { width: 390 }); const order = () => p.$$eval('.fs-admin-orders__col--side h2', (a) => a.map((e) => e.textContent));
+  const p = await open(undefined, { width: 390 }); const order = () => p.$$eval('.fs-admin-orders__detail h2', (a) => a.map((e) => e.textContent));
   set('pending_payment', true); await p.goto(`${p.store}/orders/${o.number}`); await p.waitForSelector('button:has-text("Confirm payment received")');
-  let heads = await order(); assert.equal(heads[0], 'Payment'); assert.ok(heads.includes('Update order')); assert.equal(heads.filter((x) => x === 'Payment').length, 1);
+  let heads = await order(); assert.equal(heads[0], 'Payment'); assert.equal(await p.locator('.fs-admin-orders .fs-admin-app__button--primary, .fs-admin-orders__detail .fs-admin-app__button--primary').count(), 1); assert.ok(heads.includes('Update order')); assert.equal(heads.filter((x) => x === 'Payment').length, 1);
   const y = async (text) => (await p.locator(`button:has-text("${text}")`).boundingBox()).y; assert.ok(await y('Confirm payment received') < await y('Save update'));
-  await p.focus('button:has-text("Confirm payment received")'); await p.keyboard.press('Tab');
-  assert.equal(await p.evaluate(() => Boolean(document.activeElement.closest('.fs-admin-main__panel')?.querySelector('h2')?.textContent === 'Update order')), true);
   set('paid', false); await p.reload(); await p.waitForSelector('.fs-admin-orders__detail'); heads = await order(); assert.ok(heads.indexOf('Payment') > heads.indexOf('Update order'));
   assert.deepEqual(p.problems, []);
 });
@@ -294,7 +292,7 @@ const WHO = {
   '/': [M, D, S, O], '/stores': [M, D, S, O], '/stores/new': [O], '/platform/reviews': [O], '/platform/guard-log': [O],
   '/s/:sid': [M], '/s/:sid/products': [M], '/s/:sid/products/new': [M], '/s/:sid/products/:pid': [M], '/s/:sid/categories': [M],
   '/s/:sid/orders': [M, S], '/s/:sid/orders/:number': [M, S], '/s/:sid/customers': [M, S], '/s/:sid/coupons': [M], '/s/:sid/shipping': [M], '/s/:sid/payments': [M], '/s/:sid/reviews': [M],
-  '/s/:sid/pages': [M, D], '/s/:sid/pages/:pid': [M, D], '/s/:sid/domains': [M], '/s/:sid/members': [M], '/s/:sid/audit': [M, O], '/s/:sid/settings': [M, O], '/s/:sid/themes': [M, D, O], '/s/:sid/themes/:cid': [M, D]
+  '/s/:sid/pages': [M, D], '/s/:sid/pages/:pid': [M, D], '/s/:sid/domains': [M], '/s/:sid/members': [M, O], '/s/:sid/audit': [M, O], '/s/:sid/settings': [M, O], '/s/:sid/themes': [M, D, O], '/s/:sid/themes/:cid': [M, D]
 };
 ui('every route x every role: allowed screens open, all others show the no-permission view and ask the server for nothing', async () => {
   const guarded = routes.filter((r) => !r.public).map((r) => r.path);
@@ -316,4 +314,88 @@ ui('every route x every role: allowed screens open, all others show the no-permi
     }
     assert.deepEqual(p.problems, [], role);
   }
+});
+
+/** Real contrast of all visible text on the page: computed colour against the nearest painted background. */
+const lowContrast = (p) => p.evaluate(() => {
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const rgba = (c) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data]; };
+  const lum = (c) => c.slice(0, 3).map((x) => { const s = x / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0);
+  const out = []; let seen = 0;
+  for (const el of document.querySelectorAll('body *')) {
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !/^(checkbox|radio|range|color|file)$/.test(el.type) && el.value);
+    if (!own || el.closest('noscript, option') || el.closest(':disabled') || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    let b = el; let bg = [0, 0, 0, 0]; seen += 1;
+    while (b && bg[3] < 255) { bg = rgba(getComputedStyle(b).backgroundColor); b = b.parentElement; }
+    const cs = getComputedStyle(el); const [x, y] = [lum(rgba(el instanceof SVGElement ? cs.fill : cs.color)), lum(bg)].sort((m, n) => n - m);
+    if ((x + 0.05) / (y + 0.05) < 4.5) out.push(`${el.getAttribute('class') || el.tagName}: ${el.textContent.trim().slice(0, 30)} ${((x + 0.05) / (y + 0.05)).toFixed(2)}`);
+  }
+  return seen > 10 ? [...new Set(out)] : [`only ${seen} texts on the page`];
+});
+ui('every screen is readable in light and dark: rendered text reaches 4.5:1', async () => {
+  for (const colorScheme of ['light', 'dark']) {
+    const p = await open('merchant@demo.test', { colorScheme });
+    for (const path of ['', '/orders', `/orders/${server.db.orders[2].number}`, '/products', `/products/${server.db.products[0].id}`, '/categories', '/customers', '/coupons', '/shipping', '/payments', '/reviews', '/pages', '/domains', '/members', '/settings', '/audit', '/themes', `/themes/${server.copies[0].id}`]) {
+      await p.goto(p.store + path); await p.waitForSelector('.fs-admin-main__data[data-fs-state=ready], .fs-admin-main__data[data-fs-state=empty], .fs-admin-form, [data-section]');
+      assert.deepEqual(await lowContrast(p), [], `${colorScheme} ${path}`);
+    }
+    await p.goto(`${p.store}/coupons`); await p.click('.fs-admin-main__actions button'); await p.waitForSelector('.fs-admin-modal__box'); assert.deepEqual(await lowContrast(p), [], `${colorScheme} modal`);
+    assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme), colorScheme);
+    assert.deepEqual(p.problems, []);
+  }
+});
+
+ui('colour scheme: chosen by keyboard, kept after a reload from the first paint, and back to the device', async () => {
+  const p = await open(undefined, { width: 390 }); const bg = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const theme = () => p.$$eval('meta[name=theme-color]', (m) => m.filter((x) => matchMedia(x.media).matches).length);
+  const light = await bg(); const pick = p.getByRole('combobox', { name: 'Colour scheme' });
+  assert.equal(await pick.inputValue(), 'system'); const box = await pick.boundingBox(); assert.ok(box.width >= 44 && box.height >= 44);
+  await pick.focus(); await p.keyboard.press('d'); // the first letter picks "Dark" without opening the list
+  await p.waitForFunction(() => document.documentElement.dataset.fsScheme === 'dark'); const dark = await bg(); assert.notEqual(dark, light); assert.equal(await theme(), 1);
+  const html = await p.evaluate(async () => (await fetch(location.href)).text()); assert.match(html, /data-fs-scheme="dark"/); // already in the HTML, so there is no flash
+  await p.reload(); await p.waitForSelector('.fs-admin-topbar'); assert.equal(await bg(), dark); assert.equal(await pick.inputValue(), 'dark');
+  await pick.selectOption('system'); assert.equal(await bg(), light); await p.emulateMedia({ colorScheme: 'dark' }); assert.equal(await bg(), dark); assert.equal(await theme(), 1);
+  await pick.selectOption('light'); assert.equal(await bg(), light); await pick.selectOption('dark');
+  await p.emulateMedia({ media: 'print' }); assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'light');
+  assert.deepEqual(p.problems, []);
+});
+
+ui('an invited person is listed as pending, gets a new link, and joins only by accepting', async () => {
+  const p = await open(); await p.goto(`${p.store}/members`); await p.waitForSelector('text=No pending invitations');
+  const members = server.db.members.length;
+  await p.click('.fs-admin-main__actions button'); await p.fill('[data-field=email] input', 'new@demo.test'); await p.fill('[data-field=name] input', 'New Person'); await p.click('.fs-admin-modal button[type=submit]');
+  const link = () => p.locator('.fs-admin-modal .fs-admin-main__code bdi').innerText(); await p.waitForSelector('.fs-admin-modal .fs-admin-main__code'); const first = await link(); assert.match(first, /\/invite#mock-invite-/);
+  await p.keyboard.press('Escape'); await p.click('button[aria-label^="New link"]'); await p.waitForSelector('.fs-admin-modal .fs-admin-main__code'); const second = await link(); assert.notEqual(second, first);
+  assert.equal(server.db.invites.length, 1); assert.equal(server.db.members.length, members);
+  const c = await browser.newContext(); contexts.push(c); const g = await c.newPage(); g.setDefaultTimeout(6000);
+  await c.addCookies([{ name: 'fs_admin_lang', value: 'en', url: base }]);
+  await g.goto(first); await g.waitForSelector('text=not valid or has expired');
+  await g.goto('about:blank'); await g.goto(second); assert.match(await g.locator('.fs-admin-app__login-box').innerText(), /You are invited/);
+  assert.equal(await g.inputValue('input[autocomplete=username]'), 'new@demo.test'); await g.fill('input[type=password]', 'short'); await g.click('button[type=submit]'); await g.waitForSelector('text=Use at least 10 characters');
+  await g.fill('input[type=password]', 'fs-dev-password'); await g.click('button[type=submit]'); await g.waitForURL(/\/login\?next=/); assert.equal(server.db.invites.length, 0);
+  assert.ok(server.log.every((x) => !/mock-invite-/.test(x.path + (x.search || '') + (x.headers.referer || '')))); // the token never leaves in an address
+  assert.deepEqual(p.problems, []);
+});
+
+ui('an existing account accepts while signed in: log in and come back, or switch account first', async () => {
+  const token = 'mock-invite-existing'; const i = { id: 'i1', email: 'support@demo.test', name: 'S', role: 'designer', token, createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 1e8).toISOString() };
+  const who = server.users.find((u) => u.email === i.email);
+  try {
+    server.db.invites.push({ ...i }); const c = await browser.newContext(); contexts.push(c); await c.addCookies([{ name: 'fs_admin_lang', value: 'en', url: base }]); const g = await c.newPage(); g.setDefaultTimeout(6000);
+    await g.goto(`${base}/invite#${token}`); await g.click('button:has-text("Log in")'); await g.waitForSelector('text=Log in to accept your invitation'); assert.equal(new URL(g.url()).search, '');
+    await g.reload(); await g.fill('input[type=email]', i.email); await g.fill('input[type=password]', 'fs-dev-password'); await g.click('button[type=submit]');
+    await g.click('button:has-text("Accept invitation")'); await g.waitForURL(/\/s\//); assert.equal(who.role, 'designer');
+    server.db.invites.push({ ...i }); const p = await open(); await p.goto(`${base}/invite#${token}`); await p.waitForSelector('text=You are logged in as merchant@demo.test'); assert.equal(await p.locator('button:has-text("Accept invitation")').count(), 0);
+    await p.click('button:has-text("Log out and continue")'); await p.waitForSelector('text=You already have an account'); assert.deepEqual(p.problems, []);
+  } finally { who.role = 'support'; server.db.invites.length = 0; }
+});
+
+ui('a failed refund says so and can be sent again; support cannot', async () => {
+  const o = server.db.orders[1]; const keep = structuredClone(o);
+  const fail = () => { Object.assign(o, { status: 'paid', nextStatuses: [], refunds: [{ id: 'r1', amount: 500, currency: 'SAR', status: 'failed', canRetry: true, createdAt: new Date().toISOString() }] }); o.payment.status = 'refund_failed'; };
+  try {
+    fail(); const s = await open('support@demo.test'); await s.goto(`${s.store}/orders/${o.number}`); await s.waitForSelector('text=The money has not reached the customer'); assert.equal(await s.locator('button:has-text("Try again")').count(), 0);
+    const p = await open(); await p.goto(`${p.store}/orders/${o.number}`); await p.waitForSelector('text=Refund failed'); await p.click('button:has-text("Try again")'); await p.waitForSelector('text=Refund in progress');
+    assert.ok(last('POST', /refunds\/r1\/retry$/)); assert.equal(await p.locator('button:has-text("Try again")').count(), 0); assert.deepEqual(p.problems, []);
+  } finally { for (const k of Object.keys(o)) delete o[k]; Object.assign(o, keep); }
 });

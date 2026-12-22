@@ -1,0 +1,319 @@
+{
+  "$version": "1.0.0",
+  "groups": [
+    {
+      "id": "colors",
+      "fields": [
+        {
+          "id": "color_primary",
+          "default": "#a83a10"
+        },
+        {
+          "id": "color_on_primary",
+          "default": "#ffffff"
+        },
+        {
+          "id": "color_secondary",
+          "default": "#1d3547"
+        },
+        {
+          "id": "color_on_secondary",
+          "default": "#ffffff"
+        },
+        {
+          "id": "color_background",
+          "default": "#ffffff"
+        },
+        {
+          "id": "color_surface",
+          "default": "#eff2f3"
+        },
+        {
+          "id": "color_text",
+          "default": "#14191c"
+        },
+        {
+          "id": "color_muted",
+          "default": "#505b61"
+        },
+        {
+          "id": "color_border",
+          "default": "#cbd3d6"
+        },
+        {
+          "id": "color_success",
+          "default": "#1b6440"
+        },
+        {
+          "id": "color_danger",
+          "default": "#a01f35"
+        },
+        {
+          "id": "color_warning",
+          "default": "#6d4a00"
+        }
+      ]
+    },
+    {
+      "id": "typography",
+      "fields": [
+        {
+          "id": "font_heading",
+          "default": "ibm-plex-sans-arabic"
+        },
+        {
+          "id": "font_body",
+          "default": "ibm-plex-sans-arabic"
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "fields": [
+        {
+          "id": "radius_sm",
+          "default": 4
+        },
+        {
+          "id": "radius_md",
+          "default": 4
+        },
+        {
+          "id": "radius_lg",
+          "default": 6
+        },
+        {
+          "id": "shadow",
+          "default": "none"
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "fields": [
+        {
+          "id": "container_width",
+          "default": 1400
+        },
+        {
+          "id": "space_section",
+          "default": 2.5
+        },
+        {
+          "id": "card_ratio",
+          "default": "square"
+        }
+      ]
+    },
+    {
+      "id": "fihris",
+      "label": {
+        "ar": "خاص بفهرس",
+        "en": "Fihris options"
+      },
+      "fields": [
+        {
+          "id": "density",
+          "type": "select",
+          "label": {
+            "ar": "كثافة الصفوف",
+            "en": "Row density"
+          },
+          "default": "compact",
+          "cssVar": "--fs-custom-row-pad",
+          "options": [
+            {
+              "value": "compact",
+              "label": {
+                "ar": "مدمجة",
+                "en": "Compact"
+              },
+              "css": "0.5rem"
+            },
+            {
+              "value": "roomy",
+              "label": {
+                "ar": "مريحة",
+                "en": "Roomy"
+              },
+              "css": "1rem"
+            }
+          ]
+        },
+        {
+          "id": "thumb",
+          "type": "select",
+          "label": {
+            "ar": "حجم صورة المنتج",
+            "en": "Product image size"
+          },
+          "default": "md",
+          "cssVar": "--fs-custom-row-thumb",
+          "options": [
+            {
+              "value": "sm",
+              "label": {
+                "ar": "صغيرة",
+                "en": "Small"
+              },
+              "css": "64px"
+            },
+            {
+              "value": "md",
+              "label": {
+                "ar": "متوسطة",
+                "en": "Medium"
+              },
+              "css": "88px"
+            },
+            {
+              "value": "lg",
+              "label": {
+                "ar": "كبيرة",
+                "en": "Large"
+              },
+              "css": "120px"
+            }
+          ]
+        },
+        {
+          "id": "grid_lines",
+          "type": "select",
+          "label": {
+            "ar": "خطوط الجدول",
+            "en": "Grid lines"
+          },
+          "default": "on",
+          "cssVar": "--fs-custom-grid-line",
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "ar": "ظاهرة",
+                "en": "On"
+              },
+              "css": "1px"
+            },
+            {
+              "value": "off",
+              "label": {
+                "ar": "مخفية",
+                "en": "Off"
+              },
+              "css": "0px"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sections": {
+    "allowed": [
+      "hero",
+      "slider",
+      "banner",
+      "promo-banner",
+      "category-grid",
+      "product-grid",
+      "product-carousel",
+      "plans",
+      "plan-comparison",
+      "platforms",
+      "features",
+      "trust-bar",
+      "stats",
+      "steps",
+      "testimonials",
+      "faq",
+      "rich-text",
+      "custom-section",
+      "landing",
+      "services",
+      "booking-cta"
+    ],
+    "default": [
+      {
+        "id": "category-grid-1",
+        "type": "category-grid",
+        "settings": {
+          "title": {
+            "ar": "فهرس الأقسام",
+            "en": "Category index"
+          },
+          "columns": 5,
+          "limit": 12
+        }
+      },
+      {
+        "id": "promo-banner-2",
+        "type": "promo-banner",
+        "settings": {
+          "tone": "surface",
+          "text": {
+            "ar": "اكتب هنا عرضك أو موعد وصول الدفعة الجديدة",
+            "en": "Write an offer or the next restock here"
+          }
+        },
+        "slot": "home.main"
+      },
+      {
+        "id": "product-grid-3",
+        "type": "product-grid",
+        "settings": {
+          "title": {
+            "ar": "مختارة",
+            "en": "Featured"
+          },
+          "source": "featured",
+          "columns": 3,
+          "limit": 12
+        }
+      },
+      {
+        "id": "banner-4",
+        "type": "banner",
+        "settings": {
+          "size": "sm",
+          "title": {
+            "ar": "ما لقيت القطعة؟",
+            "en": "Cannot find the part?"
+          },
+          "text": {
+            "ar": "ابحث باسم القطعة أو رقمها.",
+            "en": "Search by part name or number."
+          },
+          "label": {
+            "ar": "كل المنتجات",
+            "en": "All products"
+          },
+          "url": "/products"
+        }
+      },
+      {
+        "id": "product-grid-5",
+        "type": "product-grid",
+        "settings": {
+          "title": {
+            "ar": "وصل حديثًا",
+            "en": "Just in"
+          },
+          "source": "latest",
+          "columns": 3,
+          "limit": 12
+        }
+      },
+      {
+        "id": "trust-bar-6",
+        "type": "trust-bar",
+        "settings": {
+          "tone": "surface"
+        }
+      },
+      {
+        "id": "faq-7",
+        "type": "faq",
+        "settings": {}
+      }
+    ]
+  }
+}

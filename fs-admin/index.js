@@ -1,9 +1,18 @@
 // Admin host page handler: one static HTML shell for every GET page. All data comes from /api/admin/v1.
+import { readFileSync } from 'node:fs';
+
 const TEXT = {
-  ar: { title: 'لوحة إدارة المتجر', noscript: 'لوحة الإدارة تحتاج إلى تفعيل JavaScript في المتصفح.', loading: 'جارٍ تحميل لوحة الإدارة', skip: 'تخطَّ إلى المحتوى' },
-  en: { title: 'Store admin', noscript: 'The admin needs JavaScript enabled in your browser.', loading: 'Loading the admin', skip: 'Skip to content' }
+  ar: { title: 'لوحة إدارة المتجر', noscript: 'لوحة الإدارة تحتاج إلى تفعيل JavaScript في المتصفح.', loading: 'جارٍ تحميل لوحة الإدارة…', skip: 'تخطَّ إلى المحتوى' },
+  en: { title: 'Store admin', noscript: 'The admin needs JavaScript enabled in your browser.', loading: 'Loading the admin…', skip: 'Skip to content' }
 };
-const STYLES = ['base', 'layout', 'data', 'forms', 'studio'];
+const STYLES = ['tokens', 'base', 'layout', 'data', 'forms', 'studio'];
+
+/** Page background per scheme, read from the one file that holds the colours. */
+const css = readFileSync(new URL('./styles/tokens.css', import.meta.url), 'utf8');
+const [LIGHT, DARK] = [...css.matchAll(/--fs-admin-bg:\s*(#[0-9a-f]{6})/g)].map((m) => m[1]);
+
+/** Colour scheme chosen in this browser; null follows the device. */
+export const pickScheme = (headers = {}) => /(?:^|;\s*)fs_admin_scheme=(light|dark)(?:;|$)/.exec(headers.cookie || '')?.[1] ?? null;
 
 /** Language: explicit cookie, then Accept-Language, then Arabic. */
 export function pickLang(headers = {}) {
@@ -32,13 +41,18 @@ export async function handleAdminPage(req) {
   }
   const lang = pickLang(req.headers);
   const x = TEXT[lang];
+  // Rendered here, so the first paint already has the chosen colours and no inline script is needed.
+  const scheme = pickScheme(req.headers);
+  const media = (own) => (scheme ? (scheme === own ? 'all' : 'not all') : `(prefers-color-scheme: ${own})`);
   const body = `<!doctype html>
-<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">
+<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"${scheme ? ` data-fs-scheme="${scheme}"` : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="same-origin">
+<meta name="theme-color" content="${LIGHT}" media="${media('light')}">
+<meta name="theme-color" content="${DARK}" media="${media('dark')}">
 <title>${x.title}</title>
 <link rel="icon" href="/assets/fs-admin/styles/icon.svg" type="image/svg+xml">
 ${STYLES.map((s) => `<link rel="stylesheet" href="/assets/fs-admin/styles/${s}.css">`).join('\n')}

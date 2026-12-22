@@ -1,0 +1,29 @@
+/* Defaults of this theme. Must equal the merged schema defaults (checked in fs-custom/tests/themes.test.js). */
+[data-fs-theme="dukhoon"] {
+  --fs-custom-color-primary: #e8c9ae;
+  --fs-custom-color-on-primary: #2a1c22;
+  --fs-custom-color-secondary: #a9bcae;
+  --fs-custom-color-on-secondary: #1b2420;
+  --fs-custom-color-background: #2a2029;
+  --fs-custom-color-surface: #372b36;
+  --fs-custom-color-text: #f4edf0;
+  --fs-custom-color-muted: #c9bac4;
+  --fs-custom-color-border: #544452;
+  --fs-custom-color-success: #93cfa9;
+  --fs-custom-color-danger: #f3aaa2;
+  --fs-custom-color-warning: #e8c27c;
+  --fs-custom-font-heading: "El Messiri", system-ui, sans-serif;
+  --fs-custom-font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-scale: 1;
+  --fs-custom-radius-sm: 2px;
+  --fs-custom-radius-md: 2px;
+  --fs-custom-radius-lg: 4px;
+  --fs-custom-shadow-sm: none;
+  --fs-custom-shadow-md: none;
+  --fs-custom-container-width: 1120px;
+  --fs-custom-space-section: 6rem;
+  --fs-custom-card-ratio: 4 / 5;
+  --fs-custom-plate-overlap: -1.25rem;
+  --fs-custom-shelf-drop: 2.5rem;
+  --fs-custom-plate-line: 1px;
+}

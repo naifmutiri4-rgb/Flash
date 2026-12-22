@@ -15,7 +15,9 @@ async function loadUi(config, log) {
     }
   };
   const [store, assets, admin] = [await optional('../fs-storefront/index.js'), await optional('../fs-storefront/assets.js'), await optional('../fs-admin/index.js')];
-  return { handleStorefront: store.handleStorefront, renderSandboxPay: store.renderSandboxPay, serveAsset: store.serveAsset || assets.serveAsset, handleAdminPage: admin.handleAdminPage };
+  // The public root page is an extra: without it the root host answers 404 in production and a plain note elsewhere.
+  const platform = await import('../fs-storefront/platform/index.js').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; return {}; });
+  return { handlePlatform: platform.handlePlatform, handleStorefront: store.handleStorefront, renderSandboxPay: store.renderSandboxPay, serveAsset: store.serveAsset || assets.serveAsset, handleAdminPage: admin.handleAdminPage };
 }
 
 export async function startServer({ config = loadConfig(), log = createLogger(config.logLevel), port = config.port, jobs: runJobs = config.jobs, ...deps } = {}) {

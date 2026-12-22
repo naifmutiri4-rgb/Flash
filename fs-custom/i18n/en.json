@@ -106,8 +106,8 @@
   "custom.reviews.write": "Write a review",
   "custom.search.all": "All results",
   "custom.search.empty": "No results for “{q}”",
-  "custom.search.empty_text": "Try a shorter word or browse categories",
-  "custom.search.failed": "Search failed, try again",
+  "custom.search.empty_text": "Try a shorter word or browse categories.",
+  "custom.search.failed": "Search failed. Try again.",
   "custom.search.label": "Search the store",
   "custom.search.placeholder": "Product or category",
   "custom.search.submit": "Search",
@@ -130,6 +130,6 @@
   "custom.type.service": "Service",
   "custom.type.subscription": "Subscription",
   "custom.wishlist.empty": "You have not saved anything yet",
-  "custom.wishlist.empty_text": "Tap the heart on any product to find it here",
+  "custom.wishlist.empty_text": "Tap the heart on any product to find it here.",
   "custom.wishlist.save": "Save {title} to wishlist"
 }

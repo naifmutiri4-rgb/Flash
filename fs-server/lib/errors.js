@@ -16,7 +16,7 @@ export function fromDb(e) {
     case '23505': return conflict('DUPLICATE', 'A record with the same unique value already exists.');
     case '23503': return badRequest('INVALID_REFERENCE', 'A referenced record does not exist or is in use.');
     case '23514': return badRequest('CONSTRAINT', 'A value is out of the allowed range.');
-    case '22P02': case '22007': case '22008': case '22003': return badRequest('INVALID_VALUE', 'A value has an invalid format.');
+    case '22021': case '22P05': case '22P02': case '22007': case '22008': case '22003': return badRequest('INVALID_VALUE', 'A value has an invalid format.');
     case 'FS001': return conflict('ILLEGAL_TRANSITION', e.message);
     case 'FS002': return forbidden('FORBIDDEN', e.message);
     case 'FS003': return forbidden('SELF_APPROVAL', 'The uploader cannot approve or publish their own theme.');

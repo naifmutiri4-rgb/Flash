@@ -1,0 +1,35 @@
+{
+  "id": "dukhoon",
+  "version": "1.0.0",
+  "name": {
+    "ar": "دخون",
+    "en": "Dukhoon"
+  },
+  "description": {
+    "ar": "ثيم داكن للعطور والعود والبخور والهدايا، يحمل فيه كل منتج لوحة اسم كملصق الزجاجة",
+    "en": "A dark theme for perfume, oud, incense and gifts, where every product wears a name plate like a bottle label"
+  },
+  "author": "FS Platform",
+  "license": "Proprietary",
+  "contract": "^1.0.0",
+  "pages": [
+    "home",
+    "product",
+    "category",
+    "landing"
+  ],
+  "css": [
+    "tokens.css",
+    "styles.css"
+  ],
+  "schema": "theme.schema.json",
+  "assets": [
+    "assets/preview.svg",
+    "assets/shelf.svg"
+  ],
+  "preview": "assets/preview.svg",
+  "supports": {
+    "rtl": true,
+    "ltr": true
+  }
+}

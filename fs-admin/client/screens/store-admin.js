@@ -1,12 +1,13 @@
 import { h, replace } from '../core/dom.js';
 import { t, tOr, timeEl, ltr } from '../core/i18n.js';
 import { app, sp, seg } from '../core/app.js';
-import { page, button, emptyState, badge, asyncView } from '../core/ui.js';
+import { page, button, emptyState, badge, asyncView, panel } from '../core/ui.js';
 import { toast, toastError } from '../core/overlay.js';
+import { can } from '../core/permissions.js';
 import { copyBtn } from '../components/copy.js';
 import { showInvite } from '../components/invite.js';
 import { formModal } from '../components/form.js';
-import { listing, asList } from '../components/table.js';
+import { listing, asList, dataTable } from '../components/table.js';
 import { rowActions, deleteRow } from './catalog.js';
 
 /* ---- domains ---- */
@@ -32,14 +33,26 @@ export function domainsScreen() {
 /* ---- members ---- */
 const ROLES = ['merchant', 'designer', 'support'];
 export function membersScreen(params, query) {
+  const mayRead = can(app.store, 'members.read'); const mayInvite = can(app.store, 'members.invite'); const mayWrite = can(app.store, 'members.write');
   const roleField = { id: 'role', type: 'select', label: t('members.role'), options: ROLES.map((v) => ({ value: v, label: `${t(`role.${v}`)}: ${t(`role.${v}.can`)}` })) };
-  const add = () => formModal({ title: t('members.add'), submitLabel: t('members.add'), savedText: t('members.added'), values: { role: 'support', email: '', name: '' }, fields: [{ id: 'email', type: 'email', label: t('field.email'), required: true, maxLength: 200 }, { id: 'name', type: 'text', label: t('field.name'), maxLength: 120 }, roleField],
-    onSubmit: (v) => app.api.post(sp('members'), { email: v.email.trim(), name: v.name.trim(), role: v.role }), onDone: (r) => { list.reload(); showInvite(r?.invite); } });
+  const refresh = () => { invites?.reload({ quiet: true }); list?.reload(); };
+  // Someone becomes a member only by accepting, so until then they are listed as an invitation. Inviting the same address again replaces its link.
+  const invite = (body) => app.api.post(sp('members'), body);
+  const invited = async (r) => { refresh(); if (r?.invite) showInvite(r.invite); else { await app.reloadSession(); app.router.refresh(); } };
+  const add = () => formModal({ title: t('members.add'), submitLabel: t('members.send'), savedText: t('members.added'), values: { role: mayRead ? 'support' : 'merchant', email: '', name: '' }, fields: [{ id: 'email', type: 'email', label: t('field.email'), required: true, maxLength: 200 }, { id: 'name', type: 'text', label: t('field.name'), maxLength: 120 }, roleField],
+    onSubmit: (v) => invite({ email: v.email.trim(), name: v.name.trim(), role: v.role }), onDone: invited });
+  const renew = async (i) => { try { await invited(await invite({ email: i.email, name: i.name || '', role: i.role })); } catch (e) { toastError(e); refresh(); } };
   const edit = (m) => formModal({ title: t('members.edit'), values: { role: m.role }, fields: [roleField], onSubmit: (v) => app.api.patch(sp(`members/${seg(m.id)}`), { role: v.role }), onDone: () => list.reload() });
-  const list = listing({ query, caption: t('nav.members'), fetchPage: (s, signal) => app.api.get(sp('members'), { page: s.page }, { signal }), empty: () => emptyState(t('members.empty')),
+  const invites = mayInvite && asyncView({ kind: 'cards', load: async (signal) => {
+    // The platform may invite only while a store has no merchant; after that its merchant does.
+    try { return asList(await app.api.get(sp('invites'), null, { signal })).items; } catch (e) { if (e.status === 403 && !mayRead) return null; throw e; }
+  }, empty: (d) => (d === null ? emptyState(t('members.byMerchant'), t('members.byMerchantText')) : d.length ? null : h('p', { class: 'fs-admin-main__muted' }, t('members.noInvites'))),
+  render: (rows) => dataTable({ caption: t('members.pending'), rows, columns: [{ id: 'email', label: t('field.email'), primary: true, render: (r) => [ltr(r.email), r.name && h('p', { class: 'fs-admin-main__muted' }, r.name)] }, { id: 'role', label: t('members.role'), render: (r) => tOr(`role.${r.role}`, r.role) }, { id: 'until', label: t('members.expires'), render: (r) => timeEl(r.expiresAt) },
+    { id: 'act', actions: true, render: (r) => [button(`${t('members.newLink')} — ${r.email}`, { icon: 'link', iconOnly: true, kind: 'quiet', onClick: () => renew(r) }), button(`${t('members.cancel')} — ${r.email}`, { icon: 'trash', iconOnly: true, kind: 'quiet', onClick: () => deleteRow({ path: sp(`invites/${seg(r.id)}`), name: r.email, text: t('members.cancelText'), reload: () => invites.reload({ quiet: true }) }) })] }] }) });
+  const list = mayRead && listing({ query, caption: t('nav.members'), fetchPage: (s, signal) => app.api.get(sp('members'), { page: s.page }, { signal }), empty: () => emptyState(t('members.empty')),
     columns: [{ id: 'name', label: t('field.name'), primary: true, render: (r) => (r.name ?? r.user?.name) || '—' }, { id: 'email', label: t('field.email'), render: (r) => ltr(r.email ?? r.user?.email) }, { id: 'role', label: t('members.role'), render: (r) => tOr(`role.${r.role}`, r.role) }, { id: 'since', label: t('members.since'), render: (r) => timeEl(r.createdAt, false) },
-      { id: 'act', actions: true, render: (r) => ((r.userId ?? r.user?.id) === app.session.user.id ? h('span', { class: 'fs-admin-main__muted' }, t('members.you')) : rowActions({ name: r.name || r.email, onEdit: () => edit(r), onDelete: () => deleteRow({ path: sp(`members/${seg(r.id)}`), name: r.name || r.email, text: t('members.deleteText'), reload: list.reload }) })) }] });
-  return page({ title: t('nav.members'), lead: t('members.lead'), actions: button(t('members.add'), { kind: 'primary', icon: 'plus', onClick: () => { add(); } }) }, list);
+      { id: 'act', actions: true, render: (r) => ((r.userId ?? r.user?.id) === app.session.user.id ? h('span', { class: 'fs-admin-main__muted' }, t('members.you')) : mayWrite && rowActions({ name: r.name || r.email, onEdit: () => edit(r), onDelete: () => deleteRow({ path: sp(`members/${seg(r.id)}`), name: r.name || r.email, text: t('members.deleteText'), reload: list.reload }) })) }] });
+  return page({ title: t('nav.members'), lead: t('members.lead'), actions: mayInvite && button(t('members.add'), { kind: 'primary', icon: 'plus', onClick: () => { add(); } }) }, list, invites && panel(t('members.pending'), invites));
 }
 
 /* ---- audit log ---- */

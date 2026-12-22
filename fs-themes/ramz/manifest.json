@@ -1,0 +1,35 @@
+{
+  "id": "ramz",
+  "version": "1.0.0",
+  "name": {
+    "ar": "رمز",
+    "en": "Ramz"
+  },
+  "description": {
+    "ar": "ثيم فاتح للبطاقات الرقمية وشحن الألعاب وبطاقات الهدايا، تظهر فيه المنتجات كبطاقات حقيقية بشريط كشط",
+    "en": "A light theme for digital cards, game credit and gift cards, where products look like real cards with a scratch strip"
+  },
+  "author": "FS Platform",
+  "license": "Proprietary",
+  "contract": "^1.0.0",
+  "pages": [
+    "home",
+    "product",
+    "category",
+    "landing"
+  ],
+  "css": [
+    "tokens.css",
+    "styles.css"
+  ],
+  "schema": "theme.schema.json",
+  "assets": [
+    "assets/cards.svg",
+    "assets/preview.svg"
+  ],
+  "preview": "assets/preview.svg",
+  "supports": {
+    "rtl": true,
+    "ltr": true
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "$version": "1.0.0",
+  "groups": [
+    {
+      "id": "colors",
+      "fields": [
+        {
+          "id": "color_primary",
+          "default": "#972042"
+        },
+        {
+          "id": "color_on_primary",
+          "default": "#ffffff"
+        },
+        {
+          "id": "color_secondary",
+          "default": "#c5d99a"
+        },
+        {
+          "id": "color_on_secondary",
+          "default": "#1f2a10"
+        },
+        {
+          "id": "color_background",
+          "default": "#f4f7ec"
+        },
+        {
+          "id": "color_surface",
+          "default": "#ffffff"
+        },
+        {
+          "id": "color_text",
+          "default": "#1f2616"
+        },
+        {
+          "id": "color_muted",
+          "default": "#545d47"
+        },
+        {
+          "id": "color_border",
+          "default": "#cdd6bb"
+        },
+        {
+          "id": "color_success",
+          "default": "#256038"
+        },
+        {
+          "id": "color_danger",
+          "default": "#a32c17"
+        },
+        {
+          "id": "color_warning",
+          "default": "#704700"
+        }
+      ]
+    },
+    {
+      "id": "typography",
+      "fields": [
+        {
+          "id": "font_heading",
+          "default": "baloo-bhaijaan-2"
+        },
+        {
+          "id": "font_body",
+          "default": "tajawal"
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "fields": [
+        {
+          "id": "radius_sm",
+          "default": 12
+        },
+        {
+          "id": "radius_md",
+          "default": 12
+        },
+        {
+          "id": "radius_lg",
+          "default": 24
+        },
+        {
+          "id": "shadow",
+          "default": "none"
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "fields": [
+        {
+          "id": "container_width",
+          "default": 1080
+        },
+        {
+          "id": "space_section",
+          "default": 3.5
+        },
+        {
+          "id": "card_ratio",
+          "default": "square"
+        }
+      ]
+    },
+    {
+      "id": "sofra",
+      "label": {
+        "ar": "خاص بسفرة",
+        "en": "Sofra options"
+      },
+      "fields": [
+        {
+          "id": "leader",
+          "type": "select",
+          "label": {
+            "ar": "الخط المنقّط",
+            "en": "Dotted line"
+          },
+          "default": "dots",
+          "cssVar": "--fs-custom-leader",
+          "options": [
+            {
+              "value": "dots",
+              "label": {
+                "ar": "ظاهر",
+                "en": "Dots"
+              },
+              "css": "2px"
+            },
+            {
+              "value": "none",
+              "label": {
+                "ar": "بدون",
+                "en": "None"
+              },
+              "css": "0px"
+            }
+          ]
+        },
+        {
+          "id": "dish_photo",
+          "type": "select",
+          "label": {
+            "ar": "صورة الطبق",
+            "en": "Dish photo"
+          },
+          "default": "md",
+          "cssVar": "--fs-custom-dish-thumb",
+          "options": [
+            {
+              "value": "sm",
+              "label": {
+                "ar": "صغيرة",
+                "en": "Small"
+              },
+              "css": "64px"
+            },
+            {
+              "value": "md",
+              "label": {
+                "ar": "متوسطة",
+                "en": "Medium"
+              },
+              "css": "84px"
+            },
+            {
+              "value": "lg",
+              "label": {
+                "ar": "كبيرة",
+                "en": "Large"
+              },
+              "css": "112px"
+            }
+          ]
+        },
+        {
+          "id": "hero_shape",
+          "type": "select",
+          "label": {
+            "ar": "شكل صورة الواجهة",
+            "en": "Hero photo shape"
+          },
+          "default": "card",
+          "cssVar": "--fs-custom-plate-radius",
+          "options": [
+            {
+              "value": "card",
+              "label": {
+                "ar": "بطاقة",
+                "en": "Card"
+              },
+              "css": "24px"
+            },
+            {
+              "value": "plate",
+              "label": {
+                "ar": "دائرية",
+                "en": "Plate"
+              },
+              "css": "50%"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sections": {
+    "allowed": [
+      "hero",
+      "slider",
+      "banner",
+      "promo-banner",
+      "category-grid",
+      "product-grid",
+      "product-carousel",
+      "plans",
+      "plan-comparison",
+      "platforms",
+      "features",
+      "trust-bar",
+      "stats",
+      "steps",
+      "testimonials",
+      "faq",
+      "rich-text",
+      "custom-section",
+      "landing",
+      "services",
+      "booking-cta"
+    ],
+    "default": [
+      {
+        "id": "hero-1",
+        "type": "hero",
+        "settings": {
+          "layout": "split",
+          "title": {
+            "ar": "وش تشتهي اليوم؟",
+            "en": "What are you having today?"
+          },
+          "text": {
+            "ar": "اختر من القائمة واطلب في دقايق.",
+            "en": "Pick from the menu and order in minutes."
+          },
+          "primary_label": {
+            "ar": "اطلب الآن",
+            "en": "Order now"
+          },
+          "primary_url": "/products"
+        }
+      },
+      {
+        "id": "category-grid-2",
+        "type": "category-grid",
+        "settings": {
+          "title": {
+            "ar": "القائمة",
+            "en": "The menu"
+          },
+          "columns": 5,
+          "limit": 10
+        }
+      },
+      {
+        "id": "product-grid-3",
+        "type": "product-grid",
+        "settings": {
+          "title": {
+            "ar": "مختاراتنا",
+            "en": "Our picks"
+          },
+          "source": "featured",
+          "columns": 2,
+          "limit": 12
+        }
+      },
+      {
+        "id": "product-grid-4",
+        "type": "product-grid",
+        "settings": {
+          "title": {
+            "ar": "جديد القائمة",
+            "en": "New on the menu"
+          },
+          "source": "latest",
+          "columns": 2,
+          "limit": 12
+        }
+      },
+      {
+        "id": "banner-5",
+        "type": "banner",
+        "settings": {
+          "size": "sm",
+          "title": {
+            "ar": "طبق الأسبوع",
+            "en": "Dish of the week"
+          },
+          "label": {
+            "ar": "شوف القائمة",
+            "en": "See the menu"
+          },
+          "url": "/products"
+        }
+      },
+      {
+        "id": "faq-6",
+        "type": "faq",
+        "settings": {}
+      }
+    ]
+  }
+}

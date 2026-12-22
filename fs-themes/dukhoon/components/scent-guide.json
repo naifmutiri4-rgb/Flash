@@ -1,0 +1,19 @@
+{
+  "id": "scent-guide",
+  "label": {
+    "ar": "كيف تختار عطرك",
+    "en": "How to choose a scent"
+  },
+  "slot": "category.before-grid",
+  "section": "rich-text",
+  "settings": {
+    "title": {
+      "ar": "كيف تختار عطرك",
+      "en": "How to choose a scent"
+    },
+    "body": {
+      "ar": "اكتب هنا نصيحة قصيرة تساعد الزائر على الاختيار بين العائلات العطرية.",
+      "en": "Write a short tip that helps visitors choose between scent families."
+    }
+  }
+}

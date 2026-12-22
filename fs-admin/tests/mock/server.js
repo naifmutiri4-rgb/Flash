@@ -57,6 +57,7 @@ export async function createMock() {
     customers: [{ id: id(), name: 'عميل تجريبي', phone: '+966500000001', email: '', ordersCount: 4, totalSpent: 59700, createdAt: ago(40), lastLoginAt: ago(0.1), walletBalance: 0 }],
     coupons: [{ id: id(), code: 'WELCOME10', type: 'percent', value: 1000, maxDiscount: 5000, minSubtotal: null, usageLimit: 100, perCustomerLimit: 1, usedCount: 12, startsAt: null, endsAt: null, active: true }, { id: id(), code: 'OLD', type: 'fixed', value: 2000, usedCount: 3, endsAt: ago(3), active: true }],
     'shipping-methods': [{ id: id(), name: L('توصيل سريع', 'Express'), description: {}, price: 2500, freeOver: 30000, countries: ['SA'], cities: [], minDays: 1, maxDays: 2, active: true, sort: 0 }],
+    invites: [],
     members: users.slice(1).map((u) => ({ id: id(), role: u.role, userId: u.id, email: u.email, name: u.name, createdAt: ago(60) })),
     domains: [{ id: id(), domain: 'shop.example.com', status: 'pending', verified: false, record: { type: 'TXT', name: '_fs-verify.shop.example.com', value: 'fs-verify=mock-token' } }],
     pages: [{ id: id(), slug: 'about', title: L('من نحن', 'About us'), body: L('<p>نص</p>', '<p>Text</p>'), published: true, seo: {}, updatedAt: ago(4) }],
@@ -81,7 +82,14 @@ export async function createMock() {
       const token = id(); sessions.set(token, who);
       return { data: { ok: true }, cookie: `fs_admin=${token}; HttpOnly; SameSite=Strict; Path=/` };
     }
-    if (p[0] === 'auth' && p[1] === 'accept-invite') return { data: { ok: true } };
+    if (p[0] === 'auth' && ['invite', 'accept-invite'].includes(p[1])) {
+      const i = db.invites.find((x) => x.token === body.token); if (!i) throw new Fail(400, 'INVITE_INVALID');
+      const known = users.find((x) => x.email === i.email); const action = !known ? 'set_password' : !u ? 'sign_in' : u === known ? 'accept' : 'switch_account';
+      if (p[1] === 'invite') return { data: { email: i.email, role: i.role, storeName: st.name, action } };
+      if (action === 'sign_in') throw new Fail(409, 'INVITE_SIGN_IN'); if (action === 'switch_account') throw new Fail(409, 'INVITE_WRONG_ACCOUNT');
+      if (action === 'set_password') { if (!body.password) throw new Fail(400, 'INVITE_PASSWORD_REQUIRED'); users.push({ id: id(), email: i.email, name: i.name, role: i.role }); } else known.role = i.role;
+      db.invites.splice(db.invites.indexOf(i), 1); return { data: { ok: true, storeId: st.id } };
+    }
     if (!u) throw new Fail(401, 'UNAUTHENTICATED');
     if (M !== 'GET' && req.headers['x-fs-csrf'] !== 'mock-csrf') throw new Fail(403, 'CSRF_INVALID');
     if (p[0] === 'auth') { sessions.clear(); return { data: null }; }
@@ -122,9 +130,16 @@ export async function createMock() {
       if (M === 'GET') return list(rows);
       if (kind === 'products' && !(body.title?.ar || body.title?.en)) throw new Fail(400, 'VALIDATION', { title: 'required' });
       if (kind === 'coupons' && rows.some((r) => r.code === body.code)) throw new Fail(409, 'DUPLICATE');
-      const row = { id: id(), createdAt: new Date().toISOString(), ...body }; rows.unshift(row); return { data: { ...row, ...(kind === 'members' ? { invite: { token: 'mock-invite-token-000000' } } : {}) }, status: 201 };
+      if (kind === 'members') {
+        if (db.members.some((x) => x.email === body.email)) throw new Fail(409, 'ALREADY_MEMBER');
+        const old = db.invites.findIndex((x) => x.email === body.email); if (old >= 0) db.invites.splice(old, 1);
+        const i = { id: id(), ...body, token: `mock-invite-${id()}`, createdAt: new Date().toISOString(), expiresAt: ago(-7) }; db.invites.unshift(i); const { token, ...pub } = i;
+        return { data: { ...pub, status: 'pending', invite: { token, expiresIn: 604800 } }, status: 201 };
+      }
+      const row = { id: id(), createdAt: new Date().toISOString(), ...body }; rows.unshift(row); return { data: row, status: 201 };
     }
     const row = find();
+    if (sub === 'refunds') { const r = row.refunds.find((x) => x.id === p[5]); if (r?.status !== 'failed') throw new Fail(409, 'REFUND_NOT_FAILED'); Object.assign(r, { status: 'pending', canRetry: false }); row.payment.status = 'refund_pending'; return { data: row }; }
     if (sub === 'confirm-payment') {
       if (!req.headers['idempotency-key']) throw new Fail(400, 'IDEMPOTENCY_KEY_REQUIRED');
       if (!row.canConfirmPayment) throw new Fail(409, 'NOT_CONFIRMABLE');

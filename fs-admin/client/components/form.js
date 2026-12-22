@@ -10,14 +10,14 @@ import { fieldEnv } from './env.js';
  * Form from field specs. `groups: [{title, hint, fields, node}]` or `fields`.
  * Handles inline client and server errors, focus on the first problem, double submit and dirty state.
  */
-export function createForm({ groups, fields, values = {}, submitLabel, onSubmit, onSaved, extra, guard = true, env, footer = true }) {
+export function createForm({ groups, fields, values = {}, submitLabel, onSubmit, onSaved, extra, submitKind = 'primary', guard = true, env, footer = true }) {
   const list = groups || [{ fields }];
   let saved;
   const e = fieldEnv({ ...env, onChange: (id, v, o) => { if (sets) { const all = get(); for (const s of sets) s.sync(all); } env?.onChange?.(id, v, o, form); state(); } });
   let sets = null;
   sets = list.map((g) => createFieldset(g.fields, values, e));
   const summary = h('div', { class: 'fs-admin-form__summary' });
-  const submit = button(submitLabel || t('action.save'), { kind: 'primary', type: 'submit' });
+  const submit = button(submitLabel || t('action.save'), { kind: submitKind, type: 'submit' });
   const note = h('span', { class: 'fs-admin-form__note', role: 'status' });
   const raw = () => sets.map((s) => s.fields.map((f) => [f.id, f.get()]));
   const get = () => {
@@ -72,7 +72,9 @@ export function formModal({ title, size, savedText, onDone, ...opts }) {
   const id = 'fs-admin-modal-form';
   form.el.id = id;
   form.submit.setAttribute('form', id);
-  const m = openModal({ title, size, body: form.el, footer: [button(t('action.cancel'), { onClick: () => { m.close(); } }), form.submit], beforeClose: async () => done || !form.dirty() || confirmLeave() });
+  const stay = (e) => { if (!done && form.dirty()) e.preventDefault(); }; // closing the tab asks first, as it does on a page form
+  addEventListener('beforeunload', stay);
+  const m = openModal({ title, size, body: form.el, onClose: () => removeEventListener('beforeunload', stay), footer: [button(t('action.cancel'), { onClick: () => { m.close(); } }), form.submit], beforeClose: async () => done || !form.dirty() || confirmLeave() });
   return { ...form, close: m.close };
 }
 

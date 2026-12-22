@@ -77,8 +77,8 @@ test('production configuration fails closed', async () => {
   await assert.rejects(sv.auth.requestOtp(t.demo.id, g.session, { phone: phone() }, { ip: '1', locale: 'ar' }), (e) => e.status === 503);
   const sent = [], live = createServices(t.app.pool, { config: loadConfig(env), log: { error() {}, info() {}, warn() {} }, sms: { name: 'x', enabled: true, send: async (m) => sent.push(m) } });
   const r = await live.auth.requestOtp(t.demo.id, g.session, { phone: phone() }, { ip: '1', locale: 'ar' }); assert.equal(sent.length, 1); assert.ok(!('devCode' in r));
-  assert.ok((await live.payments.methods(t.demo.id)).some((x) => x.id === 'sandbox'), 'sandbox store'); await t.q('UPDATE store_settings SET sandbox = false WHERE store_id = $1', [t.atlas.id]);
-  assert.deepEqual(await live.payments.methods(t.atlas.id), [], 'no sandbox payments for a live store in production');
+  assert.equal((await t.q('SELECT sandbox FROM store_settings WHERE store_id = $1', [t.demo.id]))[0].sandbox, true);
+  assert.ok(!(await live.payments.methods(t.demo.id)).some((x) => x.id === 'sandbox'), 'no test payments in production, whatever the store says');
 });
 test('log redaction', () => {
   const s = JSON.stringify(redact({ password: 'p1', headers: { cookie: 'c1', authorization: 'a1' }, nested: [{ token: 't1', secret: 's1', code: 'k1' }], ok: 1 }));

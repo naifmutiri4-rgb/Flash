@@ -202,6 +202,7 @@
   "core.order.note.transfer_submitted": "أرسلت رقم الحوالة",
   "core.order.number": "الطلب رقم",
   "core.order.open_link": "فتح الرابط",
+  "core.order.received": "استلمنا الطلب",
   "core.order.status.cancelled": "ملغي",
   "core.order.status.completed": "مكتمل",
   "core.order.status.delivered": "تم التوصيل",

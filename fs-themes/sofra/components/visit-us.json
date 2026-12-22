@@ -1,0 +1,15 @@
+{
+  "id": "visit-us",
+  "label": {
+    "ar": "زورونا",
+    "en": "Visit us"
+  },
+  "slot": "home.main",
+  "section": "booking-cta",
+  "settings": {
+    "title": {
+      "ar": "زورونا",
+      "en": "Visit us"
+    }
+  }
+}

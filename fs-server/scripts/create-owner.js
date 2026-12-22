@@ -24,9 +24,11 @@ export async function createOwner(config, { email, name = '', force = false, res
     if (reset && !already) throw new Error('--reset is only for an existing owner');
     const { rows: [u] } = await c.query(`INSERT INTO users (email, name, platform_role) VALUES ($1,$2,'platform_owner')
       ON CONFLICT (email) DO UPDATE SET platform_role = 'platform_owner', name = CASE WHEN EXCLUDED.name = '' THEN users.name ELSE EXCLUDED.name END RETURNING *`, [email, String(name).trim().slice(0, 120)]);
-    if (reset) { await c.query('UPDATE users SET password_hash = NULL WHERE id = $1', [u.id]); await c.query('DELETE FROM admin_sessions WHERE user_id = $1', [u.id]); }
+    // Whoever used this address before is not trusted with the platform: a promoted account starts again with a new password.
+    const fresh = reset || !already;
+    if (fresh) { await c.query('UPDATE users SET password_hash = NULL WHERE id = $1', [u.id]); await c.query('DELETE FROM admin_sessions WHERE user_id = $1', [u.id]); await c.query('DELETE FROM user_invites WHERE user_id = $1', [u.id]); }
     let link = null;
-    if (reset || !u.password_hash) {
+    if (fresh || !u.password_hash) {
       const token = randomToken();
       await c.query('DELETE FROM user_invites WHERE user_id = $1', [u.id]);   // only the newest link works
       await c.query("INSERT INTO user_invites (token_hash, user_id, expires_at) VALUES ($1,$2, now() + interval '7 days')", [sha256(token), u.id]);

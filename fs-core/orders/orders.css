@@ -11,7 +11,8 @@
 .fs-order-confirmation__delivery > .fs-app__field { inline-size: 100%; }
 .fs-order-confirmation__delivery-title { font-weight: 600; }
 .fs-order-confirmation__code { display: flex; align-items: center; gap: var(--fs-core-space-2); inline-size: 100%; padding-inline-start: var(--fs-core-space-3); border: 1px dashed var(--fs-core-color-control); border-radius: var(--fs-core-radius-md); background: var(--fs-core-color-subtle); }
-.fs-order-confirmation__code code { flex: 1; min-inline-size: 0; font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-weight: 600; overflow-wrap: anywhere; white-space: pre-wrap; }
+.fs-order-confirmation__code code, .fs-order-confirmation__code-text { flex: 1; min-inline-size: 0; font-weight: 600; overflow-wrap: anywhere; white-space: pre-wrap; text-wrap: balance; }
+.fs-order-confirmation__code code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: var(--fs-core-text-sm); }
 .fs-order-confirmation__booking { display: flex; align-items: center; gap: var(--fs-core-space-2); }
 .fs-order-confirmation__address { padding-block-start: var(--fs-core-space-3); border-block-start: 1px solid var(--fs-core-color-border); }
 .fs-order-confirmation__address h3 { font-size: var(--fs-core-text-md); font-weight: 600; }

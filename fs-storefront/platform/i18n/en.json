@@ -1,0 +1,50 @@
+{
+  "name": "FS Platform",
+  "title": "FS Platform: run several online stores",
+  "description": "A private platform that runs several online stores from one dashboard, each with its own design, name and domain.",
+  "skip": "Skip to content",
+  "language": { "other": "العربية" },
+  "scheme": { "label": "Appearance", "system": "Auto", "light": "Light", "dark": "Dark", "apply": "Apply" },
+  "hero": {
+    "heading": "All your stores in one dashboard, each with its own look",
+    "text": "Products, orders, payments and design in one place. Your customers see only your store’s name and logo.",
+    "action": "Open the dashboard",
+    "note": "This platform is private. Its owner invites every user."
+  },
+  "themes": {
+    "heading": "Installed themes",
+    "text": "Pick a theme, change its colours, fonts and sections, and preview it before customers see it. These pictures are layout drawings, not screenshots of stores.",
+    "alt": "Layout drawing of the {name} theme"
+  },
+  "works": {
+    "heading": "What works today",
+    "groups": [
+      { "title": "Selling", "items": [
+        "Physical and digital products, services, bookings by appointment, and renewing subscriptions.",
+        "Digital codes reach the customer after payment. When they run out, stop selling or take the order and deliver later.",
+        "Coupons, reviews, wishlists and a customer wallet." ] },
+      { "title": "Payment and shipping", "items": [
+        "Bank transfer and cash on delivery. You confirm each payment in the dashboard.",
+        "Shipping zones with their own prices, and a tracking number on the order.",
+        "Tax and several currencies. The server calculates every amount." ] },
+      { "title": "Design", "items": [
+        "Edit and preview before publishing, then publish now or on a date.",
+        "Go back to any design you published before.",
+        "Stores in Arabic and English, each in its own reading direction." ] },
+      { "title": "Team and safety", "items": [
+        "Permissions for each team member, and a log of who changed what and when.",
+        "Each store’s data is isolated from the other stores.",
+        "A custom domain for each store, once you prove you own it." ] }
+    ]
+  },
+  "missing": {
+    "heading": "What is still missing",
+    "items": [
+      { "title": "Card payments", "text": "The included gateway is for testing only. Real payments need an account with a payment provider and an integration." },
+      { "title": "Text messages", "text": "Sign-in codes arrive by SMS, and sending them needs an account with an SMS provider." },
+      { "title": "Shipping companies", "text": "There is no direct connection. Tracking numbers are typed in by hand." }
+    ]
+  },
+  "footer": { "shopper": "Want to buy from a store? Open that store’s own link. This page is for managing stores." },
+  "notFound": { "title": "Page not found", "text": "The link is wrong or the page has moved.", "action": "Back to the home page" }
+}

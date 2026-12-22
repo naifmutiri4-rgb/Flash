@@ -1,0 +1,16 @@
+{
+  "id": "season-strip",
+  "label": {
+    "ar": "شريط الموسم",
+    "en": "Season strip"
+  },
+  "slot": "header.start",
+  "section": "promo-banner",
+  "settings": {
+    "text": {
+      "ar": "اكتبي هنا خبر الموسم أو العرض",
+      "en": "Write your season news or offer here"
+    },
+    "tone": "secondary"
+  }
+}

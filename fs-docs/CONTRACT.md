@@ -178,3 +178,11 @@ Seed (`fs-server/scripts/seed.js`): stores `demo` (ar/SAR, every product type, t
 - Subscriptions may deliver encrypted multi-field credentials: once per activation, after payment; renewal keeps or replaces them per product setting.
 - Out-of-stock policy for code-delivered products: `deny` (default) or `manual` (accepted, `awaiting_stock` once paid, fulfilled oldest first).
 - Manual methods `bank_transfer` and `cod`. An order is paid only through a verified webhook or an audited merchant confirmation (`orders:payment`, Idempotency-Key, exact amount). `cod` is for physical carts only; its fee is priced by the server.
+
+## 19. Automation (additive, ships as 1.2.0; exact shapes: `fs-server/README.md`)
+- Domain events are written to an outbox in the **same transaction** as the change, through `emit` in `fs-server/services/events.js`. Payloads hold ids and safe fields only: never codes, credentials, OTP or tokens.
+- Channels: merchant webhooks, customer SMS, merchant SMS. SMS is off until the merchant picks events.
+- Delivery is **at least once and unordered**. Every attempt of one event carries the same `Idempotency-Key`; receivers must deduplicate.
+- Webhooks: HTTPS on 443/8443, public addresses only, no redirects, HMAC-SHA256 signature with a timestamp, secret shown once.
+- States: `pending → running → succeeded | retrying → dead`, with exponential backoff and jitter, lease recovery, dead-letter list and manual redrive. An endpoint that keeps failing is paused.
+- Permissions `automation:read` and `automation:write` belong to the merchant role only.

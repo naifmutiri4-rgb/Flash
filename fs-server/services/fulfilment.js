@@ -3,6 +3,7 @@
 import { addEntry } from './engagement.js';
 import { exponent } from '../lib/money.js';
 import { conflict } from '../lib/errors.js';
+import { orderEvent, stockEvent, subscriptionEvent } from './events.js';
 
 export const addEvent = (c, storeId, orderId, status, note = '') => c.query('INSERT INTO order_events (store_id, order_id, status, note) VALUES ($1,$2,$3,$4)', [storeId, orderId, status, note]);
 export const lockOrder = async (c, by, value, { skip = false } = {}) => (await c.query(`SELECT * FROM orders WHERE ${by === 'id' ? 'id' : 'number'} = $1 FOR UPDATE${skip ? ' SKIP LOCKED' : ''}`, [value])).rows[0];
@@ -36,6 +37,7 @@ export async function reserve(c, storeId, orderId, expiresAt) {
     const { rows: [vr] } = await c.query('UPDATE product_variants SET stock = stock - $2 WHERE id = $1 AND (stock IS NULL OR stock >= $2) RETURNING stock', [it.variant_id, it.quantity]);
     if (!vr) throw soldOut(it);
     if (vr.stock !== null) await c.query('UPDATE order_items SET stock_held = $2 WHERE id = $1', [it.id, it.quantity]);
+    if (vr.stock !== null) await stockEvent(c, storeId, it, { kind: 'stock', left: vr.stock, taken: it.quantity });
     if (it.booking_slot_id) {
       if (!(await c.query('UPDATE booking_slots SET booked = booked + $2 WHERE id = $1 AND booked + $2 <= capacity AND starts_at > now()', [it.booking_slot_id, it.quantity])).rowCount) throw soldOut(it);
       await c.query('INSERT INTO booking_holds (store_id, slot_id, order_item_id, quantity, expires_at) VALUES ($1,$2,$3,$4,$5)', [storeId, it.booking_slot_id, it.id, it.quantity, expiresAt]);
@@ -48,7 +50,8 @@ export async function reserve(c, storeId, orderId, expiresAt) {
 /** Hold codes for one line. Short of codes, the product's policy decides: refuse, or accept the order and owe the rest. */
 export async function reserveCodes(c, it) {
   await lockCodes(c, it.product_id);
-  const missing = it.quantity - await takeCodes(c, it, it.quantity, 'reserved');
+  const taken = await takeCodes(c, it, it.quantity, 'reserved'), missing = it.quantity - taken;
+  if (taken) await stockEvent(c, it.store_id, it, { kind: 'codes', taken, left: (await c.query("SELECT count(*)::int AS n FROM digital_codes WHERE product_id = $1 AND status = 'available'", [it.product_id])).rows[0].n });
   if (!missing) return;
   const { rows: [p] } = await c.query('SELECT stock_policy FROM products WHERE id = $1', [it.product_id]);
   if (p?.stock_policy !== 'manual') throw soldOut(it);
@@ -82,6 +85,7 @@ export async function cancelUnpaid(c, order, note) {
   const { rows: [r] } = await c.query("UPDATE coupon_redemptions SET status = 'released' WHERE order_id = $1 AND status = 'used' RETURNING coupon_id", [order.id]);
   if (r) await c.query('UPDATE coupons SET used_count = used_count - 1 WHERE id = $1 AND used_count > 0', [r.coupon_id]);
   await addEvent(c, order.store_id, order.id, 'cancelled', note);
+  await orderEvent(c, order, 'order.cancelled', { status: 'cancelled' });
   return true;
 }
 
@@ -93,6 +97,8 @@ export async function markPaid(c, order, store, note = '') {
   if (!rowCount) return false;
   const s = order.store_id;
   await addEvent(c, s, order.id, 'paid', note);
+  const now = { status: order.status === 'pending_payment' ? 'paid' : order.status, paymentStatus: 'paid' };
+  await orderEvent(c, order, 'order.paid', now);
   for (const it of await itemsOf(c, order.id)) {
     await c.query("UPDATE digital_codes SET status = 'delivered', delivered_at = now() WHERE order_item_id = $1 AND status = 'reserved'", [it.id]);
     if (it.codes_awaiting) { await lockCodes(c, it.product_id); await setAwaiting(c, it, it.codes_awaiting - await takeCodes(c, it, it.codes_awaiting, 'delivered')); }
@@ -101,7 +107,14 @@ export async function markPaid(c, order, store, note = '') {
     if (it.type === 'subscription') await activateSubscription(c, order, it);
   }
   await addEntry(c, s, order.customer_id, 'loyalty', pointsFor(order, store), 'earned', { orderId: order.id, dedupe: `earned:${order.id}` });
+  await completeDigital(c, order, now);
   return true;
+}
+
+/** An order with nothing to ship is fulfilled when its last code or link is out. Anything else is fulfilled when the merchant says so (orders.admin.update). */
+async function completeDigital(c, order, now) {
+  const items = await itemsOf(c, order.id);
+  if (items.every((i) => !i.codes_awaiting && (i.type === 'subscription' || (i.type === 'digital' && i.digital)))) await orderEvent(c, order, 'order.fulfilled', now);
 }
 
 /** Give a paid order the codes it is waiting for. Returns how many it received. */
@@ -117,10 +130,14 @@ export async function fulfilWaiting(c, order) {
     sent += got;
     await setAwaiting(c, it, it.codes_awaiting - got);
     // The customer paid for a full period of use: a first period starts when the credentials arrive, not while waiting for them.
-    if (it.type === 'subscription' && order.kind === 'order') await c.query(`UPDATE subscriptions s SET starts_at = now(), ends_at = s.ends_at + (now() - s.starts_at), status = CASE WHEN s.status = 'cancelled' THEN s.status ELSE 'active' END
-      FROM subscription_periods p WHERE p.subscription_id = s.id AND p.order_item_id = $1`, [it.id]);
+    if (it.type === 'subscription' && order.kind === 'order') {
+      const { rows: [sub] } = await c.query(`UPDATE subscriptions s SET starts_at = now(), ends_at = s.ends_at + (now() - s.starts_at), status = CASE WHEN s.status = 'cancelled' THEN s.status ELSE 'active' END
+      FROM subscription_periods p WHERE p.subscription_id = s.id AND p.order_item_id = $1 RETURNING s.*`, [it.id]);
+      if (sub?.status === 'active') await subscriptionEvent(c, sub, 'subscription.activated', it.id, { order: { id: order.id, number: order.number } });
+    }
   }
   if (sent) await addEvent(c, order.store_id, order.id, order.status, left ? 'codes_partly_delivered' : 'codes_delivered');
+  if (sent && !left) await completeDigital(c, order);
   return sent;
 }
 
@@ -133,10 +150,27 @@ async function activateSubscription(c, order, it) {
   if (order.kind === 'renewal') sub = (await c.query('SELECT * FROM subscriptions WHERE id = $1 FOR UPDATE', [order.subscription_id])).rows[0];
   // Renewing early adds to the remaining time; renewing after expiry starts now.
   const { rows: [t] } = await c.query(`SELECT GREATEST($1::timestamptz, now()) AS a, GREATEST($1::timestamptz, now()) + ${step} AS b`, [sub ? sub.ends_at : null, interval, intervalCount]);
-  if (sub) await c.query("UPDATE subscriptions SET ends_at = $2, status = 'active', cancelled_at = NULL, starts_at = CASE WHEN ends_at < now() THEN $3 ELSE starts_at END WHERE id = $1", [sub.id, t.b, t.a]);
+  if (sub) sub = (await c.query("UPDATE subscriptions SET ends_at = $2, status = 'active', cancelled_at = NULL, starts_at = CASE WHEN ends_at < now() THEN $3 ELSE starts_at END WHERE id = $1 RETURNING *", [sub.id, t.b, t.a])).rows[0];
   else sub = (await c.query(`INSERT INTO subscriptions (store_id, customer_id, product_id, variant_id, product_title, status, interval, interval_count, price, currency, starts_at, ends_at)
-      VALUES ($1,$2,$3,$4,$5,'active',$6,$7,$8,$9,$10,$11) RETURNING id`, [order.store_id, order.customer_id, it.product_id, it.variant_id, it.title, interval, intervalCount, it.unit_price, order.currency, t.a, t.b])).rows[0];
+      VALUES ($1,$2,$3,$4,$5,'active',$6,$7,$8,$9,$10,$11) RETURNING *`, [order.store_id, order.customer_id, it.product_id, it.variant_id, it.title, interval, intervalCount, it.unit_price, order.currency, t.a, t.b])).rows[0];
   await c.query('INSERT INTO subscription_periods (store_id, order_item_id, subscription_id, starts_at, ends_at) VALUES ($1,$2,$3,$4,$5)', [order.store_id, it.id, sub.id, t.a, t.b]);
+  // Without its credentials a first period has not really started: fulfilWaiting reports it when they arrive.
+  if (order.kind !== 'renewal' && (await c.query('SELECT 1 FROM order_items WHERE id = $1 AND codes_awaiting > 0', [it.id])).rowCount) return;
+  await subscriptionEvent(c, sub, order.kind === 'renewal' ? 'subscription.renewed' : 'subscription.activated', it.id, { order: { id: order.id, number: order.number } });
+}
+
+/**
+ * Bring a fully refunded order in line with its refunds. It is 'refunded' only when every one of them has succeeded; until then the
+ * payment says refund_pending or refund_failed. Lock order here is refund -> order: nobody waits for a refund row while holding an order.
+ */
+export async function settleRefund(c, orderId) {
+  const order = await lockOrder(c, 'id', orderId);
+  if (!['refund_pending', 'refund_failed'].includes(order.payment_status)) return false;
+  const { rows: [n] } = await c.query("SELECT bool_or(status = 'failed') AS failed, bool_or(status = 'pending') AS pending, (array_agg(reason ORDER BY created_at DESC))[1] AS reason FROM refunds WHERE order_id = $1", [orderId]);
+  if (n.failed || n.pending) { await c.query('UPDATE orders SET payment_status = $2 WHERE id = $1', [orderId, n.failed ? 'refund_failed' : 'refund_pending']); return false; }
+  await c.query("UPDATE orders SET status = 'refunded', payment_status = 'refunded' WHERE id = $1", [orderId]);
+  await addEvent(c, order.store_id, orderId, 'refunded', n.reason ?? '');
+  return true;
 }
 
 /** Effects of a full refund on a paid order. */
@@ -151,7 +185,9 @@ export async function reverseFulfilment(c, order, { restock }) {
     await c.query(`UPDATE subscriptions s SET ends_at = s.ends_at - (p.ends_at - p.starts_at) FROM subscription_periods p JOIN order_items i ON i.store_id = p.store_id AND i.id = p.order_item_id
       WHERE p.subscription_id = s.id AND i.order_id = $1 AND s.ends_at - (p.ends_at - p.starts_at) > s.starts_at`, [order.id]);
   } else {
-    await c.query("UPDATE subscriptions SET status = 'cancelled', cancelled_at = now(), auto_renew = false WHERE id IN (SELECT p.subscription_id FROM subscription_periods p JOIN order_items i ON i.store_id = p.store_id AND i.id = p.order_item_id WHERE i.order_id = $1)", [order.id]);
+    const { rows } = await c.query("SELECT id FROM subscriptions WHERE status <> 'cancelled' AND id IN (SELECT p.subscription_id FROM subscription_periods p JOIN order_items i ON i.store_id = p.store_id AND i.id = p.order_item_id WHERE i.order_id = $1) ORDER BY id FOR UPDATE", [order.id]);
+    const { rows: ended } = await c.query("UPDATE subscriptions SET status = 'cancelled', cancelled_at = now(), auto_renew = false WHERE id IN (SELECT p.subscription_id FROM subscription_periods p JOIN order_items i ON i.store_id = p.store_id AND i.id = p.order_item_id WHERE i.order_id = $1) RETURNING *", [order.id]);
+    for (const s of ended) if (rows.some((r) => r.id === s.id)) await subscriptionEvent(c, s, 'subscription.cancelled', s.cancelled_at);
   }
   await c.query('UPDATE products p SET sales_count = GREATEST(0, p.sales_count - i.quantity) FROM order_items i WHERE i.order_id = $1 AND i.product_id = p.id', [order.id]);
   const { rows: [e] } = await c.query("SELECT amount FROM wallet_entries WHERE dedupe = $1", [`earned:${order.id}`]);

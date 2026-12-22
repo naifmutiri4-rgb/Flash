@@ -1,0 +1,16 @@
+{
+  "id": "stock-note",
+  "label": {
+    "ar": "ملاحظة المخزون",
+    "en": "Stock note"
+  },
+  "slot": "header.end",
+  "section": "promo-banner",
+  "settings": {
+    "text": {
+      "ar": "اكتب هنا ملاحظة عن المخزون أو الشحن",
+      "en": "Write a stock or shipping note here"
+    },
+    "tone": "surface"
+  }
+}

@@ -1,6 +1,6 @@
 // Field engine shared by every admin form and by the schema-driven theme customiser.
 import { h, uid, replace, setVar, clone, getPath, setPath } from '../core/dom.js';
-import { t, loc, fmtNumber } from '../core/i18n.js';
+import { t, tOr, loc, fmtNumber } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
 import { button } from '../core/ui.js';
 import { latin, parseMajor, toMajor, parsePercent, toPercent, exponent } from '../core/money.js';
@@ -42,7 +42,7 @@ function parseNumber(text, spec) {
 }
 
 const controls = {
-  text: textLike('text'), email: textLike('email', { dir: 'ltr' }), tel: textLike('tel', { dir: 'ltr' }), url: textLike('text', { dir: 'ltr', inputmode: 'url', spellcheck: 'false' }),
+  text: textLike('text'), email: textLike('email', { dir: 'ltr', spellcheck: 'false' }), tel: textLike('tel', { dir: 'ltr' }), url: textLike('text', { dir: 'ltr', inputmode: 'url', spellcheck: 'false' }),
   code: textLike('text', { dir: 'ltr', spellcheck: 'false', autocapitalize: 'none' }), password: textLike('password', { dir: 'ltr' }),
   textarea: (spec, value, emit, a11y) => {
     const el = h('textarea', { class: `${INPUT} fs-admin-field__input--area`, rows: spec.rows || 3, maxlength: spec.maxLength, value: value ?? '', ...a11y, on: { input: () => emit(true) } });
@@ -136,6 +136,12 @@ export function moveItem(list, from, to) {
   return next;
 }
 
+/** Browsers fill in, restore and report fields by `name`. */
+function named(control, id, name) {
+  const el = control.el.id === id ? control.el : control.el.querySelector(`#${CSS.escape(id)}`);
+  if (el && 'value' in el && name) el.name = name;
+  return control;
+}
 function itemsControl(spec, value, emit, a11y, env) {
   const min = spec.min ?? 0;
   const max = spec.max ?? 24;
@@ -213,14 +219,14 @@ export function createField(spec, value, env = {}) {
   let current = clone(value);
   if (spec.localized) {
     current = typeof current === 'string' ? Object.fromEntries(locales.map((l) => [l, current])) : { ...(current || {}) };
-    parts = locales.map((l) => ({ locale: l, control: build(spec, current[l] ?? '', emit, a11y({ id: `${id}-${l}`, lang: l, dir: l === 'ar' ? 'rtl' : 'ltr', 'aria-label': `${label} — ${LANG_NAMES[l] || l}`, required: spec.required && l === (env.defaultLocale || locales[0]) }), env) }));
+    parts = locales.map((l) => ({ locale: l, control: named(build(spec, current[l] ?? '', emit, a11y({ id: `${id}-${l}`, lang: l, dir: l === 'ar' ? 'rtl' : 'ltr', 'aria-label': `${label} — ${LANG_NAMES[l] || l}`, required: spec.required && l === (env.defaultLocale || locales[0]) }), env), `${id}-${l}`, `${spec.id}.${l}`) }));
     // Languages the store has turned off keep their stored text.
     get = () => ({ ...current, ...Object.fromEntries(parts.map((p) => [p.locale, p.control.get()])) });
     set = (v) => { current = { ...(v || {}) }; parts.forEach((p) => p.control.set(current[p.locale] ?? '')); };
     labelled = h('fieldset', { class: 'fs-admin-field__set' }, h('legend', { class: 'fs-admin-field__label' }, label, spec.required && mark()),
-      parts.map((p) => h('div', { class: 'fs-admin-field__locale' }, parts.length > 1 && h('span', { class: 'fs-admin-field__lang', 'aria-hidden': 'true' }, p.locale), p.control.el)));
+      parts.map((p) => h('div', { class: 'fs-admin-field__locale' }, parts.length > 1 && h('span', { class: 'fs-admin-field__lang', 'aria-hidden': 'true' }, tOr(`lang.${p.locale}`, p.locale)), p.control.el)));
   } else {
-    const control = build(spec, value, emit, a11y({ id }), env);
+    const control = named(build(spec, value, emit, a11y({ id }), env), id, spec.id);
     parts = [{ locale: null, control }];
     get = control.get;
     set = control.set;

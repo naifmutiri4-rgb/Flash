@@ -1,0 +1,330 @@
+{
+  "$version": "1.0.0",
+  "groups": [
+    {
+      "id": "colors",
+      "fields": [
+        {
+          "id": "color_primary",
+          "default": "#45471f"
+        },
+        {
+          "id": "color_on_primary",
+          "default": "#ffffff"
+        },
+        {
+          "id": "color_secondary",
+          "default": "#ecc3c8"
+        },
+        {
+          "id": "color_on_secondary",
+          "default": "#2b1a1d"
+        },
+        {
+          "id": "color_background",
+          "default": "#f7f3f4"
+        },
+        {
+          "id": "color_surface",
+          "default": "#ebe4e6"
+        },
+        {
+          "id": "color_text",
+          "default": "#22221a"
+        },
+        {
+          "id": "color_muted",
+          "default": "#5b564f"
+        },
+        {
+          "id": "color_border",
+          "default": "#d5cacd"
+        },
+        {
+          "id": "color_success",
+          "default": "#24603c"
+        },
+        {
+          "id": "color_danger",
+          "default": "#a32a2a"
+        },
+        {
+          "id": "color_warning",
+          "default": "#744600"
+        }
+      ]
+    },
+    {
+      "id": "typography",
+      "fields": [
+        {
+          "id": "font_heading",
+          "default": "alexandria"
+        },
+        {
+          "id": "font_body",
+          "default": "alexandria"
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "fields": [
+        {
+          "id": "radius_sm",
+          "default": 0
+        },
+        {
+          "id": "radius_md",
+          "default": 0
+        },
+        {
+          "id": "radius_lg",
+          "default": 0
+        },
+        {
+          "id": "shadow",
+          "default": "none"
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "fields": [
+        {
+          "id": "container_width",
+          "default": 1440
+        },
+        {
+          "id": "space_section",
+          "default": 4
+        },
+        {
+          "id": "card_ratio",
+          "default": "portrait"
+        }
+      ]
+    },
+    {
+      "id": "tayya",
+      "label": {
+        "ar": "خاص بطيّة",
+        "en": "Tayya options"
+      },
+      "fields": [
+        {
+          "id": "pleat",
+          "type": "select",
+          "label": {
+            "ar": "خطوط الطيّة",
+            "en": "Pleat strip"
+          },
+          "default": "on",
+          "cssVar": "--fs-custom-pleat-size",
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "ar": "ظاهرة",
+                "en": "On"
+              },
+              "css": "14px"
+            },
+            {
+              "value": "thin",
+              "label": {
+                "ar": "رفيعة",
+                "en": "Thin"
+              },
+              "css": "6px"
+            },
+            {
+              "value": "off",
+              "label": {
+                "ar": "مخفية",
+                "en": "Off"
+              },
+              "css": "0px"
+            }
+          ]
+        },
+        {
+          "id": "wall_gap",
+          "type": "select",
+          "label": {
+            "ar": "المسافة بين الصور",
+            "en": "Photo gap"
+          },
+          "default": "tight",
+          "cssVar": "--fs-custom-wall-gap",
+          "options": [
+            {
+              "value": "tight",
+              "label": {
+                "ar": "متقاربة",
+                "en": "Tight"
+              },
+              "css": "4px"
+            },
+            {
+              "value": "open",
+              "label": {
+                "ar": "واسعة",
+                "en": "Open"
+              },
+              "css": "20px"
+            }
+          ]
+        },
+        {
+          "id": "photo_tone",
+          "type": "select",
+          "label": {
+            "ar": "ألوان الصور",
+            "en": "Photo colours"
+          },
+          "default": "natural",
+          "cssVar": "--fs-custom-photo-filter",
+          "options": [
+            {
+              "value": "natural",
+              "label": {
+                "ar": "طبيعية",
+                "en": "Natural"
+              },
+              "css": "none"
+            },
+            {
+              "value": "soft",
+              "label": {
+                "ar": "هادئة",
+                "en": "Soft"
+              },
+              "css": "saturate(0.8)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sections": {
+    "allowed": [
+      "hero",
+      "slider",
+      "banner",
+      "promo-banner",
+      "category-grid",
+      "product-grid",
+      "product-carousel",
+      "plans",
+      "plan-comparison",
+      "platforms",
+      "features",
+      "trust-bar",
+      "stats",
+      "steps",
+      "testimonials",
+      "faq",
+      "rich-text",
+      "custom-section",
+      "landing",
+      "services",
+      "booking-cta"
+    ],
+    "default": [
+      {
+        "id": "hero-1",
+        "type": "hero",
+        "settings": {
+          "layout": "split",
+          "title": {
+            "ar": "قطع تلبسينها كل يوم",
+            "en": "Pieces you wear every day"
+          },
+          "text": {
+            "ar": "عبايات وشنط وإكسسوارات، كل قطعة بصورها ومقاساتها.",
+            "en": "Abayas, bags and accessories, each with its photos and sizes."
+          },
+          "primary_label": {
+            "ar": "تسوّقي الجديد",
+            "en": "Shop new in"
+          },
+          "primary_url": "/products"
+        }
+      },
+      {
+        "id": "category-grid-2",
+        "type": "category-grid",
+        "settings": {
+          "title": {
+            "ar": "الأقسام",
+            "en": "Collections"
+          },
+          "columns": 4,
+          "limit": 5
+        }
+      },
+      {
+        "id": "product-grid-3",
+        "type": "product-grid",
+        "settings": {
+          "title": {
+            "ar": "وصل حديثًا",
+            "en": "New in"
+          },
+          "source": "latest",
+          "limit": 8,
+          "columns": 4
+        }
+      },
+      {
+        "id": "banner-4",
+        "type": "banner",
+        "settings": {
+          "title": {
+            "ar": "إطلالة الموسم",
+            "en": "The season look"
+          },
+          "size": "lg",
+          "label": {
+            "ar": "شوفي القطع",
+            "en": "See the pieces"
+          },
+          "url": "/products"
+        }
+      },
+      {
+        "id": "product-carousel-5",
+        "type": "product-carousel",
+        "settings": {
+          "title": {
+            "ar": "مختارات",
+            "en": "Selected"
+          },
+          "source": "featured",
+          "tone": "surface"
+        }
+      },
+      {
+        "id": "custom-section-6",
+        "type": "custom-section",
+        "settings": {
+          "title": {
+            "ar": "عن المتجر",
+            "en": "About the store"
+          },
+          "body": {
+            "ar": "اكتبي هنا قصة متجرك: الخامات ومن أين تجي القطع.",
+            "en": "Tell your story here: the fabrics and where the pieces come from."
+          },
+          "media_side": "end"
+        }
+      },
+      {
+        "id": "trust-bar-7",
+        "type": "trust-bar",
+        "settings": {}
+      }
+    ]
+  }
+}

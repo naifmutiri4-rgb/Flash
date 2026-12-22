@@ -28,6 +28,17 @@ export function loadConfig(env = process.env, overrides = {}) {
   if (production && secret && (secret.length < 32 || secret.startsWith('fs-development-secret'))) problems.push('FS_SECRET must be a random value of at least 32 characters');
   const rootDomain = (env.FS_ROOT_DOMAIN || 'localhost').toLowerCase();
   if (production && rootDomain === 'localhost') problems.push('FS_ROOT_DOMAIN is required in production');
+  // Lets tests and local development receive webhooks on this machine. In production it would open the server's own network to merchants.
+  const webhookAllowLoopback = flag(env.FS_WEBHOOK_ALLOW_LOOPBACK, false);
+  if (production && webhookAllowLoopback) problems.push('FS_WEBHOOK_ALLOW_LOOPBACK must not be set in production');
+  if (!production) {
+    // Outside production the secret is public knowledge and sign-in codes are returned in the answer, so nothing but this machine may reach it.
+    const why = [];
+    if (!/^(localhost|[a-z0-9.-]+\.localhost|127(\.\d{1,3}){3})$/.test(rootDomain)) why.push(`FS_ROOT_DOMAIN is "${rootDomain}"`);
+    if (env.FS_BIND && !/^(localhost|127(\.\d{1,3}){3}|::1)$/.test(env.FS_BIND)) why.push(`FS_BIND is "${env.FS_BIND}"`);
+    if (flag(env.FS_TRUST_PROXY, false)) why.push('FS_TRUST_PROXY is set');
+    if (why.length) problems.push(`FS_ENV is "${mode}", which is only for this machine, but ${why.join(' and ')}. Set FS_ENV=production`);
+  }
   if (problems.length) throw new Error(`Invalid configuration:\n - ${problems.join('\n - ')}`);
 
   const port = int((env.FS_PORT || env.PORT), 4100);
@@ -52,6 +63,8 @@ export function loadConfig(env = process.env, overrides = {}) {
     smsProvider: env.FS_SMS_PROVIDER || (production ? 'none' : 'console'),
     smsHttpUrl: env.FS_SMS_HTTP_URL || '', smsHttpToken: env.FS_SMS_HTTP_TOKEN || '', smsSender: env.FS_SMS_SENDER || '',
     orderTtlMin: int(env.FS_ORDER_TTL_MIN, 30), bookingTtlMin: int(env.FS_BOOKING_TTL_MIN, 15),
+    maxOpenOrders: Math.max(1, int(env.FS_MAX_OPEN_ORDERS, 5)),   // unpaid orders one customer may have open in one store
+    webhookAllowLoopback,
     logLevel: env.FS_LOG_LEVEL || (mode === 'test' ? 'silent' : 'info'),
     ...overrides,
   };

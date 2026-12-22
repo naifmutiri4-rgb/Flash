@@ -54,8 +54,10 @@ function wire(services) {
   return wrapped;
 }
 
+/** One address per store in canonical, og:url, hreflang, JSON-LD, sitemap and robots: its verified domain when it has one, whichever host was asked. */
 function originOf(req, store) {
-  const host = store.primaryDomain ?? req.headers?.host ?? 'localhost';
+  const port = process.env.FS_PUBLIC_PORT ? `:${process.env.FS_PUBLIC_PORT}` : '';
+  const host = store.primaryDomain ? store.primaryDomain + port : req.headers?.host ?? 'localhost';
   return `${process.env.FS_PUBLIC_SCHEME || (isProd() ? 'https' : 'http')}://${host}`;
 }
 

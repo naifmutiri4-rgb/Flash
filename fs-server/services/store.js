@@ -46,6 +46,8 @@ export function displayOpts(store, opts = {}) {
 export function createStoreService({ db, audit, config, dns, log }) {
   const service = {
     get: (storeId) => db.withStore(storeId, (c) => readStore(c, storeId)),
+    /** The custom domain that pages name as their address, whatever host they were opened on. Bare host, or null. */
+    primaryDomain: (storeId) => db.withStore(storeId, async (c) => (await c.query("SELECT domain FROM store_domains WHERE status = 'verified' ORDER BY verified_at, domain LIMIT 1")).rows[0]?.domain ?? null),
 
     async resolveHost(host) {
       const root = `.${config.rootDomain}`;
@@ -102,8 +104,9 @@ export function createStoreService({ db, audit, config, dns, log }) {
         await c.query('INSERT INTO store_counters (store_id) VALUES ($1)', [id]);
         await audit(c, actor, 'store.create', 'store', id, null, { name: b.name, slug: b.slug });
         // A private platform has no outside merchant to wait for: its owner runs the store unless someone else is named.
-        const email = b.merchantEmail || (config.platformMode === 'private' ? actor.email : null);
-        const member = email ? await members.add(c, id, { email, name: b.merchantName, role: 'merchant' }, actor) : null;
+        let member = null;
+        if (b.merchantEmail && b.merchantEmail !== actor.email) member = await members.invite(c, id, { email: b.merchantEmail, name: b.merchantName, role: 'merchant' }, actor);
+        else if (actor.email && (b.merchantEmail || config.platformMode === 'private')) await members.join(c, id, actor);
         return { ...(await readStore(c, id)), ...(member?.invite ? { invite: member.invite } : {}) };
       }, { userId: actor.id });
     },

@@ -7,15 +7,16 @@ import { displayOpts, readStore } from './store.js';
 import { covers, couponProblem, findCart, priceCart, totalsOf } from './cart.js';
 import { deliveryOf } from './catalog.js';
 import { addEntry, addressOut, cleanAddress } from './engagement.js';
-import { addEvent, cancelUnpaid, fulfilWaiting, isUnpaid, lockOrder, markPaid, reserve, reserveCodes, reverseFulfilment } from './fulfilment.js';
+import { addEvent, cancelUnpaid, fulfilWaiting, isUnpaid, lockOrder, markPaid, reserve, reserveCodes, reverseFulfilment, settleRefund } from './fulfilment.js';
 import { instructionsFor, isManual, readManual } from './manual-payments.js';
 import { once } from './idempotency.js';
+import { orderEvent, refundEvent } from './events.js';
 
 /** Merchant-driven status changes. "paid" and "refunded" are deliberately absent: only a webhook, a confirmed payment or a refund sets them. */
 export const TRANSITIONS = { pending_payment: ['cancelled'], paid: ['processing', 'shipped', 'delivered', 'completed'], processing: ['shipped', 'delivered', 'completed'], shipped: ['delivered', 'completed'], delivered: ['completed'], completed: [], cancelled: [], refunded: [] };
 /** Cash on delivery travels before it is paid. It cannot be completed until the payment is confirmed. */
 const COD_UNPAID = { pending_payment: ['processing', 'shipped', 'cancelled'], processing: ['shipped', 'delivered', 'cancelled'], shipped: ['delivered', 'cancelled'], delivered: [] };
-const nextOf = (order) => (order.payment_method === 'cod' && isUnpaid(order) ? COD_UNPAID[order.status] ?? [] : TRANSITIONS[order.status]);
+const nextOf = (order) => (order.payment_status.startsWith('refund') ? [] : order.payment_method === 'cod' && isUnpaid(order) ? COD_UNPAID[order.status] ?? [] : TRANSITIONS[order.status]);
 
 /** What the customer was promised when they ordered: field labels and the waiting text stay even if the product changes. */
 const digitalSnapshot = (digital, estimate) => (digital?.kind === 'code' ? { ...digital, estimate: estimate ?? {} } : digital);
@@ -57,7 +58,7 @@ export function createOrdersService({ db, audit, config, vault, payments, log })
           ...(isManual(r.payment_method) ? { transfer: r.transfer ?? null, ...(instructions && isUnpaid(r) ? { instructions: instructionsFor(manual.find((x) => x.id === r.payment_method), r, o) } : {}) } : {}),
           ...(admin && live?.confirmed_by ? { reference: live.reference, confirmedAt: live.created_at } : {}) },
         timeline: events.get(r.id).map((e) => ({ status: e.status, at: e.at, note: e.note })), deliverables, trackingNumber: r.tracking_number, trackingUrl: r.tracking_url,
-        ...(admin ? { id: r.id, customerId: r.customer_id, nextStatuses: nextOf(r), canConfirmPayment: isManual(r.payment_method) && isUnpaid(r), refunds: refunds.get(r.id).map((x) => ({ id: x.id, amount: m(x.amount), destination: x.destination, status: x.status, reason: x.reason, lastError: x.last_error, manual: x.provider_ref === 'manual', createdAt: x.created_at })) } : {}),
+        ...(admin ? { id: r.id, customerId: r.customer_id, nextStatuses: nextOf(r), canConfirmPayment: isManual(r.payment_method) && isUnpaid(r), refunds: refunds.get(r.id).map((x) => ({ id: x.id, amount: m(x.amount), destination: x.destination, status: x.status, reason: x.reason, lastError: x.last_error, canRetry: x.status === 'failed', manual: x.provider_ref === 'manual', createdAt: x.created_at })) } : {}),
       };
     });
   }
@@ -117,6 +118,9 @@ export function createOrdersService({ db, audit, config, vault, payments, log })
         if (!phone) throw invalid({ 'contact.phone': 'Enter a valid mobile number.' });
         const contact = { name: b.contact.name, phone, email: b.contact.email || '' };
         return once(c, storeId, `order:${customerId}`, key, body, async () => {
+          await c.query('SELECT 1 FROM customers WHERE id = $1 FOR NO KEY UPDATE', [customerId]);   // so parallel requests count each other
+          const { rows: [open] } = await c.query("SELECT count(*)::int AS n FROM orders WHERE customer_id = $1 AND status = 'pending_payment' AND kind = 'order'", [customerId]);
+          if (open.n >= config.maxOpenOrders) throw conflict('TOO_MANY_OPEN_ORDERS', 'You have several unpaid orders. Pay or cancel one before placing another.');
           const cart = await findCart(c, session, { lock: true });
           let address = null;
           if (b.addressId) {
@@ -183,6 +187,7 @@ export function createOrdersService({ db, audit, config, vault, payments, log })
           await c.query("UPDATE customers SET name = CASE WHEN name = '' THEN $2 ELSE name END, email = CASE WHEN email = '' THEN $3 ELSE email END WHERE id = $1", [customerId, contact.name, contact.email]);
           order.number = await assignNumber(c, order.id);  // last, so the per-store counter lock is held as briefly as possible
           await addEvent(c, storeId, order.id, 'pending_payment');
+          await orderEvent(c, order, 'order.created');
           return { status: 201, body: await settle(c, order, store, storeId, o) };
         });
       });
@@ -211,6 +216,7 @@ export function createOrdersService({ db, audit, config, vault, payments, log })
       if (fresh) await reserveCodes(c, item);
       order.number = await assignNumber(c, order.id);
       await addEvent(c, store.id, order.id, 'pending_payment', 'renewal');
+      await orderEvent(c, order, 'order.created');
       return settle(c, order, store, store.id, o);
     },
 
@@ -275,7 +281,12 @@ export function createOrdersService({ db, audit, config, vault, payments, log })
         if (change && !nextOf(order).includes(b.status)) throw conflict('ILLEGAL_STATUS', `An order cannot move from ${order.status} to ${b.status}.`, { allowed: nextOf(order) });
         if (b.trackingNumber !== undefined || b.trackingUrl !== undefined) await c.query('UPDATE orders SET tracking_number = $2, tracking_url = $3 WHERE id = $1', [order.id, b.trackingNumber === undefined ? order.tracking_number : b.trackingNumber, b.trackingUrl === undefined ? order.tracking_url : b.trackingUrl]);
         if (change && b.status === 'cancelled') await cancelUnpaid(c, order, b.note);
-        else if (change) { await c.query('UPDATE orders SET status = $2, expires_at = NULL WHERE id = $1', [order.id, b.status]); await addEvent(c, storeId, order.id, b.status, b.note); }
+        else if (change) {
+          await c.query('UPDATE orders SET status = $2, expires_at = NULL WHERE id = $1', [order.id, b.status]);
+          await addEvent(c, storeId, order.id, b.status, b.note);
+          if (b.status === 'shipped') await orderEvent(c, order, 'order.shipped', { status: b.status });
+          if (['delivered', 'completed'].includes(b.status)) await orderEvent(c, order, 'order.fulfilled', { status: b.status });   // recorded for the first of the two
+        }
         else if (b.note) await addEvent(c, storeId, order.id, order.status, b.note);
         await audit(c, actor, 'order.update', 'order', number, { status: order.status, trackingNumber: order.tracking_number }, { status: b.status ?? order.status, trackingNumber: b.trackingNumber ?? order.tracking_number, note: b.note });
         return (await hydrate(c, (await c.query('SELECT * FROM orders WHERE id = $1', [order.id])).rows, o, { admin: true }))[0];
@@ -317,8 +328,8 @@ export function createOrdersService({ db, audit, config, vault, payments, log })
             if (b.destination === 'wallet' && order.currency !== o.base && gatewayLeft) throw unprocessable('WALLET_CURRENCY', `Only ${o.base} orders can be refunded to the wallet.`);
             const viaGateway = Math.min(amount, gatewayLeft), viaWallet = amount - viaGateway;
             const byHand = Boolean(pay?.confirmed_by);   // no gateway to ask: the merchant returns this money themselves, and the record says so
-            const insert = async (value, destination, paymentId) => (await c.query('INSERT INTO refunds (store_id, order_id, payment_id, amount, currency, destination, reason, status, created_by, provider_ref) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id',
-              [storeId, order.id, paymentId, value, order.currency, destination, b.reason, destination === 'wallet' || byHand ? 'succeeded' : 'pending', actor.id, destination === 'original' && byHand ? 'manual' : null])).rows[0].id;
+            const insert = async (value, destination, paymentId) => { const { rows: [r] } = await c.query('INSERT INTO refunds (store_id, order_id, payment_id, amount, currency, destination, reason, status, created_by, provider_ref) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *',
+              [storeId, order.id, paymentId, value, order.currency, destination, b.reason, destination === 'wallet' || byHand ? 'succeeded' : 'pending', actor.id, destination === 'original' && byHand ? 'manual' : null]); if (r.status === 'succeeded') await refundEvent(c, order, r); return r.id; };
             if (viaGateway) {
               await c.query("UPDATE payments SET refunded_amount = refunded_amount + $2, status = CASE WHEN refunded_amount + $2 = amount THEN 'refunded' ELSE status END, updated_at = now() WHERE id = $1", [pay.id, viaGateway]);
               const id = await insert(viaGateway, b.destination, pay.id);
@@ -326,9 +337,9 @@ export function createOrdersService({ db, audit, config, vault, payments, log })
             }
             if (viaWallet) { const id = await insert(viaWallet, 'wallet', null); await addEntry(c, storeId, order.customer_id, 'wallet', viaWallet, 'refund', { orderId: order.id, dedupe: `refund:${id}` }); }
             if (amount === left) {
-              await c.query("UPDATE orders SET status = 'refunded', payment_status = 'refunded' WHERE id = $1", [order.id]);
+              await c.query("UPDATE orders SET payment_status = 'refund_pending' WHERE id = $1", [order.id]);
               await reverseFulfilment(c, order, { restock: b.restock && ['paid', 'processing'].includes(order.status) });
-              await addEvent(c, storeId, order.id, 'refunded', b.reason);
+              if (!await settleRefund(c, order.id)) await addEvent(c, storeId, order.id, order.status, 'refund_requested');
             } else await addEvent(c, storeId, order.id, order.status, `partial refund ${amount} ${order.currency}`);
             await audit(c, actor, 'order.refund', 'order', number, { status: order.status }, { amount, currency: order.currency, destination: b.destination, reason: b.reason });
             return { status: 200, body: { number } };
@@ -337,6 +348,20 @@ export function createOrdersService({ db, audit, config, vault, payments, log })
         }, { userId: actor.id });
         for (const id of queued) await payments.processRefund(storeId, id).catch((e) => log.error('refund attempt failed', { reason: e.message }));
         return this.get(storeId, out.body.number, opts);
+      },
+      /** The same refund again, under the same id: a gateway that did pay out the first time answers with that payout instead of a second one. */
+      async retryRefund(storeId, number, id, actor, opts) {
+        await db.withStore(storeId, async (c) => {
+          const order = await lockOrder(c, 'number', number);
+          if (!order) throw notFound('Order not found.');
+          const { rows: [r] } = await c.query("UPDATE refunds SET status = 'pending', attempts = 0, retries = retries + 1, next_attempt_at = now() WHERE id = $1 AND order_id = $2 AND status = 'failed' RETURNING *", [id, order.id]);
+          if (!r) throw (await c.query('SELECT 1 FROM refunds WHERE id = $1 AND order_id = $2', [id, order.id])).rowCount ? conflict('REFUND_NOT_FAILED', 'Only a failed refund can be tried again.') : notFound('Refund not found.');
+          await settleRefund(c, order.id);
+          await addEvent(c, storeId, order.id, order.status, 'refund_retried');
+          await audit(c, actor, 'order.refund_retry', 'order', number, { refundId: id, lastError: r.last_error }, { amount: r.amount, currency: r.currency, retries: r.retries });
+        }, { userId: actor.id });
+        await payments.processRefund(storeId, id).catch((e) => log.error('refund attempt failed', { reason: e.message }));
+        return this.get(storeId, number, opts);
       },
     },
   };

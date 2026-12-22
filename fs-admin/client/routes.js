@@ -1,6 +1,7 @@
 // Every address of the dashboard and who may open it. Each route names one rule: `public`, `signedIn`, `platform` or a store `area`.
 // A route that names none is refused (mayOpen in core/permissions.js), so forgetting the rule never opens a screen.
-import { loginScreen, inviteScreen } from './screens/login.js';
+import { loginScreen } from './screens/login.js';
+import { inviteScreen } from './screens/invite.js';
 import { storesScreen, createStoreScreen } from './screens/stores.js';
 
 /** `load` keeps the first download small: each area is fetched when it is first opened. */

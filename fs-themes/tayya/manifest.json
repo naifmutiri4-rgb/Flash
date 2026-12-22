@@ -1,0 +1,34 @@
+{
+  "id": "tayya",
+  "version": "1.0.0",
+  "name": {
+    "ar": "طيّة",
+    "en": "Tayya"
+  },
+  "description": {
+    "ar": "جدار صور متقارب للأزياء والحقائب والإكسسوارات، مع حافة مثنية مميزة",
+    "en": "A tight photo wall for fashion, bags and accessories, with a pleated edge"
+  },
+  "author": "FS Platform",
+  "license": "Proprietary",
+  "contract": "^1.0.0",
+  "pages": [
+    "home",
+    "product",
+    "category",
+    "landing"
+  ],
+  "css": [
+    "tokens.css",
+    "styles.css"
+  ],
+  "schema": "theme.schema.json",
+  "assets": [
+    "assets/preview.svg"
+  ],
+  "preview": "assets/preview.svg",
+  "supports": {
+    "rtl": true,
+    "ltr": true
+  }
+}

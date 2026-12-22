@@ -8,6 +8,8 @@ import { allowed, permissionsOf } from '../services/rbac.js';
 import { ApiError, badRequest, forbidden, fromDb, notFound, unauthorized } from '../lib/errors.js';
 import { rejectClientAmounts, UUID } from '../lib/validate.js';
 import { requestScope } from '../db/pool.js';
+import { adminHost as adminHostOf, originFor } from '../config.js';
+import { DEVICE_AGE } from '../services/auth.js';
 import { signWebhook } from '../providers/payments/sandbox.js';
 
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|headless-?check/i;
@@ -71,7 +73,8 @@ export function createApp({ services, config, log, ui }) {
     const opts = { locale: localeOf(req, url, store, session), currency: preview ? undefined : session?.currency || undefined };
     if (preview) opts.currency = store.baseCurrency;
     const out = await route.run({ live: services, services: preview ? await services.preview() : services, store, session, params, body, ip, opts, query: Object.fromEntries(url.searchParams), key: req.headers['idempotency-key'],
-      setSession: (t) => res.setHeader('set-cookie', sessionCookie(config, 'fs_sid', t, SESSION_AGE)) });
+      device: parseCookies(req.headers.cookie)[cookieName(config, 'fs_dev')],
+      setSession: (t, device) => res.setHeader('set-cookie', [sessionCookie(config, 'fs_sid', t, SESSION_AGE), ...(device ? [sessionCookie(config, 'fs_dev', device, DEVICE_AGE)] : [])]) });
     if (route.status === 204) return { status: 204, headers: { 'cache-control': 'no-store' } };
     if (route.once) return json(out.body, out.status, out.replayed ? { 'idempotency-replayed': 'true' } : {});
     return json(out, route.status || 200);
@@ -79,7 +82,7 @@ export function createApp({ services, config, log, ui }) {
 
   async function sandboxPay(req, res, url, store, ip) {
     const id = /^\/sandbox-pay\/([0-9a-f-]{36})$/.exec(url.pathname)?.[1];
-    if (!id || !UUID.test(id) || (config.production && !store.sandbox)) return text(404, 'Not found');
+    if (!id || !UUID.test(id) || config.production) return text(404, 'Not found');
     const session = await loadShopSession(req, res, store, { ensure: false, ip });
     if (!session?.customerId) return { status: 303, headers: { location: '/login', 'cache-control': 'no-store' } };
     const payment = await services.payments.get(store.id, session.customerId, id);
@@ -119,6 +122,7 @@ export function createApp({ services, config, log, ui }) {
       const wantsPage = SAFE.has(req.method) && /text\/html/.test(req.headers.accept || '') && !BOT.test(req.headers['user-agent'] || '');
       const session = token ? null : await loadShopSession(req, res, store, { ensure: wantsPage, ip });
       store.paymentMethods = await services.payments.methods(store.id);
+      store.primaryDomain = await services.store.primaryDomain(store.id);
       const r = await ui.handleStorefront(req, { services, store, session: session ?? {}, previewToken: token });
       return { ...r, headers: { ...lower(r.headers), 'content-security-policy': pageCsp(config, { preview }) } };
     });
@@ -134,12 +138,19 @@ export function createApp({ services, config, log, ui }) {
     if (mutation) checkOrigin(req, config);
     if (req.method === 'POST' && path === '/auth/login') {
       // There is no session to bind a token to yet: the strict Origin check and the JSON content type cover login CSRF.
-      const r = await services.auth.adminLogin(await readJson(req, 4096), { ip });
+      const r = await services.auth.adminLogin(await readJson(req, 4096), { ip, device: parseCookies(req.headers.cookie)[cookieName(config, 'fs_admin_dev')] });
       const old = await services.auth.loadAdmin(cookie); if (old) await services.auth.adminLogout(old);
-      res.setHeader('set-cookie', sessionCookie(config, 'fs_admin', r.token, r.maxAge));
+      res.setHeader('set-cookie', [sessionCookie(config, 'fs_admin', r.token, r.maxAge), sessionCookie(config, 'fs_admin_dev', r.device, DEVICE_AGE)]);
       return json(sessionView(await services.auth.loadAdmin(r.token)));
     }
-    if (req.method === 'POST' && path === '/auth/accept-invite') return json(await services.auth.acceptInvite(await readJson(req, 4096), { ip }));
+    if (req.method === 'POST' && (path === '/auth/invite' || path === '/auth/accept-invite')) {
+      const body = await readJson(req, 4096), who = await services.auth.loadAdmin(cookie);
+      if (path === '/auth/invite') return json(await services.auth.viewInvite(body, { ip, signedIn: who?.user.id }));
+      // A first password needs no session. Joining with an existing account uses the session, so then the CSRF token counts too.
+      const trusted = services.auth.checkCsrf(who, req.headers['x-fs-csrf']);
+      try { return json(await services.auth.acceptInvite(body, { ip, signedIn: trusted ? who.user.id : null })); }
+      catch (e) { if (e.code === 'INVITE_SIGN_IN' && who) throw forbidden('CSRF_INVALID', 'The security token is missing or has expired. Reload the page.'); throw e; }
+    }
     const admin = await services.auth.loadAdmin(cookie);
     if (!admin) throw unauthorized();
     if (mutation && !services.auth.checkCsrf(admin, req.headers['x-fs-csrf'])) throw forbidden('CSRF_INVALID', 'The security token is missing or has expired. Reload the page.');
@@ -224,6 +235,11 @@ export function createApp({ services, config, log, ui }) {
     }
     if (host === `admin.${config.rootDomain}`) return adminHostHandler(req, res, url, ip);
     if (host === config.rootDomain || host === `www.${config.rootDomain}` || LOOPBACK.test(host)) {
+      if (ui.handlePlatform) {
+        const at = config.production ? config : { ...config, publicPort: String(selfPort) };
+        const r = await ui.handlePlatform(req, { services, origin: originFor(at, config.rootDomain), adminUrl: originFor(at, adminHostOf(config)) });
+        return { ...r, headers: lower(r.headers) };
+      }
       return config.production ? text(404, 'Not found') : text(200, `FS platform (${config.env})\nAdmin: ${config.publicScheme}://admin.${config.rootDomain}:${selfPort}\nStores: ${config.publicScheme}://<slug>.${config.rootDomain}:${selfPort}\n`);
     }
     const hit = await services.store.resolveHost(host);

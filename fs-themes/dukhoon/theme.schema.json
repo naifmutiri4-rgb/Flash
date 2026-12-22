@@ -1,0 +1,325 @@
+{
+  "$version": "1.0.0",
+  "groups": [
+    {
+      "id": "colors",
+      "fields": [
+        {
+          "id": "color_primary",
+          "default": "#e8c9ae"
+        },
+        {
+          "id": "color_on_primary",
+          "default": "#2a1c22"
+        },
+        {
+          "id": "color_secondary",
+          "default": "#a9bcae"
+        },
+        {
+          "id": "color_on_secondary",
+          "default": "#1b2420"
+        },
+        {
+          "id": "color_background",
+          "default": "#2a2029"
+        },
+        {
+          "id": "color_surface",
+          "default": "#372b36"
+        },
+        {
+          "id": "color_text",
+          "default": "#f4edf0"
+        },
+        {
+          "id": "color_muted",
+          "default": "#c9bac4"
+        },
+        {
+          "id": "color_border",
+          "default": "#544452"
+        },
+        {
+          "id": "color_success",
+          "default": "#93cfa9"
+        },
+        {
+          "id": "color_danger",
+          "default": "#f3aaa2"
+        },
+        {
+          "id": "color_warning",
+          "default": "#e8c27c"
+        }
+      ]
+    },
+    {
+      "id": "typography",
+      "fields": [
+        {
+          "id": "font_heading",
+          "default": "el-messiri"
+        },
+        {
+          "id": "font_body",
+          "default": "ibm-plex-sans-arabic"
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "fields": [
+        {
+          "id": "radius_sm",
+          "default": 2
+        },
+        {
+          "id": "radius_md",
+          "default": 2
+        },
+        {
+          "id": "radius_lg",
+          "default": 4
+        },
+        {
+          "id": "shadow",
+          "default": "none"
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "fields": [
+        {
+          "id": "container_width",
+          "default": 1120
+        },
+        {
+          "id": "space_section",
+          "default": 6
+        },
+        {
+          "id": "card_ratio",
+          "default": "portrait"
+        }
+      ]
+    },
+    {
+      "id": "dukhoon",
+      "label": {
+        "ar": "خاص بدخون",
+        "en": "Dukhoon options"
+      },
+      "fields": [
+        {
+          "id": "plate",
+          "type": "select",
+          "label": {
+            "ar": "لوحة الاسم",
+            "en": "Name plate"
+          },
+          "default": "over",
+          "cssVar": "--fs-custom-plate-overlap",
+          "options": [
+            {
+              "value": "over",
+              "label": {
+                "ar": "فوق طرف الصورة",
+                "en": "Over the picture edge"
+              },
+              "css": "-1.25rem"
+            },
+            {
+              "value": "below",
+              "label": {
+                "ar": "تحت الصورة",
+                "en": "Below the picture"
+              },
+              "css": "0rem"
+            }
+          ]
+        },
+        {
+          "id": "shelf",
+          "type": "select",
+          "label": {
+            "ar": "تدرج الرف",
+            "en": "Staggered shelf"
+          },
+          "default": "on",
+          "cssVar": "--fs-custom-shelf-drop",
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "ar": "متدرج",
+                "en": "Staggered"
+              },
+              "css": "2.5rem"
+            },
+            {
+              "value": "off",
+              "label": {
+                "ar": "مستوٍ",
+                "en": "Level"
+              },
+              "css": "0rem"
+            }
+          ]
+        },
+        {
+          "id": "plate_line",
+          "type": "select",
+          "label": {
+            "ar": "خط اللوحة",
+            "en": "Inner line"
+          },
+          "default": "double",
+          "cssVar": "--fs-custom-plate-line",
+          "options": [
+            {
+              "value": "double",
+              "label": {
+                "ar": "خط مزدوج",
+                "en": "Double line"
+              },
+              "css": "1px"
+            },
+            {
+              "value": "single",
+              "label": {
+                "ar": "خط واحد",
+                "en": "Single line"
+              },
+              "css": "0px"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sections": {
+    "allowed": [
+      "hero",
+      "slider",
+      "banner",
+      "promo-banner",
+      "category-grid",
+      "product-grid",
+      "product-carousel",
+      "plans",
+      "plan-comparison",
+      "platforms",
+      "features",
+      "trust-bar",
+      "stats",
+      "steps",
+      "testimonials",
+      "faq",
+      "rich-text",
+      "custom-section",
+      "landing",
+      "services",
+      "booking-cta"
+    ],
+    "default": [
+      {
+        "id": "hero-1",
+        "type": "hero",
+        "settings": {
+          "layout": "full",
+          "title": {
+            "ar": "عطرك يبدأ من هنا",
+            "en": "Your scent starts here"
+          },
+          "text": {
+            "ar": "عطور وعود وبخور، اختر ما يناسب يومك أو أهدِ من تحب.",
+            "en": "Perfume, oud and incense for your day, or for someone you love."
+          },
+          "primary_label": {
+            "ar": "تصفح العطور",
+            "en": "Browse scents"
+          },
+          "primary_url": "/products"
+        }
+      },
+      {
+        "id": "category-grid-2",
+        "type": "category-grid",
+        "settings": {
+          "title": {
+            "ar": "العائلات العطرية",
+            "en": "Scent families"
+          },
+          "columns": 3,
+          "limit": 3
+        }
+      },
+      {
+        "id": "product-carousel-3",
+        "type": "product-carousel",
+        "settings": {
+          "title": {
+            "ar": "على الرف الآن",
+            "en": "On the shelf now"
+          },
+          "source": "featured"
+        }
+      },
+      {
+        "id": "custom-section-4",
+        "type": "custom-section",
+        "settings": {
+          "title": {
+            "ar": "عن الخلطة",
+            "en": "About the blend"
+          },
+          "body": {
+            "ar": "اكتب هنا قصة خلطتك أو من يصنعها، ومن أين تأتي مكوناتها.",
+            "en": "Write the story of your blend here: who makes it and where its ingredients come from."
+          },
+          "media_side": "start",
+          "tone": "surface"
+        }
+      },
+      {
+        "id": "product-grid-5",
+        "type": "product-grid",
+        "settings": {
+          "title": {
+            "ar": "كل العطور",
+            "en": "All scents"
+          },
+          "columns": 3,
+          "limit": 6
+        }
+      },
+      {
+        "id": "banner-6",
+        "type": "banner",
+        "settings": {
+          "size": "lg",
+          "title": {
+            "ar": "أطقم الهدايا",
+            "en": "Gift sets"
+          },
+          "text": {
+            "ar": "اكتب هنا ما يحتويه الطقم وطريقة تغليفه.",
+            "en": "Say what each set holds and how it is wrapped."
+          },
+          "label": {
+            "ar": "اختر هدية",
+            "en": "Choose a gift"
+          },
+          "url": "/products"
+        }
+      },
+      {
+        "id": "faq-7",
+        "type": "faq",
+        "settings": {}
+      }
+    ]
+  }
+}

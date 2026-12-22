@@ -19,6 +19,7 @@ All three resolve to `{ status, headers, body }`. The HTTP server adds the CSP.
 | `lib/store-view.js` | The only store fields that may reach the browser |
 | `assets.js`, `lib/css.js`, `lib/files.js` | Bundle, theme and store CSS, versioned modules, uploads |
 | `client/` | Browser entry; `context.js` and `urls.js` are shared with the server |
+| `platform/` | The platform's own page at the root domain: `handlePlatform(req, { origin, adminUrl })`. Texts in `platform/i18n/`; the gallery lists every `fs-themes/*` that has a preview |
 | `preview/fixtures.js` | Sample data and `createPreviewServices()`; also used by the tests |
 
 **Caching.** Bundle, theme CSS, store CSS and `/assets/v-<hash>/…` modules are content-addressed and immutable. Unversioned
@@ -26,6 +27,8 @@ All three resolve to `{ status, headers, body }`. The HTTP server adds the CSP.
 
 **Theme CSS.** Parsed with postcss, at-rules allow-listed, `url()` limited to the package's own files, wrapped in
 `@layer fs-theme{}`, then checked by an independent bracket/string scan (`assertBalanced`) so it cannot close its wrapper.
+
+**One address per store.** With `store.primaryDomain` set, canonical, `og:url`, hreflang, JSON-LD, sitemap and robots use it on every host.
 
 **Preview.** With `?fs_preview=` the live services are replaced by fixtures before any page code runs. The token is kept on links,
 GET forms and locale links; the response is `noindex` and `no-store`, and carries no session or CSRF token.

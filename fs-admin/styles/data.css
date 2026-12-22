@@ -3,15 +3,15 @@
 .fs-admin-kpi__label { color: var(--fs-admin-muted); font-size: 14px; }
 .fs-admin-kpi__value { font-size: clamp(19px, 5vw, 26px); font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 
-.fs-admin-chart__plot { position: relative; min-block-size: 240px; }
+.fs-admin-chart__plot { touch-action: pan-y; position: relative; min-block-size: 240px; }
 .fs-admin-chart__svg { display: block; }
 .fs-admin-chart__grid { stroke: var(--fs-admin-line); stroke-width: 1; }
 .fs-admin-chart__label { fill: var(--fs-admin-muted); font-size: 12px; }
 .fs-admin-chart__line { fill: none; stroke: var(--fs-admin-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.fs-admin-chart__area { fill: var(--fs-admin-accent); opacity: .1; }
+.fs-admin-chart__area { fill: var(--fs-admin-accent); opacity: .14; }
 .fs-admin-chart__cross { stroke: var(--fs-admin-control); stroke-width: 1; }
 .fs-admin-chart__dot { fill: var(--fs-admin-accent); stroke: var(--fs-admin-surface); stroke-width: 2; }
-.fs-admin-chart__tip { position: absolute; display: grid; padding: 6px 10px; translate: -50% 0; border-radius: var(--fs-admin-radius); background: var(--fs-admin-ink); color: #fff; font-size: 13px; line-height: 1.4; white-space: nowrap; pointer-events: none; }
+.fs-admin-chart__tip { position: absolute; display: grid; padding: 6px 10px; translate: -50% 0; border-radius: var(--fs-admin-radius); background: var(--fs-admin-inverse); color: var(--fs-admin-on-inverse); font-size: 13px; line-height: 1.4; white-space: nowrap; pointer-events: none; }
 .fs-admin-chart__tip[hidden] { display: none; }
 .fs-admin-chart__data summary { display: inline-flex; align-items: center; min-block-size: var(--fs-admin-target); color: var(--fs-admin-accent); }
 .fs-admin-chart__scroll { max-block-size: 280px; overflow: auto; border: 1px solid var(--fs-admin-line); border-radius: var(--fs-admin-radius); }
@@ -63,6 +63,7 @@
 .fs-admin-status-badge--bad { background: var(--fs-admin-bad-soft); color: var(--fs-admin-bad); }
 .fs-admin-status-badge--info { background: var(--fs-admin-info-soft); color: var(--fs-admin-info); }
 .fs-admin-status-badge--warn::before { border-radius: 1px; }
+.fs-admin-status-badge--info::before { border: 2px solid; background: none; }
 .fs-admin-status-badge--bad::before { border-radius: 1px; rotate: 45deg; }
 
 .fs-admin-products__thumb { inline-size: 44px; block-size: 44px; flex: none; object-fit: cover; border-radius: var(--fs-admin-radius); background: var(--fs-admin-hover); }

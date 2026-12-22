@@ -1,0 +1,29 @@
+/* Defaults of this theme. Must equal the merged schema defaults. */
+[data-fs-theme="tayya"] {
+  --fs-custom-color-primary: #45471f;
+  --fs-custom-color-on-primary: #ffffff;
+  --fs-custom-color-secondary: #ecc3c8;
+  --fs-custom-color-on-secondary: #2b1a1d;
+  --fs-custom-color-background: #f7f3f4;
+  --fs-custom-color-surface: #ebe4e6;
+  --fs-custom-color-text: #22221a;
+  --fs-custom-color-muted: #5b564f;
+  --fs-custom-color-border: #d5cacd;
+  --fs-custom-color-success: #24603c;
+  --fs-custom-color-danger: #a32a2a;
+  --fs-custom-color-warning: #744600;
+  --fs-custom-font-heading: "Alexandria", system-ui, sans-serif;
+  --fs-custom-font-body: "Alexandria", system-ui, sans-serif;
+  --fs-custom-font-scale: 1;
+  --fs-custom-radius-sm: 0px;
+  --fs-custom-radius-md: 0px;
+  --fs-custom-radius-lg: 0px;
+  --fs-custom-shadow-sm: none;
+  --fs-custom-shadow-md: none;
+  --fs-custom-container-width: 1440px;
+  --fs-custom-space-section: 4rem;
+  --fs-custom-card-ratio: 4 / 5;
+  --fs-custom-pleat-size: 14px;
+  --fs-custom-wall-gap: 4px;
+  --fs-custom-photo-filter: none;
+}

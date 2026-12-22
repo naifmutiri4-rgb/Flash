@@ -1,0 +1,21 @@
+{
+  "id": "gift-wrap",
+  "label": {
+    "ar": "تغليف الهدايا",
+    "en": "Gift wrapping"
+  },
+  "slot": "home.main",
+  "section": "custom-section",
+  "settings": {
+    "title": {
+      "ar": "تغليف الهدايا",
+      "en": "Gift wrapping"
+    },
+    "body": {
+      "ar": "اكتب هنا خيارات التغليف وبطاقة الإهداء.",
+      "en": "Describe your wrapping options and gift note."
+    },
+    "tone": "surface",
+    "media_side": "end"
+  }
+}

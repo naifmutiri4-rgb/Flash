@@ -1,0 +1,37 @@
+{
+  "id": "size-guide",
+  "label": {
+    "ar": "دليل المقاسات",
+    "en": "Size guide"
+  },
+  "slot": "product.after-details",
+  "section": "faq",
+  "settings": {
+    "title": {
+      "ar": "المقاسات",
+      "en": "Sizing"
+    },
+    "items": [
+      {
+        "question": {
+          "ar": "كيف آخذ مقاسي؟",
+          "en": "How do I measure?"
+        },
+        "answer": {
+          "ar": "اكتبي هنا طريقة أخذ المقاس.",
+          "en": "Describe how to measure here."
+        }
+      },
+      {
+        "question": {
+          "ar": "كيف القصّة؟",
+          "en": "How does it fit?"
+        },
+        "answer": {
+          "ar": "اكتبي هنا وصف القصّة.",
+          "en": "Describe the fit here."
+        }
+      }
+    ]
+  }
+}

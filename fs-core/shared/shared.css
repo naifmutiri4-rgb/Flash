@@ -4,6 +4,7 @@
   background: var(--fs-core-color-background); color: var(--fs-core-color-text);
   font-family: var(--fs-core-font-body); font-size: var(--fs-core-text-md); line-height: 1.6;
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  -webkit-tap-highlight-color: color-mix(in srgb, currentcolor 12%, transparent);
 }
 .fs-app [hidden]:not([hidden="until-found"]) { display: none; }
 .fs-app__main { flex: 1 0 auto; inline-size: 100%; }
@@ -43,6 +44,7 @@ html:has(.fs-app) { scroll-padding-block: 76px calc(76px + env(safe-area-inset-b
   transition: background-color var(--fs-core-duration) var(--fs-core-easing), border-color var(--fs-core-duration) var(--fs-core-easing), transform 120ms var(--fs-core-easing);
   touch-action: manipulation;
 }
+.fs-app__btn, .fs-app__icon-btn { -webkit-tap-highlight-color: transparent; } /* they have a pressed state */
 .fs-app__btn:active:not(:disabled) { transform: scale(0.98); }
 .fs-app__btn--primary { background: var(--fs-core-color-accent); color: var(--fs-core-color-on-accent); }
 .fs-app__btn--secondary { background: var(--fs-core-color-surface); border-color: var(--fs-core-color-control); color: var(--fs-core-color-text); }

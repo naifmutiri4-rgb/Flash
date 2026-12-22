@@ -37,7 +37,7 @@ export function lineChart({ title, points, format, axis = format, whole = false 
     const dot = h('circle', { class: 'fs-admin-chart__dot', r: 5, visibility: 'hidden' });
     replace(plot, h('svg', { class: 'fs-admin-chart__svg', width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' },
       ticks.map((v) => h('g', null, h('line', { class: 'fs-admin-chart__grid', x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v) }), h('text', { class: 'fs-admin-chart__label', x: M.l - 8, y: Y(v) + 4, 'text-anchor': 'end' }, axis(v)))),
-      points.map((p, i) => i % every === 0 && h('text', { class: 'fs-admin-chart__label', x: X(i), y: H - 8, 'text-anchor': i === 0 ? 'start' : X(i) > W - 40 ? 'end' : 'middle' }, fmtDay(p.date))),
+      points.map((p, i) => (points.length - 1 - i) % every === 0 && h('text', { class: 'fs-admin-chart__label', x: X(i), y: H - 8, 'text-anchor': i === 0 ? 'start' : X(i) > W - 40 ? 'end' : 'middle' }, fmtDay(p.date))),
       h('path', { class: 'fs-admin-chart__area', d: `${path}L${X(points.length - 1)} ${H - M.b}L${X(0)} ${H - M.b}Z` }), h('path', { class: 'fs-admin-chart__line', d: path }), cross, dot), tip);
     geo = { X, Y, W, cross, dot };
     if (at !== null) show(at);
@@ -56,7 +56,7 @@ export function lineChart({ title, points, format, axis = format, whole = false 
     if (speak) live.textContent = `${fmtDay(p.date)}: ${format(p.value)}`;
   }
   const hide = () => { at = null; tip.hidden = true; if (geo) for (const n of [geo.cross, geo.dot]) n.setAttribute('visibility', 'hidden'); };
-  plot.addEventListener('pointermove', (e) => { if (geo) show(Math.round(((e.clientX - plot.getBoundingClientRect().left - M.l) / (geo.W - M.l - M.r)) * (points.length - 1))); });
+  for (const type of ['pointermove', 'pointerdown']) plot.addEventListener(type, (e) => { if (geo) show(Math.round(((e.clientX - plot.getBoundingClientRect().left - M.l) / (geo.W - M.l - M.r)) * (points.length - 1))); });
   plot.addEventListener('pointerleave', hide); plot.addEventListener('blur', hide);
   plot.addEventListener('keydown', (e) => {
     const n = { ArrowRight: (at ?? -1) + 1, ArrowLeft: (at ?? points.length) - 1, Home: 0, End: points.length - 1 }[e.key];

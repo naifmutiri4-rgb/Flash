@@ -7,14 +7,14 @@
 .fs-rating--input { display: block; }
 .fs-rating__legend { padding: 0; margin-block-end: 0.25rem; font-weight: 700; }
 .fs-rating__choices { display: inline-flex; }
-.fs-rating__choice { position: relative; display: grid; place-items: center; inline-size: 44px; block-size: 44px; cursor: pointer; }
+.fs-rating__choice { position: relative; display: grid; place-items: center; inline-size: 44px; block-size: 44px; cursor: pointer; touch-action: manipulation; }
 .fs-rating__radio { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .fs-rating__face { color: var(--fs-custom-color-warning); line-height: 0; }
 .fs-rating__choices:has(.fs-rating__radio:checked) .fs-rating__face path { fill: currentColor; }
 .fs-rating__choice:has(.fs-rating__radio:checked) ~ .fs-rating__choice .fs-rating__face path { fill: none; }
 .fs-rating__radio:focus-visible + .fs-rating__face { outline: 3px solid var(--fs-custom-color-text); outline-offset: 4px; border-radius: 4px; }
 
-.fs-wishlist--toggle { display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; padding: 0; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-sm); background: var(--fs-custom-color-background); color: var(--fs-custom-color-text); cursor: pointer; }
+.fs-wishlist--toggle { display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; padding: 0; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-sm); background: var(--fs-custom-color-background); color: var(--fs-custom-color-text); cursor: pointer; touch-action: manipulation; }
 .fs-wishlist--toggle[hidden] { display: none; }
 .fs-wishlist--toggle .fs-icon { transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 .fs-wishlist--toggle:active .fs-icon { transform: scale(0.8); }
@@ -36,6 +36,7 @@
 .fs-search__list { margin: 0; padding: 0; list-style: none; }
 .fs-search__result { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 48px; padding: 0.4rem 0.75rem; border-radius: var(--fs-custom-radius-sm); color: inherit; text-decoration: none; }
 .fs-search__result:is(:hover, :focus-visible) { background: var(--fs-custom-color-surface); }
+.fs-search__result-title { min-inline-size: 0; overflow-wrap: anywhere; }
 .fs-search__result-price { flex: none; font-weight: 700; }
 .fs-search__all { display: flex; align-items: center; min-block-size: 44px; padding-inline: 0.75rem; color: inherit; font-weight: 700; }
 

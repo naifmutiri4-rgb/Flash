@@ -7,6 +7,7 @@ export const PERMISSIONS = {
   'coupons:read': ['merchant'], 'coupons:write': ['merchant'],
   'shipping:read': ['merchant'], 'shipping:write': ['merchant'],
   'members:read': ['merchant'], 'members:write': ['merchant'],
+  'members:invite': ['merchant', 'platform_owner'],   // the owner only while a store has no merchant; the database checks that
   'domains:read': ['merchant'], 'domains:write': ['merchant'],
   'customers:read': ['merchant', 'support'], 'customers:credit': ['merchant'],
   'pages:read': ['merchant', 'designer'], 'pages:write': ['merchant', 'designer'],
@@ -15,6 +16,7 @@ export const PERMISSIONS = {
   'orders:read': ['merchant', 'support'], 'orders:write': ['merchant', 'support'], 'orders:refund': ['merchant'], 'orders:payment': ['merchant'],
   'payments:read': ['merchant'], 'payments:write': ['merchant'],
   'stats:read': ['merchant'], 'audit:read': ['merchant', 'platform_owner'],
+  'automation:read': ['merchant'], 'automation:write': ['merchant'],
   'uploads:write': ['merchant', 'designer'], 'uploads:read': ['merchant', 'designer'],
   'themes:read': ['merchant', 'designer', 'platform_owner'], 'themes:write': ['merchant', 'designer'], 'themes:publish': ['merchant', 'designer'], 'themes:upload': ['merchant', 'designer'],
   // platform permissions

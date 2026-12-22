@@ -237,6 +237,22 @@ test('credentials: one row per field, secrets masked, waiting items explained', 
   assert.match(sub, /being prepared[\s\S]*secret\.toggle/);
 });
 
+test('a passed first step no longer says that payment is awaited', () => {
+  const at = order.createdAt;
+  const labels = (timeline) => [...core.orderTracking({ order: { ...order, status: timeline.at(-1).status, timeline } }, makeCtx('en')).toString().matchAll(/order-tracking__label">([^<]*)/g)].map((m) => m[1]);
+  assert.equal(labels([{ status: 'pending_payment', at }, { status: 'paid', at }])[0], 'Order received');
+  assert.equal(labels([{ status: 'pending_payment', at }])[0], 'Awaiting payment');
+});
+
+test('names and Arabic text are not set in the code font', () => {
+  const accounts = [{ bankName: 'Bank', accountName: 'Flash Trading', iban: 'SA0380000000608010167519' }];
+  const page = core.orderConfirmation({ order: { ...order, status: 'pending_payment', deliverables: [], payment: { id: null, status: 'pending', method: 'bank_transfer', kind: 'manual', transfer: null, instructions: { text: null, amount: order.totals.total, reference: 'متجر-1', accounts } } } }, makeCtx('en')).toString();
+  assert.match(page, /<span class="fs-order-confirmation__code-text" dir="auto">Flash Trading</);
+  assert.match(page, /<span class="fs-order-confirmation__code-text" dir="auto">متجر-1</);
+  assert.match(page, /<code dir="auto">SA03 8000/);
+  assert.match(page, /name="reference"[^>]*spellcheck="false"/);
+});
+
 test('timeline notes sent as codes are translated, other notes are shown as written', () => {
   const page = core.orderTracking({ order: { ...order, timeline: [{ status: 'paid', at: order.createdAt, note: 'payment_confirmed' }, { status: 'shipped', at: order.createdAt, note: 'By courier' }] } }, makeCtx('en')).toString();
   assert.match(page, /The store confirmed your payment[\s\S]*By courier/);
@@ -275,7 +291,8 @@ test('subscription buttons follow the server: running plans can be cancelled, ca
 test('order progress: an event in the same status is titled by what happened, not by the status again', () => {
   const at = order.createdAt;
   const page = core.orderTracking({ order: { ...order, status: 'pending_payment', payment: { method: 'bank_transfer', kind: 'manual' }, timeline: [{ status: 'pending_payment', at }, { status: 'pending_payment', at }, { status: 'pending_payment', at, note: 'transfer_submitted' }] } }, makeCtx('en')).toString();
-  assert.equal(page.split('Awaiting payment').length - 1, 1);
+  assert.equal(page.split('Order received').length - 1, 1);
+  assert.doesNotMatch(page, /Awaiting payment/);
   assert.equal(page.split('You sent the transfer reference').length - 1, 1);
   assert.doesNotMatch(page, /transfer_submitted/);
 });

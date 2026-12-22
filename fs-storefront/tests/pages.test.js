@@ -328,3 +328,18 @@ test('address book: ready, empty and error states, each inside the account area'
   assert.equal(failed.errors.length, 1);
   for (const r of [ready, none, failed]) lint(r.body, 'addresses');
 });
+
+test('a store with a verified domain has one address, whichever host was asked', async () => {
+  const primary = world({ store: { primaryDomain: 'shop.example.com' } });
+  const plain = world();
+  for (const url of ['/', '/en', '/products', '/en/p/ceramic-mug', '/pages/about']) {
+    const { body } = await primary.get(url);
+    assert.ok(body.includes(`<link rel="canonical" href="http://shop.example.com${url}">`), url);
+    assert.match(body, new RegExp(`property="og:url" content="http://shop\\.example\\.com`), url);
+    assert.ok(!body.includes('demo.localhost'), `no second address on ${url}`);
+    assert.ok((await plain.get(url)).body.includes(`<link rel="canonical" href="http://demo.localhost${url}">`), url);
+  }
+  const map = (await primary.get('/sitemap.xml')).body;
+  assert.ok(map.includes('<loc>http://shop.example.com/products</loc>') && !map.includes('demo.localhost'));
+  assert.match((await primary.get('/robots.txt')).body, /Sitemap: http:\/\/shop\.example\.com\/sitemap\.xml/);
+});

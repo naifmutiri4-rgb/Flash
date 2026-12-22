@@ -82,8 +82,8 @@ test('members: invitation once, role change audited, last merchant stays', async
   const g = t.admin(); assert.ok((await g.post('/auth/accept-invite', { token, password: 'short' })).status >= 400);
   assert.equal((await g.post('/auth/accept-invite', { token, password: 'a-long-password' })).status, 200); assert.ok((await g.post('/auth/accept-invite', { token, password: 'another-password' })).status >= 400);
   assert.equal((await g.post('/auth/login', { email: 'new@demo.test', password: 'a-long-password' })).body.stores[0].role, 'support');
-  assert.equal((await m.patch(S(`members/${a.body.id}`), { role: 'designer' })).status, 200); assert.ok((await m.get(S('audit-log'))).body.items.some((e) => e.action === 'member.role'));
-  assert.equal((await m.del(S(`members/${a.body.id}`))).status, 204); assert.equal((await g.get(S('settings'))).status, 404, 'access ends at once');
+  const joined = (await m.get(S('members'))).body.items.find((x) => x.email === 'new@demo.test'); assert.equal((await m.patch(S(`members/${joined.id}`), { role: 'designer' })).status, 200); assert.ok((await m.get(S('audit-log'))).body.items.some((e) => e.action === 'member.role'));
+  assert.equal((await m.del(S(`members/${joined.id}`))).status, 204); assert.equal((await g.get(S('settings'))).status, 404, 'access ends at once');
   const self = (await m.get(S('members'))).body.items.find((x) => x.email === 'merchant@demo.test');
   assert.equal((await m.patch(S(`members/${self.id}`), { role: 'support' })).status, 409); assert.equal((await m.del(S(`members/${self.id}`))).status, 409);
 });

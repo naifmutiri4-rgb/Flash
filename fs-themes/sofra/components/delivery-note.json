@@ -1,0 +1,16 @@
+{
+  "id": "delivery-note",
+  "label": {
+    "ar": "ملاحظة التوصيل",
+    "en": "Delivery note"
+  },
+  "slot": "header.start",
+  "section": "promo-banner",
+  "settings": {
+    "text": {
+      "ar": "اكتب هنا أوقات التوصيل ونطاقه",
+      "en": "Write delivery hours and area here"
+    },
+    "tone": "secondary"
+  }
+}

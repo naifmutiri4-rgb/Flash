@@ -191,6 +191,7 @@
   "core.order.note.transfer_submitted": "You sent the transfer reference",
   "core.order.number": "Order",
   "core.order.open_link": "Open link",
+  "core.order.received": "Order received",
   "core.order.status.cancelled": "Cancelled",
   "core.order.status.completed": "Completed",
   "core.order.status.delivered": "Delivered",

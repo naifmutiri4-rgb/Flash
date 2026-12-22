@@ -42,4 +42,4 @@ export function fmtDate(iso, withTime = true) {
 export const fmtDay = (iso) => new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(iso));
 export const timeEl = (iso, withTime) => h('time', { datetime: iso || null }, fmtDate(iso, withTime));
 /** Codes, slugs, emails and numbers keep their own direction inside Arabic text. */
-export const ltr = (text) => h('bdi', { dir: 'ltr' }, text ?? '—');
+export const ltr = (text) => h('bdi', { dir: 'ltr', translate: 'no' }, text ?? '—');

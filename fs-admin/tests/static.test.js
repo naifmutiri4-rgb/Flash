@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleAdminPage, adminCsp, pickLang } from '../index.js';
+import { handleAdminPage, adminCsp, pickLang, pickScheme } from '../index.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
@@ -34,7 +34,7 @@ test('every literal translation key used in code exists', () => {
 
 test('every dynamic key family is complete', () => {
   const need = {
-    status: ['active', 'draft', 'archived', 'pending', 'approved', 'rejected', 'pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'completed', 'cancelled', 'refunded'],
+    scheme: ['system', 'light', 'dark'], status: ['active', 'draft', 'archived', 'pending', 'approved', 'rejected', 'pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'completed', 'cancelled', 'refunded'],
     payStatus: ['pending', 'paid', 'failed', 'refunded'], type: ['physical', 'digital', 'service', 'booking', 'subscription'], 'stores.type': ['physical', 'digital', 'service', 'booking', 'subscription'],
     role: ['merchant', 'designer', 'support', 'platform_owner', 'merchant.can', 'designer.can', 'support.can'], 'coupons.type': ['percent', 'fixed', 'free_shipping'],
     'product.delivery': ['code', 'link', 'manual'], 'product.planInterval': ['week', 'month', 'year'], 'product.fieldType': ['text', 'textarea', 'email', 'tel', 'number', 'date'], 'refund.to': ['original', 'wallet'],
@@ -100,6 +100,11 @@ test('page shell: static, localised, strict CSP', async () => {
   const en = await handleAdminPage({ method: 'GET', headers: { cookie: 'x=1; fs_admin_lang=en' } });
   assert.match(en.body, /<html lang="en" dir="ltr">/);
   assert.equal((await handleAdminPage({ method: 'POST', headers: {} })).status, 405);
+  // Colour scheme: the device by default; a saved choice is already in the HTML; nothing else from the cookie is echoed.
+  assert.doesNotMatch(ar.body, /data-fs-scheme/); assert.match(ar.body, /content="#[0-9a-f]{6}" media="\(prefers-color-scheme: dark\)"/);
+  const dark = await handleAdminPage({ method: 'GET', headers: { cookie: 'fs_admin_lang=en; fs_admin_scheme=dark' } });
+  assert.match(dark.body, /<html lang="en" dir="ltr" data-fs-scheme="dark">/); assert.match(dark.body, /media="not all">\n<meta name="theme-color" content="#[0-9a-f]{6}" media="all">/);
+  assert.equal(pickScheme({ cookie: 'fs_admin_scheme="><script>' }), null);
   assert.equal(pickLang({ 'accept-language': 'fr,en;q=0.8' }), 'en');
   assert.doesNotMatch(adminCsp({ host: "evil.com:80; script-src *" }, {}), /evil|script-src \*/);
 });

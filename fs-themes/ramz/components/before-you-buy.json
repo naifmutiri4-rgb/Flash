@@ -1,0 +1,37 @@
+{
+  "id": "before-you-buy",
+  "label": {
+    "ar": "قبل الشراء",
+    "en": "Before you buy"
+  },
+  "slot": "product.after-details",
+  "section": "faq",
+  "settings": {
+    "title": {
+      "ar": "قبل الشراء",
+      "en": "Before you buy"
+    },
+    "items": [
+      {
+        "question": {
+          "ar": "في أي دولة تعمل البطاقة؟",
+          "en": "Which country does the card work in?"
+        },
+        "answer": {
+          "ar": "اكتب هنا الدول المدعومة.",
+          "en": "List the supported countries here."
+        }
+      },
+      {
+        "question": {
+          "ar": "أين أجد الرمز؟",
+          "en": "Where do I find the code?"
+        },
+        "answer": {
+          "ar": "في صفحة طلبك بعد اكتمال الدفع.",
+          "en": "On your order page once payment is complete."
+        }
+      }
+    ]
+  }
+}

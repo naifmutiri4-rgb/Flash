@@ -1,0 +1,29 @@
+/* Defaults of this theme. Must equal the merged schema defaults. */
+[data-fs-theme="fihris"] {
+  --fs-custom-color-primary: #a83a10;
+  --fs-custom-color-on-primary: #ffffff;
+  --fs-custom-color-secondary: #1d3547;
+  --fs-custom-color-on-secondary: #ffffff;
+  --fs-custom-color-background: #ffffff;
+  --fs-custom-color-surface: #eff2f3;
+  --fs-custom-color-text: #14191c;
+  --fs-custom-color-muted: #505b61;
+  --fs-custom-color-border: #cbd3d6;
+  --fs-custom-color-success: #1b6440;
+  --fs-custom-color-danger: #a01f35;
+  --fs-custom-color-warning: #6d4a00;
+  --fs-custom-font-heading: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-scale: 1;
+  --fs-custom-radius-sm: 4px;
+  --fs-custom-radius-md: 4px;
+  --fs-custom-radius-lg: 6px;
+  --fs-custom-shadow-sm: none;
+  --fs-custom-shadow-md: none;
+  --fs-custom-container-width: 1400px;
+  --fs-custom-space-section: 2.5rem;
+  --fs-custom-card-ratio: 1 / 1;
+  --fs-custom-row-pad: 0.5rem;
+  --fs-custom-row-thumb: 88px;
+  --fs-custom-grid-line: 1px;
+}

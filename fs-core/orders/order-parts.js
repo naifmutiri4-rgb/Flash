@@ -15,11 +15,12 @@ export function dateTime(iso, ctx) {
 }
 
 const MASK = '••••••••';
+const ARABIC = /\p{Script=Arabic}/u; // monospace fonts break its joined letters
 
-/** Value with a copy button; a secret stays masked until the shopper asks to see it. */
-function codeRow({ value, shown = value, secret, name }, ctx) {
+/** Value with a copy button; a secret stays masked until the shopper asks to see it. `plain` is for names, which are not codes. */
+function codeRow({ value, shown = value, secret, name, plain = ARABIC.test(shown) }, ctx) {
   const tool = (action, iconName, label, extra) => html`<button type="button" class="fs-app__icon-btn" data-fs-action="${action}" data-fs-value="${value}"${extra} aria-label="${label}: ${name}">${icon(iconName, { size: 20 })}</button>`;
-  return html`<div class="fs-order-confirmation__code"><code dir="auto">${secret ? MASK : shown}</code>${secret && tool('secret.toggle', 'eye', ctx.t('core.action.show'), html` data-fs-mask="${MASK}" aria-pressed="false"`)}${tool('copy', 'copy', ctx.t('core.action.copy'))}</div>`;
+  return html`<div class="fs-order-confirmation__code">${plain && !secret ? html`<span class="fs-order-confirmation__code-text" dir="auto">${shown}</span>` : html`<code dir="auto">${secret ? MASK : shown}</code>`}${secret && tool('secret.toggle', 'eye', ctx.t('core.action.show'), html` data-fs-mask="${MASK}" aria-pressed="false"`)}${tool('copy', 'copy', ctx.t('core.action.copy'))}</div>`;
 }
 /** The same with a visible label. `context` completes the buttons' accessible names. */
 export const copyRow = ({ label, context, ...row }, ctx) => html`<div class="fs-app__field"><p class="fs-app__label">${label}</p>${codeRow({ ...row, name: context ? `${label}, ${context}` : label }, ctx)}</div>`;

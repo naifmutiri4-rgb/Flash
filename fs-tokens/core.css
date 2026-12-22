@@ -50,6 +50,10 @@
   --fs-core-space-7: 48px;
   --fs-core-space-8: 64px;
 
+  /* Clear of the notch in landscape. Symmetric, so it needs no left/right mirroring. */
+  --fs-core-safe-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --fs-core-gutter: max(var(--fs-core-space-4), var(--fs-core-safe-inline));
+
   --fs-core-touch-target: 44px;
   --fs-core-container-width: var(--fs-custom-container-width, 1200px);
   --fs-core-header-height: 64px;

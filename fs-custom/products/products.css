@@ -86,11 +86,11 @@
 .fs-product-options__values { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .fs-product-options__values--slots { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); }
 .fs-product-options__date + .fs-product-options__date { margin-block-start: 1.1rem; }
-.fs-product-options__value { position: relative; display: flex; cursor: pointer; }
+.fs-product-options__value { position: relative; display: flex; cursor: pointer; touch-action: manipulation; }
 .fs-product-options__input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: inherit; }
-.fs-product-options__face { display: flex; flex: 1; align-items: center; justify-content: center; gap: 0.5rem; min-block-size: 44px; min-inline-size: 44px; padding: 0.4rem 0.9rem; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-sm); background: var(--fs-custom-color-background); }
+.fs-product-options__face { display: flex; flex: 1; align-items: center; justify-content: center; gap: 0.5rem; min-block-size: 44px; min-inline-size: 44px; padding: 0.4rem 0.9rem; border: 1px solid color-mix(in srgb, var(--fs-custom-color-muted) 70%, var(--fs-custom-color-background)); border-radius: var(--fs-custom-radius-sm); background: var(--fs-custom-color-background); }
 .fs-product-options__face--slot { display: grid; justify-content: stretch; gap: 0.1rem; padding: 0.7rem 0.9rem; }
-.fs-product-options__value:hover .fs-product-options__face { border-color: var(--fs-custom-color-muted); }
+.fs-product-options__value:hover .fs-product-options__face { border-color: var(--fs-custom-color-text); }
 .fs-product-options__input:checked + .fs-product-options__face { border-color: var(--fs-custom-color-primary); box-shadow: inset 0 0 0 1px var(--fs-custom-color-primary); font-weight: 700; }
 .fs-product-options__input:focus-visible + .fs-product-options__face { outline: 3px solid var(--fs-custom-color-text); outline-offset: 2px; }
 .fs-product-options__input:disabled + .fs-product-options__face { background: var(--fs-custom-color-surface); color: var(--fs-custom-color-muted); }

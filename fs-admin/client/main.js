@@ -6,6 +6,7 @@ import { t, tOr, loadLang, rememberLang, getLang } from './core/i18n.js';
 import { icon } from './core/icons.js';
 import { button, emptyState, errorState, linkButton, page } from './core/ui.js';
 import { can, homeFor, isPlatform, mayOpen } from './core/permissions.js';
+import { schemeSwitch } from './components/scheme-switch.js';
 import { closeAllModals, confirmLeave } from './core/overlay.js';
 import { routes } from './routes.js';
 
@@ -84,7 +85,7 @@ function drawNav(area, path) {
   const other = getLang() === 'ar' ? 'en' : 'ar';
   const shop = inStore && app.store.slug && h('a', { class: 'fs-admin-app__button fs-admin-app__button--quiet fs-admin-topbar__shop', href: storefrontUrl(), target: '_blank', rel: 'noopener' }, icon('external'), h('span', null, t('nav.viewStore')));
   replace(topbar, menuBtn, h('span', { class: 'fs-admin-topbar__where' }, inStore ? app.store.name : t('app.name')), h('div', { class: 'fs-admin-topbar__actions' }, shop,
-    button(other === 'ar' ? 'العربية' : 'English', { kind: 'quiet', lang: other, onClick: () => switchLang(other) }),
+    button(other === 'ar' ? 'العربية' : 'English', { kind: 'quiet', lang: other, onClick: () => switchLang(other) }), schemeSwitch(),
     h('span', { class: 'fs-admin-topbar__user' }, h('span', null, app.session.user.name || app.session.user.email), h('span', { class: 'fs-admin-topbar__role' }, tOr(`role.${inStore ? app.store.role : app.session.user.platformRole}`, ''))),
     button(t('auth.logout'), { icon: 'logout', iconOnly: true, kind: 'quiet', onClick: () => logout() })));
 }
@@ -98,12 +99,16 @@ async function switchLang(code) {
   sidebar = null; app.router.refresh();
 }
 app.switchLang = switchLang;
-async function logout() {
+/** `stay` keeps the current page: an invitation opened under another account. */
+async function logout({ stay = false } = {}) {
   if (app.router.dirty() && !(await confirmLeave())) return;
+  if (stay) { await app.api.post('auth/logout'); await loadSession(); return; }
   await app.api.post('auth/logout').catch(() => {});
   app.session = null; app.store = null; sidebar = null;
   app.router.setGuard(null); app.router.go('/login');
 }
+
+app.logout = logout;
 
 let turn = 0;
 async function onRoute(route, params, query) {
@@ -117,7 +122,7 @@ async function onRoute(route, params, query) {
     const toasts = root.querySelector('.fs-admin-app__toasts') || h('div', { class: 'fs-admin-app__toasts', role: 'status', 'aria-live': 'polite' });
     document.title = t(route.any ? 'invite.title' : 'auth.title');
     replace(root, h('main', { class: 'fs-admin-app__login', id: 'fs-admin-main', tabindex: '-1' }, el), toasts);
-    return el.querySelector('input')?.focus();
+    return matchMedia('(pointer: fine)').matches ? el.querySelector('input')?.focus() : undefined; // on a phone this would open the keyboard over the page
   }
   if (route?.path === '/') {
     const stores = app.session.stores || [];

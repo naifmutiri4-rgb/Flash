@@ -33,7 +33,9 @@ export const adminRoutes = [
   } },
 
   { method: 'GET', path: `${S}/members`, can: 'members:read', run: async ({ sv, sid }) => list(await sv.auth.members.list(sid)) },
-  { method: 'POST', path: `${S}/members`, can: 'members:write', status: 201, run: ({ sv, sid, body, actor }) => sv.db.withStore(sid, (c) => sv.auth.members.add(c, sid, body, actor), { userId: actor.id }) },
+  { method: 'POST', path: `${S}/members`, can: 'members:invite', status: 201, run: ({ sv, sid, body, actor }) => sv.db.withStore(sid, (c) => sv.auth.members.invite(c, sid, body, actor), { userId: actor.id }) },
+  { method: 'GET', path: `${S}/invites`, can: 'members:invite', run: async ({ sv, sid, actor }) => list(await sv.auth.members.invites(sid, actor)) },
+  { method: 'DELETE', path: `${S}/invites/:id`, can: 'members:invite', status: 204, run: ({ sv, sid, params, actor }) => sv.auth.members.cancelInvite(sid, params.id, actor) },
   { method: 'PATCH', path: `${S}/members/:id`, can: 'members:write', run: ({ sv, sid, params, body, actor }) => sv.auth.members.update(sid, params.id, body, actor) },
   { method: 'DELETE', path: `${S}/members/:id`, can: 'members:write', status: 204, run: ({ sv, sid, params, actor }) => sv.auth.members.remove(sid, params.id, actor) },
   { method: 'GET', path: `${S}/domains`, can: 'domains:read', run: async ({ sv, sid }) => list(await sv.store.domains.list(sid)) },
@@ -50,6 +52,7 @@ export const adminRoutes = [
   { method: 'GET', path: `${S}/orders/:number`, can: 'orders:read', run: ({ sv, sid, params, opts }) => sv.orders.admin.get(sid, params.number, opts) },
   { method: 'PATCH', path: `${S}/orders/:number`, can: 'orders:write', run: ({ sv, sid, params, body, actor, opts }) => sv.orders.admin.update(sid, params.number, body, actor, opts) },
   { method: 'POST', path: `${S}/orders/:number/refund`, can: 'orders:refund', run: ({ sv, sid, params, body, actor, key, opts }) => sv.orders.admin.refund(sid, params.number, body, actor, key, opts) },
+  { method: 'POST', path: `${S}/orders/:number/refunds/:id/retry`, can: 'orders:refund', run: ({ sv, sid, params, actor, opts }) => sv.orders.admin.retryRefund(sid, params.number, params.id, actor, opts) },
   { method: 'POST', path: `${S}/orders/:number/confirm-payment`, can: 'orders:payment', run: ({ sv, sid, params, body, actor, key, opts }) => sv.orders.admin.confirmPayment(sid, params.number, body, actor, key, opts) },
   { method: 'GET', path: `${S}/payments-settings`, can: 'payments:read', run: ({ sv, sid }) => sv.payments.settings.read(sid) },
   ...['PATCH', 'PUT'].map((method) => ({ method, path: `${S}/payments-settings`, can: 'payments:write', run: ({ sv, sid, body, actor }) => sv.payments.settings.update(sid, body, actor) })),
@@ -59,6 +62,18 @@ export const adminRoutes = [
     let name = String(headers['x-file-name'] || ''); try { name = decodeURIComponent(name); } catch { /* sent unencoded */ }
     return sv.admin.uploads.create(sid, raw, name.split(/[/\\]/).pop(), actor);
   } },
+  { method: 'GET', path: `${S}/webhooks`, can: 'automation:read', run: ({ sv, sid }) => sv.automation.endpoints.list(sid) },
+  { method: 'POST', path: `${S}/webhooks`, can: 'automation:write', status: 201, run: ({ sv, sid, body, actor }) => sv.automation.endpoints.create(sid, body, actor) },
+  { method: 'GET', path: `${S}/webhooks/:id`, can: 'automation:read', run: ({ sv, sid, params }) => sv.automation.endpoints.get(sid, params.id) },
+  { method: 'PATCH', path: `${S}/webhooks/:id`, can: 'automation:write', run: ({ sv, sid, params, body, actor }) => sv.automation.endpoints.update(sid, params.id, body, actor) },
+  { method: 'DELETE', path: `${S}/webhooks/:id`, can: 'automation:write', status: 204, run: ({ sv, sid, params, actor }) => sv.automation.endpoints.remove(sid, params.id, actor) },
+  { method: 'POST', path: `${S}/webhooks/:id/rotate-secret`, can: 'automation:write', run: ({ sv, sid, params, body, actor }) => sv.automation.endpoints.rotate(sid, params.id, body, actor) },
+  { method: 'GET', path: `${S}/deliveries`, can: 'automation:read', run: ({ sv, sid, query }) => sv.automation.deliveries.list(sid, query) },
+  { method: 'GET', path: `${S}/deliveries/:id`, can: 'automation:read', run: ({ sv, sid, params }) => sv.automation.deliveries.get(sid, params.id) },
+  { method: 'POST', path: `${S}/deliveries/redrive`, can: 'automation:write', run: ({ sv, sid, body, actor }) => sv.automation.deliveries.redriveAll(sid, body, actor) },
+  { method: 'POST', path: `${S}/deliveries/:id/redrive`, can: 'automation:write', run: ({ sv, sid, params, actor }) => sv.automation.deliveries.redrive(sid, params.id, actor) },
+  { method: 'GET', path: `${S}/notifications`, can: 'automation:read', run: ({ sv, sid }) => sv.automation.settings.read(sid) },
+  { method: 'PATCH', path: `${S}/notifications`, can: 'automation:write', run: ({ sv, sid, body, actor }) => sv.automation.settings.update(sid, body, actor) },
   { method: 'GET', path: `${S}/audit-log`, can: 'audit:read', run: ({ sv, sid, query }) => sv.audit.list(sid, query) },
 
   { method: 'GET', path: `${S}/themes/market`, can: 'themes:read', run: async ({ sv, sid }) => list(await sv.themes.market(sid)) },

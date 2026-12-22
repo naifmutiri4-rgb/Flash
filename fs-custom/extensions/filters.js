@@ -13,7 +13,7 @@ export function filters(props = {}, ctx) {
   const { values = {}, categories = [], types = TYPES, sorts = SORTS, action = ctx.url('/products'), total, lockCategory = false } = props;
   const option = (value, label, current) => html`<option value="${value}"${String(current ?? '') === String(value) ? html` selected` : ''}>${label}</option>`;
   const pick = (name, label, options) => html`<div class="fs-filters__field"><label class="fs-filters__label" for="fs-filter-${name}">${label}</label><select class="fs-filters__control" id="fs-filter-${name}" name="${name}">${options}</select></div>`;
-  const price = (name, label) => html`<div class="fs-filters__field"><label class="fs-filters__label" for="fs-filter-${name}">${label}</label><input${attrs({ class: 'fs-filters__control', id: `fs-filter-${name}`, name, type: 'number', inputmode: 'decimal', min: 0, step: 'any', value: values[name] ?? '', dir: 'ltr' })}></div>`;
+  const price = (name, label) => html`<div class="fs-filters__field"><label class="fs-filters__label" for="fs-filter-${name}">${label}</label><input${attrs({ class: 'fs-filters__control', id: `fs-filter-${name}`, name, type: 'number', inputmode: 'decimal', min: 0, step: 'any', value: values[name] ?? '', dir: 'ltr', autocomplete: 'off' })}></div>`;
   const active = ['category', 'type', 'minPrice', 'maxPrice'].filter((k) => values[k] !== undefined && values[k] !== '' && !(lockCategory && k === 'category')).length;
   return view({
     block: 'fs-filters', tag: 'div', state: resolveState(props), props, ctx, skeleton: { count: 2 }, attributes: { 'data-fs-filters': true },

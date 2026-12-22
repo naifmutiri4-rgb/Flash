@@ -262,13 +262,19 @@ const STATIC = {
     ['fs-admin/', ['.js', '.json', '.css', '.woff2', ...IMAGE_EXT]], ['fs-core/shared/', ['.js', '.json']],
     ['fs-custom/schema/', ['.js', '.json']], ['fs-assets/', [...IMAGE_EXT, '.woff2']],
   ],
+  // The root domain knows no store: built-in theme pictures, demo screenshots and its own style only, no uploads and no stored theme packages.
+  platform: [
+    ['fs-storefront/platform/shots/', ['.webp']],
+    ['fs-storefront/platform/page.css', ['.css']], ['fs-admin/styles/tokens.css', ['.css']], ['fs-admin/styles/icon.svg', ['.svg']],
+    ['fs-admin/client/scheme.js', ['.js']], ['fs-themes/', IMAGE_EXT], ['fs-assets/custom/fonts/', ['.woff2']],
+  ],
 };
 
 export async function serveAsset(pathname, { services, store = null, host = 'store', headers: reqHeaders = {} } = {}) {
   const p = cleanPath(pathname);
   if (!p) return null;
   let m;
-  if ((m = UPLOAD.exec(p))) {
+  if (host !== 'platform' && (m = UPLOAD.exec(p))) {
     if (host === 'store' && String(store?.id) !== m[1]) return null; // no cross-tenant media
     const ext = path.extname(m[2]).toLowerCase();
     if (!IMAGE_EXT.includes(ext)) return null;
@@ -276,7 +282,7 @@ export async function serveAsset(pathname, { services, store = null, host = 'sto
     return file ? respond(await fs.readFile(file), ext, IMMUTABLE, reqHeaders) : null;
   }
   if (!p.startsWith('/assets/')) return null;
-  if ((m = THEME_FILE.exec(p))) return themeFile(m, services, reqHeaders);
+  if (host !== 'platform' && (m = THEME_FILE.exec(p))) return themeFile(m, services, reqHeaders);
   if (host === 'store') {
     if (p.startsWith('/assets/bundle/')) {
       const { bundle } = await getBuild();

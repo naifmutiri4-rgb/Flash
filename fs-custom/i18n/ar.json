@@ -85,7 +85,7 @@
   "custom.product.add": "أضف للسلة",
   "custom.product.book": "اختر موعدًا",
   "custom.product.book_now": "احجز الموعد",
-  "custom.product.browse": "تصفح المنتجات",
+  "custom.product.browse": "تصفّح المنتجات",
   "custom.product.choose": "عرض الخيارات",
   "custom.product.description": "التفاصيل",
   "custom.product.empty": "لا توجد منتجات هنا بعد",
@@ -132,8 +132,8 @@
   "custom.reviews.write": "اكتب تقييمك",
   "custom.search.all": "كل النتائج",
   "custom.search.empty": "لا نتائج لعبارة «{q}»",
-  "custom.search.empty_text": "جرّب كلمة أقصر أو تصفح الأقسام",
-  "custom.search.failed": "تعذر البحث، حاول مرة أخرى",
+  "custom.search.empty_text": "جرّب كلمة أقصر أو تصفّح الأقسام.",
+  "custom.search.failed": "تعذر البحث. حاول مرة أخرى.",
   "custom.search.label": "ابحث في المتجر",
   "custom.search.placeholder": "اسم المنتج أو القسم",
   "custom.search.submit": "بحث",
@@ -156,6 +156,6 @@
   "custom.type.service": "خدمة",
   "custom.type.subscription": "اشتراك",
   "custom.wishlist.empty": "لم تحفظ أي منتج بعد",
-  "custom.wishlist.empty_text": "اضغط القلب على أي منتج لتجده هنا",
+  "custom.wishlist.empty_text": "اضغط القلب على أي منتج لتجده هنا.",
   "custom.wishlist.save": "حفظ {title} في المفضلة"
 }

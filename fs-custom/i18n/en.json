@@ -41,6 +41,7 @@
   },
   "custom.options.full": "Full",
   "custom.options.no_match": "This combination is not available",
+  "custom.options.more_days": "Times on later days",
   "custom.options.no_times": "No times available right now",
   "custom.options.none": "This product has no options",
   "custom.options.optional": "(optional)",

@@ -49,10 +49,10 @@ export function productCard(props = {}, ctx) {
 <div class="fs-product-card__body">
   <p class="fs-product-card__type">${ctx.t(`custom.type.${product.type}`)}</p>
   ${heading(level, 'fs-product-card__title', html`<a class="fs-product-card__link" href="${productUrl(product, ctx)}">${product.title}</a>`)}
-  ${product.rating?.count > 0 ? rating({ ...product.rating }, ctx) : ''}
+  ${product.rating?.count > 0 ? rating({ ...product.rating, compact: true }, ctx) : ''}
   ${priceBlock(product, ctx)}
 </div>
-<div class="fs-product-card__actions">${buyButton(product, ctx)}${showWishlist ? wishlist({ mode: 'toggle', productId: product.id, title: product.title, active: wished }, ctx) : ''}</div>`;
+<div class="fs-product-card__actions">${buyButton(product, ctx)}</div>${showWishlist ? wishlist({ mode: 'toggle', productId: product.id, title: product.title, active: wished }, ctx) : ''}`;
     },
   });
 }

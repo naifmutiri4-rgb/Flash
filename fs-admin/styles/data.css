@@ -87,12 +87,17 @@
 @media (max-width: 767px) {
   .fs-admin-table__table thead { position: absolute; clip-path: inset(50%); block-size: 1px; overflow: hidden; }
   .fs-admin-table__table, .fs-admin-table__table tbody, .fs-admin-table__row, .fs-admin-table__cell { display: block; }
-  .fs-admin-table__row { padding: 10px 14px; border-block-end: 1px solid var(--fs-admin-line); }
+  /* Title and row actions share the first line; the facts sit in two columns, so a phone shows twice the rows. */
+  .fs-admin-table__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; padding: 10px 14px; border-block-end: 1px solid var(--fs-admin-line); }
   .fs-admin-table__row:last-child { border: 0; }
   .fs-admin-main__panel .fs-admin-table__row { padding-inline: 0; }
-  .fs-admin-table__cell[data-label] { display: flex; justify-content: space-between; gap: 16px; padding-block: 3px; text-align: end; }
-  .fs-admin-table__cell[data-label]::before { content: attr(data-label); flex: none; color: var(--fs-admin-muted); font-size: 14px; text-align: start; }
-  .fs-admin-table__cell--actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 4px; }
+  .fs-admin-table__cell--primary { grid-column: 1 / -1; }
+  .fs-admin-table__cell[data-label] { display: grid; justify-items: start; align-content: start; min-inline-size: 0; overflow-wrap: anywhere; }
+  .fs-admin-table__cell[data-label]::before { content: attr(data-label); color: var(--fs-admin-muted); font-size: 13px; line-height: 1.4; }
+  .fs-admin-table__cell--actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: end; gap: 4px; }
+  .fs-admin-table__row:has(.fs-admin-table__cell--actions .fs-admin-app__button--icon) .fs-admin-table__cell--primary { padding-inline-end: 96px; }
+  .fs-admin-table__row:has(.fs-admin-table__cell--actions .fs-admin-app__button--icon) { position: relative; }
+  .fs-admin-table__cell--actions:has(.fs-admin-app__button--icon) { position: absolute; inset-block-start: 10px; inset-inline-end: 8px; gap: 0; flex-wrap: nowrap; }
   .fs-admin-table__cell--actions:empty { display: none; }
 }
 @media (min-width: 768px) {

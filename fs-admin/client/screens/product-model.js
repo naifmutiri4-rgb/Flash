@@ -33,9 +33,46 @@ export function generateSlots({ from, to, days, start, end, minutes, capacity })
   return out;
 }
 
+/* ---- codes ---- */
+const SEPARATORS = ['\t', '|', ';', ','];
+/**
+ * Pasted lines -> what the API takes. Without `defs` each line is one code. With `defs` a line holds one value per field, in order.
+ * A separator counts only when it splits every line into exactly the right number of values, so an odd line is reported, never guessed at.
+ * => { codes, lines (source line of each code), bad (line numbers) }
+ */
+export function parseCodes(text, defs = []) {
+  const rows = String(text).split(/\r?\n/).map((s, i) => ({ s, n: i + 1 })).filter((r) => r.s.trim());
+  const lines = rows.map((r) => r.n);
+  if (!defs.length) return { codes: rows.map((r) => r.s.trim()), lines, bad: [] };
+  const object = (parts) => Object.fromEntries(defs.map((f, i) => [f.id, parts[i]]));
+  if (defs.length === 1) return { codes: rows.map((r) => object([r.s.trim()])), lines, bad: [] };
+  let best = null;
+  for (const sep of SEPARATORS) {
+    const split = rows.map((r) => r.s.split(sep).map((x) => x.trim()));
+    const bad = rows.filter((r, i) => split[i].length !== defs.length || split[i].some((x) => !x)).map((r) => r.n);
+    if (!best || bad.length < best.bad.length) best = { split, bad };
+    if (!bad.length) break;
+  }
+  return best.bad.length ? { codes: [], lines, bad: best.bad } : { codes: best.split.map(object), lines, bad: [] };
+}
+
 /* ---- server shape <-> form values ---- */
+/** How each type can be delivered. A subscription cannot hand out a link: it would outlive the subscription. */
+export const DELIVERY = { digital: ['code', 'link', 'manual'], subscription: ['none', 'code'] };
 export const TYPES = ['physical', 'digital', 'service', 'booking', 'subscription'];
 const blank = (x) => !x || !Object.values(x).some((s) => String(s || '').trim());
+
+function deliveryKind(p) {
+  const list = DELIVERY[p.type] || ['manual'];
+  return list.includes(p.digital?.kind) ? p.digital.kind : list.includes('none') ? 'none' : 'manual';
+}
+/** null = no automatic delivery. PATCH replaces the whole object, so everything that should stay is sent. */
+function digitalBody(v) {
+  const used = new Set((v.digital.fields || []).map((f) => f.id).filter(Boolean));
+  if (v.digital.kind === 'link' && v.type === 'digital') return { kind: 'link', url: v.digital.url };
+  if (v.digital.kind !== 'code' || !DELIVERY[v.type]) return null;
+  return { kind: 'code', fields: (v.digital.fields || []).map((f) => ({ id: f.id || newValueId(used, 'value'), label: f.label, secret: f.secret === true })), ...(v.type === 'subscription' ? { renewal: v.digital.renewal } : {}) };
+}
 
 /** Admin product -> what the form edits. */
 export function toForm(p = {}) {
@@ -47,7 +84,8 @@ export function toForm(p = {}) {
     sku: p.sku || '', stock: p.stock ?? null,
     images: p.images || [], options, variants,
     plan: { interval: p.plan?.interval || 'month', intervalCount: p.plan?.intervalCount ?? 1, platform: p.plan?.platform || '', features: (p.plan?.features || []).map((text) => ({ text })) },
-    digital: { kind: p.digital?.kind || 'manual', url: p.digital?.url || '' },
+    digital: { kind: deliveryKind(p), url: p.digital?.url || '', fields: p.digital?.fields || [], renewal: p.digital?.renewal || 'extend' },
+    stockPolicy: p.stockPolicy || 'deny', deliveryEstimate: p.deliveryEstimate || {},
     fields: p.fields || [], categoryIds: p.categoryIds || [], featured: p.featured === true, badge: p.badge || {}, status: p.status || 'active', seo: p.seo || {}
   };
 }
@@ -55,6 +93,7 @@ export function toForm(p = {}) {
 /** Form values -> request body. Sections that do not belong to the type are sent as null so nothing stale survives. */
 export function toBody(v, { isNew }) {
   const used = new Set(v.fields.map((f) => f.id).filter(Boolean));
+  const digital = digitalBody(v);
   return {
     ...(isNew ? { type: v.type } : {}), title: v.title, ...(v.slug ? { slug: v.slug } : {}), description: v.description, price: v.price, compareAt: v.compareAt,
     ...(v.options.length ? {} : { sku: v.sku || '', stock: v.type === 'booking' ? null : v.stock }),
@@ -62,7 +101,7 @@ export function toBody(v, { isNew }) {
     options: v.options,
     variants: v.options.length ? v.variants : [],
     plan: v.type === 'subscription' ? { interval: v.plan.interval, intervalCount: v.plan.intervalCount, features: v.plan.features.map((f) => f.text).filter((x) => !blank(x)), ...(v.plan.platform ? { platform: v.plan.platform } : {}) } : null,
-    digital: v.type === 'digital' && v.digital.kind !== 'manual' ? { kind: v.digital.kind, ...(v.digital.kind === 'link' ? { url: v.digital.url } : {}) } : null, // null = the merchant delivers it
+    digital, stockPolicy: digital?.kind === 'code' ? v.stockPolicy : 'deny', deliveryEstimate: digital?.kind === 'code' ? v.deliveryEstimate || {} : {},
     fields: v.fields.map((f) => ({ ...f, id: f.id || newValueId(used, 'field') })),
     categoryIds: v.categoryIds, featured: v.featured, badge: blank(v.badge) ? null : v.badge, status: v.status, seo: v.seo || {}
   };

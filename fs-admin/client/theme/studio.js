@@ -53,7 +53,7 @@ function copies() {
           c.failed && !when && alertBox('danger', t('schedule.failed', { name: c.name, at: fmtDate(c.failed.at) })),
           when && h('p', { class: 'fs-admin-main__muted' }, back ? t('schedule.fromTo', { at: fmtDate(when), revertAt: fmtDate(back) }) : t('schedule.from', { at: fmtDate(when) }))),
         write && h('div', { class: 'fs-admin-theme-customizer__copy-actions' },
-          linkButton(t('studio.customize'), storeUrl(`themes/${seg(c.id)}`), { icon: 'edit', kind: live ? 'plain' : 'primary' }),
+          linkButton(t('studio.customize'), storeUrl(`themes/${seg(c.id)}`), { icon: 'edit', kind: 'primary' }),
           button(t('studio.preview'), { icon: 'eye', onClick: () => openPreview(c.id) }),
           allowed && button(t('publish.now'), { icon: 'check', onClick: () => publishCopy({ base, name: c.name, onDone: () => view.reload() }) }),
           allowed && button(when ? t('schedule.edit') : t('publish.schedule'), { icon: 'clock', onClick: () => { scheduleCopy({ base, copy: c, onDone: () => view.reload() }); } }),

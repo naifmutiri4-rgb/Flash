@@ -1,0 +1,56 @@
+/** Layout decisions that hold the design together; each one fixed a visible fault. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { context, product } from './helpers.js';
+import { productCard } from '../products/product-card.js';
+import { productOptions } from '../products/product-options.js';
+import { testimonials } from '../marketing/testimonials.js';
+import { rating } from '../extensions/rating.js';
+
+const css = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+
+test('product card: the heart is outside the button row and comes after the title link and the button', () => {
+  const out = String(productCard({ product: product() }, context()));
+  const row = out.match(/<div class="fs-product-card__actions">([\s\S]*?)<\/div>/)[1];
+  assert.doesNotMatch(row, /fs-wishlist/);
+  assert.ok(out.indexOf('fs-product-card__link') < out.indexOf('fs-product-card__actions'));
+  assert.ok(out.indexOf('fs-product-card__actions') < out.indexOf('fs-wishlist--toggle'));
+  assert.doesNotMatch(String(productCard({ product: product(), showWishlist: false }, context())), /fs-wishlist/);
+});
+
+test('rating: compact draws one star and keeps the full sentence for screen readers', () => {
+  const stars = (html) => String(html).match(/<svg/g).length;
+  assert.equal(stars(rating({ average: 4.5, count: 3 }, context())), 5);
+  const compact = rating({ average: 4.5, count: 3, compact: true }, context());
+  assert.equal(stars(compact), 1);
+  assert.match(String(compact), /fs-app__sr">[^<]*4\.5/);
+});
+
+test('booking: one heading per day, the day in every choice, and later days behind one switch', () => {
+  const slots = (days) => Array.from({ length: days * 2 }, (_, i) => ({ id: `s${i}`, startsAt: `2026-03-${String(10 + (i >> 1)).padStart(2, '0')}T${i % 2 ? '12' : '09'}:00:00Z`, remaining: 1 }));
+  const render = (days) => String(productOptions({ product: product({ type: 'booking', bookingSlots: slots(days) }) }, context()));
+  const few = render(5);
+  assert.equal(few.match(/fs-product-options__day"/g).length, 5);
+  assert.equal(few.match(/name="bookingSlotId"/g).length, 10);
+  assert.equal(few.match(/fs-app__sr">[^<]+<\/span><span class="fs-product-options__time/g).length, 10);
+  assert.doesNotMatch(few, /<details/);
+  const many = render(9);
+  assert.equal(many.split('<details')[0].match(/fs-product-options__day"/g).length, 4);
+  assert.equal(many.match(/name="bookingSlotId"/g).length, 18);
+});
+
+test('testimonials: three stand in a grid, more become one labelled row that the keyboard can scroll', () => {
+  const items = (n) => Array.from({ length: n }, (_, i) => ({ quote: `Q${i}`, name: `N${i}`, rating: 5 }));
+  assert.match(String(testimonials({ items: items(3) }, context())), /<ul class="fs-testimonials__list">/);
+  const row = String(testimonials({ items: items(5), label: 'Reviews' }, context()));
+  assert.match(row, /data-fs-viewport tabindex="0" role="group" aria-label="Reviews"/);
+  assert.equal(row.match(/class="fs-testimonials__item"/g).length, 5);
+});
+
+test('entrances only move things: nothing readable starts transparent, and reduced motion gets none of it', () => {
+  const home = css('home/home.css');
+  assert.match(home, /@keyframes fs-custom-settle \{ from \{ transform: [^}]+\} \}/);
+  const outside = home.slice(0, home.indexOf('@media (prefers-reduced-motion: no-preference)'));
+  assert.doesNotMatch(outside, /animation: fs-custom-settle/);
+});

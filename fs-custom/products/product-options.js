@@ -1,9 +1,19 @@
+import { icon } from '../components/icon.js';
 import { html, attrs, dateTime, resolveState, view } from '../shared/kit.js';
 
 const swatch = (color) => (/^#[0-9a-f]{3,6}$/i.test(color ?? '')
   ? html`<svg class="fs-product-options__swatch" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="${color}" stroke="currentColor" stroke-opacity=".35"/></svg>` : '');
 
 const INPUT = { email: 'email', phone: 'tel', tel: 'tel', number: 'number', date: 'date', url: 'url' };
+
+/** Slots under one heading per day, in the order given. The day stays in every choice for screen readers. */
+const byDay = (slots, ctx) => [...slots.reduce((days, slot) => {
+  const day = String(dateTime(slot.startsAt, ctx, { weekday: 'long', day: 'numeric', month: 'long' }));
+  return days.set(day, [...(days.get(day) ?? []), slot]);
+}, new Map())];
+
+/** The nearest four days are open; the rest wait behind one switch, so the button stays within reach. */
+const withMore = (days, ctx) => (days.length < 6 ? days : html`${days.slice(0, 4)}<details class="fs-product-options__more"><summary class="fs-product-options__toggle">${icon({ name: 'down' }, ctx)}<span>${ctx.t('custom.options.more_days')}</span></summary>${days.slice(4)}</details>`);
 
 /** The variant shown first: the requested one, else the first in stock. */
 export const initialVariant = (product, variantId) => (product.variants ?? []).find((v) => v.id === variantId)
@@ -33,11 +43,10 @@ ${(product.options ?? []).map((option) => html`<fieldset class="fs-product-optio
 </fieldset>`)}
 ${booking || slots.length ? html`<fieldset class="fs-product-options__group">
   <legend class="fs-product-options__legend">${ctx.t('custom.options.time')}</legend>
-  ${slots.length === 0 ? html`<p class="fs-product-options__note">${ctx.t('custom.options.no_times')}</p>` : html`<div class="fs-product-options__values fs-product-options__values--slots">${slots.map((s) => html`<label class="fs-product-options__value">
+  ${slots.length === 0 ? html`<p class="fs-product-options__note">${ctx.t('custom.options.no_times')}</p>` : withMore(byDay(slots, ctx).map(([day, times]) => html`<div class="fs-product-options__date"><p class="fs-product-options__day" aria-hidden="true">${day}</p><div class="fs-product-options__values fs-product-options__values--slots">${times.map((s) => html`<label class="fs-product-options__value">
     <input${attrs({ class: 'fs-product-options__input', type: 'radio', name: 'bookingSlotId', value: s.id, required: true, disabled: s.remaining <= 0 })}>
-    <span class="fs-product-options__face fs-product-options__face--slot"><span class="fs-product-options__day">${dateTime(s.startsAt, ctx, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-    <span><bdi>${dateTime(s.startsAt, ctx, { hour: 'numeric', minute: '2-digit' })}</bdi></span>
-    <span class="fs-product-options__note">${s.remaining <= 0 ? ctx.t('custom.options.full') : ctx.t('custom.options.remaining', { count: s.remaining })}</span></span></label>`)}</div>`}
+    <span class="fs-product-options__face fs-product-options__face--slot"><span class="fs-app__sr">${day} </span><span class="fs-product-options__time"><bdi>${dateTime(s.startsAt, ctx, { hour: 'numeric', minute: '2-digit' })}</bdi></span>
+    <span class="fs-product-options__note">${s.remaining <= 0 ? ctx.t('custom.options.full') : ctx.t('custom.options.remaining', { count: s.remaining })}</span></span></label>`)}</div></div>`), ctx)}
 </fieldset>` : ''}
 ${(product.fields ?? []).map((f) => {
     const id = `fs-field-${String(f.id).replace(/[^A-Za-z0-9_-]/g, '')}`;

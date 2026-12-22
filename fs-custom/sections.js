@@ -91,7 +91,7 @@ const renderers = {
   testimonials: [testimonials, (s, data, ctx) => {
     const manual = s.source === 'manual';
     const list = manual ? itemsOf(s, ctx, (t) => ({ quote: loc(t.quote, ctx), name: loc(t.name, ctx), role: loc(t.role, ctx) || null })) : rows(data, 'reviews');
-    return withRows(list, ctx, s, (all) => testimonials({ items: manual ? all : all.slice(0, s.limit) }, ctx), () => testimonials({ items: [] }, ctx));
+    return withRows(list, ctx, s, (all) => testimonials({ label: loc(s.title, ctx), items: manual ? all : all.slice(0, s.limit) }, ctx), () => testimonials({ items: [] }, ctx));
   }],
   faq: [faq, (s, _d, ctx) => {
     const items = itemsOf(s, ctx, (f) => ({ question: loc(f.question, ctx), answer: loc(f.answer, ctx) }));

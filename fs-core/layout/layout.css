@@ -22,6 +22,8 @@
 .fs-grid--sm { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: var(--fs-core-space-3); }
 .fs-grid--lg { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .fs-grid:not([data-fs-state="ready"]) { grid-template-columns: minmax(0, 1fr); }
+/* Two or three items share the whole row instead of leaving empty tracks. */
+.fs-grid:has(> :nth-child(2)):not(:has(> :nth-child(4))) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .fs-grid__item { min-inline-size: 0; display: grid; }
 
 .fs-responsive { min-inline-size: 0; }

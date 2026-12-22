@@ -9,7 +9,8 @@
 [data-fs-theme="oasis"] .fs-badge { border-radius: 999px; padding-inline: 0.8em; }
 [data-fs-theme="oasis"] .fs-wishlist--toggle { border-radius: 999px; }
 
-[data-fs-theme="oasis"] .fs-product-card { padding: 0.6rem; border-radius: calc(var(--fs-custom-radius-md) + 0.6rem); background: var(--fs-custom-color-surface); }
+[data-fs-theme="oasis"] .fs-product-card { column-gap: 0.6rem; padding: 0.6rem; border-radius: calc(var(--fs-custom-radius-md) + 0.6rem); background: var(--fs-custom-color-surface); }
+[data-fs-theme="oasis"] .fs-product-card > .fs-wishlist { inset-block-start: 1rem; inset-inline-end: 1rem; }
 [data-fs-theme="oasis"] .fs-section--surface .fs-product-card { background: var(--fs-custom-color-background); }
 [data-fs-theme="oasis"] .fs-product-card__body { padding: 0.85rem 0.6rem; }
 [data-fs-theme="oasis"] .fs-product-card__title { font-family: var(--fs-custom-font-heading); font-size: calc(1.0625rem * var(--fs-custom-font-scale)); }

@@ -1,0 +1,26 @@
+/* Neutral look for the pictures of the core components. Not a product theme. Fonts come with the repository, so machines agree. */
+@font-face { font-family: "Fixture"; font-weight: 400; font-display: block; src: url("/fonts/ibm-plex-sans-arabic-latin-400.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "Fixture"; font-weight: 700; font-display: block; src: url("/fonts/ibm-plex-sans-arabic-latin-700.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "Fixture"; font-weight: 400; font-display: block; src: url("/fonts/ibm-plex-sans-arabic-arabic-400.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Fixture"; font-weight: 700; font-display: block; src: url("/fonts/ibm-plex-sans-arabic-arabic-700.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+[data-fs-theme="fixture"] {
+  --fs-custom-color-primary: #2b4f81;
+  --fs-custom-color-on-primary: #ffffff;
+  --fs-custom-color-secondary: #6a4c93;
+  --fs-custom-color-on-secondary: #ffffff;
+  --fs-custom-color-background: #f5f6f8;
+  --fs-custom-color-surface: #ffffff;
+  --fs-custom-color-text: #1d2430;
+  --fs-custom-color-muted: #566070;
+  --fs-custom-color-border: #d8dce3;
+  --fs-custom-color-success: #17693f;
+  --fs-custom-color-danger: #b3261e;
+  --fs-custom-color-warning: #8a5300;
+  --fs-custom-font-heading: "Fixture", sans-serif;
+  --fs-custom-font-body: "Fixture", sans-serif;
+  --fs-custom-font-scale: 1;
+  --fs-custom-radius-sm: 6px;
+  --fs-custom-radius-md: 10px;
+  --fs-custom-radius-lg: 14px;
+  --fs-custom-container-width: 1160px;
+}

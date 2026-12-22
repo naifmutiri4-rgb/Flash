@@ -28,6 +28,7 @@
 .fs-admin-theme-customizer__contrast-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .fs-admin-theme-customizer__sample { padding: 2px 10px; border: 1px solid var(--fs-admin-control); border-radius: 4px; }
 .fs-admin-theme-customizer__preview { display: none; min-inline-size: 0; flex-direction: column; background: var(--fs-admin-bg); }
+.fs-admin-theme-customizer__stage .fs-admin-theme-customizer__frame { border-radius: var(--fs-admin-radius); }
 .fs-admin-theme-customizer__preview-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 12px; }
 .fs-admin-theme-customizer__devices { display: flex; gap: 2px; }
 .fs-admin-theme-customizer__preview-note:not(:empty) { padding: 12px; }
@@ -50,11 +51,14 @@
 .fs-admin-section-builder__handle { display: grid; place-items: center; align-self: stretch; color: var(--fs-admin-muted); cursor: grab; touch-action: none; }
 .fs-admin-section-builder__handle .fs-admin-app__icon { stroke-width: 3; }
 .fs-admin-section-builder__row--dragging .fs-admin-section-builder__handle { cursor: grabbing; }
-.fs-admin-section-builder__open { min-block-size: 48px; padding: 6px 4px; border: 0; background: none; text-align: start; }
+.fs-admin-section-builder__open { min-block-size: 44px; padding: 8px 4px 0; border: 0; background: none; text-align: start; }
 .fs-admin-section-builder__open:hover .fs-admin-section-builder__name { text-decoration: underline; }
 .fs-admin-section-builder__name { display: block; font-weight: 700; overflow-wrap: anywhere; }
 .fs-admin-section-builder__flag { color: var(--fs-admin-warn); font-size: 13px; }
-.fs-admin-section-builder__tools { grid-column: 1 / -1; display: flex; justify-content: end; border-block-start: 1px solid var(--fs-admin-line); }
+.fs-admin-section-builder__row:hover { border-color: var(--fs-admin-control); }
+.fs-admin-section-builder__tools { grid-column: 2; display: flex; justify-content: start; margin-inline-start: -10px; }
+.fs-admin-section-builder__tools .fs-admin-app__button { color: var(--fs-admin-muted); }
+.fs-admin-section-builder__tools .fs-admin-app__button:hover:not(:disabled) { color: var(--fs-admin-ink); }
 .fs-admin-section-builder__back { display: inline-flex; align-items: center; gap: 4px; justify-self: start; min-block-size: var(--fs-admin-target); padding: 0; border: 0; background: none; color: var(--fs-admin-accent); }
 .fs-admin-section-builder__title { font-size: 18px; }
 .fs-admin-section-builder__catalog { display: grid; gap: 8px; }

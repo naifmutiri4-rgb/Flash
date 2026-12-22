@@ -8,7 +8,7 @@ const AREAS = {
   products: ['products:write'], categories: ['categories:write'], pages: ['pages:write'],
   // Every role may read settings, but only those who run the store or the platform have a use for the screen.
   settings: ['settings:write', 'audit:read'],
-  'settings.write': ['settings:write'], 'orders.write': ['orders:write'], 'orders.refund': ['orders:refund'], 'customers.credit': ['customers:credit'],
+  'settings.write': ['settings:write'], 'orders.write': ['orders:write'], 'orders.refund': ['orders:refund'], 'orders.payment': ['orders:payment'], 'customers.credit': ['customers:credit'],
   'themes.write': ['themes:write'], 'themes.publish': ['themes:publish']
 };
 export function can(store, area) { return (AREAS[area] || []).some((p) => store?.permissions?.includes(p)); }

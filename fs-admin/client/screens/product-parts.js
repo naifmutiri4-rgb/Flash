@@ -147,6 +147,8 @@ export function slotEditor(productId) {
 
 /** Stock of digital codes. Codes go one way: they are never read back. */
 export function codeEditor(product) {
+  const defs = product.digital?.fields || [];
+  const names = defs.map((f) => loc(f.label) || f.id);
   const path = sp(`products/${seg(product.id)}/inventory`);
   const values = product.options.flatMap((o) => o.values);
   const variants = (product.variants || []).map((v) => ({ value: v.id, label: v.optionValueIds.map((id) => loc(values.find((x) => x.id === id)?.label)).join(' / ') }));
@@ -154,16 +156,29 @@ export function codeEditor(product) {
   const show = (r) => { count.textContent = t('product.codesLeft', { n: fmtNumber(r?.codes?.available ?? 0) }); };
   app.api.get(path).then(show).catch(() => {});
   const set = createFieldset([...(variants.length ? [{ id: 'variantId', type: 'select', label: t('product.codesFor'), options: [{ value: '', label: t('product.codesAny') }, ...variants] }] : []),
-    { id: 'codes', type: 'lines', rows: 5, label: t('product.codes'), hint: t('product.codesHint') }], { variantId: '', codes: [] }, fieldEnv());
+    { id: 'codes', type: 'textarea', rows: 5, label: t('product.codes'), hint: defs.length > 1 ? t('product.codesFieldsHint', { fields: names.join(' | ') }) : t('product.codesHint') }], { variantId: '', codes: '' }, fieldEnv({ onChange: () => { check(); } }));
+  // Shows how the first line was read, so a column in the wrong place is seen before it reaches a customer.
+  const sample = h('div', { role: 'status' });
+  const check = () => {
+    const first = defs.length > 1 && parseCodes(set.get().codes, defs).codes[0];
+    replace(sample, first && [h('p', { class: 'fs-admin-main__muted' }, t('product.codesFirst')), facts(defs.map((f, i) => [names[i], ltr(first[f.id])]))]);
+  };
   const add = button(t('product.codesAdd'), { icon: 'plus', onClick: async () => {
-    const { codes, variantId } = set.get();
-    if (!codes.length) { set.setErrors({ codes: t('field.required') }); set.field('codes').focus(); return; }
+    const { codes: text, variantId } = set.get();
+    const { codes, lines, bad } = parseCodes(text, defs);
+    const fail = (message) => { set.setErrors({ codes: message }); set.field('codes').focus(); };
+    if (bad.length) { fail(t('product.codesBadLines', { lines: bad.slice(0, 10).join('، '), n: defs.length })); return; }
+    if (!codes.length) { fail(t('field.required')); return; }
     try {
       const r = await app.api.patch(path, { codes, ...(variantId ? { variantId } : {}) });
-      set.field('codes').set([]); show(r);
-      toast(t('product.codesAdded', { n: fmtNumber(r.addedCodes) }));
+      set.field('codes').set(''); check(); show(r);
+      toast([t('product.codesAdded', { n: fmtNumber(r.addedCodes) }), r.fulfilledOrders > 0 && t('product.codesFulfilled', { n: fmtNumber(r.fulfilledOrders) })].filter(Boolean).join(' '));
       if (r.skippedCodes) toast(t('product.codesSkipped', { n: fmtNumber(r.skippedCodes) }), 'danger');
-    } catch (e) { set.setErrors({ codes: errorText(e) }); }
+    } catch (e) {
+      // The server names the entry, never its value; the merchant sees the line number of the box.
+      const at = /entry (\d+)/.exec(e.fields?.codes || '')?.[1];
+      fail(at ? t('product.codesBadLine', { n: lines[at - 1] ?? at }) : errorText(e));
+    }
   } });
-  return { el: h('div', null, count, set.el, add), dirty: () => set.get().codes.length > 0 };
+  return { el: h('div', null, count, set.el, sample, add), dirty: () => set.get().codes.trim() !== '' };
 }

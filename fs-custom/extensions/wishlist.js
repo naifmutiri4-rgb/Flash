@@ -15,7 +15,7 @@ export function wishlist(props = {}, ctx) {
   const items = Array.isArray(props.items) ? props.items : props.items?.items ?? [];
   return view({
     block: 'fs-wishlist', mods: ['list'], state: resolveState(props, items.length === 0), props, ctx, skeleton: { variant: 'cards', count: 4 }, attributes: { 'data-fs-wishlist': 'list' },
-    empty: { title: ctx.t('custom.wishlist.empty'), text: ctx.t('custom.wishlist.empty_text'), action: { label: ctx.t('custom.product.browse'), url: ctx.url('/products') } },
+    empty: { iconName: 'heart', title: ctx.t('custom.wishlist.empty'), text: ctx.t('custom.wishlist.empty_text'), action: { label: ctx.t('custom.product.browse'), url: ctx.url('/products') } },
     ready: () => html`<ul class="fs-wishlist__list">${items.map((product, i) => html`<li class="fs-wishlist__item">${productCard({ product, wished: true, level: 2, eager: i < 2 }, ctx)}</li>`)}</ul>`,
   });
 }

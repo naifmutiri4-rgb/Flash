@@ -1,6 +1,8 @@
 /* One gutter for every full-width block, so edges line up from hero to footer. */
 .fs-section { padding-block: calc(var(--fs-custom-space-section) * 0.65); }
 .fs-section--compact { padding-block: 1.5rem; }
+/* Two neighbours on the same ground share one gap instead of stacking two. */
+.fs-section--plain:not(.fs-section--compact, .fs-section--bleed) + .fs-section--plain:not(.fs-section--compact, .fs-section--bleed), .fs-section--surface:not(.fs-section--compact, .fs-section--bleed) + .fs-section--surface:not(.fs-section--compact, .fs-section--bleed) { padding-block-start: 0; }
 .fs-section--bleed { padding-block: 0; }
 .fs-section--surface { background: var(--fs-custom-color-surface); }
 .fs-section--brand { background: var(--fs-custom-color-primary); color: var(--fs-custom-color-on-primary); }
@@ -29,20 +31,33 @@
 .fs-section--brand :is(.fs-section-title .fs-button-style--link, .fs-rating) { color: inherit; }
 @media (min-width: 768px) {
   .fs-section { padding-block: var(--fs-custom-space-section); }
+  .fs-section--contained { padding-block: calc(var(--fs-custom-space-section) * 0.65); }
   .fs-section--compact { padding-block: 2rem; }
   .fs-section__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem 1.5rem; }
-  .fs-section__grid--cols-2, .fs-section__grid--plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fs-section__grid--cols-2, .fs-section__grid--plans, .fs-section__grid:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 1280px) {
-  .fs-section__grid--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .fs-section__grid--cols-4, .fs-section__grid--tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .fs-section__grid--cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .fs-section__grid--cols-3:not(:has(> :nth-child(2):last-child)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fs-section__grid--cols-4:not(:has(> :nth-child(2):last-child)), .fs-section__grid--tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fs-section__grid--cols-5:not(:has(> :nth-child(2):last-child)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  /* A short list fills the row: two wide cards or three, never a row with holes. */
+  .fs-section__grid:not(.fs-section__grid--tiles, .fs-section__grid--cols-2):has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Two products lie down: picture beside text, so nothing is blown up or cropped to fill the row. */
+  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 2fr) minmax(0, 3fr); }
+  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card__media { grid-row: 1 / -1; }
+  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card__media .fs-product-image { block-size: 100%; }
+  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card__body { padding-inline: 1.25rem 3.5rem; }
+  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card__actions { padding-inline-start: 1.25rem; }
+  .fs-carousel__track:has(> :last-child:nth-child(-n + 3)) .fs-carousel__item { flex: 1 1 0; }
 }
+.fs-section__grid--plans:has(> :only-child) { max-inline-size: 30rem; }
 
 .fs-section-title { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.5rem 2rem; margin-block-end: 1.75rem; }
 .fs-section-title__copy { max-inline-size: 44rem; }
 .fs-section-title__heading { margin: 0; font-family: var(--fs-custom-font-heading); font-size: calc(clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem) * var(--fs-custom-font-scale)); line-height: 1.35; font-weight: 700; text-wrap: balance; }
 .fs-section-title__text { margin: 0.5rem 0 0; color: var(--fs-custom-color-muted); line-height: 1.7; }
+.fs-section--contained .fs-section-title { margin-block-end: 1.25rem; }
+.fs-section--contained .fs-section-title__heading { font-size: calc(1.375rem * var(--fs-custom-font-scale)); }
 .fs-section-title--center { justify-content: center; text-align: center; }
 
 .fs-hero { background: var(--fs-custom-color-surface); }
@@ -99,7 +114,7 @@
 .fs-carousel { position: relative; }
 .fs-carousel__viewport { position: relative; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: inline proximity; scrollbar-width: thin; scrollbar-color: var(--fs-custom-color-border) transparent; padding-block: 4px 1rem; }
 .fs-carousel__track { display: flex; gap: 0.875rem; margin: 0; padding: 0; list-style: none; }
-.fs-carousel__item { display: grid; flex: 0 0 min(68%, 17rem); scroll-snap-align: start; }
+.fs-carousel__item { display: grid; min-inline-size: 0; flex: 0 0 min(68%, 17rem); scroll-snap-align: start; }
 .fs-carousel__controls { display: flex; justify-content: end; gap: 0.5rem; }
 .fs-carousel__button { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-sm); background: var(--fs-custom-color-background); color: var(--fs-custom-color-text); cursor: pointer; }
 .fs-carousel__button:disabled { color: var(--fs-custom-color-muted); opacity: 0.5; cursor: default; }
@@ -112,4 +127,16 @@
 @media (min-width: 768px) {
   .fs-custom-section--media { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 3.5rem; }
   .fs-custom-section--media-start .fs-custom-section__media { order: -1; }
+}
+
+/* Entrances move, they never hide: text keeps its contrast from the first frame, and browsers without scroll timelines simply show it in place. */
+@keyframes fs-custom-settle { from { transform: translateY(var(--fs-custom-settle, 1.25rem)); } }
+@media (prefers-reduced-motion: no-preference) {
+  .fs-hero__content > * { animation: fs-custom-settle 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .fs-hero__content > :nth-child(2) { animation-delay: 50ms; }
+  .fs-hero__content > :nth-child(n + 3) { animation-delay: 100ms; }
+  @supports (animation-timeline: view()) {
+    .fs-section__grid > li, .fs-category-grid__item, .fs-features--grid .fs-features__item, .fs-features--steps .fs-features__item, .fs-custom-section__media, .fs-banner { animation: fs-custom-settle linear backwards; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    .fs-section__grid > :nth-child(even), .fs-category-grid__item:nth-child(even), .fs-features__item:nth-child(even) { --fs-custom-settle: 2.25rem; }
+  }
 }

@@ -1,7 +1,7 @@
 import { h, replace } from '../core/dom.js';
 import { t, fmtNumber, loc, getLang } from '../core/i18n.js';
 import { app, sp, storeUrl, seg } from '../core/app.js';
-import { page, panel, asyncView, linkButton, emptyState } from '../core/ui.js';
+import { page, panel, asyncView, linkButton, emptyState, alertBox } from '../core/ui.js';
 import { formatMoney } from '../core/money.js';
 import { lineChart } from '../components/chart.js';
 import { dataTable } from '../components/table.js';
@@ -24,7 +24,9 @@ export function dashboardScreen(params, query) {
       replace(holder, points.length ? lineChart({ title: t(`dash.${metric}`), points, whole: !isMoney, format: (v) => (isMoney ? money(v) : fmtNumber(v)), axis: (v) => (isMoney ? formatMoney(Math.round(v), app.currency, getLang(), { compact: true }) : fmtNumber(v)) }) : emptyState(t('dash.noData')));
     };
     drawChart();
+    const todo = [['ordersAwaitingStock', 'awaiting_stock'], ['paymentsToConfirm', 'awaiting_confirmation']].filter(([k]) => d[k] > 0);
     return [
+      todo.map(([k, v]) => alertBox('warning', h('a', { href: storeUrl(`orders?todo=${v}`) }, t(`dash.${k}`, { n: fmtNumber(d[k]) })))),
       h('dl', { class: 'fs-admin-stats__kpis' }, kpis.map(([k, v]) => h('div', { class: 'fs-admin-kpi' }, h('dt', { class: 'fs-admin-kpi__label' }, t(`dash.${k}`)), h('dd', { class: 'fs-admin-kpi__value' }, v)))),
       h('section', { class: 'fs-admin-main__panel' }, h('div', { class: 'fs-admin-toolbar' }, h('h2', { class: 'fs-admin-main__panel-title' }, t('dash.trend')), choice('metric', [['sales', t('dash.sales')], ['orders', t('dash.orders')]], () => metric, (v) => { metric = v; drawChart(); })), holder),
       panel(t('dash.top'), d.topProducts?.length ? dataTable({ caption: t('dash.top'), rows: d.topProducts, columns: [

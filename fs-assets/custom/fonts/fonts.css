@@ -33,6 +33,10 @@
 }
 @font-face {
   font-family: "Tajawal";
+  /* The file's own metrics seat Arabic about 3px high at body size; these centre it like the other families. */
+  ascent-override: 90%;
+  descent-override: 28%;
+  line-gap-override: 0%;
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -41,6 +45,10 @@
 }
 @font-face {
   font-family: "Tajawal";
+  /* The file's own metrics seat Arabic about 3px high at body size; these centre it like the other families. */
+  ascent-override: 90%;
+  descent-override: 28%;
+  line-gap-override: 0%;
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -49,6 +57,10 @@
 }
 @font-face {
   font-family: "Tajawal";
+  /* The file's own metrics seat Arabic about 3px high at body size; these centre it like the other families. */
+  ascent-override: 90%;
+  descent-override: 28%;
+  line-gap-override: 0%;
   font-style: normal;
   font-weight: 700;
   font-display: swap;
@@ -57,6 +69,10 @@
 }
 @font-face {
   font-family: "Tajawal";
+  /* The file's own metrics seat Arabic about 3px high at body size; these centre it like the other families. */
+  ascent-override: 90%;
+  descent-override: 28%;
+  line-gap-override: 0%;
   font-style: normal;
   font-weight: 700;
   font-display: swap;

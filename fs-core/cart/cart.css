@@ -27,6 +27,7 @@
 
 .fs-cart-quantity { display: inline-flex; align-items: center; border: 1px solid var(--fs-core-color-control); border-radius: var(--fs-core-radius-md); background: var(--fs-core-color-surface); }
 .fs-cart-quantity__btn { display: grid; place-items: center; inline-size: var(--fs-core-touch-target); block-size: var(--fs-core-touch-target); border-radius: calc(var(--fs-core-radius-md) - 1px); }
+.fs-cart-quantity__btn:active:not(:disabled) { background: var(--fs-core-color-hover); }
 .fs-cart-quantity__btn:disabled { color: var(--fs-core-color-muted); opacity: 0.55; cursor: not-allowed; }
 .fs-cart-quantity__input { inline-size: 48px; block-size: var(--fs-core-touch-target); border: 0; background: transparent; text-align: center; font-weight: 600; font-size: 16px; font-variant-numeric: tabular-nums; appearance: textfield; }
 .fs-cart-quantity__input::-webkit-inner-spin-button, .fs-cart-quantity__input::-webkit-outer-spin-button { appearance: none; margin: 0; }

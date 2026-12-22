@@ -4,7 +4,7 @@ import { app, sp, seg, storeUrl } from '../core/app.js';
 import { page, linkButton, asyncView } from '../core/ui.js';
 import { toast } from '../core/overlay.js';
 import { createForm } from '../components/form.js';
-import { TYPES, toForm, toBody } from './product-model.js';
+import { TYPES, DELIVERY, toForm, toBody } from './product-model.js';
 import { imageList, optionEditor, slotEditor, codeEditor } from './product-parts.js';
 
 const FIELD_TYPES = ['text', 'textarea', 'email', 'tel', 'number', 'date'];
@@ -23,7 +23,8 @@ function editor({ product, type, onType, touched = false }) {
   const setSimple = (on) => { for (const id of ['sku', 'stock']) form?.field(id)?.visible(on); };
   const money = (id, extra) => ({ id, type: 'money', currency: app.currency, label: t(`product.${id}`), width: 'half', ...extra });
   const note = (key) => h('p', { class: 'fs-admin-main__muted' }, t(key));
-  const codeNode = codes ? codes.el : type === 'digital' && note('product.codesSaveFirst');
+  const codeNode = codes ? codes.el : DELIVERY[type] && note('product.codesSaveFirst');
+  const byCode = (x) => x.digital?.kind === 'code';
   const showCodes = (all) => { if (codeNode) codeNode.hidden = all.digital?.kind !== 'code'; };
 
   const groups = [
@@ -37,8 +38,12 @@ function editor({ product, type, onType, touched = false }) {
     options && { title: t('product.options'), hint: t('product.optionsHint'), fields: [], node: options.el },
     type === 'subscription' && { title: t('product.plan'), fields: [{ id: 'plan.intervalCount', type: 'number', integer: true, min: 1, max: 60, required: true, label: t('product.planCount'), width: 'half' }, { id: 'plan.interval', type: 'select', label: t('product.planInterval'), options: opts(['week', 'month', 'year'], 'product.planInterval'), width: 'half' },
       { id: 'plan.platform', type: 'text', label: t('product.planPlatform'), maxLength: 60 }, { id: 'plan.features', type: 'items', max: 20, label: t('product.planFeatures'), fields: [{ id: 'text', type: 'text', label: t('product.planFeature'), maxLength: 200 }] }] },
-    type === 'digital' && { title: t('product.delivery'), fields: [{ id: 'digital.kind', type: 'select', label: t('product.deliveryKind'), options: opts(['code', 'link', 'manual'], 'product.delivery') },
-      { id: 'digital.url', type: 'url', label: t('product.deliveryUrl'), maxLength: 500, when: (x) => x.digital?.kind === 'link', required: true }], node: codeNode },
+    DELIVERY[type] && { title: t('product.delivery'), fields: [{ id: 'digital.kind', type: 'select', label: t('product.deliveryKind'), options: opts(DELIVERY[type], 'product.delivery') },
+      { id: 'digital.url', type: 'url', label: t('product.deliveryUrl'), maxLength: 500, when: (x) => x.digital?.kind === 'link', required: true },
+      { id: 'digital.renewal', type: 'select', label: t('product.renewal'), hint: t('product.renewalHint'), options: opts(['extend', 'new'], 'product.renewal'), when: (x) => type === 'subscription' && byCode(x) },
+      { id: 'digital.fields', type: 'items', max: 10, label: t('product.codeFields'), hint: t('product.codeFieldsHint'), when: byCode, fields: [{ id: 'label', type: 'text', label: t('product.codeField'), required: true, maxLength: 80 }, { id: 'secret', type: 'switch', default: false, label: t('product.codeSecret') }] },
+      { id: 'stockPolicy', type: 'select', label: t('product.stockPolicy'), options: opts(['deny', 'manual'], 'product.stockPolicy'), when: byCode },
+      { id: 'deliveryEstimate', type: 'text', localized: true, label: t('product.deliveryEstimate'), hint: t('product.deliveryEstimateHint'), maxLength: 200, when: (x) => byCode(x) && x.stockPolicy === 'manual' }], node: codeNode },
     booking && { title: t('product.booking'), fields: [], node: isNew ? note('product.slotsSaveFirst') : slotEditor(product.id) },
     { title: t('product.fields'), hint: t('product.fieldsHint'), fields: [{ id: 'fields', type: 'items', max: 10, label: t('product.fieldsList'), fields: [{ id: 'label', type: 'text', label: t('product.fieldLabel'), required: true, maxLength: 100 }, { id: 'type', type: 'select', default: 'text', label: t('product.fieldType'), options: opts(FIELD_TYPES, 'product.fieldType') }, { id: 'required', type: 'switch', default: false, label: t('product.fieldRequired') }] }] },
     { title: t('product.organise'), fields: [{ id: 'status', type: 'select', label: t('field.status'), options: opts(['active', 'draft', 'archived'], 'status'), width: 'half' }, { id: 'badge', type: 'text', localized: true, label: t('product.badge'), hint: t('product.badgeHint'), maxLength: 30 },

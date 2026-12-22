@@ -5,3 +5,4 @@ node_modules/
 .fs-data/
 test-results/
 playwright-report/
+*.log

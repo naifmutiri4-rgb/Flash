@@ -23,6 +23,8 @@ export async function startServer({ config = loadConfig(), log = createLogger(co
   const pool = createPool(config);
   const role = (await pool.query('SELECT current_user AS u, rolsuper OR rolbypassrls AS unsafe FROM pg_roles WHERE rolname = current_user')).rows[0];
   if (role.unsafe) { await pool.end(); throw new Error(`DATABASE_APP_URL connects as "${role.u}", which bypasses row level security`); }
+  const { rows: [platform] } = await pool.query('SELECT mode FROM platform_settings').catch(() => ({ rows: [] }));
+  if (platform?.mode !== config.platformMode) { await pool.end(); throw new Error(`the database is set up for platform mode "${platform?.mode ?? 'unknown'}", FS_PLATFORM_MODE is "${config.platformMode}"; run scripts/migrate.js`); }
   const services = createServices(pool, { config, log, ...deps });
   const ui = await loadUi(config, log);
   const server = createApp({ services, config, log, ui });

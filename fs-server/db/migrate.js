@@ -43,5 +43,6 @@ export async function migrate(config, { log = () => {}, recreate = false } = {})
       try { await c.query(sql); await c.query('INSERT INTO schema_migrations (name, hash) VALUES ($1, $2)', [name, hash]); await c.query('COMMIT'); log(`applied ${name}`); }
       catch (e) { await c.query('ROLLBACK'); e.message = `${name}: ${e.message}`; throw e; }
     }
+    await c.query('UPDATE platform_settings SET mode = $1 WHERE mode <> $1', [config.platformMode]);
   } finally { await c.end(); }
 }

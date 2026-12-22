@@ -13,6 +13,8 @@ export function loadConfig(env = process.env, overrides = {}) {
   if (!['development', 'test', 'production'].includes(mode)) throw new Error(`FS_ENV must be development|test|production, got "${mode}"`);
   const production = mode === 'production';
   const problems = [];
+  const platformMode = env.FS_PLATFORM_MODE || 'private';
+  if (!['private', 'open'].includes(platformMode)) throw new Error(`FS_PLATFORM_MODE must be private|open, got "${platformMode}"`);
   const need = (name, dev) => {
     if (env[name]) return env[name];
     if (production) { problems.push(`${name} is required in production`); return ''; }
@@ -34,7 +36,7 @@ export function loadConfig(env = process.env, overrides = {}) {
   const publicPort = env.FS_PUBLIC_PORT !== undefined ? env.FS_PUBLIC_PORT : (production ? '' : String(port));
   const dataDir = path.resolve(env.FS_DATA_DIR || path.join(ROOT, '.fs-data'));
   return {
-    env: mode, production, port,
+    env: mode, production, port, platformMode,
     bind: env.FS_BIND || '127.0.0.1',
     rootDomain, publicScheme, publicPort, trustProxy, secret, dbName,
     adminUrl: adminUrl && withDb(adminUrl, 'postgres') && adminUrl,

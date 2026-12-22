@@ -101,7 +101,9 @@ export function createStoreService({ db, audit, config, dns, log }) {
         await c.query('INSERT INTO store_settings (store_id, base_currency, default_locale, locales, country) VALUES ($1,$2,$3,$4,$5)', [id, b.baseCurrency, b.defaultLocale, b.defaultLocale === 'ar' ? ['ar', 'en'] : ['en', 'ar'], b.country]);
         await c.query('INSERT INTO store_counters (store_id) VALUES ($1)', [id]);
         await audit(c, actor, 'store.create', 'store', id, null, { name: b.name, slug: b.slug });
-        const member = b.merchantEmail ? await members.add(c, id, { email: b.merchantEmail, name: b.merchantName, role: 'merchant' }, actor) : null;
+        // A private platform has no outside merchant to wait for: its owner runs the store unless someone else is named.
+        const email = b.merchantEmail || (config.platformMode === 'private' ? actor.email : null);
+        const member = email ? await members.add(c, id, { email, name: b.merchantName, role: 'merchant' }, actor) : null;
         return { ...(await readStore(c, id)), ...(member?.invite ? { invite: member.invite } : {}) };
       }, { userId: actor.id });
     },

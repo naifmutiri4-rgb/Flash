@@ -79,10 +79,18 @@ test('lifecycle: no skipping, no self-approval, platform only; package stays pri
   assert.equal((await owner.patch(`/theme-reviews/${id}`, { isGlobal: true })).status, 200); assert.equal(await has(stranger, t.atlas.id), true);
   assert.equal((await upload(m, pack('nova'))).status, 409, 'versions are immutable'); assert.equal((await stranger.call('POST', `/stores/${t.atlas.id}/themes/packages`, undefined, { raw: pack('nova', {}, '2.0.0') })).code, 'THEME_ID_TAKEN'); assert.equal((await stranger.call('POST', `/stores/${t.atlas.id}/themes/packages`, undefined, { raw: pack('aurora', {}, '9.0.0') })).code, 'THEME_ID_TAKEN');
 });
-test('the owner cannot approve a package they uploaded', async () => {
+test('private mode: the owner approves their own package only with a confirmation and a note', async () => {
   await t.q("INSERT INTO store_members (store_id, user_id, role) SELECT $1, id, 'merchant' FROM users WHERE email = 'owner@fs.test'", [demo]);
   const up = await upload(owner, pack('selfie')); assert.equal(up.status, 201, up.text); if (up.body.status === 'draft') await move(owner, up.body.id, 'validated'); await move(owner, up.body.id, 'preview');
-  assert.equal((await move(owner, up.body.id, 'approved')).code, 'SELF_APPROVAL');
+  const id = up.body.id, yes = { confirmSelfApproval: true };
+  assert.equal((await move(owner, id, 'approved')).code, 'SELF_APPROVAL_CONFIRM'); assert.ok([400, 422].includes((await move(owner, id, 'approved', { ...yes, note: '  ' })).status), 'note required');
+  assert.equal((await move(owner, id, 'published', yes)).status, 409, 'no skipping'); assert.equal((await move(m, id, 'approved', yes)).status, 403, 'a merchant cannot use it');
+  // The runtime role alone cannot do it: without the confirmation, or with one for another version, the trigger refuses.
+  const [u] = await t.q("SELECT id FROM users WHERE email = 'owner@fs.test'"), sql = "UPDATE theme_versions SET status = 'approved', approved_by = $2 WHERE id = $1";
+  for (const confirm of [null, demo]) await assert.rejects(t.sv.db.withUser(u.id, async (c) => { if (confirm) await c.query("SELECT set_config('fs.confirm_self_approval', $1, true)", [confirm]); await c.query(sql, [id, u.id]); }));
+  assert.equal((await move(owner, id, 'approved', { ...yes, note: 'checked in preview' })).status, 200); assert.equal((await move(owner, id, 'published')).code, 'SELF_APPROVAL_CONFIRM'); assert.equal((await move(owner, id, 'published', yes)).status, 200);
+  const log = (await m.get(`/stores/${demo}/audit-log?pageSize=100`)).body.items.filter((e) => e.action === 'theme.transition.self_approved' && e.entityId === id); assert.equal(log.length, 2);
+  assert.deepEqual((await t.q('SELECT to_status, self_approved FROM theme_transitions WHERE version_id = $1 ORDER BY id', [id])).filter((x) => x.self_approved).map((x) => x.to_status), ['approved', 'published']);
 });
 test('changed bytes are never served, published or approved; a withdrawn theme falls back', async () => {
   const c = (await m.post(S('copies'), { name: 'N', themeId: 'nova', version: '1.0.0' })).body; assert.equal((await m.post(S(`copies/${c.id}/publish`))).status, 201); assert.equal((await live()).themeId, 'nova');

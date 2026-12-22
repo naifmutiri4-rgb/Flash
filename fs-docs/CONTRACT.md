@@ -135,7 +135,7 @@ CRUD under `stores/:id/`: `products categories coupons shipping-methods members 
 Admin product body localised: `title:{ar,en}`, `price` integer minor units in base currency.
 Themes: `GET stores/:id/themes/market` (published theme versions) · `GET|POST stores/:id/themes/copies {name,themeId,version,fromCopyId?}` · `GET|PUT|DELETE themes/copies/:cid` `{name,settings,sections,revision}` (optimistic: stale revision → 409) · `GET themes/copies/:cid/schema` (merged) · `POST themes/copies/:cid/preview` → `{url,expiresAt}` · `POST .../publish` · `POST .../schedule {at}` / `DELETE .../schedule` · `GET themes/publications` · `POST themes/publications/:pid/rollback`
 Uploaded packages: `POST stores/:id/themes/packages` (raw zip) · `GET stores/:id/themes/packages` · `POST theme-reviews/:versionId/transition {to,note}` · `GET theme-reviews` · `GET guard-log`
-Lifecycle: draft→validated→preview→approved→published; any pre-published→rejected; published→rolled-back. No skipping. `approved`/`published`/`rolled-back` need platform_owner, and the approver must not be the uploader. Hash re-verified on every transition and on serve.
+Lifecycle: draft→validated→preview→approved→published; any pre-published→rejected; published→rolled-back. No skipping. `approved`/`published`/`rolled-back` need platform_owner, and the approver must not be the uploader (exception: private mode, section 17). Hash re-verified on every transition and on serve.
 Preview: `?fs_preview=<signed token>` → renders the copy with fixture data, `noindex`, all mutating APIs disabled.
 
 ## 12. SDK (`fs-core/fs-sdk.js`)
@@ -167,3 +167,9 @@ Seed (`fs-server/scripts/seed.js`): stores `demo` (ar/SAR, every product type, t
 - `renderSandboxPay(payment, ctx)` → `{status, headers, body}`; form POSTs `/sandbox-pay/:id` (`result`, `csrf`); only this route takes CSRF from the body.
 - `Product.fields[].type` may be `select` with `options:[{value,label}]`. `fs:wishlist:updated` payload: `{productId, saved}`. `fs.api` paths start with `/` and are always same-origin.
 - Store policies (`terms privacy refund returns shipping warranty`) are served at `/pages/<key>`.
+
+## 17. Platform mode (binding)
+- `FS_PLATFORM_MODE=private` (default): the platform serves its owner only. Only `platform_owner` creates stores (route + RLS policy); no public sign-up; staff are invited per store. `open` keeps the multi-merchant rules.
+- One account: `platform_owner` + merchant membership = union of permissions. The session returns `platformMode`, `platformPermissions` and per-store `permissions`.
+- Private mode only: the owner may approve and publish their own theme upload with `confirmSelfApproval:true` and a note; audited; guard, hash and lifecycle checks are unchanged. The DB trigger enforces the same.
+- First owner: `node fs-server/scripts/create-owner.js --email ... --name ...` (one-time link).

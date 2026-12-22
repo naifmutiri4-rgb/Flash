@@ -4,7 +4,7 @@ import { clientIp, cookieName, json, parseCookies, readBody, readJson, send, ses
 import { API_CSP, baseHeaders, checkOrigin, pageCsp } from './security.js';
 import { storefrontRoutes } from '../api/storefront.js';
 import { adminRoutes } from '../api/admin.js';
-import { allowed } from '../services/rbac.js';
+import { allowed, permissionsOf } from '../services/rbac.js';
 import { ApiError, badRequest, forbidden, fromDb, notFound, unauthorized } from '../lib/errors.js';
 import { rejectClientAmounts, UUID } from '../lib/validate.js';
 import { requestScope } from '../db/pool.js';
@@ -125,6 +125,9 @@ export function createApp({ services, config, log, ui }) {
   }
 
   // ------------------------------------------------------------------ admin
+  /** `permissions` is what the server will allow; the dashboard may hide the rest, but nothing depends on it doing so. */
+  const sessionView = (a) => ({ csrf: a.csrf, platformMode: config.platformMode, user: a.user, platformPermissions: permissionsOf(a.user.platformRole),
+    stores: a.stores.map((s) => ({ ...s, permissions: permissionsOf(s.role, a.user.platformRole) })) });
   async function adminApi(req, res, url, ip) {
     const path = url.pathname.slice('/api/admin/v1'.length), mutation = !SAFE.has(req.method);
     const cookie = parseCookies(req.headers.cookie)[cookieName(config, 'fs_admin')];
@@ -134,14 +137,13 @@ export function createApp({ services, config, log, ui }) {
       const r = await services.auth.adminLogin(await readJson(req, 4096), { ip });
       const old = await services.auth.loadAdmin(cookie); if (old) await services.auth.adminLogout(old);
       res.setHeader('set-cookie', sessionCookie(config, 'fs_admin', r.token, r.maxAge));
-      const a = await services.auth.loadAdmin(r.token);
-      return json({ csrf: a.csrf, user: a.user, stores: a.stores });
+      return json(sessionView(await services.auth.loadAdmin(r.token)));
     }
     if (req.method === 'POST' && path === '/auth/accept-invite') return json(await services.auth.acceptInvite(await readJson(req, 4096), { ip }));
     const admin = await services.auth.loadAdmin(cookie);
     if (!admin) throw unauthorized();
     if (mutation && !services.auth.checkCsrf(admin, req.headers['x-fs-csrf'])) throw forbidden('CSRF_INVALID', 'The security token is missing or has expired. Reload the page.');
-    if (req.method === 'GET' && path === '/session') return json({ csrf: admin.csrf, user: admin.user, stores: admin.stores });
+    if (req.method === 'GET' && path === '/session') return json(sessionView(admin));
     if (req.method === 'POST' && path === '/auth/logout') { await services.auth.adminLogout(admin); res.setHeader('set-cookie', sessionCookie(config, 'fs_admin', '', 0)); return { status: 204, headers: {} }; }
 
     const { route, params, status, allow } = adminRoute(req.method === 'HEAD' ? 'GET' : req.method, path);
@@ -157,7 +159,7 @@ export function createApp({ services, config, log, ui }) {
     if (!allowed(route.can, role)) throw forbidden();
     const raw = route.raw ? await readBody(req, route.raw) : undefined;
     const body = mutation && !route.raw ? await readJson(req, route.bodyLimit) : undefined;
-    const actor = { id: admin.user.id, name: admin.user.name || admin.user.email, platformRole: admin.user.platformRole, ip };
+    const actor = { id: admin.user.id, email: admin.user.email, name: admin.user.name || admin.user.email, platformRole: admin.user.platformRole, ip };
     const locale = url.searchParams.get('locale') || String(req.headers['accept-language'] || '').slice(0, 2);
     const out = await requestScope.run({ storeId: params.storeId, userId: admin.user.id }, () => route.run({ sv: services, sid: params.storeId, admin, actor, role, params, body, raw, query: Object.fromEntries(url.searchParams), headers: req.headers, key: req.headers['idempotency-key'], opts: { locale } }));
     return route.status === 204 ? { status: 204, headers: { 'cache-control': 'no-store' } } : json(out, route.status || 200);
@@ -181,7 +183,7 @@ export function createApp({ services, config, log, ui }) {
     if (!ui.handleAdminPage) return text(503, 'fs-admin is not available yet');
     const r = await ui.handleAdminPage(req, { services, session: null });
     const headers = lower(r.headers);
-    return { ...r, headers: { 'content-security-policy': pageCsp(config), ...headers } };
+    return { ...r, headers: { 'content-security-policy': pageCsp(config), 'x-robots-tag': 'noindex, nofollow', ...headers } };
   }
 
   async function assets(req, url, store, host) {

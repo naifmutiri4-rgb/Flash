@@ -22,4 +22,6 @@ export const PERMISSIONS = {
   // any signed-in user; the service narrows further (own stores, own packages)
   'any': ['merchant', 'designer', 'support', 'platform_owner', 'user'],
 };
+/** Everything a person may do in one store: their membership plus their platform role. For the dashboard; each route still checks for itself. */
+export const permissionsOf = (...roles) => Object.keys(PERMISSIONS).filter((p) => p !== 'any' && roles.some((r) => allowed(p, r)));
 export const allowed = (permission, role) => Boolean(role && Object.hasOwn(PERMISSIONS, permission) && PERMISSIONS[permission].includes(role));

@@ -70,10 +70,10 @@ export function createThemesService({ db, audit, config, vault, log }) {
     await activate(c, storeId, pub.id);
     return pub;
   }
-  async function move(c, t, to, actor, note) {
+  async function move(c, t, to, actor, note, self = false) {
     const { rows: [next] } = await c.query("UPDATE theme_versions SET status = $2, approved_by = CASE WHEN $2 = 'approved' THEN $3::uuid ELSE approved_by END, updated_at = now() WHERE id = $1 RETURNING *", [t.id, to, actor.id]);
     if (!next) throw forbidden();
-    await c.query('INSERT INTO theme_transitions (version_id, from_status, to_status, actor_id, note, hash) VALUES ($1,$2,$3,$4,$5,$6)', [t.id, t.status, to, actor.id, note, t.hash]);
+    await c.query('INSERT INTO theme_transitions (version_id, from_status, to_status, actor_id, note, hash, self_approved) VALUES ($1,$2,$3,$4,$5,$6,$7)', [t.id, t.status, to, actor.id, note, t.hash, self]);
     return next;
   }
   const activeShape = (p, extra = {}) => ({ publicationId: p.id, themeId: p.theme_id, version: p.version, hash: p.hash, settings: p.settings, sections: p.sections, ...extra });
@@ -305,11 +305,11 @@ export function createThemesService({ db, audit, config, vault, log }) {
       const { rows: hist } = await c.query('SELECT * FROM theme_transitions WHERE version_id = ANY($1) ORDER BY id', [rows.map((r) => r.id)]);
       const stores = new Map((await c.query('SELECT id, name, slug FROM fs_platform_stores($1)', [actor.id])).rows.map((s) => [s.id, s]));
       return { items: rows.map((r) => ({ ...versionOut(r), store: stores.get(r.owner_store_id) || null,
-        history: hist.filter((h) => h.version_id === r.id).map((h) => ({ from: h.from_status, to: h.to_status, note: h.note, actorId: h.actor_id, at: h.at })) })), page, pageSize, total };
+        history: hist.filter((h) => h.version_id === r.id).map((h) => ({ from: h.from_status, to: h.to_status, note: h.note, actorId: h.actor_id, selfApproved: h.self_approved, at: h.at })) })), page, pageSize, total };
     }),
     /** Platform rights are proven twice: here and by the database trigger. Members act only inside their own stores (memberStoreIds). */
     async transition(versionId, body, actor, memberStoreIds = []) {
-      const b = check({ to: v.oneOf(['validated', 'preview', 'approved', 'published', 'rejected', 'rolled-back']), note: v.opt(v.str({ max: 1000 }), ''), isGlobal: v.opt(v.bool()) }, body);
+      const b = check({ to: v.oneOf(['validated', 'preview', 'approved', 'published', 'rejected', 'rolled-back']), note: v.opt(v.str({ max: 1000 }), ''), isGlobal: v.opt(v.bool()), confirmSelfApproval: v.opt(v.bool(), false) }, body);
       const platform = actor.platformRole === 'platform_owner';
       const run = async (c) => {
         const { rows: [t] } = await c.query("SELECT * FROM theme_versions WHERE id = $1 AND source = 'upload'", [versionId]);
@@ -320,9 +320,17 @@ export function createThemesService({ db, audit, config, vault, log }) {
         if (['approved', 'published', 'rolled-back'].includes(b.to) && !platform) throw forbidden('FORBIDDEN', 'Only the platform owner can do this.');
         if (!rule) throw conflict('ILLEGAL_TRANSITION', `A theme cannot move from ${fresh.status} to ${b.to}.`);
         if (rule.platform_only && !platform) throw forbidden('FORBIDDEN', 'Only the platform owner can do this.');
-        if (['approved', 'published'].includes(b.to) && fresh.uploaded_by === actor.id) throw forbidden('SELF_APPROVAL', 'The uploader cannot approve or publish their own theme.');
+        const self = ['approved', 'published'].includes(b.to) && fresh.uploaded_by === actor.id;
+        if (self) {
+          // A solo owner has nobody else to ask. Private mode allows it, but only as a deliberate, recorded act; the trigger checks the same.
+          if (config.platformMode !== 'private') throw forbidden('SELF_APPROVAL', 'The uploader cannot approve or publish their own theme.');
+          if (!b.confirmSelfApproval) throw forbidden('SELF_APPROVAL_CONFIRM', 'You uploaded this theme yourself. Confirm that you reviewed it.');
+          if (!b.note.trim()) throw invalid({ note: 'required when approving your own theme' });
+          await c.query("SELECT set_config('fs.confirm_self_approval', $1, true)", [fresh.id]);
+        }
         await loadVerified(c, fresh);
-        const next = await move(c, fresh, b.to, actor, b.note);
+        const next = await move(c, fresh, b.to, actor, b.note, self);
+        next.self = self;
         if (platform && b.isGlobal !== undefined) next.is_global = (await c.query('UPDATE theme_versions SET is_global = $2 WHERE id = $1 RETURNING is_global', [t.id, b.isGlobal])).rows[0].is_global;
         return next;
       };
@@ -330,7 +338,7 @@ export function createThemesService({ db, audit, config, vault, log }) {
       if (platform) next = await db.withUser(actor.id, run);
       else for (const s of memberStoreIds) { next = await db.withStore(s, run, { userId: actor.id }); if (next) break; }
       if (!next) throw notFound('Theme version not found.');
-      await db.withStore(next.owner_store_id, (c) => audit(c, actor, 'theme.transition', 'theme_version', next.id, null, { to: b.to, note: b.note, hash: next.hash, isGlobal: next.is_global }), { userId: actor.id });
+      await db.withStore(next.owner_store_id, (c) => audit(c, actor, next.self ? 'theme.transition.self_approved' : 'theme.transition', 'theme_version', next.id, null, { to: b.to, note: b.note, hash: next.hash, isGlobal: next.is_global, ...(next.self ? { selfApproved: true } : {}) }), { userId: actor.id });
       return versionOut(next);
     },
     async setGlobal(versionId, body, actor) {

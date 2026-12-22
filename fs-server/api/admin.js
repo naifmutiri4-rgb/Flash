@@ -1,6 +1,7 @@
-import { PERMISSIONS } from '../services/rbac.js';
+import { PERMISSIONS, permissionsOf } from '../services/rbac.js';
 
 const list = (items) => ({ items, page: 1, pageSize: items.length, total: items.length });
+const withRole = (role) => ({ role, permissions: permissionsOf(role, 'platform_owner') });
 const S = '/stores/:storeId';
 /** Standard five routes. ids are validated as UUIDs by the dispatcher. */
 const crudRoutes = (name, key, read, write) => [
@@ -15,7 +16,7 @@ const C = `${S}/themes/copies`;
 /** ctx = { sv, sid, admin, actor, role, params, query, body, raw, key, headers } */
 export const adminRoutes = [
   { method: 'GET', path: '/stores', can: 'any', run: async ({ sv, admin, actor }) => list(admin.user.platformRole === 'platform_owner'
-    ? (await sv.db.call('SELECT * FROM fs_platform_stores($1)', [actor.id])).map((s) => ({ id: s.id, slug: s.slug, name: s.name, status: s.status, createdAt: s.created_at, role: admin.stores.find((m) => m.id === s.id)?.role ?? null })) : admin.stores) },
+    ? (await sv.db.call('SELECT * FROM fs_platform_stores($1)', [actor.id])).map((s) => ({ id: s.id, slug: s.slug, name: s.name, status: s.status, createdAt: s.created_at, ...withRole(admin.stores.find((m) => m.id === s.id)?.role ?? null) })) : admin.stores.map((s) => ({ ...s, permissions: permissionsOf(s.role) }))) },
   { method: 'POST', path: '/stores', can: 'platform:stores', status: 201, run: ({ sv, body, actor }) => sv.store.create(body, actor, sv.auth.members) },
   { method: 'PATCH', path: '/stores/:targetId/status', can: 'platform:stores', run: ({ sv, params, body, actor }) => sv.store.setStatus(params.targetId, body.status, actor) },
   { method: 'GET', path: `${S}/settings`, can: 'settings:read', run: ({ sv, sid }) => sv.store.get(sid) },

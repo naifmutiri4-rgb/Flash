@@ -23,7 +23,7 @@ const settingsShape = {
 
 function shape(row, currencies) {
   return {
-    id: row.id, slug: row.slug, name: row.name, status: row.status, logo: row.logo, favicon: row.favicon, description: row.description,
+    id: row.id, slug: row.slug, name: row.name, status: row.status, logo: row.logo, logoSize: row.logo_width && row.logo_height ? { width: row.logo_width, height: row.logo_height } : null, favicon: row.favicon, description: row.description,
     locales: row.locales, defaultLocale: row.default_locale, country: row.country, baseCurrency: row.base_currency,
     currencies: [{ code: row.base_currency, rate: 1 }, ...currencies.filter((c) => c.code !== row.base_currency).map((c) => ({ code: c.code, rate: Number(c.rate) }))],
     tax: { rateBps: row.tax_rate_bps, included: row.tax_included, number: row.tax_number },
@@ -31,7 +31,8 @@ function shape(row, currencies) {
   };
 }
 export async function readStore(db, storeId) {
-  const { rows: [row] } = await db.query('SELECT s.id, s.slug, s.name, s.status, t.* FROM stores s JOIN store_settings t ON t.store_id = s.id WHERE s.id = $1', [storeId]);
+  const { rows: [row] } = await db.query(`SELECT s.id, s.slug, s.name, s.status, t.*, u.width AS logo_width, u.height AS logo_height FROM stores s JOIN store_settings t ON t.store_id = s.id
+    LEFT JOIN uploads u ON u.store_id = s.id AND t.logo = '/uploads/' || s.id || '/' || u.file WHERE s.id = $1`, [storeId]);
   if (!row) throw notFound('Store not found.');
   const { rows } = await db.query('SELECT code, rate FROM store_currencies ORDER BY code');
   return shape(row, rows);

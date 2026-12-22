@@ -329,14 +329,7 @@
         }
       },
       {
-        "id": "promo-banner-6",
-        "type": "promo-banner",
-        "settings": {
-          "tone": "secondary"
-        }
-      },
-      {
-        "id": "faq-7",
+        "id": "faq-6",
         "type": "faq",
         "settings": {}
       }

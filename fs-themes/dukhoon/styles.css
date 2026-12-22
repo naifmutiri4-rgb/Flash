@@ -13,7 +13,7 @@
 [data-fs-theme="dukhoon"] .fs-hero :is(.fs-hero__actions, .fs-hero__points) { justify-content: center; }
 [data-fs-theme="dukhoon"] .fs-hero__content { padding: 2.25rem 1.5rem; }
 [data-fs-theme="dukhoon"] .fs-hero--full .fs-hero__media .fs-product-image { aspect-ratio: 4 / 5; max-block-size: 34rem; }
-[data-fs-theme="dukhoon"] .fs-hero--full .fs-hero__content { position: relative; margin: -1.5rem 1rem 0; }
+[data-fs-theme="dukhoon"] .fs-hero--full .fs-hero__content { position: relative; z-index: 1; margin: -1.5rem 1rem 0; }
 /* Without a photo the shelf drawing stands in, so the first screen is never half empty. */
 [data-fs-theme="dukhoon"] .fs-hero:not(.fs-hero--media) .fs-hero__inner { gap: 0; padding-block: 1.5rem 0; }
 [data-fs-theme="dukhoon"] .fs-hero:not(.fs-hero--media) .fs-hero__inner::before { content: ""; block-size: 14rem; background: url("assets/shelf.svg") center bottom / auto 100% no-repeat; }
@@ -42,6 +42,7 @@
 /* Scent families: the name centred under a tall picture. */
 [data-fs-theme="dukhoon"] .fs-category-card { background: transparent; text-align: center; }
 [data-fs-theme="dukhoon"] .fs-category-card .fs-product-image { aspect-ratio: 4 / 5; border-radius: var(--fs-custom-radius-md); }
+[data-fs-theme="dukhoon"] .fs-category-card__body { margin-block-start: 0; }
 [data-fs-theme="dukhoon"] .fs-category-card--text { justify-content: center; min-block-size: 9rem; border: 1px solid var(--fs-custom-color-border); background: var(--fs-custom-color-surface); }
 [data-fs-theme="dukhoon"] .fs-category-card--text .fs-category-card__body { margin-block: auto; }
 

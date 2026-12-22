@@ -343,3 +343,10 @@ test('a store with a verified domain has one address, whichever host was asked',
   assert.ok(map.includes('<loc>http://shop.example.com/products</loc>') && !map.includes('demo.localhost'));
   assert.match((await primary.get('/robots.txt')).body, /Sitemap: http:\/\/shop\.example\.com\/sitemap\.xml/);
 });
+
+test('the header logo reserves its space, so the menu does not move when it loads', async () => {
+  const { brand } = await import('../../fs-core/navigation/header.js');
+  const ctx = (store) => ({ url: (x) => x, locale: 'ar', store: { name: 'م', logo: '/uploads/a/b.svg', ...store } });
+  assert.match(String(brand(ctx({ logoSize: { width: 300, height: 100 } }))), /width="300" height="100"/);
+  assert.match(String(brand(ctx({}))), /height="40"/);
+});

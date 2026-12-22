@@ -20,7 +20,7 @@ export function storeView(store, locale) {
   const currencies = list(store.currencies).map((c) => c.code ?? c);
   const baseCurrency = store.baseCurrency ?? currencies[0] ?? 'SAR';
   return {
-    id: store.id, slug: store.slug, name: l(store.name), description: l(store.description), logo: store.logo || null, favicon: store.favicon || null,
+    id: store.id, slug: store.slug, name: l(store.name), description: l(store.description), logo: store.logo || null, logoSize: store.logoSize ?? null, favicon: store.favicon || null,
     defaultLocale, locales, baseCurrency, currencies: currencies.length ? currencies : [baseCurrency],
     country: store.country ?? contact.country ?? undefined,
     contact: { phone: contact.phone || null, email: contact.email || null, whatsapp: contact.whatsapp || null },

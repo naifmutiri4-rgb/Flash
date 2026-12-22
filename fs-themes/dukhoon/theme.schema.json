@@ -268,23 +268,7 @@
         }
       },
       {
-        "id": "custom-section-4",
-        "type": "custom-section",
-        "settings": {
-          "title": {
-            "ar": "عن الخلطة",
-            "en": "About the blend"
-          },
-          "body": {
-            "ar": "اكتب هنا قصة خلطتك أو من يصنعها، ومن أين تأتي مكوناتها.",
-            "en": "Write the story of your blend here: who makes it and where its ingredients come from."
-          },
-          "media_side": "start",
-          "tone": "surface"
-        }
-      },
-      {
-        "id": "product-grid-5",
+        "id": "product-grid-4",
         "type": "product-grid",
         "settings": {
           "title": {
@@ -296,17 +280,13 @@
         }
       },
       {
-        "id": "banner-6",
+        "id": "banner-5",
         "type": "banner",
         "settings": {
           "size": "lg",
           "title": {
-            "ar": "أطقم الهدايا",
-            "en": "Gift sets"
-          },
-          "text": {
-            "ar": "اكتب هنا ما يحتويه الطقم وطريقة تغليفه.",
-            "en": "Say what each set holds and how it is wrapped."
+            "ar": "هدية لمن تحب",
+            "en": "A gift for someone you love"
           },
           "label": {
             "ar": "اختر هدية",
@@ -316,7 +296,7 @@
         }
       },
       {
-        "id": "faq-7",
+        "id": "faq-6",
         "type": "faq",
         "settings": {}
       }

@@ -9,9 +9,10 @@ export function brand(ctx, className = 'fs-header__brand') {
   const { store = {} } = ctx;
   const name = localised(store.name, ctx);
   const logo = typeof store.logo === 'string' ? { url: store.logo } : store.logo;
+  const size = logo?.width ? logo : store.logoSize ?? {};
   return html`<a class="${className}" href="${safeUrl(ctx.url('/'))}"${logo?.url ? html` aria-label="${name}"` : ''}>${
     logo?.url
-      ? html`<img${attrs({ class: 'fs-header__logo', src: safeUrl(logo.url), alt: '', width: logo.width, height: logo.height ?? 40 })}>`
+      ? html`<img${attrs({ class: 'fs-header__logo', src: safeUrl(logo.url), alt: '', width: size.width, height: size.height ?? 40 })}>`
       : html`<span class="fs-header__name">${name}</span>`
   }</a>`;
 }

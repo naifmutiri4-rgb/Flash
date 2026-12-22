@@ -1,7 +1,7 @@
 /* Ramz: products are gift cards. The picture is the card itself, and a scratch strip sits under it. */
 
 /* Hero: a solid band that the card crosses at its lower edge. The band stops short of the box, so nothing overflows. */
-[data-fs-theme="ramz"] .fs-hero { background: linear-gradient(to top, var(--fs-custom-color-background) 4.5rem, var(--fs-custom-hero-ground) 4.5rem); color: var(--fs-custom-hero-ink); }
+[data-fs-theme="ramz"] .fs-hero[data-fs-state="ready"] { background: linear-gradient(to top, var(--fs-custom-color-background) 4.5rem, var(--fs-custom-hero-ground) 4.5rem); color: var(--fs-custom-hero-ink); }
 [data-fs-theme="ramz"] .fs-hero__inner { padding-block: 2.75rem 0; }
 [data-fs-theme="ramz"] .fs-hero__title { font-size: calc(clamp(2rem, 1.4rem + 2.8vw, 3.375rem) * var(--fs-custom-font-scale)); line-height: 1.3; }
 [data-fs-theme="ramz"] .fs-hero__text { color: inherit; }
@@ -9,13 +9,14 @@
 [data-fs-theme="ramz"] .fs-hero .fs-button-style--primary:hover { background: var(--fs-custom-color-surface); color: var(--fs-custom-color-text); }
 [data-fs-theme="ramz"] .fs-hero .fs-button-style--outline { color: inherit; }
 [data-fs-theme="ramz"] .fs-hero .fs-button-style--outline:hover { border-color: var(--fs-custom-color-surface); background: var(--fs-custom-color-surface); color: var(--fs-custom-color-text); }
+[data-fs-theme="ramz"] .fs-hero--split .fs-hero__media { align-self: end; }
 [data-fs-theme="ramz"] .fs-hero:not(.fs-hero--full) .fs-hero__media .fs-product-image { aspect-ratio: 8 / 5; border: 1px solid var(--fs-custom-color-border); }
 /* Without a photo: three blank cards, no brand on them. */
-[data-fs-theme="ramz"] .fs-hero--plain .fs-hero__inner::after { content: ""; justify-self: center; inline-size: min(100%, 32rem); aspect-ratio: 13 / 10; background: url("assets/cards.svg") center bottom / contain no-repeat; }
-[data-fs-theme="ramz"] .fs-hero--center { background: var(--fs-custom-hero-ground); }
+[data-fs-theme="ramz"] .fs-hero--plain .fs-hero__inner::after { content: ""; place-self: end center; inline-size: min(100%, 32rem); aspect-ratio: 13 / 10; background: url("assets/cards.svg") center bottom / contain no-repeat; }
+[data-fs-theme="ramz"] .fs-hero--center[data-fs-state="ready"] { background: var(--fs-custom-hero-ground); }
 [data-fs-theme="ramz"] .fs-hero--center .fs-hero__inner { padding-block: 3.5rem; }
 /* The wide layout keeps its text on a solid panel, so it takes the panel colours. */
-[data-fs-theme="ramz"] .fs-hero--full { background: var(--fs-custom-color-background); }
+[data-fs-theme="ramz"] .fs-hero--full[data-fs-state="ready"] { background: var(--fs-custom-color-background); }
 [data-fs-theme="ramz"] .fs-hero--full .fs-hero__inner { padding-block: 0; }
 [data-fs-theme="ramz"] .fs-hero--full .fs-hero__content { background: var(--fs-custom-hero-ground); }
 
@@ -35,16 +36,19 @@
 
 /* Category tiles use the same card face. */
 [data-fs-theme="ramz"] .fs-category-card { background: transparent; border-radius: 0; }
-[data-fs-theme="ramz"] .fs-category-card .fs-product-image { aspect-ratio: 8 / 5; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-md); }
-[data-fs-theme="ramz"] .fs-category-card__body { padding: 0.65rem 0.25rem 0; }
-[data-fs-theme="ramz"] .fs-category-card--text { aspect-ratio: 8 / 5; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-surface); }
-[data-fs-theme="ramz"] .fs-category-card--text .fs-category-card__body { padding: 1rem; }
+[data-fs-theme="ramz"] .fs-category-card .fs-product-image { aspect-ratio: 8 / 5; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-surface); }
+[data-fs-theme="ramz"] .fs-category-card .fs-product-image__img { object-fit: var(--fs-custom-face-fit); }
+[data-fs-theme="ramz"] .fs-category-card__body { margin-block-start: 0; padding: 0.65rem 0.25rem 0; }
+[data-fs-theme="ramz"] .fs-category-card--text[data-fs-state="ready"] { aspect-ratio: 8 / 5; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-surface); }
+[data-fs-theme="ramz"] .fs-category-card--text .fs-category-card__body { margin-block-start: auto; padding: 1rem; }
 
 [data-fs-theme="ramz"] :is(.fs-plan-card, .fs-testimonials__item, .fs-platform-card, .fs-plan-comparison__scroll) { background: var(--fs-custom-color-surface); }
 [data-fs-theme="ramz"] .fs-plan-comparison__table :is(.fs-plan-comparison__feature, .fs-plan-comparison__corner) { background: var(--fs-custom-color-surface); }
 [data-fs-theme="ramz"] .fs-platform-card { flex-direction: column; justify-content: center; text-align: center; overflow-wrap: anywhere; }
 [data-fs-theme="ramz"] .fs-features__number { border: 0; background: var(--fs-custom-color-primary); color: var(--fs-custom-color-on-primary); }
 [data-fs-theme="ramz"] .fs-section-title__heading { font-size: calc(clamp(1.5rem, 1.25rem + 1vw, 2rem) * var(--fs-custom-font-scale)); line-height: 1.4; }
+/* Readex Pro has a short line box: keep every title link at least 24px tall. */
+[data-fs-theme="ramz"] :is(.fs-product-card__link, .fs-category-card__link) { display: inline-block; min-block-size: 1.5rem; }
 [data-fs-theme="ramz"] .fs-button-style--link { color: var(--fs-custom-color-primary); }
 
 /* A banner without a picture is only as tall as its text. */

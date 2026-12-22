@@ -10,6 +10,7 @@ const can = (role, area) => canIn(holder(role), area);
 import { compile, match } from '../client/core/router.js';
 import { safeNext } from '../client/screens/login.js';
 import { combinations, syncVariants, countVariants, generateSlots, toForm, toBody } from '../client/screens/product-model.js';
+import { parseCodes } from '../client/screens/product-model.js';
 import { couponBody, couponState } from '../client/screens/coupons.js';
 import { paymentBody } from '../client/screens/payments.js';
 import { parseCountries } from '../client/screens/shipping.js';
@@ -180,4 +181,28 @@ test('screen helpers', () => {
   assert.deepEqual(niceScale(43, 4, true), { step: 20, max: 60 }); assert.equal(niceScale(0).max, 4);
   assert.equal(toLocalInput('nope'), ''); assert.match(toLocalInput('2030-01-01T10:00:00Z'), /^2030-01-01T\d\d:00$/);
   assert.ok(!Object.values(NEXT_STATUS).flat().some((s) => s === 'paid' || s === 'refunded'), 'only the server sets money states');
+});
+
+test('pasted codes: one value, several values, and lines that do not fit are reported', () => {
+  const defs = [{ id: 'user' }, { id: 'pass' }];
+  assert.deepEqual(parseCodes('A-1\n\n B,2 \r\n'), { codes: ['A-1', 'B,2'], lines: [1, 3], bad: [] });
+  assert.deepEqual(parseCodes('u1\tp,1;x\nu2\tp|2', defs).codes, [{ user: 'u1', pass: 'p,1;x' }, { user: 'u2', pass: 'p|2' }]);
+  assert.deepEqual(parseCodes('u1 | p1\n\nu2 | p2', defs), { codes: [{ user: 'u1', pass: 'p1' }, { user: 'u2', pass: 'p2' }], lines: [1, 3], bad: [] });
+  assert.deepEqual(parseCodes('u1,p1\nu2,p,2\n\nu3,', defs), { codes: [], lines: [1, 2, 4], bad: [2, 4] });
+  assert.deepEqual(parseCodes('a|b', [{ id: 'user' }]).codes, [{ user: 'a|b' }]);
+});
+
+test('digital delivery survives an edit and is dropped only when the type or kind has none', () => {
+  const digital = { kind: 'code', fields: [{ id: 'username', label: { ar: 'س', en: 'U' }, secret: false }, { id: 'password', label: { ar: 'م', en: 'P' }, secret: true }], renewal: 'new' };
+  const p = { id: 'x', type: 'subscription', plan: { interval: 'month', intervalCount: 1, features: [] }, digital, stockPolicy: 'manual', deliveryEstimate: { ar: 'غدًا' } };
+  const b = toBody(toForm(p), { isNew: false });
+  assert.deepEqual([b.digital, b.stockPolicy, b.deliveryEstimate], [digital, 'manual', { ar: 'غدًا' }]);
+  const added = toForm(p); added.digital = { ...added.digital, fields: [...added.digital.fields, { label: { ar: 'خ' }, secret: false }] };
+  assert.deepEqual(toBody(added, {}).digital.fields.map((f) => f.id), ['username', 'password', 'value1']);
+  const code = toBody(toForm({ ...p, type: 'digital' }), {}); assert.ok(!('renewal' in code.digital));
+  assert.equal(toBody(toForm({ ...p, digital: null }), {}).digital, null);
+  const link = toBody(toForm({ type: 'digital', digital: { kind: 'link', url: 'https://a.test' }, stockPolicy: 'manual' }), {});
+  assert.deepEqual([link.digital, link.stockPolicy], [{ kind: 'link', url: 'https://a.test' }, 'deny']);
+  assert.equal(toBody(toForm({ type: 'subscription', plan: p.plan, digital: { kind: 'link', url: 'x' } }), {}).digital, null);
+  assert.equal(toBody(toForm({ ...p, type: 'physical' }), {}).digital, null);
 });

@@ -53,7 +53,7 @@ select.fs-admin-field__input { appearance: none; padding-inline-end: 34px; text-
 .fs-admin-field__range { flex: 1; min-inline-size: 0; block-size: var(--fs-admin-target); margin: 0; accent-color: var(--fs-admin-accent); }
 .fs-admin-field__output { min-inline-size: 52px; text-align: end; font-variant-numeric: tabular-nums; }
 .fs-admin-field__font-sample { margin-block-start: 8px; font-size: 19px; line-height: 1.5; }
-.fs-admin-field__items { display: grid; gap: 8px; }
+.fs-admin-field__items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .fs-admin-field__item { border: 1px solid var(--fs-admin-line); border-radius: var(--fs-admin-radius); background: var(--fs-admin-sunken); }
 .fs-admin-field__item-head { display: flex; align-items: center; }
 .fs-admin-field__item-title { flex: 1; min-inline-size: 0; min-block-size: var(--fs-admin-target); padding-inline: 12px 4px; border: 0; background: none; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

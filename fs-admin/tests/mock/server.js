@@ -64,7 +64,9 @@ export async function createMock() {
     'booking-slots': [1, 2].map((d) => ({ id: id(), productId: products[3].id, startsAt: ago(-d), endsAt: ago(-d - 1 / 24), capacity: 6, booked: d - 1 })),
     'audit-log': [{ id: 1, actor: { id: users[1].id, name: 'Demo Merchant' }, action: 'product.update', entity: 'product', entityId: products[0].id, before: { price: 5900 }, after: { price: 6900 }, ip: '', at: ago(1) }]
   };
+  Object.assign(db.orders[2], { canConfirmPayment: true, amountDue: m(13800) }); Object.assign(db.orders[2].payment, { kind: 'manual', method: 'bank_transfer', transfer: { reference: 'TR-77', senderName: 'سارة', submittedAt: ago(1) } });
   const payments = [{ id: 'sandbox', label: L('دفع تجريبي', 'Test payment'), available: true, enabled: true, configured: true, publicConfig: {}, secretFields: [], webhookPath: '/webhooks/payments/sandbox' }, { id: 'gateway', label: L('بوابة بطاقات', 'Card gateway'), available: true, enabled: false, configured: false, publicConfig: { publicKey: '' }, secretFields: [{ id: 'apiKey', set: false, masked: null }, { id: 'webhookSecret', set: false, masked: null }], webhookPath: '/webhooks/payments/gateway' }];
+  const manualMethods = [{ id: 'bank_transfer', label: L('تحويل بنكي', 'Bank transfer'), enabled: false, configured: false, config: { accounts: [], instructions: {}, expiryHours: 48 } }, { id: 'cod', label: L('الدفع عند الاستلام', 'Cash on delivery'), enabled: true, configured: true, config: { fee: 1500, countries: ['SA'], cities: [], instructions: {}, expiryHours: 336 } }];
   const guardLog = [{ id: 1, storeId: st.id, subject: 'desert-rose@1.0.0', ok: true, hash: versions[0].hash, errors: [], warnings: [], at: ago(3) }, { id: 2, storeId: st.id, subject: 'bad-theme.zip', ok: false, hash: null, errors: [{ code: 'PROTECTED_CLASS', file: 'styles.css', line: 12, message: '.fs-cart is protected' }], warnings: [], at: ago(1) }];
   const log = [];
   const AREA = { designer: /^(themes|uploads|pages|products$|categories$|settings$)/, support: /^(orders|customers)/ };
@@ -107,11 +109,11 @@ export async function createMock() {
     const [kind, key, sub, , ] = p.slice(2);
     if (AREA[role] && !(kind === 'settings' && M === 'GET') && !AREA[role].test(kind)) throw new Fail(403, 'FORBIDDEN');
     if (kind === 'settings') { if (M === 'PATCH') { if (body.name === '') throw new Fail(400, 'VALIDATION', { name: 'required' }); Object.assign(settings, body); } return { data: settings }; }
-    if (kind === 'stats') { const n = Number(url.searchParams.get('range')) || 30; const series = Array.from({ length: n }, (_, i) => ({ date: ago(n - 1 - i).slice(0, 10), sales: Math.round(30000 + 20000 * Math.sin(i / 3) + (i % 7 === 5 ? 26000 : 0)), orders: 3 + (i % 5) })); return { data: { currency: 'SAR', sales: series.reduce((a, s) => a + s.sales, 0), orders: series.reduce((a, s) => a + s.orders, 0), customers: 41, averageOrder: 14250, series, topProducts: products.slice(0, 3).map((x, i) => ({ id: x.id, title: x.title, quantity: 40 - i * 9, sales: 276000 - i * 70000 })) } }; }
-    if (kind === 'payments-settings') { if (M === 'PATCH') { const x = payments.find((y) => y.id === body.id); for (const s of x.secretFields) if (body.secrets?.[s.id]) Object.assign(s, { set: true, masked: '••••••••' }); if (body.enabled && x.secretFields.some((s) => !s.set)) throw new Fail(400, 'VALIDATION', { secrets: 'enter every key before enabling this method' }); x.enabled = body.enabled; x.publicConfig = body.publicConfig; } return { data: { providers: payments } }; }
+    if (kind === 'stats') { const n = Number(url.searchParams.get('range')) || 30; const series = Array.from({ length: n }, (_, i) => ({ date: ago(n - 1 - i).slice(0, 10), sales: Math.round(30000 + 20000 * Math.sin(i / 3) + (i % 7 === 5 ? 26000 : 0)), orders: 3 + (i % 5) })); return { data: { currency: 'SAR', sales: series.reduce((a, s) => a + s.sales, 0), orders: series.reduce((a, s) => a + s.orders, 0), customers: 41, averageOrder: 14250, ordersAwaitingStock: 2, paymentsToConfirm: 1, series, topProducts: products.slice(0, 3).map((x, i) => ({ id: x.id, title: x.title, quantity: 40 - i * 9, sales: 276000 - i * 70000 })) } }; }
+    if (kind === 'payments-settings') { if (M === 'PATCH' && body.manualMethods) { for (const x of body.manualMethods) { const y = manualMethods.find((z) => z.id === x.id); if (x.enabled && x.id === 'bank_transfer' && !x.config.accounts.length) throw new Fail(400, 'VALIDATION', { accounts: 'add a bank account before enabling this method' }); if (x.config.accounts?.some((a) => a.iban === 'SA00')) throw new Fail(400, 'VALIDATION', { 'accounts.0.iban': 'this IBAN is not valid' }); Object.assign(y, x); } } else if (M === 'PATCH') { const x = payments.find((y) => y.id === body.id); for (const s of x.secretFields) if (body.secrets?.[s.id]) Object.assign(s, { set: true, masked: '••••••••' }); if (body.enabled && x.secretFields.some((s) => !s.set)) throw new Fail(400, 'VALIDATION', { secrets: 'enter every key before enabling this method' }); x.enabled = body.enabled; x.publicConfig = body.publicConfig; } return { data: { providers: payments, manualMethods } }; }
     if (kind === 'uploads') { const name = `${id()}.png`; uploads.set(name, { raw, type: req.headers['content-type'] }); return { data: { url: `/uploads/${st.id}/${name}`, width: 100, height: 100 }, status: 201 }; }
     if (kind === 'themes') return theme(M, key, p.slice(4), body, url, list, u);
-    if (kind === 'products' && sub === 'inventory') { const x = products.find((y) => y.id === key); const fresh = M === 'PATCH' ? new Set(body.codes).size : 0; x.codesAvailable = (x.codesAvailable || 0) + fresh; return { data: { productId: x.id, stock: x.stock, variants: [], codes: { available: x.codesAvailable }, ...(M === 'PATCH' ? { addedCodes: fresh, skippedCodes: body.codes.length - fresh } : {}) } }; }
+    if (kind === 'products' && sub === 'inventory') { const x = products.find((y) => y.id === key); const fresh = M === 'PATCH' ? new Set(body.codes.map((c) => JSON.stringify(c))).size : 0; x.codesAvailable = (x.codesAvailable || 0) + fresh; return { data: { productId: x.id, stock: x.stock, variants: [], codes: { available: x.codesAvailable }, ...(M === 'PATCH' ? { addedCodes: fresh, fulfilledOrders: x.digital?.fields ? 1 : 0, skippedCodes: body.codes.length - fresh } : {}) } }; }
     if (kind === 'domains' && sub === 'verify') throw new Fail(409, 'DOMAIN_NOT_VERIFIED');
     const rows = db[kind];
     if (!rows) throw new Fail(404, 'NOT_FOUND');
@@ -123,6 +125,13 @@ export async function createMock() {
       const row = { id: id(), createdAt: new Date().toISOString(), ...body }; rows.unshift(row); return { data: { ...row, ...(kind === 'members' ? { invite: { token: 'mock-invite-token-000000' } } : {}) }, status: 201 };
     }
     const row = find();
+    if (sub === 'confirm-payment') {
+      if (!req.headers['idempotency-key']) throw new Fail(400, 'IDEMPOTENCY_KEY_REQUIRED');
+      if (!row.canConfirmPayment) throw new Fail(409, 'NOT_CONFIRMABLE');
+      if (body.amount !== row.amountDue.amount || body.currency !== row.amountDue.currency) throw new Fail(422, 'PAYMENT_MISMATCH');
+      Object.assign(row, { status: 'paid', canConfirmPayment: false, amountDue: m(0) }); Object.assign(row.payment, { status: 'paid', confirmedAt: new Date().toISOString(), reference: body.reference });
+      row.timeline.push({ status: 'paid', at: new Date().toISOString(), note: 'payment_confirmed' }); return { data: row };
+    }
     if (sub === 'wallet') { if (!req.headers['idempotency-key']) throw new Fail(400, 'IDEMPOTENCY_KEY_REQUIRED'); row.walletBalance += body.amount; return { data: { balance: row.walletBalance } }; }
     if (sub === 'refund') { row.status = 'refunded'; row.payment.status = 'refunded'; row.refunds.push({ id: id(), amount: row.totals.total, status: 'succeeded', createdAt: new Date().toISOString() }); return { data: row }; }
     if (M === 'PATCH') { Object.assign(row, body); if (kind === 'orders' && body.status) row.timeline.push({ status: body.status, at: new Date().toISOString(), note: body.note || '' }); }
@@ -161,7 +170,7 @@ export async function createMock() {
       if (url.pathname.startsWith('/api/admin/v1/')) {
         const isJson = (req.headers['content-type'] || '').includes('json');
         const body = isJson && raw.length ? JSON.parse(raw) : null;
-        log.push({ method: req.method, path: url.pathname, body, headers: req.headers });
+        log.push({ method: req.method, path: url.pathname, search: url.search, body, headers: req.headers });
         if (server.failNext) { const f = server.failNext; server.failNext = null; throw f; }
         const r = await api(req, url, body, raw);
         return send(r.status || 200, { 'content-type': 'application/json', ...(r.cookie ? { 'set-cookie': r.cookie } : {}) }, JSON.stringify(r.data ?? null));

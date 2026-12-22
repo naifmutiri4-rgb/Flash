@@ -212,3 +212,65 @@ ui('an owner who also runs a store sees both navigation groups', async () => {
     for (const x of ['Overview', 'Payments', 'Store design', 'Theme reviews', 'Theme check log']) assert.ok(nav.includes(x), x);
   } finally { delete owner.role; }
 });
+
+ui('confirming a bank transfer needs the statement, sends the exact amount, and support cannot do it', async () => {
+  const { number } = server.db.orders[2];
+  const s = await open('support@demo.test'); await s.goto(`${s.store}/orders/${number}`); await s.waitForSelector('.fs-admin-orders__detail');
+  assert.equal(await s.locator('button:has-text("Confirm payment received")').count(), 0);
+  const p = await open(); await p.goto(`${p.store}/orders/${number}`); await p.click('button:has-text("Confirm payment received")');
+  assert.equal(await p.inputValue('[data-field="reference"] input'), 'TR-77');
+  await p.click('.fs-admin-modal button[type=submit]'); await p.waitForSelector('[data-field="received"] .fs-admin-field__error:not([hidden])');
+  assert.equal(last('POST', /confirm-payment$/), undefined);
+  await p.check('[data-field="received"] input'); await p.click('.fs-admin-modal button[type=submit]'); await p.waitForSelector('.fs-admin-modal', { state: 'detached' });
+  const sent = last('POST', /confirm-payment$/);
+  assert.deepEqual(sent.body, { amount: 13800, currency: 'SAR', reference: 'TR-77', note: '' }); assert.ok(sent.headers['idempotency-key']);
+  await p.waitForSelector('text=Payment received and confirmed');
+  await p.click('button:has-text("Refund order")'); assert.equal(await p.locator('.fs-admin-modal >> text=No money moves automatically').isVisible(), true);
+  await p.selectOption('[data-field="destination"] select', 'wallet'); assert.equal(await p.locator('.fs-admin-modal >> text=No money moves automatically').isVisible(), false);
+  assert.deepEqual(p.problems, []);
+});
+
+ui('an order that changed meanwhile closes the confirmation and refreshes', async () => {
+  const o = server.db.orders[2]; Object.assign(o, { status: 'pending_payment', canConfirmPayment: true, amountDue: { amount: 13800, currency: 'SAR' } }); o.payment.status = 'pending';
+  const p = await open(); await p.goto(`${p.store}/orders/${o.number}`); await p.click('button:has-text("Confirm payment received")'); await p.check('[data-field="received"] input');
+  Object.assign(o, { status: 'cancelled', canConfirmPayment: false });
+  await p.click('.fs-admin-modal button[type=submit]'); await p.waitForSelector('.fs-admin-modal', { state: 'detached' });
+  await p.waitForSelector('.fs-admin-app__toast--danger'); await p.waitForFunction(() => !/Confirm payment received/.test(document.body.innerText));
+});
+
+ui('bank transfer settings: enabling needs an account, IBAN errors land on the field, other forms keep their text', async () => {
+  const p = await open(); await p.goto(`${p.store}/payments`);
+  const bank = p.locator('.fs-admin-main__panel:has(h2:text-is("Bank transfer"))'); const cod = p.locator('.fs-admin-main__panel:has(h2:text-is("Cash on delivery"))');
+  await cod.locator('[data-field="fee"] input').fill('20');
+  await bank.locator('[data-field="enabled"] input').check({ force: true }); await bank.locator('button[type=submit]').click();
+  await bank.locator('text=Add a bank account before enabling').first().waitFor();
+  await bank.locator('button:has-text("Add item")').click();
+  await bank.locator('[data-field="bankName"] input').fill('Test Bank'); await bank.locator('[data-field="accountName"] input').fill('Shop'); await bank.locator('[data-field="iban"] input').fill('SA00');
+  await bank.locator('button[type=submit]').click(); await bank.locator('[data-field="iban"] .fs-admin-field__error:not([hidden])').waitFor();
+  assert.match(await bank.locator('[data-field="iban"] .fs-admin-field__error').innerText(), /IBAN is not valid/);
+  await bank.locator('[data-field="iban"] input').fill('SA0380000000608010167519'); await bank.locator('button[type=submit]').click(); await p.waitForSelector('.fs-admin-app__toast');
+  const [m] = last('PATCH', /payments-settings$/).body.manualMethods;
+  assert.equal(m.enabled, true); assert.deepEqual(m.config.accounts[0], { bankName: 'Test Bank', accountName: 'Shop', iban: 'SA0380000000608010167519', accountNumber: '', swift: '' }); assert.equal(m.config.expiryHours, 48);
+  assert.equal(await cod.locator('[data-field="fee"] input').inputValue(), '20.00');
+  assert.deepEqual(p.problems, []);
+});
+
+ui('codes with several values: a short line is refused by number, a good paste is sent as named values', async () => {
+  const product = server.db.products.find((x) => x.type === 'digital');
+  product.digital = { kind: 'code', fields: [{ id: 'username', label: { ar: 'المستخدم', en: 'User name' }, secret: false }, { id: 'password', label: { ar: 'كلمة المرور', en: 'Password' }, secret: true }] };
+  const before = server.log.length; const p = await open(); await p.goto(`${p.store}/products/${product.id}`);
+  const box = p.locator('[data-field="codes"] textarea'); const add = p.locator('button:has-text("Add codes")');
+  await box.fill('u1 | p1\n\nu2'); await add.click(); assert.match(await p.locator('[data-field="codes"] .fs-admin-field__error').innerText(), /2 values.*: 3$/);
+  assert.equal(server.log.slice(before).some((r) => r.method === 'PATCH'), false);
+  await box.fill('u1 | p1\nu2 | p2'); await add.click(); await p.waitForSelector('text=Waiting orders that received their codes: 1');
+  assert.deepEqual(last('PATCH', /inventory$/).body.codes, [{ username: 'u1', password: 'p1' }, { username: 'u2', password: 'p2' }]);
+  assert.equal(await box.inputValue(), ''); assert.deepEqual(p.problems, []);
+});
+
+ui('the overview links to the orders that need work, and the list asks for exactly those', async () => {
+  const p = await open(); await p.goto(p.store); await p.click('a[href*="todo=awaiting_stock"]');
+  await p.waitForFunction(() => /orders\?todo=awaiting_stock/.test(location.href));
+  await p.waitForSelector('.fs-admin-table'); assert.match(last('GET', /\/orders$/).search, /fulfilment=awaiting_stock/);
+  await p.goto(p.store); await p.click('a[href*="todo=awaiting_confirmation"]'); await p.waitForSelector('.fs-admin-table');
+  assert.match(last('GET', /\/orders$/).search, /payment=awaiting_confirmation/);
+});

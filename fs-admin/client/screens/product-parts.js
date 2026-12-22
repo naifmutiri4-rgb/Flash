@@ -1,8 +1,8 @@
 // The parts of the product editor that are richer than a single field: images, options with variants, slots, codes.
 import { h, replace, uid } from '../core/dom.js';
-import { t, loc, fmtDate, fmtNumber } from '../core/i18n.js';
+import { t, loc, ltr, fmtDate, fmtNumber } from '../core/i18n.js';
 import { app, sp, seg } from '../core/app.js';
-import { button, asyncView, emptyState, alertBox, errorText } from '../core/ui.js';
+import { button, asyncView, emptyState, alertBox, errorText, facts } from '../core/ui.js';
 import { toast } from '../core/overlay.js';
 import { latin, parseMajor, toMajor } from '../core/money.js';
 import { createFieldset, moveItem } from '../components/fields.js';
@@ -11,7 +11,7 @@ import { dropZone } from '../components/uploader.js';
 import { formModal } from '../components/form.js';
 import { deleteRow } from './catalog.js';
 import { asList } from '../components/table.js';
-import { MAX_VARIANTS, newValueId, syncVariants, countVariants, generateSlots } from './product-model.js';
+import { MAX_VARIANTS, newValueId, syncVariants, countVariants, generateSlots, parseCodes } from './product-model.js';
 
 const TYPES = 'image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml';
 const input = (label, value, onInput, extra = {}) => h('input', { type: 'text', class: 'fs-admin-field__input', 'aria-label': label, value: value ?? '', autocomplete: 'off', ...extra, on: { input: (e) => onInput(e.target.value, e.target) } });
@@ -172,7 +172,7 @@ export function codeEditor(product) {
     try {
       const r = await app.api.patch(path, { codes, ...(variantId ? { variantId } : {}) });
       set.field('codes').set(''); check(); show(r);
-      toast([t('product.codesAdded', { n: fmtNumber(r.addedCodes) }), r.fulfilledOrders > 0 && t('product.codesFulfilled', { n: fmtNumber(r.fulfilledOrders) })].filter(Boolean).join(' '));
+      toast([t('product.codesAdded', { n: fmtNumber(r.addedCodes) }), r.fulfilledOrders > 0 && t('product.codesFulfilled', { n: fmtNumber(r.fulfilledOrders) })].filter(Boolean).join('. '));
       if (r.skippedCodes) toast(t('product.codesSkipped', { n: fmtNumber(r.skippedCodes) }), 'danger');
     } catch (e) {
       // The server names the entry, never its value; the merchant sees the line number of the box.

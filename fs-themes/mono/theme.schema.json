@@ -199,21 +199,6 @@
         }
       },
       {
-        "id": "custom-section-4",
-        "type": "custom-section",
-        "settings": {
-          "title": {
-            "ar": "عن المتجر",
-            "en": "About the store"
-          },
-          "body": {
-            "ar": "اكتب هنا من أين تأتي منتجاتك ولماذا اخترتها.",
-            "en": "Tell people where your products come from and why you chose them."
-          },
-          "tone": "surface"
-        }
-      },
-      {
         "id": "product-grid-5",
         "type": "product-grid",
         "settings": {

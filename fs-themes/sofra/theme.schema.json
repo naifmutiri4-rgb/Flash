@@ -296,14 +296,18 @@
         "settings": {
           "size": "sm",
           "title": {
-            "ar": "طبق الأسبوع",
-            "en": "Dish of the week"
+            "ar": "القائمة كاملة",
+            "en": "The full menu"
           },
           "label": {
             "ar": "شوف القائمة",
             "en": "See the menu"
           },
-          "url": "/products"
+          "url": "/products",
+          "text": {
+            "ar": "كل الأصناف بأسعارها في صفحة واحدة.",
+            "en": "Every item with its price, on one page."
+          }
         }
       },
       {

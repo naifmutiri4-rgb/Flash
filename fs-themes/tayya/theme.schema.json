@@ -306,21 +306,6 @@
         }
       },
       {
-        "id": "custom-section-6",
-        "type": "custom-section",
-        "settings": {
-          "title": {
-            "ar": "عن المتجر",
-            "en": "About the store"
-          },
-          "body": {
-            "ar": "اكتبي هنا قصة متجرك: الخامات ومن أين تجي القطع.",
-            "en": "Tell your story here: the fabrics and where the pieces come from."
-          },
-          "media_side": "end"
-        }
-      },
-      {
         "id": "trust-bar-7",
         "type": "trust-bar",
         "settings": {}

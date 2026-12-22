@@ -31,7 +31,10 @@ export async function installedThemes(root = ROOT) {
       const preview = String(m.preview ?? '');
       if (m.id !== id || !m.name?.ar || !m.name?.en || !IMAGE_EXT.includes(path.extname(preview).toLowerCase())) return null;
       if (!await resolveInside(path.join(dir, id), preview)) return null;
-      return { id, name: m.name, description: m.description ?? {}, image: `/assets/fs-themes/${id}/${preview}` };
+      // A picture of the demo store if there is one; otherwise the package's own layout drawing, labelled as such.
+      const shot = `fs-storefront/platform/shots/${id}.webp`;
+      const taken = await fs.access(path.join(root, shot)).then(() => true, () => false);
+      return { id, name: m.name, description: m.description ?? {}, taken, image: `/assets/${taken ? shot : `fs-themes/${id}/${preview}`}` };
     } catch { return null; }
   }));
   return found.filter(Boolean);
@@ -79,8 +82,8 @@ ${head}
 
 function homePage({ t, lang, list, adminUrl }) {
   const picture = (theme, i) => html`<li><figure>
-      <img src="${theme.image}" alt="${t.themes.alt.replace('{name}', () => theme.name[lang])}" width="800" height="500" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async">
-      <figcaption><b>${theme.name[lang]}</b>${theme.description[lang] ? html`<span>${theme.description[lang]}</span>` : ''}</figcaption>
+      <img src="${theme.image}" alt="${t.themes[theme.taken ? 'alt' : 'drawingAlt'].replace('{name}', () => theme.name[lang])}" width="800" height="500" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async">
+      <figcaption><b>${theme.name[lang]}</b>${theme.taken ? '' : html`<small>${t.themes.drawing}</small>`}${theme.description[lang] ? html`<span>${theme.description[lang]}</span>` : ''}</figcaption>
     </figure></li>`;
   return html`
 <section data-part="hero">
@@ -92,7 +95,7 @@ function homePage({ t, lang, list, adminUrl }) {
   </div>
 </section>
 ${list.length ? html`<section data-part="themes" aria-labelledby="themes">
-  <header><h2 id="themes">${t.themes.heading}</h2><p>${t.themes.text}</p></header>
+  <header><h2 id="themes">${t.themes.heading}</h2><p>${t.themes.text}${list.some((x) => x.taken) ? ` ${t.themes.shots}` : ''}</p></header>
   <ul role="list">${list.map(picture)}</ul>
 </section>` : ''}
 <section data-part="works" aria-labelledby="works">

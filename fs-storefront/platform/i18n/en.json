@@ -13,8 +13,11 @@
   },
   "themes": {
     "heading": "Installed themes",
-    "text": "Pick a theme, change its colours, fonts and sections, and preview it before customers see it. These pictures are layout drawings, not screenshots of stores.",
-    "alt": "Layout drawing of the {name} theme"
+    "text": "Pick a theme, change its colours, fonts and sections, and preview it before customers see it.",
+    "shots": "The pictures show a demo store. Its products and prices are samples.",
+    "alt": "Demo store in the {name} theme",
+    "drawingAlt": "Layout drawing of the {name} theme",
+    "drawing": "Layout drawing, not a screenshot"
   },
   "works": {
     "heading": "What works today",

@@ -53,6 +53,21 @@ test('every installed theme is shown with a picture that loads', async () => {
   for (const [, url] of css.matchAll(/url\("([^"]+)"\)/g)) assert.equal((await get(url)).status, 200, url);
 });
 
+test('demo screenshots are served, and nothing else from their folder', async () => {
+  const dir = new URL('../platform/shots/', import.meta.url);
+  const shots = (await installedThemes()).filter((t) => t.taken);
+  assert.ok(shots.length, 'no screenshot is stored');
+  for (const t of shots) {
+    const r = await get(t.image);
+    assert.deepEqual([r.status, r.headers['content-type']], [200, 'image/webp'], t.id);
+  }
+  const others = ['zz-test.png', 'zz-test.svg', 'zz-test.js', 'zz-test.json'];
+  try {
+    for (const f of others) await fs.writeFile(new URL(f, dir), 'x');
+    for (const f of others) assert.equal((await get(`/assets/fs-storefront/platform/shots/${f}`)).status, 404, f);
+  } finally { for (const f of others) await fs.rm(new URL(f, dir), { force: true }); }
+});
+
 test('a broken theme package is left out instead of breaking the page', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'fs-plat-'));
   const add = async (id, manifest, image) => {

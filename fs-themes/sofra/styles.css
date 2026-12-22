@@ -9,6 +9,8 @@
 [data-fs-theme="sofra"] .fs-hero__title { font-size: calc(clamp(2.125rem, 1.4rem + 3.2vw, 3.5rem) * var(--fs-custom-font-scale)); line-height: 1.3; }
 [data-fs-theme="sofra"] .fs-hero__actions { margin-block-start: 1.25rem; }
 [data-fs-theme="sofra"] .fs-hero__media .fs-product-image { aspect-ratio: 1; inline-size: min(100%, 22rem); margin-inline: auto; border-radius: var(--fs-custom-plate-radius); }
+/* No picture yet: a served plate stands in for it. */
+[data-fs-theme="sofra"] .fs-hero--plain .fs-hero__inner::after { content: ""; inline-size: 100%; aspect-ratio: 4 / 3; border-radius: var(--fs-custom-plate-radius); background: url("assets/plate.svg") center / cover no-repeat; }
 
 /* Categories: one row of pills that scrolls sideways; on phones the next pill always peeks. */
 [data-fs-theme="sofra"] .fs-category-grid__list { display: flex; gap: 0.5rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: inline proximity; scrollbar-width: thin; padding: 4px 4px 0.75rem; }
@@ -30,12 +32,12 @@
 [data-fs-theme="sofra"] .fs-product-card .fs-rating { order: 1; flex-basis: 100%; }
 /* The price takes the rest of the line and draws the leader; a long name pushes it to the next one. */
 [data-fs-theme="sofra"] .fs-product-card__price { flex: 1 0 auto; max-inline-size: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4rem; margin: 0; }
-[data-fs-theme="sofra"] .fs-product-card__price::before { content: ""; flex: 1 1 auto; min-inline-size: 1.5rem; border-block-end: var(--fs-custom-leader) dotted var(--fs-custom-color-muted); }
+[data-fs-theme="sofra"] .fs-product-card__price::before { content: ""; flex: 1 1 auto; min-inline-size: 1rem; border-block-end: var(--fs-custom-leader) dotted var(--fs-custom-color-muted); }
 [data-fs-theme="sofra"] .fs-product-card__actions { grid-column: 1; grid-row: 2; align-self: start; justify-self: start; padding: 0; }
 [data-fs-theme="sofra"] .fs-product-card .fs-product-card__actions .fs-button-style { padding-inline: 1.25em; font-size: calc(0.9375rem * var(--fs-custom-font-scale)); }
 /* The heart ends the button row, so the photo stays whole. */
 [data-fs-theme="sofra"] .fs-product-card > .fs-wishlist { position: relative; inset: auto; grid-column: 1; grid-row: 2; justify-self: end; align-self: start; }
-[data-fs-theme="sofra"] .fs-product-card__badges { inset-block: auto 0; inset-inline: 0; justify-content: center; max-inline-size: 100%; }
+[data-fs-theme="sofra"] .fs-product-card__badges { position: static; justify-content: center; max-inline-size: 100%; margin-block-start: 0.25rem; }
 [data-fs-theme="sofra"] .fs-product-card__badges .fs-badge { padding: 0 0.3em; border-radius: 999px; line-height: 1.4; font-size: calc(0.6875rem * var(--fs-custom-font-scale)); }
 @container (max-width: 17rem) {
   [data-fs-theme="sofra"] .fs-product-card__media { inline-size: 5rem; }
@@ -52,9 +54,10 @@
 
 @media (min-width: 768px) {
   [data-fs-theme="sofra"] .fs-hero__inner { max-block-size: 30rem; padding: 2.5rem; }
+  [data-fs-theme="sofra"] .fs-hero--plain .fs-hero__inner { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; }
   [data-fs-theme="sofra"] .fs-hero--split.fs-hero--media .fs-hero__inner { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
   [data-fs-theme="sofra"] .fs-hero__media .fs-product-image { inline-size: min(100%, 20rem); }
-  [data-fs-theme="sofra"] .fs-category-grid__item { flex: none; max-inline-size: 16rem; }
+  [data-fs-theme="sofra"] .fs-category-grid__item { min-inline-size: 0; max-inline-size: 16rem; }
   [data-fs-theme="sofra"] .fs-section__grid:not(.fs-section__grid--plans, .fs-section__grid--tiles),
   [data-fs-theme="sofra"] .fs-wishlist__list,
   [data-fs-theme="sofra"] .fs-landing__products { grid-template-columns: repeat(2, minmax(0, 1fr)); }

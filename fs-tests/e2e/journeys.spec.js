@@ -141,7 +141,11 @@ for (const [name, shop] of Object.entries({ ar: SHOPS.ar, en: SHOPS.demoEn })) {
     expect(before).toBeGreaterThan(0);
     const input = slots.nth((test.info().workerIndex * 5 + (name === 'ar' ? 0 : 2)) % before);
     const slotId = await input.getAttribute('value');
-    await s.addToCart(page, { choose: () => form.locator(`label:has([value="${slotId}"])`).first().click() });
+    await s.addToCart(page, { choose: async () => {
+      const slot = form.locator(`label:has([value="${slotId}"])`).first();
+      if (!(await slot.isVisible())) await form.locator('details > summary').click(); // later days are behind "more days"
+      await slot.click();
+    } });
     await s.openCart(page);
     await s.toCheckout(page);
     await expect(page.locator('.fs-shipping')).toHaveCount(0);

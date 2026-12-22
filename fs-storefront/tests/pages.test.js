@@ -14,7 +14,7 @@ const BLOCKS = new Set(Object.entries(registry.tiers).filter(([tier]) => tier !=
 
 const STORE = { id: 's1', slug: 'demo', name: 'متجر تجريبي', description: { ar: 'وصف المتجر', en: 'Store description' }, locales: ['ar', 'en'], defaultLocale: 'ar', currencies: [{ code: 'SAR', rate: 1 }, { code: 'USD', rate: 0.27 }], baseCurrency: 'SAR', secretField: 'TOP-SECRET', contact: { phone: '+966500000000' }, social: { x: 'https://x.com/a' } };
 const CUSTOMER = { id: 'c1', name: 'Tester', phone: '+966511111111', email: 't@example.com' };
-const THEME = { publicationId: 'pub-1', themeId: 'aurora', version: '1.0.0', hash: 'a'.repeat(64), settings: { color_primary: '#123456' }, sections: [] };
+const THEME = { publicationId: 'pub-1', themeId: 'aurora', version: '1.0.0', hash: 'a'.repeat(64), settings: { color_primary: '#123456', color_background: '#0B1F1C' }, sections: [] };
 
 function world({ sections = [], store = {}, override = {}, preview = null } = {}) {
   const errors = [];
@@ -26,7 +26,7 @@ function world({ sections = [], store = {}, override = {}, preview = null } = {}
 }
 const signedIn = { customer: CUSTOMER, csrf: 'csrf-token' };
 const PATHS = ['/', '/products', '/c/home', '/p/ceramic-mug', '/p/gift-card', '/p/home-setup', '/p/consultation', '/p/monthly-plan', '/plans', '/search', '/search?q=a', '/cart', '/checkout',
-  '/order/FX-1003', '/order/FX-1002', '/order/FX-1001', '/orders', '/account', '/subscriptions', '/wishlist', '/wallet', '/register', '/pages/about'];
+  '/order/FX-1005', '/order/FX-1004', '/order/FX-1003', '/order/FX-1002', '/order/FX-1001', '/orders', '/account', '/account/addresses', '/subscriptions', '/wishlist', '/wallet', '/register', '/pages/about'];
 const everySection = Object.entries(sectionSchemas).flatMap(([type, def]) => def.slots.map((slot) => ({ id: `${type}-${slot.replace(/\W/g, '-')}`, type, slot, settings: {} })));
 
 function lint(body, where) {
@@ -69,7 +69,7 @@ test('every section type renders in every slot it supports', async () => {
 
 test('login-required pages redirect with a same-site redirect that keeps path and query', async () => {
   const { get } = world();
-  for (const p of ['/orders', '/account', '/subscriptions', '/wishlist', '/wallet', '/order/FX-1']) {
+  for (const p of ['/orders', '/account', '/account/addresses', '/subscriptions', '/wishlist', '/wallet', '/order/FX-1']) {
     const res = await get(p);
     assert.equal(res.status, 302);
     assert.equal(res.headers.location, `/login?redirect=${encodeURIComponent(p)}`);
@@ -109,7 +109,8 @@ test('seo: title, description, canonical, hreflang, open graph, JSON-LD', async 
   assert.match(body, /hreflang="x-default" href="http:\/\/demo\.localhost\/p\/ceramic-mug"/);
   for (const p of ['og:title', 'og:description', 'og:type', 'og:url', 'og:image', 'og:locale', 'og:site_name']) assert.match(body, new RegExp(`property="${p}"`), p);
   assert.match(body, /name="twitter:card" content="summary_large_image"/);
-  assert.match(body, /name="theme-color" content="#123456"/);
+  assert.match(body, /name="theme-color" content="#0b1f1c"/);
+  assert.match(body, /name="color-scheme" content="dark"/);
   const ld = [...body.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   const product = ld.find((d) => d['@type'] === 'Product');
   assert.equal(product.offers['@type'], 'AggregateOffer');
@@ -262,4 +263,68 @@ test('policies from the settings are pages with footer links', async () => {
   assert.match(res.body, /Privacy text/);
   assert.match(res.body, /href="\/en\/pages\/privacy"/);
   assert.equal((await get('/en/pages/internal')).status, 404);
+});
+
+test('an empty listing says why and offers the way out; only a store without products has no action', async () => {
+  const none = { override: { catalog: { listProducts: async () => ({ items: [], page: 1, pageSize: 24, total: 0 }) } } };
+  const { get } = world(none);
+  const box = async (url) => /<main[\s\S]*<\/main>/.exec((await get(url)).body)[0];
+  const seen = {
+    '/en/products?q=zz%3Cb%3E': [/No results for “zz&lt;b&gt;”/, /href="\/en\/products"/],
+    '/en/search?q=zz': [/No results for “zz”</, /href="\/en\/products"/],
+    '/en/search?q=zz&type=digital&sort=price_asc': [/No results for “zz” with these filters/, /href="\/en\/search\?q=zz"/],
+    '/en/products?type=digital&maxPrice=5': [/No products match/, /href="\/en\/products"[^>]*>(?:<[^>]+>)*Clear/],
+    '/en/c/home?type=digital': [/No products match/, /href="\/en\/c\/home"/],
+    '/en/c/home': [/Nothing in this category right now/, /href="\/en\/products"/],
+    [`/products?q=${encodeURIComponent('قهوة')}`]: [/لا توجد نتائج لـ«قهوة»</, /href="\/products"/],
+    [`/search?q=${encodeURIComponent('قهوة')}&type=digital`]: [/لا توجد نتائج لـ«قهوة» مع هذه التصفية/, /مسح التصفية/],
+  };
+  for (const [url, patterns] of Object.entries(seen)) {
+    const main = await box(url);
+    for (const p of patterns) assert.match(main, p, url);
+    assert.doesNotMatch(main, /No products yet|لا توجد منتجات بعد/, url);
+  }
+  const empty = await box('/en/products');
+  assert.match(empty, /No products yet/);
+  assert.doesNotMatch(empty, /Clear|No results/);
+});
+
+test('checkout asks for payment methods priced for this cart, address and currency', async () => {
+  const asked = [];
+  const { get } = world({ override: { cart: { paymentMethods: async (...a) => { asked.push(a); return [{ id: 'bank_transfer', kind: 'manual', available: true }, { id: 'cod', kind: 'manual', available: false, reason: 'physical_only' }]; } } } });
+  const { body } = await get('/checkout', { session: { ...signedIn, currency: 'USD' } });
+  assert.deepEqual({ ...asked[0][2] }, { locale: 'ar', currency: 'USD', country: 'SA', city: 'الرياض' });
+  assert.match(body, /value="bank_transfer"/);
+  assert.doesNotMatch(body, /value="cod"/);
+});
+
+test('fixtures show the 1.1.0 states: bank transfer, waiting for stock, credentials', async () => {
+  const { get } = world();
+  const page = async (p) => (await get(p, { session: signedIn })).body;
+  const transfer = await page('/en/order/FX-1005');
+  assert.match(transfer, /Sample Bank/);
+  assert.match(transfer, /data-fs-form="transfer\.submit"/);
+  assert.match(await page('/en/order/FX-1004'), /Part of your order is delivered[\s\S]*Within one working day/);
+  assert.match(await page('/en/subscriptions'), /secret\.toggle[\s\S]*being prepared/);
+});
+
+test('fixture prices use the platform currency exponents', () => {
+  const mug = (currency) => createFixtures({ locale: 'en', currency }).products.find((p) => p.slug === 'ceramic-mug').price;
+  assert.deepEqual(['SAR', 'KWD', 'JPY'].map((c) => mug(c).amount), [6900, 5700, 2760]);
+});
+
+test('address book: ready, empty and error states, each inside the account area', async () => {
+  const page = async (addresses, url = '/en/account/addresses') => { const w = world({ override: { engagement: { addresses } } }); return { ...(await w.get(url, { session: signedIn })), errors: w.errors }; };
+  const ready = await page(async () => ({ items: [{ id: 'a1', label: 'Home "1"', city: 'Riyadh', street: 'King Rd', country: 'SA', isDefault: true }] }));
+  assert.match(ready.body, /data-fs-view="addresses"/);
+  for (const a of ['new', 'edit', 'remove']) assert.match(ready.body, new RegExp(`data-fs-action="address\\.${a}"`));
+  assert.match(ready.headers['cache-control'], /no-store/);
+  const none = await page(async () => []);
+  assert.match(none.body, /data-fs-action="address\.new"/);
+  assert.doesNotMatch(none.body, /address\.edit/);
+  const failed = await page(async () => { throw new Error('db'); });
+  assert.equal(failed.status, 200);
+  assert.match(failed.body, /data-fs-view="addresses"[\s\S]*data-fs-action="ui\.retry"/);
+  assert.equal(failed.errors.length, 1);
+  for (const r of [ready, none, failed]) lint(r.body, 'addresses');
 });

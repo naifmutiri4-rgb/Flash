@@ -16,3 +16,11 @@ export const homeFor = (store) => ['dashboard', 'orders', 'settings', 'themes'].
 export const isPlatform = (session) => session?.user?.platformRole === 'platform_owner';
 /** One owner runs the whole platform (server setting FS_PLATFORM_MODE). Anything unknown counts as the stricter open mode. */
 export const isPrivate = (session) => session?.platformMode === 'private';
+/** The one gate in front of every screen. A route without a rule is refused, never opened. */
+export function mayOpen(route, session, store) {
+  if (route.public) return true;
+  if (!session?.user) return false;
+  if (route.platform) return isPlatform(session);
+  if (route.area) return can(store, route.area);
+  return route.signedIn === true;
+}

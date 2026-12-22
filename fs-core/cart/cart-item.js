@@ -19,6 +19,8 @@ export function cartItem(props = {}, ctx) {
     <div class="fs-cart-item__info">
       ${headingLevel === 2 ? html`<h2 class="fs-cart-item__title">${title}</h2>` : html`<h3 class="fs-cart-item__title">${title}</h3>`}
       ${item.optionsLabel && html`<p class="fs-cart-item__options">${item.optionsLabel}</p>`}
+      ${item.awaitingQuantity > 0 && html`<p class="fs-cart-item__options">${t('core.order.awaiting_items', { count: item.awaitingQuantity })}</p>`}
+      ${item.delivery?.text && html`<p class="fs-cart-item__options">${item.delivery.text}</p>`}
       ${item.available === false && !readonly && html`<p class="fs-cart-item__notice">${t('core.cart.unavailable')}</p>`}
       ${compact ? html`<p class="fs-app__sr">${t('core.cart.quantity')}: ${item.quantity}</p>` : html`<p class="fs-cart-item__unit">${money(item.unitPrice, ctx)}${fixed && html` <span>× <bdi>${item.quantity}</bdi></span>`}</p>`}
     </div>

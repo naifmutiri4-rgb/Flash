@@ -112,7 +112,8 @@ export function createThemesService({ db, audit, config, vault, log }) {
       const pv = /^preview-([0-9a-f-]{36})-(\d{1,9})$/.exec(id), df = /^default-([0-9a-f-]{36})$/.exec(id);
       return db.withStore(storeId, async (c) => {
         if (pv) {
-          const { rows: [r] } = await c.query('SELECT * FROM theme_copies WHERE id = $1 AND revision = $2 AND preview_until > now()', [pv[1], Number(pv[2])]);
+          // The revision only makes the URL unique. A copy saved between the page and its stylesheet must still get styles: the latest ones, never cached.
+          const { rows: [r] } = await c.query('SELECT * FROM theme_copies WHERE id = $1 AND preview_until > now()', [pv[1]]);
           return r ? { storeId, themeId: r.theme_id, version: r.version, settings: r.settings } : null;
         }
         if (df) {

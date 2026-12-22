@@ -59,7 +59,22 @@ const listingHref = (path, values, ctx) => (page) => {
   return ctx.url(path + (s ? `?${s}` : ''));
 };
 
-async function listing(env, { path, title, subtitle, lockedCategory, crumbs, description, before = '', emptyProps }) {
+/** Why the list is empty, and the way out of it. Only a store without products gets no action. */
+function emptyListing(ctx, { path, values, filtered, inCategory }) {
+  const { q } = values;
+  const search = (props) => ({ iconName: 'search', ...props });
+  const browse = { label: ctx.t('page.nav.all'), url: ctx.url('/products') };
+  if (filtered) {
+    return search({
+      title: q ? ctx.t('page.search.none_filtered', { q }) : ctx.t('page.products.empty.title'), text: ctx.t(q ? 'page.search.none_filtered_text' : 'page.products.empty.text'),
+      action: { label: ctx.t('page.products.clear'), url: listingHref(path, q ? { q } : {}, ctx)(1) },
+    });
+  }
+  if (q) return search({ title: ctx.t('page.search.none', { q }), text: ctx.t('page.search.none_text'), action: browse });
+  return inCategory ? { title: ctx.t('page.category.empty'), action: browse } : { title: ctx.t('page.products.empty_store') };
+}
+
+async function listing(env, { path, title, subtitle, lockedCategory, crumbs, description, before = '' }) {
   const { ctx, services, store, opts, query } = env;
   const { values, service } = readFilters(query, ctx.currency);
   if (lockedCategory) service.category = lockedCategory.slug;
@@ -67,9 +82,7 @@ async function listing(env, { path, title, subtitle, lockedCategory, crumbs, des
   const pages = Math.max(1, Math.ceil(res.total / res.pageSize));
   if (service.page > pages) return null;
   const filtered = Object.keys(values).some((k) => k !== 'sort' && k !== 'q');
-  const empties = filtered
-    ? { iconName: 'search', title: ctx.t('page.products.empty.title'), text: ctx.t('page.products.empty.text'), action: { label: ctx.t('page.products.clear'), url: listingHref(path, values.q ? { q: values.q } : {}, ctx)(1) } }
-    : emptyProps ?? { title: ctx.t('page.products.empty_store') };
+  const empties = res.items.length ? null : emptyListing(ctx, { path, values, filtered, inCategory: Boolean(lockedCategory) });
   const main = stack(before, custom.filters({ values, categories: env.categories, action: ctx.url(path), total: res.total, lockCategory: Boolean(lockedCategory) }, ctx),
     res.items.length ? productGrid(res.items, env) : empty(empties, ctx), pager(res, listingHref(path, values, ctx), ctx));
   const plain = !filtered && !values.q && !values.sort;
@@ -160,10 +173,7 @@ async function search(env) {
   if (!q) {
     return { title, noindex: true, current: 'search', main: wrap(core.layout({ title, main: stack(box, empty({ iconName: 'search', title: ctx.t('page.search.prompt'), text: ctx.t('page.search.prompt_text') }, ctx)) }, ctx), ctx) };
   }
-  const page = await listing(env, {
-    path: '/search', title, before: box, crumbs: [],
-    emptyProps: { iconName: 'search', title: ctx.t('page.search.none', { q }), text: ctx.t('page.search.none_text'), action: { label: ctx.t('page.nav.all'), url: ctx.url('/products') } },
-  });
+  const page = await listing(env, { path: '/search', title, before: box, crumbs: [] });
   return page && { ...page, noindex: true, jsonLd: [], current: 'search' };
 }
 
@@ -177,16 +187,18 @@ async function checkout(env) {
   const { ctx, services, store, session, opts } = env;
   if (!env.cart) throw new Error('CART_UNAVAILABLE');
   const id = ctx.customer?.id;
-  const [addresses, shippingMethods, wallet, paymentMethods] = await Promise.all([
-    id ? services.engagement.addresses(store.id, id, opts) : [],
+  const addresses = id ? items(await services.engagement.addresses(store.id, id, opts)) : [];
+  // The address the form starts with: cash on delivery depends on it, and on what the cart holds.
+  const { country = env.view.country, city } = env.cart.requiresShipping ? addresses.find((a) => a.isDefault) ?? addresses[0] ?? {} : {};
+  const [shippingMethods, wallet, paymentMethods] = await Promise.all([
     env.cart.requiresShipping ? services.cart.shippingMethods(store.id, session, opts) : [],
     id ? services.engagement.wallet(store.id, id, opts).catch(() => null) : null,
-    services.payments.methods(store.id), // only what a customer can really use now; empty shows "no payment methods"
+    services.cart.paymentMethods(store.id, session, { ...opts, country, city }), // priced for this cart; empty shows "no payment methods"
   ]);
   return {
     title: ctx.t('page.checkout.title'), noindex: true, current: 'cart',
     main: wrap(html`${noscript(ctx)}${core.checkout({
-      cart: env.cart, customer: ctx.customer, addresses: items(addresses), shippingMethods: items(shippingMethods), wallet, country: env.view.country, paymentMethods,
+      cart: env.cart, customer: ctx.customer, addresses, shippingMethods: items(shippingMethods), wallet, country: env.view.country, paymentMethods: items(paymentMethods),
     }, ctx)}`, ctx),
   };
 }
@@ -197,6 +209,13 @@ const accountPage = (env, section, title, children, extra = {}) => ({
 });
 
 const account = (env) => accountPage(env, 'profile', env.ctx.t('page.account.title'), undefined);
+
+/** The address book. Its dialogs belong to core; a failed load offers a retry inside the account area instead of a 500. */
+async function addressBook(env) {
+  const { ctx, services, store, opts, view, onError } = env;
+  const list = await services.engagement.addresses(store.id, ctx.customer.id, opts).catch((error) => { onError(error, { part: 'addresses' }); return null; });
+  return accountPage(env, 'addresses', ctx.t('page.addresses.title'), core.address({ mode: 'manage', country: view.country, ...(list ? { addresses: items(list) } : { state: 'error' }) }, ctx));
+}
 
 async function orders(env) {
   const { ctx, services, store, opts, query } = env;
@@ -287,6 +306,7 @@ export const routes = [
   { name: 'account', re: /^\/account$/, load: account, slots: ['account.after'], login: true },
   { name: 'subscriptions', re: /^\/subscriptions$/, load: subscriptions, slots: ['account.after'], login: true },
   { name: 'wishlist', re: /^\/wishlist$/, load: wishlist, slots: ['account.after'], login: true },
+  { name: 'addresses', re: /^\/account\/addresses$/, load: addressBook, slots: ['account.after'], login: true },
   { name: 'wallet', re: /^\/wallet$/, load: wallet, slots: ['account.after'], login: true },
   { name: 'login', re: /^\/login$/, load: login, slots: [], private: true },
   { name: 'register', re: /^\/register$/, load: register, slots: [], private: true },

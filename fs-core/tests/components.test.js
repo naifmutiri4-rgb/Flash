@@ -101,9 +101,13 @@ test('i18n: ar and en have the same keys, and every key used exists', () => {
   add('core.payment.status_text', ['pending', 'paid', 'failed', 'refunded']);
   for (const g of ['method', 'method_text']) add(`core.payment.${g}`, ['card', 'mada', 'applepay', 'stcpay', 'bank_transfer', 'cod', 'wallet', 'sandbox']);
   add('core.subscription.status', ['active', 'expiring', 'expired', 'cancelled']);
-  add('core.account.nav', ['profile', 'orders', 'subscriptions', 'wishlist', 'wallet']);
+  add('core.account.nav', ['profile', 'orders', 'subscriptions', 'addresses', 'wishlist', 'wallet']);
   for (const file of ['auth', 'cart']) for (const [, code] of read(`fs-server/services/${file}.js`).matchAll(/'((?:COUPON|OTP|SMS)_[A-Z_]+|OUT_OF_STOCK|QUANTITY_UNAVAILABLE|VARIANT_REQUIRED|SLOT_REQUIRED|CART_FULL|SHIPPING_UNAVAILABLE)'/g)) used.add(`core.errors.${code}`);
-  add('core.errors', ['CART_EMPTY', 'TOO_MANY_ADDRESSES', 'CART_CHANGED', 'PAYMENT_METHOD_UNAVAILABLE', 'ORDER_NOT_PAYABLE', 'WALLET_CURRENCY', 'SUBSCRIPTION_CANCELLED', 'SUBSCRIPTION_EXPIRED', 'CURRENCY_UNAVAILABLE']);
+  add('core.errors', ['TRANSFER_NOT_EXPECTED', 'CART_EMPTY', 'TOO_MANY_ADDRESSES', 'CART_CHANGED', 'PAYMENT_METHOD_UNAVAILABLE', 'ORDER_NOT_PAYABLE', 'WALLET_CURRENCY', 'SUBSCRIPTION_CANCELLED', 'SUBSCRIPTION_EXPIRED', 'CURRENCY_UNAVAILABLE']);
+  for (const g of ['manual', 'manual_text']) add(`core.payment.${g}`, ['cod', 'transfer', 'transfer_sent']);
+  add('core.payment.account', ['name', 'iban', 'number', 'swift']);
+  add('core.payment.transfer', ['reference', 'senderName']);
+  add('core.order.note', ['transfer_submitted', 'payment_confirmed', 'codes_delivered', 'codes_partly_delivered', 'renewal', 'expired', 'booking_hold_expired']);
   add('core.nav', ['home', 'products', 'search', 'cart', 'account']);
   add('core.address', ['country', 'city', 'district', 'street', 'building', 'postalCode']);
   for (const s of ['login', 'otp', 'register']) add(`core.auth.${s}`, ['title', 'text']);
@@ -192,4 +196,99 @@ test('slot wrappers contain merchant content; only non-transactional slots may o
   assert.match(css, /\.fs-layout__slot \{[^}]*position: relative;[^}]*isolation: isolate/);
   const [, open] = /\.fs-layout__slot:not\(([^)]*)\) \{[^}]*contain: paint/.exec(css) ?? [];
   assert.deepEqual([...open.matchAll(/data-fs-slot="([^"]+)"/g)].map((m) => m[1]), ['home.main', 'product.after-details', 'category.before-grid']);
+});
+
+const transferOrder = (payment = {}, more = {}) => ({ ...order, status: 'pending_payment', deliverables: [], ...more, payment: {
+  id: null, status: 'pending', method: 'bank_transfer', kind: 'manual', transfer: null,
+  instructions: { accounts: [{ bankName: 'Test Bank', accountName: 'Demo Store', iban: 'SA0380000000608010167519', accountNumber: '', swift: '' }], reference: '1001', text: 'Line 1\nLine 2', amount: sar(16300), expiresAt: '2026-12-24T10:00:00Z' }, ...payment } });
+const show = (o) => core.orderConfirmation({ order: o }, makeCtx('en')).toString();
+
+test('bank transfer: accounts, order reference and a form; never "pay now", never "paid"', () => {
+  const page = show(transferOrder());
+  assertBalanced(page, 'transfer');
+  assert.match(page, /SA03 8000 0000 6080 1016 7519/);
+  assert.match(page, /data-fs-value="SA0380000000608010167519"/);
+  assert.match(page, /data-fs-value="1001"/);
+  assert.match(page, /Line 1<br>Line 2/);
+  assert.match(page, /data-fs-form="transfer\.submit" data-fs-order="FS-10024"/);
+  assert.doesNotMatch(page, /payment\.pay|data-fs-poll|SWIFT|Account number/);
+  const sent = show(transferOrder({ transfer: { reference: 'TRX<1>', senderName: '', submittedAt: '2026-12-22T10:00:00Z' } }));
+  assert.match(sent, /We received your reference[\s\S]*value="TRX&lt;1&gt;"[\s\S]*Update the reference/);
+  assert.doesNotMatch(sent, /Payment received/);
+  assert.doesNotMatch(core.payment({ order: transferOrder(), methods: ['card'] }, makeCtx('en')).toString(), /payment\.pay|type="radio"/);
+});
+
+test('cash on delivery stays unpaid while the parcel travels', () => {
+  const cod = { ...order, status: 'shipped', deliverables: [], payment: { id: null, status: 'pending', method: 'cod', kind: 'manual', transfer: null, instructions: { text: null } }, timeline: [], totals: { ...order.totals, paymentFee: sar(1500) } };
+  const page = show(cod);
+  assert.match(page, /Pay on delivery/);
+  assert.match(page, /Payment fee[\s\S]*15\.00/);
+  assert.doesNotMatch(page, /Payment received|payment\.pay|data-fs-form/);
+});
+
+test('credentials: one row per field, secrets masked, waiting items explained', () => {
+  const fields = [{ id: 'user', label: 'User', value: 'u@example.com', secret: false }, { id: 'pass', label: 'Password', value: 'p"4ss', secret: true }];
+  const page = show({ ...order, fulfilment: 'awaiting_stock', deliverables: [{ productTitle: 'Pass', kind: 'code', value: 'x', fields }], items: [{ ...order.items[0], awaitingQuantity: 1, delivery: { mode: 'manual', text: 'Within a day' } }] });
+  assert.match(page, /<code dir="auto">u@example\.com<\/code>/);
+  assert.match(page, /<code dir="auto">•+<\/code><button[^>]*secret\.toggle/);
+  assert.equal(page.split('p&quot;4ss').length - 1, 2); // only in the reveal and copy buttons
+  assert.match(page, /Part of your order is delivered[\s\S]*Not delivered yet: 1[\s\S]*Within a day/);
+  const sub = core.subscription({ subscriptions: [{ ...propsFor().subscription.subscriptions[0], awaitingDelivery: true, deliverables: [{ productTitle: 'Pass', kind: 'code', value: 'x', fields }] }] }, makeCtx('en')).toString();
+  assert.match(sub, /being prepared[\s\S]*secret\.toggle/);
+});
+
+test('timeline notes sent as codes are translated, other notes are shown as written', () => {
+  const page = core.orderTracking({ order: { ...order, timeline: [{ status: 'paid', at: order.createdAt, note: 'payment_confirmed' }, { status: 'shipped', at: order.createdAt, note: 'By courier' }] } }, makeCtx('en')).toString();
+  assert.match(page, /The store confirmed your payment[\s\S]*By courier/);
+  const closed = core.orderTracking({ order: { ...order, status: 'cancelled', timeline: [{ status: 'pending_payment', at: order.createdAt, note: 'renewal' }, { status: 'cancelled', at: order.createdAt, note: 'booking hold expired' }] } }, makeCtx('en')).toString();
+  assert.match(closed, /Subscription renewal[\s\S]*The time to pay for the booking ran out/);
+});
+
+test('payment methods: impossible ones are hidden, out-of-area ones explained, totals come from the server', () => {
+  const methods = [{ id: 'cod', kind: 'manual', available: false, reason: 'not_in_area', total: sar(1) }, { id: 'bank_transfer', kind: 'manual', available: true, fee: sar(500), total: sar(99999) }, { id: 'card', available: false, reason: 'physical_only' }];
+  const list = core.paymentMethods({ methods }, makeCtx('en')).toString();
+  assert.match(list, /value="cod" disabled[\s\S]*Not available for the chosen address/);
+  assert.match(list, /value="bank_transfer" checked/);
+  assert.doesNotMatch(list, /value="card"/);
+  const page = core.checkout({ ...propsFor().checkout, paymentMethods: methods }, makeCtx('en')).toString();
+  assert.match(page, /Total, VAT included[\s\S]*999\.99[\s\S]*fs-checkout-summary__submit[\s\S]*999\.99/);
+});
+
+test('partial refund notes show a formatted amount; look-alikes stay escaped text', () => {
+  const note = (text, locale = 'en') => /order-tracking__note">([\s\S]*?)<\/p>/.exec(core.orderTracking({ order: { ...order, timeline: [{ status: 'paid', at: order.createdAt, note: text }] } }, makeCtx(locale)).toString())[1].replace(/\u00a0/g, ' ');
+  assert.equal(note('partial refund 2550 SAR'), 'Partly refunded: SAR 25.50');
+  assert.equal(note('partial refund 2550 KWD'), 'Partly refunded: KWD 2.550');
+  assert.equal(note('partial refund 2550 JPY'), 'Partly refunded: ¥2,550');
+  assert.match(note('partial refund 2550 SAR', 'ar'), /^استُرد جزء من المبلغ: .*25\.50/);
+  for (const text of ['partial refund 25.50 SAR', 'partial refund -5 SAR', 'partial refund 5 sar', 'partial refund 5 SAR extra', 'Partial refund 5 SAR', 'partial refund 99999999999999999999 SAR']) assert.equal(note(text), text);
+  assert.equal(note('partial refund 5 SAR<b>'), 'partial refund 5 SAR&lt;b&gt;');
+});
+
+test('subscription buttons follow the server: running plans can be cancelled, cancelled ones not renewed', () => {
+  const of = (more) => core.subscriptionRenewal({ subscription: { ...propsFor().subscriptionRenewal.subscription, ...more } }, makeCtx('en')).toString();
+  assert.match(of({ autoRenew: false, canRenew: true }), /subscription\.renew[\s\S]*subscription\.cancel/);
+  assert.doesNotMatch(of({ status: 'cancelled', autoRenew: false, canRenew: false }), /subscription\.(renew|cancel)"/);
+  assert.match(of({ status: 'expired', autoRenew: false }), /subscription\.renew"/);
+  assert.doesNotMatch(of({ status: 'expired', autoRenew: false }), /subscription\.cancel"/);
+});
+
+test('order progress: an event in the same status is titled by what happened, not by the status again', () => {
+  const at = order.createdAt;
+  const page = core.orderTracking({ order: { ...order, status: 'pending_payment', payment: { method: 'bank_transfer', kind: 'manual' }, timeline: [{ status: 'pending_payment', at }, { status: 'pending_payment', at }, { status: 'pending_payment', at, note: 'transfer_submitted' }] } }, makeCtx('en')).toString();
+  assert.equal(page.split('Awaiting payment').length - 1, 1);
+  assert.equal(page.split('You sent the transfer reference').length - 1, 1);
+  assert.doesNotMatch(page, /transfer_submitted/);
+});
+
+test('login: short country label on the control, full names in its options', () => {
+  const page = core.login({ country: 'SA' }, makeCtx('ar')).toString();
+  assert.match(page, /<option value="SA" selected>\+966 المملكة العربية السعودية<\/option>/);
+  assert.match(page, /fs-login__dial" aria-hidden="true">SA \+966</);
+});
+
+test('scroll padding on html matches the bar heights', () => {
+  const tokens = read('fs-tokens/core.css');
+  const height = (name) => Math.max(...[...tokens.matchAll(new RegExp(`--fs-core-${name}-height:\\s*(\\d+)px`, 'g'))].map((m) => Number(m[1])));
+  const [, top, bottom] = /html:has\(\.fs-app\) \{ scroll-padding-block: (\d+)px calc\((\d+)px/.exec(read('fs-core/shared/shared.css'));
+  assert.deepEqual([Number(top), Number(bottom)], [height('header') + 12, height('tabbar') + 12]);
 });

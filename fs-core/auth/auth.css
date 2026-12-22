@@ -6,8 +6,13 @@
 .fs-auth__title:focus { outline: none; }
 .fs-auth__text { color: var(--fs-core-color-muted); }
 .fs-login, .fs-register, .fs-otp { display: grid; gap: var(--fs-core-space-4); }
-.fs-login__country { flex: 0 0 min(46%, 172px); inline-size: auto; direction: ltr; text-overflow: ellipsis; }
-.fs-app:dir(rtl) .fs-login__country { background-position: right 20px center, right 14px center; }
+.fs-login__country { position: relative; flex: none; inline-size: 122px; direction: ltr; }
+.fs-login__select { color: transparent; }
+.fs-login__select option { color: var(--fs-core-color-text); background: var(--fs-core-color-surface); }
+.fs-login__dial { position: absolute; inset-block: 0; inset-inline-start: var(--fs-core-space-3); display: grid; align-items: center; pointer-events: none; font-variant-numeric: tabular-nums; }
+.fs-login__country::after { content: ""; position: absolute; inset-block-start: calc(50% - 5px); inset-inline-end: 16px; inline-size: 8px; block-size: 8px; border-inline-end: 2px solid; border-block-end: 2px solid; transform: rotate(45deg); pointer-events: none; }
+.fs-app .fs-login__select { background-image: none; padding-inline-end: 0; }
+@media (forced-colors: active) { .fs-login__dial { background: Field; } }
 .fs-app:dir(rtl) .fs-login__phone .fs-app__input[dir="ltr"] { text-align: start; }
 .fs-otp__sent { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--fs-core-space-2); color: var(--fs-core-color-muted); }
 .fs-otp__phone { color: var(--fs-core-color-text); font-weight: 600; }

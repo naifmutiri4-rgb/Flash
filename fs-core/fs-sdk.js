@@ -313,8 +313,12 @@ export function createFs(config = {}, { fetch: fetchImpl, storage = sessionStore
     },
     get: (number) => api.get(`/orders/${encodeURIComponent(number)}`),
     list: (query) => api.get('/orders', { query }),
+    /** Tells the merchant about a bank transfer. The order stays unpaid until they confirm it. */
+    submitTransfer: (number, { reference, senderName }) => api.post(`/orders/${encodeURIComponent(number)}/transfer`, { reference, senderName }),
   };
   const payments = {
+    /** Methods for the current cart and destination, each with its fee and the total the server would charge. */
+    methods: ({ country, city } = {}, options) => api.get('/checkout/payment-methods', { ...options, query: { country, city } }),
     create: (orderNumber) => api.post('/payments', { orderNumber }, { idempotent: `payment:${orderNumber}` }),
     get: (id) => api.get(`/payments/${encodeURIComponent(id)}`),
   };

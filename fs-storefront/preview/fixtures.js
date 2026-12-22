@@ -1,14 +1,15 @@
 // Fictional data for theme previews and tests. Nothing here comes from any tenant.
+import { exponentOf } from '../../fs-core/shared/money.js';
+
 const IMG = '/assets/fs-storefront/preview/images/';
 const L = (ar, en) => ({ ar, en });
 
 /** Prices are written in SAR minor units and shown in the preview currency at a fixed, made-up rate. */
-const RATE = { SAR: 100, AED: 98, USD: 27, EUR: 25, GBP: 21, KWD: 82, BHD: 100, OMR: 103, QAR: 97, EGP: 1300, JPY: 40 };
-const THREE = new Set(['KWD', 'BHD', 'OMR', 'JOD', 'TND', 'IQD', 'LYD']);
+const RATE = { SAR: 100, AED: 98, USD: 27, EUR: 25, GBP: 21, KWD: 8.2, BHD: 10, OMR: 10.3, QAR: 97, EGP: 1300, JPY: 4000 };
 const convert = (sar, currency) => {
   const major = (sar / 100) * ((RATE[currency] ?? 100) / 100);
-  if (THREE.has(currency)) return Math.round(major * 100);
-  return currency === 'JPY' ? Math.round(major) : Math.round(major) * 100;
+  const exp = exponentOf(currency); // whole units, or tenths for the high-value currencies with three decimals
+  return Math.round(major * 10 ** Math.max(0, exp - 2)) * 10 ** Math.min(exp, 2);
 };
 
 const DAY = 86400000;
@@ -95,6 +96,9 @@ export function createFixtures({ locale = 'ar', currency = 'SAR' } = {}) {
     { id: 'fx-sh1', name: L('توصيل عادي', 'Standard delivery')[locale] ?? 'Standard delivery', price: money(2500), estimate: tr(L('من 3 إلى 5 أيام عمل', '3 to 5 working days')) },
     { id: 'fx-sh2', name: tr(L('توصيل سريع', 'Express delivery')), price: money(4500), estimate: tr(L('يوم عمل واحد', '1 working day')) },
   ];
+  // The sample cart holds a booking, so cash on delivery is refused exactly as the server would.
+  const paymentMethods = [{ id: 'card', kind: 'online' }, { id: 'applepay', kind: 'online' }, { id: 'bank_transfer', kind: 'manual' }, { id: 'cod', kind: 'manual', fee: money(1500), available: false, reason: 'physical_only' }]
+    .map((m) => ({ available: true, ...m }));
   const cart = { id: 'fx-cart', currency, items, coupon: null, requiresShipping: true, shippingMethod: null, totals: totals(items, 0), taxIncluded: true, itemCount: 4 };
 
   const customer = { id: 'fx-customer', name: tr(L('عميل تجريبي', 'Sample customer')), phone: '+966500000000', email: 'customer@example.com' };
@@ -104,20 +108,36 @@ export function createFixtures({ locale = 'ar', currency = 'SAR' } = {}) {
     payment: { status: status === 'pending_payment' ? 'pending' : 'paid', method: 'card' }, timeline: [{ status: 'pending_payment', at: at(-4), note: null }, ...(status === 'pending_payment' ? [] : [{ status: 'paid', at: at(-4, 1), note: null }])],
     deliverables: [], trackingNumber: null, trackingUrl: null, ...more,
   });
+  const credentials = [
+    { id: 'fx-cr1', label: tr(L('اسم المستخدم', 'Username')), value: 'sample-user', secret: false },
+    { id: 'fx-cr2', label: tr(L('كلمة المرور', 'Password')), value: 'SAMPLE-PASSWORD', secret: true },
+  ];
+  const paidOn = (day) => ({ createdAt: at(day), timeline: [{ status: 'pending_payment', at: at(day), note: null }, { status: 'paid', at: at(day, 1), note: null }] });
+  const transferItems = [line('o5', 'fx-p2', 1)];
+  const transferTotals = totals(transferItems, 2500);
   const orders = [
+    order('FX-1005', 'pending_payment', transferItems, { createdAt: at(-1), expiresAt: at(1), totals: transferTotals, amountDue: transferTotals.total, address, shipping: { name: shippingMethods[0].name, price: shippingMethods[0].price },
+      timeline: [{ status: 'pending_payment', at: at(-1), note: null }],
+      payment: { id: null, status: 'pending', method: 'bank_transfer', kind: 'manual', transfer: null, instructions: {
+        accounts: [{ bankName: tr(L('بنك تجريبي', 'Sample Bank')), accountName: tr(L('متجر المعاينة', 'Preview store')), iban: 'SA0000000000000000000000', accountNumber: '', swift: '' }],
+        reference: 'FX-1005', text: tr(L('هذه بيانات تجريبية. لا تحوّل إليها أي مبلغ.', 'These are sample details. Do not send money to them.')), amount: transferTotals.total, expiresAt: at(1) } } }),
+    order('FX-1004', 'paid', [line('o6', 'fx-p5', 1), { ...line('o7', 'fx-p4', 1), awaitingQuantity: 1, delivery: { mode: 'manual', text: tr(L('خلال يوم عمل واحد', 'Within one working day')) } }], {
+      ...paidOn(-2), fulfilment: 'awaiting_stock', deliverables: [{ productTitle: byId['fx-p5'].title, kind: 'link', value: 'https://example.com/sample.pdf' }] }),
     order('FX-1003', 'paid', [line('o1', 'fx-p4', 1), line('o2', 'fx-p7', 1)], { deliverables: [{ productTitle: byId['fx-p4'].title, kind: 'code', value: 'SAMPLE-CODE-0000' }, { productTitle: byId['fx-p7'].title, kind: 'booking', value: at(1) }] }),
     order('FX-1002', 'shipped', [line('o3', 'fx-p1', 1)], { createdAt: at(-9), totals: totals([line('o3', 'fx-p1', 1)], 2500), address, shipping: { name: shippingMethods[0].name, price: shippingMethods[0].price }, trackingNumber: 'SAMPLE-TRACK-01', trackingUrl: 'https://example.com/track/SAMPLE-TRACK-01',
       timeline: [['pending_payment', -9], ['paid', -9], ['processing', -8], ['shipped', -7]].map(([s, d]) => ({ status: s, at: at(d), note: null })) }),
     order('FX-1001', 'pending_payment', [line('o4', 'fx-p6', 1)], { createdAt: at(-12) }),
   ];
   const subscriptions = [
-    { id: 'fx-sub1', productTitle: byId['fx-p9'].title, status: 'active', startsAt: at(-30), endsAt: at(60), price: byId['fx-p9'].price, autoRenew: true },
+    { id: 'fx-sub1', productTitle: byId['fx-p9'].title, status: 'active', startsAt: at(-30), endsAt: at(60), price: byId['fx-p9'].price, autoRenew: true, awaitingDelivery: false,
+      deliverables: [{ productTitle: byId['fx-p9'].title, kind: 'code', value: credentials.map((f) => `${f.label}: ${f.value}`).join('\n'), fields: credentials }] },
+    { id: 'fx-sub3', productTitle: byId['fx-p10'].title, status: 'active', startsAt: at(-1), endsAt: at(364), price: byId['fx-p10'].price, autoRenew: false, awaitingDelivery: true, deliverables: [] },
     { id: 'fx-sub2', productTitle: byId['fx-p8'].title, status: 'expired', startsAt: at(-90), endsAt: at(-60), price: byId['fx-p8'].price, autoRenew: false },
   ];
   const reviews = REVIEWS.map(([ar, en, rating, body], i) => ({ id: `fx-r${i + 1}`, author: locale === 'ar' ? ar : en, name: locale === 'ar' ? ar : en, rating, body: tr(body), createdAt: at(-10 - i), verified: true, productSlug: 'ceramic-mug' }));
 
   return {
-    products, categories, cart, shippingMethods, customer, addresses: [address], orders, subscriptions, reviews,
+    products, categories, cart, shippingMethods, paymentMethods, customer, addresses: [address], orders, subscriptions, reviews,
     wishlist: [byId['fx-p2'], byId['fx-p10']],
     wallet: { balance: money(5000), transactions: [{ id: 'fx-w1', amount: money(5000), note: tr(L('رصيد تجريبي', 'Sample credit')), createdAt: at(-20) }] },
     loyalty: { points: 240, value: money(1200), transactions: [{ id: 'fx-l1', points: 240, note: tr(L('نقاط تجريبية', 'Sample points')), createdAt: at(-20) }] },
@@ -153,12 +173,13 @@ export function createPreviewServices(themes) {
       async getPage(_s, slug, opts) { return NOT_FOUND.has(slug) ? null : fx(opts).page(slug); },
       async listReviews(_s, q = {}, opts) { const items = fx(opts).reviews.slice(0, q.limit ?? 10); return { items, page: 1, pageSize: items.length, total: items.length }; },
     },
-    cart: { async get(_s, _x, opts) { return fx(opts).cart; }, async shippingMethods(_s, _x, opts) { return fx(opts).shippingMethods; } },
+    cart: { async get(_s, _x, opts) { return fx(opts).cart; }, async shippingMethods(_s, _x, opts) { return fx(opts).shippingMethods; },
+      async paymentMethods(_s, _x, opts) { return fx(opts).paymentMethods; } },
     orders: {
       async list(_s, _c, opts) { const items = fx(opts).orders; return { items, page: 1, pageSize: 20, total: items.length }; },
-      async get(_s, _c, number, opts) { return NOT_FOUND.has(number) ? null : fx(opts).orders.find((o) => o.number === number) ?? fx(opts).orders[0]; },
+      async get(_s, _c, number, opts) { return NOT_FOUND.has(number) ? null : fx(opts).orders.find((o) => o.number === number) ?? fx(opts).orders.find((o) => o.number === 'FX-1003'); },
     },
-    payments: { async methods() { return ['card', 'applepay', 'cod'].map((id) => ({ id })); } },
+    payments: { async methods(_s, opts) { return fx(opts).paymentMethods; } },
     subscriptions: { async list(_s, _c, opts) { return fx(opts).subscriptions; } },
     engagement: {
       async wishlist(_s, _c, opts) { return fx(opts).wishlist; }, async wallet(_s, _c, opts) { return fx(opts).wallet; },

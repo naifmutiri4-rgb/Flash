@@ -35,11 +35,12 @@ export function cartBehaviour(env) {
     }
     const page = root.querySelector('.fs-checkout');
     if (page && cart.items.length === 0) { replaceView(page, components.checkout({ cart, customer: ctx.customer }, ctx)); return; }
+    const method = env.paymentQuote?.(cart);
     for (const view of views()) {
       if (view.dataset.fsView === 'cart') replaceView(view, components.cart({ cart }, ctx));
-      else replaceView(view, components.checkoutSummary({ cart, submit: view.dataset.fsSubmit === 'true' }, ctx));
+      else replaceView(view, components.checkoutSummary({ cart, submit: view.dataset.fsSubmit === 'true', method }, ctx));
     }
-    for (const node of root.querySelectorAll('[data-fs-bind="cart.total"]')) node.textContent = ctx.formatMoney(cart.totals.total);
+    for (const node of root.querySelectorAll('[data-fs-bind="cart.total"]')) node.textContent = ctx.formatMoney(method?.total ?? cart.totals.total);
     if (cart.shippingMethod) for (const radio of root.querySelectorAll('.fs-shipping input[type="radio"]')) radio.checked = radio.value === cart.shippingMethod.id;
     paintQuantities();
     // A checkout form being submitted, or waiting for delivery methods, keeps its (re-rendered) button locked.
@@ -48,6 +49,7 @@ export function cartBehaviour(env) {
     if (wanted.size) markBusy(true);
   }
 
+  env.renderCart = () => { if (fs.cart.current) render(fs.cart.current); };
   fs.event.on('fs:cart:updated', ({ cart }) => render(cart));
   fs.event.on('fs:cart:failed', ({ action }) => {
     if (action === 'refresh') return;

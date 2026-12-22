@@ -87,6 +87,12 @@ test('previews: signed, store-bound, fixture data only, mutations blocked', asyn
   assert.match(page.headers['content-security-policy'], /frame-ancestors 'self' http:\/\/admin\.localhost/);
   assert.equal(page.headers['set-cookie'], undefined);
   assert.doesNotMatch(page.text, /linen-shirt/, 'no tenant products');
+  // The editor autosaves: a stylesheet asked for with the previous revision answers with the current settings, for this store only.
+  const css = /\/assets\/[^"']*preview-[0-9a-f-]+[^"']*\.css/.exec(page.text)[0], u = `/stores/${demo}/themes/copies/${copy.id}`, cur = (await m.get(u)).body;
+  assert.equal((await m.put(u, { name: cur.name, settings: { ...cur.settings, color_primary: '#123457' }, sections: cur.sections, revision: cur.revision })).status, 200);
+  const styles = await t.shop('demo').raw('GET', css); assert.equal(styles.status, 200); assert.match(styles.text, /#123457/i); assert.match(styles.headers['cache-control'], /no-store/);
+  assert.equal((await t.shop('atlas').raw('GET', css)).status, 404);
+  await t.q("UPDATE theme_copies SET preview_until = now() - interval '1 second' WHERE id = $1", [copy.id]); assert.equal((await t.shop('demo').raw('GET', css)).status, 404, 'not after the preview expired');
   const normal = await t.shop('demo').raw('GET', '/', { headers: { accept: 'text/html' } });
   assert.match(normal.headers['content-security-policy'], /frame-ancestors 'self'$/);
   const c = await t.shop('demo').login();

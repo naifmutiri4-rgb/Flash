@@ -64,7 +64,7 @@ test('staff of store B get 403 or 404 on every admin route of store A', async ()
   const [{ id: demo }] = await sql("SELECT id FROM stores WHERE slug = 'demo'");
   const [{ id: atlas }] = await sql("SELECT id FROM stores WHERE slug = 'atlas'");
   const [{ id: pid }] = await sql('SELECT id FROM products WHERE store_id = $1 LIMIT 1', [demo]);
-  const [{ number }] = await sql('SELECT number FROM orders WHERE store_id = $1 LIMIT 1', [demo]);
+  const [{ number }] = await sql('SELECT number FROM orders WHERE store_id = $1 AND number NOT IN (SELECT number FROM orders WHERE store_id = $2) ORDER BY number DESC LIMIT 1', [demo, atlas]); // every store counts from 1001
   const [{ id: customer }] = await sql('SELECT id FROM customers WHERE store_id = $1 LIMIT 1', [demo]);
   const [{ id: copy }] = await sql('SELECT id FROM theme_copies WHERE store_id = $1 LIMIT 1', [demo]);
   const [{ id: pub }] = await sql('SELECT id FROM theme_publications WHERE store_id = $1 LIMIT 1', [demo]);

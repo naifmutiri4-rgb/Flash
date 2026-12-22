@@ -1,4 +1,6 @@
 import { countryName, toE164 } from '../shared/countries.js';
+import { isManual } from '../orders/manual-payment.js';
+import { activeMethod, offered } from '../payment/payment-methods.js';
 import { lockSubmit, setFieldError, setFormError, toElement, validate, values, whileBusy } from './dom.js';
 
 const ADDRESS_FIELDS = ['country', 'city', 'district', 'street', 'building', 'postalCode'];
@@ -37,12 +39,89 @@ export function checkoutBehaviour(env) {
   }
   const announce = (form, message) => { const node = form.querySelector('[data-fs-shipping-status]'); if (node) node.textContent = message; };
 
+  /** Submit stays locked while delivery or payment methods are loading. */
+  function syncLock(form) {
+    const loading = Boolean(run || payRun);
+    if (loading) form.dataset.fsRefreshing = 'true'; else form.removeAttribute('data-fs-refreshing');
+    if (form.getAttribute('aria-busy') !== 'true') lockSubmit(form, loading);
+  }
   function finish(form, current) {
     if (run !== current) return;
     run = null;
     tried = current.key;
-    form.removeAttribute('data-fs-refreshing');
-    if (form.getAttribute('aria-busy') !== 'true') lockSubmit(form, false);
+    syncLock(form);
+    refreshPayments(form).catch(env.fail);
+  }
+
+  /* ---- payment methods: availability, fee and total depend on the cart and the destination ---- */
+  let payRun = null;
+  let quoted = null; // { cart, methods }: a quote holds only for the cart it was made for
+  let payShown = null; // JSON of the methods on screen
+  let wanted; // the shopper's method: survives an error state, where no radio is left to read
+  const payBox = (form) => form.querySelector('.fs-payment-methods');
+  const checkedPayment = (form) => form.querySelector('input[name="paymentMethod"]:checked')?.value;
+  env.paymentQuote = (cart) => {
+    const form = root.querySelector('.fs-checkout-form');
+    return quoted && form && quoted.cart === cart ? activeMethod(quoted.methods, checkedPayment(form) ?? null) : undefined;
+  };
+
+  function paintPayments(form, props) {
+    const box = payBox(form);
+    const focused = box.contains(document.activeElement);
+    const next = toElement(components.paymentMethods({ ...props, retryAction: 'payment.methods-retry' }, ctx));
+    box.replaceWith(next);
+    if (focused) (next.querySelector('input:checked') ?? next.querySelector('input:enabled, button'))?.focus({ preventScroll: true });
+  }
+
+  async function refreshPayments(form) {
+    if (!form?.isConnected || !payBox(form) || ctx.preview || run) return; // a delivery refresh ends by calling this
+    payRun?.abort();
+    const current = new AbortController();
+    payRun = current;
+    syncLock(form);
+    payBox(form).setAttribute('aria-busy', 'true');
+    const cart = fs.cart.current;
+    let bug = null;
+    try {
+      const result = await fs.payments.methods(shippingBox(form) ? destination(form) : {}, { signal: current.signal });
+      if (payRun !== current || !form.isConnected) return;
+      const methods = offered(Array.isArray(result) ? result : result?.items ?? []);
+      const before = checkedPayment(form) ?? wanted;
+      const active = activeMethod(methods, before);
+      const json = JSON.stringify([methods, active?.id]);
+      if (json === payShown) payBox(form).removeAttribute('aria-busy');
+      else paintPayments(form, { methods, selected: active?.id ?? null });
+      payShown = json;
+      quoted = { cart, methods };
+      wanted = active?.id ?? before;
+      if (before !== undefined && !active) setFieldError(form, 'paymentMethod', t('core.payment.choose_again'));
+    } catch (error) {
+      if (payRun !== current || !form.isConnected) return;
+      if (!error?.code) bug = error;
+      wanted = checkedPayment(form) ?? wanted;
+      payShown = null;
+      quoted = null; // without a quote the shopper could be charged a fee they never saw
+      paintPayments(form, { state: 'error', errorMessage: t('core.payment.methods_failed') });
+    }
+    payRun = null;
+    syncLock(form);
+    env.renderCart();
+    if (bug) throw bug;
+  }
+  env.action('payment.methods-retry', (button) => refreshPayments(button.closest('form')));
+  env.action('payment.choose', (input) => {
+    if (input.form?.dataset.fsForm !== 'checkout.submit') return;
+    wanted = input.value;
+    setFieldError(input.form, 'paymentMethod', null);
+    env.renderCart();
+  });
+  fs.event.on('fs:cart:updated', () => { refreshPayments(root.querySelector('.fs-checkout-form')).catch(env.fail); });
+
+  function hasPayment(form) {
+    if (payBox(form)?.dataset.fsState !== 'error') return true;
+    setFormError(form, t('core.payment.methods_failed'));
+    form.querySelector('[data-fs-form-error]').focus();
+    return false;
   }
 
   /** Load the methods that serve the destination, keep the choice if it is still offered, and let the server reprice the cart. */
@@ -56,8 +135,7 @@ export function checkoutBehaviour(env) {
     const current = { key, controller: new AbortController() };
     run = current;
     if (form.querySelector('input[name="shippingMethodId"]')) chosen = checkedMethod(form);
-    form.dataset.fsRefreshing = 'true';
-    lockSubmit(form, true);
+    syncLock(form);
     shippingBox(form).setAttribute('aria-busy', 'true');
     if (!quiet) {
       paint(form, { state: 'loading', methods: Array(form.querySelectorAll('input[name="shippingMethodId"]').length).fill(null) });
@@ -161,8 +239,8 @@ export function checkoutBehaviour(env) {
   env.form('checkout.submit', (form) => {
     // A city still being debounced, or a list still loading: nothing may be ordered against the old destination.
     if (shippingBox(form) && tried !== null && keyOf(destination(form)) !== tried) refreshShipping(form).catch(env.fail);
-    if (run) return undefined;
-    if (!validate(form, t) || !hasShipping(form)) return undefined;
+    if (run || payRun) return undefined;
+    if (!validate(form, t) || !hasShipping(form) || !hasPayment(form)) return undefined;
     return whileBusy(form, async () => {
       await fs.cart.settled(); // the order must match what the shopper sees
       let order;
@@ -176,7 +254,7 @@ export function checkoutBehaviour(env) {
       window.history.replaceState(null, '', page);
       env.leaving = true;
       let next = page;
-      const offline = ['cod', 'bank_transfer'].includes(order.payment?.method);
+      const offline = isManual(order.payment);
       if (order.status === 'pending_payment' && order.payment?.status !== 'paid' && !offline) {
         env.toast({ message: t('core.payment.redirecting') });
         try { next = (await fs.payments.create(order.number)).redirectUrl || page; } catch { /* the order page offers to pay again */ }
@@ -187,10 +265,12 @@ export function checkoutBehaviour(env) {
   });
   const form = root.querySelector('.fs-checkout-form');
   // The page may have been rendered for an earlier destination. Runs after initCore has set the cart.
-  if (form && !ctx.preview) queueMicrotask(() => refreshShipping(form, { force: true, quiet: true }).catch(env.fail));
+  if (form && !ctx.preview) queueMicrotask(() => (shippingBox(form) ? refreshShipping(form, { force: true, quiet: true }) : refreshPayments(form)).catch(env.fail));
   return () => {
     run?.controller.abort();
     run = null;
+    payRun?.abort();
+    payRun = null;
     clearTimeout(cityTimer);
     root.removeEventListener('change', onChange);
     root.removeEventListener('input', onInput);

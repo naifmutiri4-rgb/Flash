@@ -5,38 +5,10 @@ import { createRouter } from './core/router.js';
 import { t, tOr, loadLang, rememberLang, getLang } from './core/i18n.js';
 import { icon } from './core/icons.js';
 import { button, emptyState, errorState, linkButton, page } from './core/ui.js';
-import { can, homeFor, isPlatform } from './core/permissions.js';
+import { can, homeFor, isPlatform, mayOpen } from './core/permissions.js';
 import { closeAllModals, confirmLeave } from './core/overlay.js';
-import { loginScreen, inviteScreen } from './screens/login.js';
-import { storesScreen, createStoreScreen } from './screens/stores.js';
+import { routes } from './routes.js';
 
-/** `load` keeps the first download small: each area is fetched when it is first opened. */
-const S = (path, area, load, extra = {}) => ({ path: `/s/:sid${path}`, area, load, ...extra });
-const routes = [
-  { path: '/login', screen: loginScreen, public: true }, { path: '/invite', screen: inviteScreen, public: true, any: true }, { path: '/', screen: null }, { path: '/stores', screen: storesScreen }, { path: '/stores/new', screen: createStoreScreen },
-  { path: '/platform/reviews', platform: true, load: () => import('./screens/platform.js').then((m) => m.themeReviewScreen) },
-  { path: '/platform/guard-log', platform: true, load: () => import('./screens/platform.js').then((m) => m.guardLogScreen) },
-  S('', 'dashboard', () => import('./screens/dashboard.js').then((m) => m.dashboardScreen)),
-  S('/products', 'products', () => import('./screens/products.js').then((m) => m.productsScreen)),
-  S('/products/new', 'products', () => import('./screens/product-edit.js').then((m) => m.productCreateScreen)),
-  S('/products/:pid', 'products', () => import('./screens/product-edit.js').then((m) => m.productEditScreen)),
-  S('/categories', 'categories', () => import('./screens/catalog.js').then((m) => m.categoriesScreen)),
-  S('/orders', 'orders', () => import('./screens/orders.js').then((m) => m.ordersScreen)),
-  S('/orders/:number', 'orders', () => import('./screens/orders.js').then((m) => m.orderScreen)),
-  S('/customers', 'customers', () => import('./screens/customers.js').then((m) => m.customersScreen)),
-  S('/coupons', 'coupons', () => import('./screens/coupons.js').then((m) => m.couponsScreen)),
-  S('/shipping', 'shipping', () => import('./screens/shipping.js').then((m) => m.shippingScreen)),
-  S('/payments', 'payments', () => import('./screens/payments.js').then((m) => m.paymentsScreen)),
-  S('/reviews', 'reviews', () => import('./screens/catalog.js').then((m) => m.reviewsScreen)),
-  S('/pages', 'pages', () => import('./screens/pages.js').then((m) => m.pagesScreen)),
-  S('/pages/:pid', 'pages', () => import('./screens/pages.js').then((m) => m.pageEditScreen)),
-  S('/domains', 'domains', () => import('./screens/store-admin.js').then((m) => m.domainsScreen)),
-  S('/members', 'members', () => import('./screens/store-admin.js').then((m) => m.membersScreen)),
-  S('/audit', 'audit', () => import('./screens/store-admin.js').then((m) => m.auditScreen)),
-  S('/settings', 'settings', () => import('./screens/settings.js').then((m) => m.settingsScreen)),
-  S('/themes', 'themes', () => import('./theme/studio.js').then((m) => m.studioScreen)),
-  S('/themes/:cid', 'themes.write', () => import('./theme/customizer.js').then((m) => m.customizerScreen), { wide: true })
-];
 const NAV = [
   ['', ['dashboard']], ['sell', ['orders', 'products', 'categories', 'customers', 'reviews', 'coupons']],
   ['design', ['themes', 'pages']], ['setup', ['shipping', 'payments', 'domains', 'members', 'settings', 'audit']]
@@ -164,7 +136,7 @@ async function onRoute(route, params, query) {
       if (route.area === 'dashboard' && !can(app.store, 'dashboard')) return app.router.go(storeUrl(homeFor(app.store)), { replace: true });
     }
     if (!route) return show(message(t('error.NOT_FOUND')), 'none');
-    if ((route.area && !can(app.store, route.area)) || (route.platform && !isPlatform(app.session))) return show(message(t('error.FORBIDDEN')), 'none');
+    if (!mayOpen(route, app.session, app.store)) return show(message(t('error.FORBIDDEN')), 'none');
     const screen = route.screen || await route.load();
     if (mine !== turn) return undefined;
     show(screen(params, query), route.area, route.wide);

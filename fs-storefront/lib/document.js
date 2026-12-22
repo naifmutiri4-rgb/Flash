@@ -6,7 +6,7 @@ const OG_LOCALE = { ar: 'ar_SA', en: 'en_US', fr: 'fr_FR', tr: 'tr_TR', ur: 'ur_
 const ld = (data) => raw(jsonScript('x', data).toString().replace('type="application/json" id="x"', 'type="application/ld+json"'));
 
 export function document({ ctx, head, app, data, build, cssUrls, origin, dictionaries = [] }) {
-  const { title, description, canonical, alternates = [], noindex, image, type = 'website', jsonLd = [], themeColor, favicon, amount } = head;
+  const { title, description, canonical, alternates = [], noindex, image, type = 'website', jsonLd = [], themeColor, colorScheme, favicon, amount } = head;
   const meta = (a) => html`<meta${attrs(a)}>\n`;
   const img = image && abs(origin, image.url ?? image);
   const icon = favicon?.url ?? favicon ?? '/assets/fs-storefront/icons/store.svg';
@@ -23,7 +23,7 @@ ${description && meta({ name: 'description', content: description })}${noindex
     img && html`${meta({ property: 'og:image', content: img })}${image.width && html`${meta({ property: 'og:image:width', content: image.width })}${meta({ property: 'og:image:height', content: image.height })}`}`}${
     amount && html`${meta({ property: 'product:price:amount', content: amount.value })}${meta({ property: 'product:price:currency', content: amount.currency })}`}${
     meta({ name: 'twitter:card', content: img ? 'summary_large_image' : 'summary' })}${meta({ name: 'twitter:title', content: head.ogTitle ?? title })}${description && meta({ name: 'twitter:description', content: description })}${img && meta({ name: 'twitter:image', content: img })}${
-    themeColor && meta({ name: 'theme-color', content: themeColor })}<meta name="format-detection" content="telephone=no">
+    colorScheme && meta({ name: 'color-scheme', content: colorScheme })}${themeColor && meta({ name: 'theme-color', content: themeColor })}<meta name="format-detection" content="telephone=no">
 <link${attrs({ rel: 'icon', href: icon })}>
 ${cssUrls.map((href) => html`<link${attrs({ rel: 'stylesheet', href })}>\n`)}${build.preload.map((href) => html`<link${attrs({ rel: 'modulepreload', href })}>\n`)}${dictionaries.map((href) => html`<link${attrs({ rel: 'preload', as: 'fetch', crossorigin: 'anonymous', href })}>\n`)}${
     noindex ? '' : jsonLd.filter(Boolean).map((d) => html`${ld(d)}\n`)}</head>

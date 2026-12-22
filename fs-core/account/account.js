@@ -9,7 +9,7 @@ import { profileFields } from '../auth/register.js';
 export function accountLinks(section, ctx) {
   return [
     ['profile', '/account', 'user'], ['orders', '/orders', 'box'], ['subscriptions', '/subscriptions', 'refresh'],
-    ['wishlist', '/wishlist', 'heart'], ['wallet', '/wallet', 'wallet'],
+    ['addresses', '/account/addresses', 'pin'], ['wishlist', '/wishlist', 'heart'], ['wallet', '/wallet', 'wallet'],
   ].map(([id, path, iconName]) => ({ label: ctx.t(`core.account.nav.${id}`), url: ctx.url(path), icon: iconName, active: id === section }));
 }
 

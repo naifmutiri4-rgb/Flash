@@ -1,5 +1,7 @@
 import { html } from '../shared/html.js';
 import { view, resolveState } from '../shared/state.js';
+import { badge } from '../shared/ui.js';
+import { deliverableList } from '../orders/order-parts.js';
 import { subscriptionStatus } from './subscription-status.js';
 import { subscriptionRenewal } from './subscription-renewal.js';
 
@@ -13,6 +15,8 @@ export function subscription(props = {}, ctx) {
     ready: () => html`<ul class="fs-subscription__list" role="list">${subscriptions.map((sub) => html`<li class="fs-subscription__card fs-app__card" data-fs-subscription="${sub.id}">
       <h2 class="fs-subscription__title">${sub.productTitle}</h2>
       ${subscriptionStatus({ subscription: sub, now }, ctx)}
+      ${sub.awaitingDelivery && html`<p>${badge(t('core.subscription.awaiting'), 'info')}</p>`}
+      ${sub.deliverables?.length > 0 && deliverableList(sub.deliverables, ctx)}
       ${subscriptionRenewal({ subscription: sub }, ctx)}
     </li>`)}</ul>`,
   });

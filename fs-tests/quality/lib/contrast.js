@@ -45,7 +45,7 @@ const collect = (page, rootSelector) => page.evaluate((selector) => {
 
 /** Bars that float over the page (sticky header, tab bar) are put back into the flow for the picture; text sliding under a translucent bar is not a finding. */
 const settleBars = (page, on) => page.evaluate((put) => {
-  if (put) for (const el of document.querySelectorAll('body *')) { const s = getComputedStyle(el); if (s.position === 'sticky' || (s.position === 'fixed' && el.localName === 'nav')) { el.dataset.qaBar = el.style.position; el.style.position = 'relative'; } } else for (const el of document.querySelectorAll('[data-qa-bar]')) { el.style.position = el.dataset.qaBar; delete el.dataset.qaBar; }
+  if (put) for (const el of document.querySelectorAll('body *')) { const s = getComputedStyle(el); if (s.position === 'sticky' || (s.position === 'fixed' && el.localName === 'nav' && el.getBoundingClientRect().top > innerHeight / 2 && el.getBoundingClientRect().bottom <= innerHeight + 1)) { el.dataset.qaBar = el.style.position; el.style.position = 'relative'; } } else for (const el of document.querySelectorAll('[data-qa-bar]')) { el.style.position = el.dataset.qaBar; delete el.dataset.qaBar; }
 }, on);
 
 /** -> { problems, measured, unmeasured, lowest }. `min` is the project rule: 4.5 for every text, also large text. */

@@ -8,6 +8,7 @@
 .fs-order-confirmation__delivery-list { display: grid; gap: var(--fs-core-space-4); }
 .fs-order-confirmation__delivery { display: grid; gap: var(--fs-core-space-2); justify-items: start; }
 .fs-order-confirmation__delivery + .fs-order-confirmation__delivery { padding-block-start: var(--fs-core-space-4); border-block-start: 1px solid var(--fs-core-color-border); }
+.fs-order-confirmation__delivery > .fs-app__field { inline-size: 100%; }
 .fs-order-confirmation__delivery-title { font-weight: 600; }
 .fs-order-confirmation__code { display: flex; align-items: center; gap: var(--fs-core-space-2); inline-size: 100%; padding-inline-start: var(--fs-core-space-3); border: 1px dashed var(--fs-core-color-control); border-radius: var(--fs-core-radius-md); background: var(--fs-core-color-subtle); }
 .fs-order-confirmation__code code { flex: 1; min-inline-size: 0; font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-weight: 600; overflow-wrap: anywhere; white-space: pre-wrap; }

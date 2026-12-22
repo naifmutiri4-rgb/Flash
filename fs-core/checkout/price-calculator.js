@@ -6,6 +6,10 @@ import { isZero } from '../shared/money.js';
 /** Totals as sent by the server. This component formats amounts and never calculates them. */
 export function priceCalculator(props = {}, ctx) {
   const source = props.cart ?? props;
+  const { method } = props; // chosen payment method, with the fee and total the server quoted
+  const fee = method?.fee ?? source.totals?.paymentFee;
+  // A cart's tax does not cover the method's fee: then the total row says that tax is in it.
+  const taxInTotal = !isZero(method?.fee) && !isZero(source.totals?.tax);
   const { totals, taxIncluded, coupon, requiresShipping, shippingMethod } = source;
   const { t } = ctx;
   const row = (label, value, mod) => html`<div class="fs-price-calculator__row${mod ? ` fs-price-calculator__row--${mod}` : ''}"><dt>${label}</dt><dd>${value}</dd></div>`;
@@ -16,8 +20,9 @@ export function priceCalculator(props = {}, ctx) {
     ${!isZero(totals.discount) && row(coupon?.code ? html`${t('core.price.discount')} <bdi>(${coupon.code})</bdi>` : t('core.price.discount'), html`<bdi>−</bdi>${money({ ...totals.discount, amount: Math.abs(totals.discount.amount) }, ctx)}`, 'discount')}
     ${requiresShipping && row(t('core.price.shipping'), shippingMethod ? (isZero(totals.shipping) ? t('core.price.free') : money(totals.shipping, ctx)) : t(props.checkout ? 'core.price.shipping_choose' : 'core.price.shipping_later'))}
     ${!requiresShipping && !isZero(totals.shipping) && row(t('core.price.shipping'), money(totals.shipping, ctx))}
-    ${!isZero(totals.tax) && row(taxIncluded ? t('core.price.tax_included') : t('core.price.tax'), money(totals.tax, ctx))}
-    ${row(t('core.price.total'), money(totals.total, ctx), 'total')}
+    ${!isZero(fee) && row(t('core.price.payment_fee'), money(fee, ctx))}
+    ${!isZero(totals.tax) && !taxInTotal && row(taxIncluded ? t('core.price.tax_included') : t('core.price.tax'), money(totals.tax, ctx))}
+    ${row(t(taxInTotal ? 'core.price.total_with_tax' : 'core.price.total'), money(method?.total ?? totals.total, ctx), 'total')}
     ${!isZero(source.walletApplied) && row(t('core.price.wallet'), html`<bdi>−</bdi>${money(source.walletApplied, ctx)}`)}
     ${!isZero(source.walletApplied) && !isZero(source.amountDue) && row(t('core.price.due'), money(source.amountDue, ctx), 'due')}`,
   });

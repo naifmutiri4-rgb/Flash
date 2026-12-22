@@ -52,10 +52,10 @@ app({
 | `priceCalculator` | `cart` (or `totals, taxIncluded, coupon, requiresShipping, shippingMethod, walletApplied?, amountDue?`) — display only |
 | **payment** | |
 | `payment` | `order`, `payment:{id,status}?`, `methods` — pay / retry an unpaid order |
-| `paymentMethods` | `methods:[{id,label?,description?,disabled?}]` or `['card']`, `selected`, `name` (`paymentMethod`) |
-| `paymentStatus` | `status:'pending'\|'paid'\|'failed'\|'refunded'`, `paymentId?`, `orderNumber`, `amount?`, `poll` (default: true while pending) |
+| `paymentMethods` | `methods:[{id,label?,description?,kind?,available?,reason?,fee?,total?}]` or `['card']`; `reason:'physical_only'` is left out, `'not_in_area'` is disabled with its reason; `selected` (`null` = none), `name` (`paymentMethod`) |
+| `paymentStatus` | `status:'pending'\|'paid'\|'failed'\|'refunded'`, `paymentId?`, `orderNumber`, `amount?`, `poll` (default: true while pending), `title?`, `text?` |
 | **orders** | |
-| `orderConfirmation` | `order`, `payment?`; includes payment status, deliverables, items, totals; slot `order-confirmation.after` |
+| `orderConfirmation` | `order`, `payment?`; includes payment status, transfer or cash instructions (`order.payment.instructions`), deliverables, items, totals; slot `order-confirmation.after` |
 | `orderHistory` | `orders` (array or `{items,page,pageSize,total}`), `pageUrl(n)?` |
 | `orderTracking` | `order` |
 | **subscriptions** | |

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseMajor, toMajor, parsePercent, toPercent, exponent } from '../client/core/money.js';
 import { createApi, normalizeFields } from '../client/core/api.js';
-import { can as canIn, homeFor, isPrivate } from '../client/core/permissions.js';
+import { can as canIn, homeFor, isPrivate, mayOpen } from '../client/core/permissions.js';
 import { permissionsOf } from '../../fs-server/services/rbac.js';
 
 const holder = (...roles) => ({ permissions: permissionsOf(...roles) });
@@ -205,4 +205,13 @@ test('digital delivery survives an edit and is dropped only when the type or kin
   assert.deepEqual([link.digital, link.stockPolicy], [{ kind: 'link', url: 'https://a.test' }, 'deny']);
   assert.equal(toBody(toForm({ type: 'subscription', plan: p.plan, digital: { kind: 'link', url: 'x' } }), {}).digital, null);
   assert.equal(toBody(toForm({ ...p, type: 'physical' }), {}).digital, null);
+});
+
+test('a route opens only by a rule it names; without one it is refused for everybody', () => {
+  const owner = { user: { platformRole: 'platform_owner' } }; const everything = holder('merchant', 'platform_owner');
+  assert.equal(mayOpen({ path: '/forgotten' }, owner, everything), false);
+  assert.equal(mayOpen({ area: 'typo' }, owner, everything), false);
+  assert.equal(mayOpen({ signedIn: true }, null, null), false);
+  assert.equal(mayOpen({ platform: true }, { user: {} }, everything), false);
+  assert.equal(mayOpen({ platform: true }, owner, null), true);
 });

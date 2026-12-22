@@ -3,8 +3,10 @@ import { view, resolveState } from '../shared/state.js';
 import { field, button, formAlert } from '../shared/ui.js';
 import { DIAL, COUNTRIES, countryName, splitPhone } from '../shared/countries.js';
 
+/** Closed, the control shows only "SA +966"; its options, and so its value for screen readers, carry the full country name. */
+export const dialLabel = (code) => `${code} +${DIAL[code]}`;
 export function dialSelect({ country, countries = COUNTRIES, id = 'fs-login-country', name = 'country' }, ctx) {
-  return html`<select class="fs-app__input fs-app__input--select fs-login__country" id="${id}" name="${name}" aria-label="${ctx.t('core.auth.country')}" autocomplete="tel-country-code">${countries.filter((c) => DIAL[c]).map((code) => html`<option value="${code}"${code === country ? html` selected` : ''}>+${DIAL[code]} ${countryName(code, ctx.locale)}</option>`)}</select>`;
+  return html`<span class="fs-login__country"><select class="fs-app__input fs-app__input--select fs-login__select" id="${id}" name="${name}" aria-label="${ctx.t('core.auth.country')}" autocomplete="tel-country-code">${countries.filter((c) => DIAL[c]).map((code) => html`<option value="${code}"${code === country ? html` selected` : ''}>+${DIAL[code]} ${countryName(code, ctx.locale)}</option>`)}</select><span class="fs-login__dial" aria-hidden="true">${dialLabel(DIAL[country] ? country : 'SA')}</span></span>`;
 }
 
 /** Phone step: requests a one-time code. */

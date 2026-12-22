@@ -119,3 +119,16 @@ test('theme css: a sourceMappingURL comment never makes PostCSS read a local fil
     for (const [call] of src.matchAll(/postcss\.parse\(.*$/gm)) assert.match(call, /map: false/);
   }
 });
+
+test('store css: color-scheme follows the background, from the settings or the schema default', async () => {
+  const { storeScheme } = await import('../lib/scheme.js');
+  const schema = { groups: [{ fields: [{ id: 'color_background', type: 'color', default: '#0b1f1c' }] }] };
+  assert.deepEqual(storeScheme({ color_background: '#FFF' }, schema), { background: '#ffffff', scheme: 'light' });
+  assert.deepEqual(storeScheme({ color_background: 'red;}' }, schema), { background: '#0b1f1c', scheme: 'dark' });
+  assert.equal(storeScheme({}), null);
+  for (const [color, scheme] of [['#10231f', 'dark'], ['#fafafa', 'light']]) {
+    const own = { themes: { ...services.themes, getSettingsFor: async () => ({ storeId: 's1', themeId: 'demo-theme', version: '1.0.0', settings: { color_background: color } }) } };
+    const css = String((await get('/assets/store/pub-1.css', { services: own })).body);
+    assert.ok(css.startsWith(`@layer fs-store{:root{color-scheme:${scheme}}`), css.slice(0, 90));
+  }
+});

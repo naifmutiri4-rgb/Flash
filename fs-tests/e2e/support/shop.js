@@ -79,11 +79,14 @@ export async function toCheckout(page) {
 
 export const checkoutForm = (page) => page.locator('#fs-checkout-form');
 export const submitOrder = (page) => page.locator('.fs-checkout-summary__submit');
+export const paymentMethod = (page, id) => checkoutForm(page).locator(`label:has(input[name="paymentMethod"][value="${id}"])`);
+export async function choosePayment(page, id) {
+  await paymentMethod(page, id).click();
+  await expect(paymentMethod(page, id).locator('input')).toBeChecked();
+}
 /** The order button after choosing the test gateway: stores may also offer bank transfer or cash on delivery. */
-export async function placeOrder(page) {
-  const sandbox = checkoutForm(page).locator('label:has(input[name="paymentMethod"][value="sandbox"])');
-  await sandbox.click();
-  await expect(sandbox.locator('input')).toBeChecked();
+export async function placeOrder(page, method = 'sandbox') {
+  await choosePayment(page, method);
   await submitOrder(page).click();
 }
 export async function settledShipping(page) {

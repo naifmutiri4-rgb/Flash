@@ -1,6 +1,7 @@
 import { html } from '../shared/html.js';
 import { view, resolveState } from '../shared/state.js';
 import { slot } from '../shared/slot.js';
+import { activeMethod, offered } from '../payment/payment-methods.js';
 import { auth } from '../auth/auth.js';
 import { checkoutForm } from './checkout-form.js';
 import { checkoutSummary } from './checkout-summary.js';
@@ -25,7 +26,7 @@ export function checkout(props = {}, ctx) {
       <div class="fs-checkout__main">${customer
     ? checkoutForm(rest, ctx)
     : auth({ step: 'login', headingLevel: 2, embedded: true, subtitle: t('core.checkout.login_text'), redirect: ctx.url('/checkout'), country: rest.country }, ctx)}</div>
-      <div class="fs-checkout__aside">${checkoutSummary({ cart, submit: Boolean(customer) }, ctx)}</div>
+      <div class="fs-checkout__aside">${checkoutSummary({ cart, submit: Boolean(customer), method: customer ? activeMethod(offered(props.paymentMethods ?? [])) : undefined }, ctx)}</div>
     </div>`,
   });
 }

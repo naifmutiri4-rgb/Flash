@@ -104,6 +104,11 @@ export function initCore({ fs, root = document.getElementById('fs-app'), compone
   env.action('dialog.confirm', (trigger) => overlays.close(trigger.closest('[data-fs-overlay]'), true));
   env.action('toast.close', (trigger) => trigger.closest('[data-fs-toast]')?.remove());
   env.action('ui.retry', () => env.navigate(null));
+  env.action('secret.toggle', (trigger) => {
+    const show = trigger.getAttribute('aria-pressed') !== 'true';
+    trigger.setAttribute('aria-pressed', String(show));
+    trigger.parentElement.querySelector('code').textContent = show ? trigger.dataset.fsValue : trigger.dataset.fsMask;
+  });
   env.action('copy', async (trigger) => {
     try { await navigator.clipboard.writeText(trigger.dataset.fsValue); toast({ message: t('core.message.copied'), type: 'success' }); } catch { toast({ message: t('core.message.copy_failed'), type: 'error' }); }
   });

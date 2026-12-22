@@ -1,3 +1,4 @@
+import { isManual } from '../orders/manual-payment.js';
 import { toE164 } from '../shared/countries.js';
 import { replaceView, validate, values, whileBusy } from './dom.js';
 
@@ -17,7 +18,7 @@ export function accountBehaviour(env) {
     let url = result?.redirectUrl;
     if (!url && order?.number) {
       url = ctx.url(`/order/${encodeURIComponent(order.number)}`);
-      if (order.status === 'pending_payment') {
+      if (order.status === 'pending_payment' && !isManual(order.payment)) {
         try { url = (await fs.payments.create(order.number)).redirectUrl || url; } catch { /* the order page offers to pay */ }
       }
     }

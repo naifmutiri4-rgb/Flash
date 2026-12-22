@@ -7,6 +7,7 @@ import { cartItem } from '../cart/cart-item.js';
 import { priceCalculator } from '../checkout/price-calculator.js';
 import { paymentStatus } from '../payment/payment-status.js';
 import { orderTracking } from './order-tracking.js';
+import { isManual, manualPayment, manualStatus } from './manual-payment.js';
 import { deliverables, statusBadge, dateTime } from './order-parts.js';
 
 /** Order page: result, deliverables, tracking, items and totals. */
@@ -20,17 +21,21 @@ export function orderConfirmation(props = {}, ctx) {
     ready: () => {
       const status = payment?.status ?? order.payment?.status ?? 'pending';
       const unpaid = order.status === 'pending_payment' && status !== 'paid';
+      const manual = isManual(order.payment);
       const line = [order.address?.building, order.address?.street, order.address?.district, order.address?.city, order.address?.postalCode].filter(Boolean);
       return html`<header class="fs-order-confirmation__head">
-      <div><h1 class="fs-order-confirmation__title">${t(unpaid ? 'core.order.awaiting' : order.status === 'cancelled' || order.status === 'refunded' ? 'core.order.title' : 'core.order.thanks')}</h1>
+      <div><h1 class="fs-order-confirmation__title">${t(unpaid && order.payment?.method !== 'cod' ? 'core.order.awaiting' : order.status === 'cancelled' || order.status === 'refunded' ? 'core.order.title' : 'core.order.thanks')}</h1>
       <p class="fs-order-confirmation__meta">${t('core.order.number')} <bdi dir="ltr">#${order.number}</bdi> · ${dateTime(order.createdAt, ctx)}</p></div>
       ${statusBadge(order.status, ctx)}
     </header>
-    ${order.status !== 'cancelled' && paymentStatus({ status, paymentId: payment?.id, orderNumber: order.number, poll: unpaid && Boolean(payment?.id) }, ctx)}
-    ${unpaid && status === 'pending' && button({ label: t('core.payment.complete'), action: 'payment.pay', iconName: 'lock', attributes: { 'data-fs-order': order.number } })}
+    ${order.status !== 'cancelled' && paymentStatus(manual
+      ? { status, poll: false, ...(status === 'pending' ? manualStatus(order.payment, ctx) : {}) }
+      : { status, paymentId: payment?.id, orderNumber: order.number, poll: unpaid && Boolean(payment?.id) }, ctx)}
+    ${unpaid && !manual && status === 'pending' && button({ label: t('core.payment.complete'), action: 'payment.pay', iconName: 'lock', attributes: { 'data-fs-order': order.number } })}
     <div class="fs-order-confirmation__columns">
       <div class="fs-order-confirmation__main">
-        ${deliverables(order.deliverables, ctx)}
+        ${manualPayment(order, ctx)}
+        ${deliverables(order, ctx)}
         ${orderTracking({ order }, ctx)}
       </div>
       <div class="fs-order-confirmation__aside fs-app__card">

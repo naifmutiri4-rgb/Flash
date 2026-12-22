@@ -1,3 +1,4 @@
+import { dialLabel } from '../auth/login.js';
 import { localPath } from '../shared/html.js';
 import { normalizeDigits, toE164 } from '../shared/countries.js';
 import { replaceView, setFieldError, validate, values, whileBusy } from './dom.js';
@@ -89,6 +90,12 @@ export function authBehaviour(env) {
     if (digits.length === length && form.getAttribute('aria-busy') !== 'true') form.requestSubmit();
   };
   root.addEventListener('input', onInput);
+  // The short country label follows the select, also when the browser restores a choice by itself.
+  const syncDial = () => { for (const select of root.querySelectorAll('.fs-login__select')) select.nextElementSibling.textContent = dialLabel(select.value); };
+  const onChange = ({ target }) => { if (target.matches('.fs-login__select')) syncDial(); };
+  root.addEventListener('change', onChange);
+  window.addEventListener('pageshow', syncDial);
+  syncDial();
   env.form('account.update', (form) => {
     if (!validate(form, t)) return undefined;
     return whileBusy(form, async () => {
@@ -103,5 +110,5 @@ export function authBehaviour(env) {
     env.navigate(ctx.url('/'));
   }));
   startCountdown();
-  return () => { clearInterval(timer); root.removeEventListener('input', onInput); };
+  return () => { clearInterval(timer); root.removeEventListener('input', onInput); root.removeEventListener('change', onChange); window.removeEventListener('pageshow', syncDial); };
 }

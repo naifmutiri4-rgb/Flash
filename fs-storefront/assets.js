@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import zlib from 'node:zlib';
 import postcss from 'postcss';
 import { LAYER_DECL, minify, rewriteUrls, wrapInLayer, assertBalanced } from './lib/css.js';
+import { storeScheme } from './lib/scheme.js';
 import { IMAGE_EXT, MIME, ROOT, cleanPath, resolveInside, sha256, walk } from './lib/files.js';
 
 const brotli = promisify(zlib.brotliCompress);
@@ -240,7 +241,9 @@ async function storeCss(m, services, store, reqHeaders) {
   if (!pub || (pub.storeId != null && String(pub.storeId) !== String(store.id))) return null;
   const { settingsToCss } = await import('../fs-custom/schema/engine.js');
   const schema = await themeSchema(services, pub.themeId, pub.version);
-  const css = wrapInLayer('fs-store', settingsToCss(schema, pub.settings ?? {}, pub.themeId));
+  const look = storeScheme(pub.settings, schema);
+  // On :root, because scrollbars and the canvas belong to the document, not to .fs-app.
+  const css = wrapInLayer('fs-store', [look ? `:root{color-scheme:${look.scheme}}` : '', settingsToCss(schema, pub.settings ?? {}, pub.themeId)]);
   return respond(css, '.css', m[1].startsWith('preview-') ? 'private, no-store' : IMMUTABLE, reqHeaders);
 }
 

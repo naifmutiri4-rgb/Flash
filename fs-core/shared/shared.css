@@ -8,8 +8,11 @@
 .fs-app [hidden]:not([hidden="until-found"]) { display: none; }
 .fs-app__main { flex: 1 0 auto; inline-size: 100%; }
 .fs-app__main:focus { outline: none; }
-/* Keyboard focus never lands underneath the sticky header or tab bar. */
-.fs-app :focus-visible { scroll-margin-block: calc(var(--fs-core-header-height) + var(--fs-core-space-3)) calc(var(--fs-core-tabbar-height) + var(--fs-core-space-3)); outline: 2px solid var(--fs-core-color-text); outline-offset: 2px; }
+/* Focus, anchors and scrolling into view stop clear of the sticky header and tab bar. The bar itself is in the flow, so the page's end is never under it.
+   Tokens live on .fs-app and do not reach html: bar heights + 12px, kept equal by a test. */
+html:has(.fs-app) { scroll-padding-block: 76px calc(76px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 768px) { html:has(.fs-app) { scroll-padding-block-end: 12px; } }
+.fs-app :focus-visible { outline: 2px solid var(--fs-core-color-text); outline-offset: 2px; }
 .fs-app__sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .fs-app__skip {
   position: absolute; inset-block-start: var(--fs-core-space-2); inset-inline-start: var(--fs-core-space-2); z-index: var(--fs-core-z-toast);

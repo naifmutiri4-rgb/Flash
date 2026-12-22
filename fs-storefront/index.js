@@ -5,12 +5,13 @@ import path from 'node:path';
 import * as core from '../fs-core/index.js';
 import { html, raw } from '../fs-core/shared/html.js';
 import * as custom from '../fs-custom/index.js';
-import { getBuild, serveAsset, storeCssUrl, themeCssUrl } from './assets.js';
+import { getBuild, serveAsset, storeCssUrl, themeCssUrl, themeSchema } from './assets.js';
 import { DICTIONARIES, createContext } from './client/context.js';
 import { localePath, safeRedirect, splitLocale } from './client/urls.js';
 import { document } from './lib/document.js';
 import { ROOT } from './lib/files.js';
 import { errorPage, matchRoute, notFoundPage, policyList } from './lib/pages.js';
+import { storeScheme } from './lib/scheme.js';
 import { breadcrumbLd, robotsTxt, sitemapXml } from './lib/seo.js';
 import { renderSlots } from './lib/slots.js';
 import { storeView } from './lib/store-view.js';
@@ -142,6 +143,9 @@ export async function handleStorefront(req, { services: live, store, session = {
   try {
     const [dict, fallback, build] = await Promise.all([dictionary(uiLocale(locale)), dictionary('en'), getBuild()]);
     theme ??= await live.themes.getActive(store.id);
+    // Settings are normally complete; the schema is read only when the background is missing.
+    let look = storeScheme(theme?.settings);
+    if (theme && !look) look = await themeSchema(live, theme.themeId, theme.version).then((s) => storeScheme(theme.settings, s)).catch((e) => { onError(e, { part: 'theme-color' }); return null; });
     const ctx = createContext({
       locale, currency, store: view, theme: theme && { id: theme.themeId, version: theme.version, settings: theme.settings ?? {} }, dictionaries: dict, fallback,
       customer, csrf: token ? '' : session?.csrf ?? '', preview: Boolean(token), previewToken: token, components, onError,
@@ -181,7 +185,7 @@ export async function handleStorefront(req, { services: live, store, session = {
     }
     if (page?.redirect) return redirect(page.redirect);
     page ??= notFoundPage(ctx);
-    return finish(render({ env, page, theme, build, matched, plans, infoLinks, token, pathname, base, indexable }));
+    return finish(render({ env, page, theme, look, build, matched, plans, infoLinks, token, pathname, base, indexable }));
   } catch (error) {
     const ref = randomUUID().slice(0, 8);
     onError(error, { ref });
@@ -190,7 +194,7 @@ export async function handleStorefront(req, { services: live, store, session = {
   }
 }
 
-function render({ env, page, theme, build, matched, plans, infoLinks, token, pathname, base, indexable }) {
+function render({ env, page, theme, look, build, matched, plans, infoLinks, token, pathname, base, indexable }) {
   const { ctx, view, categories, cart, origin, store } = env;
   const status = page.status ?? 200;
   const name = page.name ?? matched.route.name;
@@ -217,14 +221,13 @@ function render({ env, page, theme, build, matched, plans, infoLinks, token, pat
   const canonical = page.canonical ? origin + localePath(page.canonical, ctx.locale, store) : undefined;
   const hreflang = page.canonical && view.locales.length > 1
     ? [...view.locales.map((l) => ({ locale: l, href: origin + localePath(page.canonical, l, store) })), { locale: 'x-default', href: origin + localePath(page.canonical, store.defaultLocale, store) }] : [];
-  const color = ctx.theme?.settings?.color_primary;
   const body = document({
     ctx, build, origin, app, dictionaries: DICTIONARIES(uiLocale(ctx.locale)).map((f) => `${build.scriptBase}/${f}`),
     head: {
       title: page.fullTitle ?? `${page.title} | ${view.name}`, ogTitle: page.title, description: page.description ?? (view.seo.description || view.description || undefined),
       canonical, alternates: hreflang, noindex, image: page.image ?? view.seo.image ?? view.logo, type: page.type, amount: page.amount,
       jsonLd: [...(page.jsonLd ?? []), page.crumbs?.length > 1 && breadcrumbLd(page.crumbs, origin)],
-      themeColor: /^#[0-9a-f]{6}$/i.test(color ?? '') ? color : undefined, favicon: view.favicon,
+      themeColor: look?.background, colorScheme: look?.scheme, favicon: view.favicon,
     },
     cssUrls: [build.bundle.url, ...(theme ? [themeCssUrl(theme), storeCssUrl(theme)] : [])],
     data: {

@@ -1,4 +1,4 @@
-// Browser test of the checkout delivery list against a scripted API. Skipped where Chromium is not installed.
+// Browser test of the checkout delivery and payment lists against a scripted API. Skipped where Chromium is not installed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -34,7 +34,7 @@ test('delivery methods follow the destination', { skip, timeout: 60000 }, async 
     const goods = cart.totals.subtotal.amount;
     const reprice = () => { const ship = cart.shippingMethod?.price.amount ?? 0; cart.totals = { ...cart.totals, discount: sar(0), shipping: sar(ship), total: sar(goods + ship) }; };
     reprice();
-    const api = { requests: [], posts: [], orders: 0, delay: {}, fail: false };
+    const api = { requests: [], posts: [], orders: 0, delay: {}, fail: false, payFail: false, quotes: 0, order: null };
     const ctx = makeCtx('en', { customer });
     const main = core.checkout({ cart, addresses: [], shippingMethods: SERVED.SA, paymentMethods: ['card'] }, ctx);
     const page = await browser.newPage();
@@ -54,6 +54,16 @@ test('delivery methods follow the destination', { skip, timeout: 60000 }, async 
         if (api.fail) return json({ error: { code: 'UNAVAILABLE', message: 'x' } }, 503);
         await new Promise((r) => { setTimeout(r, api.delay[country] ?? 0); });
         return json({ items: SERVED[country] ?? [] });
+      }
+      if (url.pathname === '/api/v1/checkout/payment-methods') {
+        api.quotes += 1;
+        if (api.payFail) return json({ error: { code: 'UNAVAILABLE', message: 'x' } }, 503);
+        const total = cart.totals.total.amount;
+        const here = url.searchParams.get('country') === 'SA';
+        return json({ items: [
+          { id: 'card', kind: 'online', available: true, total: sar(total) },
+          { id: 'cod', kind: 'manual', fee: sar(1500), total: sar(total + 1500), available: here, ...(here ? {} : { reason: 'not_in_area' }) },
+        ] });
       }
       if (url.pathname === '/api/v1/cart/shipping') {
         const body = route.request().postDataJSON();
@@ -165,6 +175,34 @@ test('delivery methods follow the destination', { skip, timeout: 60000 }, async 
     await idle();
     assert.equal(await state(), 'ready');
     assert.equal(await page.evaluate(() => document.activeElement.name), 'shippingMethodId');
+    await page.close();
+  });
+
+  await t.test('the chosen payment method shows its fee and the total quoted by the server', async () => {
+    const { page, api, idle, country, total, submit } = await open();
+    await page.locator('[name="paymentMethod"][value="cod"]').check();
+    assert.match(await total(), /537\.00/);
+    assert.match(await submit.innerText(), /537\.00/);
+    await page.locator('[value="standard"]').check();
+    await page.waitForFunction(() => window.fs.cart.current.shippingMethod);
+    await idle();
+    assert.match(await total(), /562\.00/);
+    assert.ok(await page.locator('[value="cod"]').isChecked());
+    await country.selectOption('AE');
+    await idle();
+    assert.ok(await page.locator('[value="cod"]').isDisabled());
+    assert.equal(await page.locator('[name="paymentMethod"]:checked').count(), 0); // never switched to another method silently
+    assert.match(await page.locator('#fs-paymentMethod-error').innerText(), /Choose another/);
+    assert.match(await total(), /522\.00/);
+    api.payFail = true;
+    await country.selectOption('SA');
+    await idle();
+    await page.locator('[data-fs-action="payment.methods-retry"]').waitFor();
+    api.payFail = false;
+    await page.locator('[data-fs-action="payment.methods-retry"]').click();
+    await page.locator('[value="cod"]:checked').waitFor(); // the shopper's own choice comes back
+    await idle();
+    assert.match(await total(), /537\.00/);
     await page.close();
   });
 

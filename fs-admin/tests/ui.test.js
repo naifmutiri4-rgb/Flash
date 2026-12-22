@@ -2,6 +2,7 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createMock } from './mock/server.js';
+import { routes } from '../client/routes.js';
 import { FIELD_TYPES } from '../../fs-custom/schema/engine.js';
 import { sectionSchemas } from '../../fs-custom/schema/sections.js';
 
@@ -285,4 +286,34 @@ ui('a pending payment comes before the update form in the document, and after it
   assert.equal(await p.evaluate(() => Boolean(document.activeElement.closest('.fs-admin-main__panel')?.querySelector('h2')?.textContent === 'Update order')), true);
   set('paid', false); await p.reload(); await p.waitForSelector('.fs-admin-orders__detail'); heads = await order(); assert.ok(heads.indexOf('Payment') > heads.indexOf('Update order'));
   assert.deepEqual(p.problems, []);
+});
+
+// Written out by hand on purpose: a table derived from permissions.js would agree with its mistakes.
+const M = 'merchant'; const D = 'designer'; const S = 'support'; const O = 'owner';
+const WHO = {
+  '/': [M, D, S, O], '/stores': [M, D, S, O], '/stores/new': [O], '/platform/reviews': [O], '/platform/guard-log': [O],
+  '/s/:sid': [M], '/s/:sid/products': [M], '/s/:sid/products/new': [M], '/s/:sid/products/:pid': [M], '/s/:sid/categories': [M],
+  '/s/:sid/orders': [M, S], '/s/:sid/orders/:number': [M, S], '/s/:sid/customers': [M, S], '/s/:sid/coupons': [M], '/s/:sid/shipping': [M], '/s/:sid/payments': [M], '/s/:sid/reviews': [M],
+  '/s/:sid/pages': [M, D], '/s/:sid/pages/:pid': [M, D], '/s/:sid/domains': [M], '/s/:sid/members': [M], '/s/:sid/audit': [M, O], '/s/:sid/settings': [M, O], '/s/:sid/themes': [M, D, O], '/s/:sid/themes/:cid': [M, D]
+};
+ui('every route x every role: allowed screens open, all others show the no-permission view and ask the server for nothing', async () => {
+  const guarded = routes.filter((r) => !r.public).map((r) => r.path);
+  assert.deepEqual(guarded.toSorted(), Object.keys(WHO).toSorted(), 'every route is listed here with its roles');
+  assert.deepEqual(routes.filter((r) => r.public).map((r) => r.path), ['/login', '/invite']);
+  const fill = { ':sid': server.store.id, '/products/:pid': `/products/${server.db.products[0].id}`, '/pages/:pid': `/pages/${server.db.pages[0].id}`, ':number': server.db.orders[0].number, ':cid': server.copies[0].id };
+  for (const [role, user] of [[M, 'merchant@demo.test'], [D, 'designer@demo.test'], [S, 'support@demo.test'], [O, 'owner@fs.test']]) {
+    const p = await open(user);
+    for (const path of guarded) {
+      const where = `${role} ${path}`; const url = Object.entries(fill).reduce((u, [k, v]) => u.replace(k, v), path); const from = server.log.length;
+      await p.goto(base + url); await p.waitForSelector('.fs-admin-main__title, .fs-admin-theme-customizer');
+      const refused = await p.locator('.fs-admin-main__title', { hasText: 'You do not have permission' }).count() > 0;
+      // The store overview sends people without it to their first screen instead of refusing them.
+      if (path === '/s/:sid' && !WHO[path].includes(role)) { assert.ok(!refused && new URL(p.url()).pathname !== url, where); continue; }
+      assert.equal(refused, !WHO[path].includes(role), where);
+      if (!refused) continue;
+      assert.equal(await p.locator('main form, main input, main table').count(), 0, where);
+      assert.deepEqual(server.log.slice(from).map((x) => x.path).filter((x) => !/\/(session|settings)$/.test(x)), [], where);
+    }
+    assert.deepEqual(p.problems, [], role);
+  }
 });

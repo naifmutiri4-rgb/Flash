@@ -18,7 +18,7 @@ export const targets = (page) => page.evaluate(async () => {
     let r = el.getBoundingClientRect();
     if (!native && (r.width <= 2 || r.height <= 2 || r.right < 0 || r.left > innerWidth || s.clipPath !== 'none')) continue;
     if (el.localName === 'a' && s.display === 'inline') {
-      const block = el.closest('p,li,dd,td,blockquote,div');
+      let block = el.parentElement; while (getComputedStyle(block).display === 'inline') block = block.parentElement;
       if (block && block.innerText.trim().length > el.innerText.trim().length + 2) { inline += 1; continue; }
     }
     if (native && label) { const l = label.getBoundingClientRect(); const left = Math.min(r.left, l.left); const top = Math.min(r.top, l.top); r = new DOMRect(left, top, Math.max(r.right, l.right) - left, Math.max(r.bottom, l.bottom) - top); }
@@ -55,7 +55,7 @@ export const overflow = (page) => page.evaluate((wide) => {
 
 /** Headings, landmarks, unique ids and references that point at something. */
 export const outline = (page) => page.evaluate(() => {
-  const out = []; const heads = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter((h) => h.getClientRects().length && !h.closest('[hidden],[inert]'));
+  const out = []; const heads = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter((h) => h.getClientRects().length && !h.closest('[hidden]')); // behind an open dialog the page is inert, but it is still the same outline
   const ones = heads.filter((h) => h.localName === 'h1');
   if (ones.length !== 1) out.push(`${ones.length} h1 headings: ${ones.map((h) => h.innerText.trim()).join(' / ')}`);
   let last = 0;

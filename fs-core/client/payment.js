@@ -1,4 +1,4 @@
-import { replaceView, whileBusy } from './dom.js';
+import { replaceView, validate, values, whileBusy } from './dom.js';
 
 const FIRST = 2000;
 const MAX_DELAY = 12000;
@@ -17,6 +17,18 @@ export function paymentBehaviour(env) {
     env.navigate(payment.redirectUrl || ctx.url(`/order/${encodeURIComponent(number)}`));
     return env.never();
   }));
+
+  env.form('transfer.submit', (form) => {
+    if (!validate(form, t)) return undefined;
+    return whileBusy(form, async () => {
+      const { reference, senderName } = values(form);
+      const order = await fs.orders.submitTransfer(form.dataset.fsOrder, { reference, senderName: senderName || undefined });
+      const page = replaceView(form.closest('.fs-order-confirmation'), components.orderConfirmation({ order }, ctx));
+      const status = page.querySelector('.fs-payment-status'); // says the reference arrived and what happens next
+      status.tabIndex = -1;
+      status.focus();
+    });
+  });
 
   /** Ask the server until the payment leaves `pending`: growing delays, paused while the tab is hidden. */
   function watch(element) {

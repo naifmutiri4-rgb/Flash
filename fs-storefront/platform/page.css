@@ -89,9 +89,9 @@ main header p { max-inline-size: var(--fs-measure); font-size: var(--fs-type-lea
   [data-part="sectors"]:has([value="dukhoon"]:checked) [data-trade="dukhoon"], [data-part="sectors"]:has([value="tayya"]:checked) [data-trade="tayya"],
   [data-part="sectors"]:has([value="sofra"]:checked) [data-trade="sofra"], [data-part="sectors"]:has([value="ramz"]:checked) [data-trade="ramz"],
   [data-part="sectors"]:has([value="fihris"]:checked) [data-trade="fihris"], [data-part="sectors"]:has([value="oasis"]:checked) [data-trade="oasis"],
-  [data-part="sectors"]:has([value="mono"]:checked) [data-trade="mono"], [data-part="sectors"]:has([value="aurora"]:checked) [data-trade="aurora"] { display: grid; animation: fs-arrive var(--fs-settle); }
+  [data-part="sectors"]:has([value="mono"]:checked) [data-trade="mono"], [data-part="sectors"]:has([value="aurora"]:checked) [data-trade="aurora"] { display: grid; animation: fs-custom-arrive var(--fs-settle); }
 }
-@keyframes fs-arrive { from { opacity: 0.4; } }
+@keyframes fs-custom-arrive { from { opacity: 0.4; } }
 
 /* Lists with a tick */
 article ul[role="list"] { display: grid; gap: var(--fs-space-3); }

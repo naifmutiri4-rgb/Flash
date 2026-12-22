@@ -20,9 +20,15 @@ export const initialVariant = (product, variantId) => (product.variants ?? []).f
   ?? product.variants?.find((v) => v.inStock) ?? product.variants?.[0] ?? null;
 
 /**
+ * What the shopper is told about delivery: the server's text for the chosen variant, or for the product when it has none
+ * to choose. `delivery: null` (nothing digital, or that variant is sold out) means the general text of the product type.
+ */
+export const deliveryText = (product, variant, ctx) => (variant?.delivery === undefined ? product.delivery : variant.delivery)?.text || ctx.t(`custom.delivery.${product.type}`);
+
+/**
  * productOptions({ product, variantId? }) — option radios, booking times and custom fields, for use inside
  * `<form data-fs-form="cart.add">`. Emits controls named `variantId`, `bookingSlotId` and `fields.<id>`.
- * Prices in `data-fs-variants` come formatted from the server; the client only swaps text.
+ * Prices and delivery texts in `data-fs-variants` come formatted from the server; the client only swaps text.
  */
 export function productOptions(props = {}, ctx) {
   const { product } = props;
@@ -30,7 +36,7 @@ export function productOptions(props = {}, ctx) {
   const booking = product?.type === 'booking';
   const nothing = !product || !(product.options?.length || slots.length || booking || product.fields?.length || product.variants?.length);
   const picked = product && initialVariant(product, props.variantId);
-  const variants = (product?.variants ?? []).map((v) => ({ id: v.id, values: v.optionValueIds, price: ctx.formatMoney(v.price), inStock: v.inStock }));
+  const variants = (product?.variants ?? []).map((v) => ({ id: v.id, values: v.optionValueIds, price: ctx.formatMoney(v.price), inStock: v.inStock, delivery: deliveryText(product, v, ctx) }));
   return view({
     block: 'fs-product-options', tag: 'div', state: resolveState(props, nothing), props, ctx, empty: { title: ctx.t('custom.options.none') },
     attributes: { 'data-fs-options': product?.id, 'data-fs-variants': variants.length ? JSON.stringify(variants) : null },

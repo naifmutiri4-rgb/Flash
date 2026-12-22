@@ -110,3 +110,24 @@ test('i18n: ar and en have the same keys, and every key used in code exists', as
     for (const [, key] of read(`fs-custom/${f}`).matchAll(/\bt\(\s*'(custom\.[a-z0-9_.]*[a-z0-9])'/g)) assert.ok(key in en, `${f}: ${key}`);
   }
 });
+
+test('delivery line: the server text of the chosen variant, then of the product, then the general one', () => {
+  const instant = { mode: 'instant', text: 'Right after payment' };
+  const manual = { mode: 'manual', text: 'Within <b>one</b> day' };
+  for (const locale of ['ar', 'en']) {
+    const ctx = context(locale);
+    const general = ctx.t('custom.delivery.digital');
+    const line = (p, variantId) => String(C.productLayout({ product: { ...p, type: 'digital' }, variantId }, ctx)).match(/data-fs-delivery[^>]*>([^<]*)</)[1];
+    const p = withVariants();
+    p.delivery = manual;
+    p.variants = [{ ...p.variants[0], delivery: instant }, { ...p.variants[1], delivery: manual }, { ...p.variants[2], delivery: null }];
+    assert.equal(line(p, 'rm'), instant.text);
+    assert.equal(line(p, 'rl'), 'Within &lt;b&gt;one&lt;/b&gt; day');
+    assert.equal(line(p, 'gm'), general, 'a sold-out variant never borrows a promise from another one');
+    assert.equal(line(product({ delivery: instant })), instant.text);
+    assert.equal(line(product({ delivery: null })), general);
+    assert.equal(line(product()), general);
+    const sent = JSON.parse(String(C.productOptions({ product: { ...p, type: 'digital' } }, ctx)).match(/data-fs-variants="([^"]*)"/)[1].replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&'));
+    assert.deepEqual(sent.map((v) => v.delivery), [instant.text, manual.text, general]);
+  }
+});

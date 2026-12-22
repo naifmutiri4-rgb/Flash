@@ -1,6 +1,6 @@
 import { html, heading, resolveState, savingPercent, view } from '../shared/kit.js';
 import { productGallery } from './product-gallery.js';
-import { productOptions, initialVariant } from './product-options.js';
+import { deliveryText, productOptions, initialVariant } from './product-options.js';
 import { productDescription } from './product-description.js';
 import { priceBlock } from './product-card.js';
 import { badge } from '../components/badge.js';
@@ -44,7 +44,7 @@ export function productLayout(props = {}, ctx) {
         ${buttonStyle({ label: ctx.t(!inStock ? 'custom.product.out_of_stock' : { booking: 'custom.product.book_now', subscription: 'custom.product.subscribe', service: 'custom.product.request' }[product.type] ?? 'custom.product.add'), type: 'submit', size: 'lg', block: true, disabled: !inStock || noTimes || Boolean(ctx.preview), attributes: { 'data-fs-submit': true } }, ctx)}
         ${wishlist({ mode: 'toggle', productId: product.id, title: product.title, active: wished }, ctx)}</div>`}
     </form>
-    <p class="fs-product-layout__delivery">${icon({ name: DELIVERY[product.type] ?? 'box' }, ctx)}<span>${ctx.t(`custom.delivery.${product.type}`)}</span></p>
+    <p class="fs-product-layout__delivery">${icon({ name: DELIVERY[product.type] ?? 'box' }, ctx)}<span data-fs-delivery${product.variants?.length > 1 ? html` aria-live="polite"` : ''}>${deliveryText(product, picked, ctx)}</span></p>
   </div>
 </div>
 ${props.description ?? (product.description ? productDescription({ html: product.description }, ctx) : '')}

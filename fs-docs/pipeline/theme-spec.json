@@ -1,0 +1,300 @@
+{
+"$about":"Agent-14 hand-off. needs_opus=false applies to an item and everything inside it unless a child says true. Text in English to save size; Arabic is given where it ships.",
+"version":"1.0.0",
+"date":"2026-12-22",
+"platform":{
+"needs_opus":false,
+"name":{"ar":"حبر","en":"Hibr (ink)"},
+"rationale":"Slate-ink blue (hue ~218, low saturation) with cool blue-grey neutrals. Reads as official paperwork ink. Clearly apart from Salla teal-mint, Zid purple and government green/gold. Brass is a small secondary mark for the public site only, never an action or a status.",
+"scope":"Public platform site + merchant dashboard. Never leaks into a store.",
+"rules":[
+"Colour = action or status only; layout is neutrals. About 90% neutral, 8% accent, 2% status.",
+"One primary button per view; the rest are outline or link.",
+"Status always has text or icon, never colour alone.",
+"info is petrol-grey so it is not read as a link (accent).",
+"Dark: bg < sunken < surface < raised < overlay < hover, each step lighter. Shadow is secondary there.",
+"No gradients, glows or glass. line is decorative and exempt from 3:1; every operable border uses control."
+],
+"tokens_format":"--fs-admin-<name>: [light, dark]",
+"tokens":{
+"ink":["#1b2330","#e6eaf1"],
+"muted":["#4c5667","#b0bac9"],
+"line":["#d8dde6","#353f4e"],
+"control":["#6f7a8c","#8f9cb1"],
+"bg":["#f1f3f6","#11151c"],
+"surface":["#ffffff","#1b212b"],
+"sunken":["#f7f8fa","#161b23"],
+"hover":["#e7ebf1","#2f3847"],
+"accent":["#37507a","#a6bee7"],
+"accent-strong":["#283c5e","#c8d7f1"],
+"accent-soft":["#e2e9f4","#26354e"],
+"on-accent":["#ffffff","#121a28"],
+"good":["#1f6142","#8acfa7"],
+"good-soft":["#e1f0e7","#1b3427"],
+"warn":["#6e4808","#e4bf78"],
+"warn-soft":["#f8ecd0","#382d17"],
+"bad":["#9a2b2b","#f1a69e"],
+"bad-soft":["#f8e4e2","#412220"],
+"info":["#22596a","#8fc8da"],
+"info-soft":["#dfeef2","#18333d"],
+"raised":["#ffffff","#222a36"],
+"overlay":["#ffffff","#28313e"],
+"inverse":["#1b2330","#e6eaf1"],
+"on-inverse":["#ffffff","#1b2330"],
+"on-bad":["#ffffff","#2b1210"],
+"knob":["#ffffff","#11151c"],
+"brass":["#7a5a22","#d3b475"],
+"brass-soft":["#f3ecdd","#352c1c"],
+"scrim":["rgb(27 35 48 / 45%)","rgb(5 7 10 / 65%)"],
+"shadow":["0 12px 32px rgb(27 35 48 / 16%)","0 12px 32px rgb(0 0 0 / 50%)"],
+"focus":["0 0 0 2px var(--fs-admin-surface), 0 0 0 4px var(--fs-admin-accent)","same expression"]
+},
+"token_notes":{"new":"raised (sticky/dragged), overlay (modal, menu, popover), inverse/on-inverse (toast, tooltip, skip link, sidebar mark), on-bad (danger toast), knob (switch), brass/brass-soft (site only), scrim (modal backdrop)","unchanged":"--fs-admin-radius, radius-lg, target, sidebar","primary_hover":"background accent-strong, text on-accent"},
+"implementation":[
+{"needs_opus":false,"part":"Light values: replace lines 8-15 of fs-admin/styles/base.css and add the new names"},
+{
+"needs_opus":true,
+"why":"Hard-coded #fff on ink becomes white on near-white in dark; every use must be found and checked in both modes",
+"part":"Dark mode migration",
+"do":[
+"Replace #fff on ink backgrounds with inverse/on-inverse: base.css app__skip, app__toast and its button; data.css chart__tip; layout.css sidebar__mark",
+"base.css app__toast--danger text -> on-bad; forms.css switch knob #fff -> knob",
+"modal__box -> overlay; dragged builder row -> raised",
+"Keep studio.css preview frame background #fff: it shows a store page",
+".fs-admin-chart__area opacity .1 may need .16 in dark"
+]
+},
+{"needs_opus":false,"part":"Mode switch","do":"Tokens under :root, dark under @media (prefers-color-scheme: dark) for :root:not([data-fs-scheme=light]) and again for [data-fs-scheme=dark]. Set color-scheme to match and theme-color to bg. Choices: system, light, dark. No inline script (CSP): server renders the saved choice on html."},
+{"needs_opus":false,"part":"Site","do":"Same tokens; brass for the wordmark detail and thin rules. Font stays IBM Plex Sans Arabic."}
+],
+"contrast":{
+"method":"WCAG 2.x ratio() from fs-custom/schema/contrast.js, floored to 2 decimals; script output",
+"format":"min -> text or border colour -> \"background light/dark\"",
+"focus":"Ring colour is accent: see the accent rows (all >= 4.5, required 3).",
+"table":{
+"3":{"control":"bg 3.9/6.58 surface 4.34/5.81 sunken 4.08/6.21 hover 3.62/4.25 raised 4.34/5.2 overlay 4.34/4.72 accent-soft 3.55/4.44","knob":"control 4.34/6.58 accent 8.1/9.7"},
+"4.5":{
+"ink":"bg 14.2/15.16 surface 15.79/13.39 sunken 14.86/14.32 hover 13.19/9.79 raised 15.79/11.98 overlay 15.79/10.88 accent-soft 12.93/10.22 good-soft 13.4/11.1 warn-soft 13.46/11.18 bad-soft 12.92/11.8 info-soft 13.27/11.01 brass-soft 13.42/11.38",
+"muted":"bg 6.66/9.33 surface 7.4/8.24 sunken 6.97/8.81 hover 6.19/6.02 raised 7.4/7.37 overlay 7.4/6.69 accent-soft 6.06/6.29 good-soft 6.28/6.83 warn-soft 6.31/6.88 bad-soft 6.06/7.26 info-soft 6.22/6.78",
+"accent":"bg 7.29/9.7 surface 8.1/8.57 sunken 7.62/9.16 hover 6.77/6.26 raised 8.1/7.67 overlay 8.1/6.96 accent-soft 6.63/6.54",
+"accent-strong":"bg 9.95/12.58 surface 11.06/11.12 sunken 10.41/11.88 hover 9.24/8.12 raised 11.06/9.94 overlay 11.06/9.03 accent-soft 9.05/8.48",
+"good":"bg 6.63/10.07 surface 7.37/8.9 sunken 6.94/9.51 hover 6.16/6.5 raised 7.37/7.96 overlay 7.37/7.23 good-soft 6.25/7.37",
+"warn":"bg 7.28/10.47 surface 8.09/9.25 sunken 7.62/9.89 hover 6.76/6.76 raised 8.09/8.27 overlay 8.09/7.51 warn-soft 6.9/7.72",
+"bad":"bg 6.85/9.31 surface 7.62/8.22 sunken 7.17/8.79 hover 6.37/6.01 raised 7.62/7.35 overlay 7.62/6.68 bad-soft 6.23/7.24",
+"info":"bg 6.98/9.96 surface 7.76/8.8 sunken 7.3/9.41 hover 6.48/6.43 raised 7.76/7.87 overlay 7.76/7.15 info-soft 6.52/7.24",
+"brass":"bg 5.7/9.19 surface 6.33/8.12 sunken 5.96/8.68 hover 5.29/5.93 raised 6.33/7.26 overlay 6.33/6.6 brass-soft 5.38/6.9",
+"on-accent":"accent 8.1/9.25 accent-strong 11.06/11.99",
+"on-inverse":"inverse 15.79/13.08",
+"on-bad":"bad 7.62/8.93"
+}
+}
+}
+},
+"theme_rules":{
+"needs_opus":false,
+"must":[
+"Selectors: [data-fs-theme=\"id\"] then custom classes only. Verified with checkTheme: every compound needs a class, so .fs-section__grid > :nth-child() is rejected (its li has no class). .fs-carousel__item and .fs-category-grid__item with :nth-child pass.",
+"Header, footer, mobile bar, cart and listing grid (.fs-grid) are core. A theme changes them only through --fs-custom-* and the header.start/header.end slots.",
+"position static/relative/absolute only; no sticky. Logical properties, no !important, no --fs-core-* writes, keyframes <id>-*, CSS under 60KB, assets under 2MB.",
+"Motion: transform/opacity only, inside prefers-reduced-motion: no-preference. Nothing readable starts at opacity 0.",
+"Test each list with 2, 3, 4 and 8 items; base CSS lays 2 products out horizontally.",
+"tokens.css must equal the schema defaults (themes.test.js). Hex colours only.",
+"No invented reviews, ratings, stats, badges or guarantees. testimonials only with source=reviews, off by default.",
+"Status colours in dark themes: check core mixes as listed in contrast."
+],
+"contrast_order":"palette.contrast values, in order (min 4.5; core-control 3): on-primary/primary, on-secondary/secondary, text/background, text/surface, muted/background, muted/surface, primary/background, primary/surface, success/background, success/surface, danger/background, danger/surface, warning/background, warning/surface, core-control/surface, core-control/background, on-primary/core-accent-hover, core-success-text/soft, core-danger-text/soft, core-warning-text/soft, muted/core-hover. core-* are the mixes in fs-tokens/core.css.",
+"format":"sections.order = [type, settings, note]; settings.fields = selects [id, ar, en, cssVar, default, options value->css]",
+"copy":"Section titles and texts left to the builder as short bilingual placeholders in the style of the three existing themes.",
+"common_settings":"Base schema already gives colours, fonts, font scale, radii, shadow, width, section space, card ratio. settings lists only the extra fields: option -> css value."
+},
+"prerequisites":[
+{"needs_opus":false,"what":"Add 3 font families (400/700, Arabic+Latin): el-messiri, alexandria, baloo-bhaijaan-2, all @fontsource 5.3.1, OFL-1.1","where":"fs-assets/custom/fonts (woff2, licenses, fonts.css), FONTS in fs-custom/schema/fonts.js","size":"about 51, 52 and 84 KB; a page loads only the files its text needs"},
+{"needs_opus":false,"what":"fs-custom/tests/helpers.js THEMES lists 3 ids; add the 5. themes.test.js wants >= 3 files in components/, this spec defines 2 presets per theme. Add a third generic preset (promo strip for header.start) or change the test","where":"fs-custom/tests, Agent-03/01 decision"}
+],
+"gaps":[
+{
+"needs_opus":true,
+"why":"Shared components, JavaScript and accessibility work outside a theme package; not part of these themes",
+"what":"Seen in market themes but not possible in CSS: tabbed products, quick links in several designs, compare, multi-select add, side cart, sticky mobile add to cart, sticky category pills, branch map, second image on hover, spec lines on cards. Propose as platform features later."
+}
+],
+"themes":[
+{
+"needs_opus":true,
+"id":"dukhoon",
+"name":{"ar":"دخون","en":"Dukhoon"},
+"store_type":"Perfume, oud, incense, luxury gifts",
+"why_this_store":"Few, high-value items sold by scent story and packaging.",
+"idea":"Every product wears a paper label, like a bottle on a dark shelf.",
+"palette":{
+"needs_opus":false,
+"note":"Aubergine dusk with pale tawny and smoke sage. No black, no metallic gold. Dark theme.",
+"--fs-custom-color-*":{"primary":"#e8c9ae","on-primary":"#2a1c22","secondary":"#a9bcae","on-secondary":"#1b2420","background":"#2a2029","surface":"#372b36","text":"#f4edf0","muted":"#c9bac4","border":"#544452","success":"#93cfa9","danger":"#f3aaa2","warning":"#e8c27c"},
+"contrast":[10.4,7.94,13.62,11.66,8.45,7.24,10.01,8.58,8.77,7.51,8.28,7.09,9.3,7.96,4.34,5.07,10.77,6.79,6.85,6.96,5.61]
+},
+"type":{"needs_opus":false,"heading":"El Messiri 700","body":"IBM Plex Sans Arabic 400/700","packages":["@fontsource/el-messiri (OFL-1.1, new)","IBM Plex Sans Arabic (already hosted)"],"scale":{"hero":"clamp(2.25rem,1.5rem+3.4vw,4rem)/1.35","h2":"clamp(1.5rem,1.2rem+1.2vw,2.125rem)/1.45","card":"1.0625rem/1.5","price":"1.0625rem body font, tabular","body":"1rem/1.8","small":"0.875rem"}},
+"shape":{"needs_opus":false,"radius":"sm 2px, md 2px, lg 4px","border":"Double hairline: 1px border plus 1px outline at offset -5px","shadow":"none","container":"1120px","space_section":"6rem","card_ratio":"portrait 4/5"},
+"sections":{
+"needs_opus":false,
+"order":[["hero",{"layout":"full"}],["category-grid",{"columns":3,"limit":3},"Scent families"],["product-carousel",{"source":"featured"},"Staggered shelf"],["custom-section",{"media_side":"start","tone":"surface"},"The blend or the maker"],["product-grid",{"columns":3,"limit":6}],["banner",{"size":"lg"},"Gift sets"],["faq",{}]],
+"presets":[{"id":"scent-notes","slot":"product.after-details","section":"steps","settings":"title \"طبقات العطر / The notes\"; 3 items: top, heart, base; text left for the merchant"},{"id":"gift-wrap","slot":"home.main","section":"custom-section","settings":"tone surface, media_side end"}]
+},
+"hero":{"needs_opus":false,"spec":"Full image, one label plate (surface colour, double hairline) centred at the bottom edge and overlapping the next section by 2.5rem. No image: plate centred on background, never an empty half.","header_slots":"none by default"},
+"card":{"needs_opus":true,"why":"Overlapping plate must hold long Arabic titles, badges, the 2-item horizontal layout and sold-out state","spec":"Portrait image. Body is a label plate: margin-block-start -2.5rem, margin-inline .75rem, surface, double hairline, centred text. Type line hidden. Button outline by default, filled on hover/focus; always visible."},
+"mobile":{"needs_opus":false,"spec":"Grid 2-up, plate margin-inline 0 and overlap 1rem; carousel shows 1.3 cards; stagger off below 768px. Hero image 4/5, plate below it with 1.5rem overlap."},
+"signature":{"needs_opus":true,"why":"Stagger and overlap must not clip focus rings or the carousel edge","spec":"The label plate, and a carousel shelf where even items sit 2.5rem lower: .fs-carousel__item:nth-child(even)."},
+"settings":{"needs_opus":false,"fields":[["plate","لوحة الاسم","Name plate","--fs-custom-plate-overlap","over",{"over":"-2.5rem","below":"0rem"}],["shelf","تدرج الرف","Staggered shelf","--fs-custom-shelf-drop","on",{"on":"2.5rem","off":"0rem"}],["plate_line","خط اللوحة","Inner line","--fs-custom-plate-line","double",{"double":"1px","single":"0px"}]]}
+},
+{
+"needs_opus":true,
+"id":"tayya",
+"name":{"ar":"طيّة","en":"Tayya"},
+"store_type":"Fashion, abayas, bags, accessories",
+"why_this_store":"Photo-led browsing in collections. Unlike mono (white grid, sharp editorial type), this is a tight photo wall.",
+"idea":"A pressed-pleat edge and a photo wall with almost no gaps.",
+"palette":{
+"needs_opus":false,
+"note":"Khaki cloth, powder pink, cool off-white.",
+"--fs-custom-color-*":{"primary":"#45471f","on-primary":"#ffffff","secondary":"#ecc3c8","on-secondary":"#2b1a1d","background":"#f7f3f4","surface":"#ebe4e6","text":"#22221a","muted":"#5b564f","border":"#d5cacd","success":"#24603c","danger":"#a32a2a","warning":"#744600"},
+"contrast":[9.65,10.41,14.54,12.78,6.6,5.8,8.77,7.71,6.78,5.96,6.53,5.74,7.28,6.4,3.17,3.61,10.26,6.55,6.67,7.04,4.92]
+},
+"type":{"needs_opus":false,"heading":"Alexandria 700","body":"Alexandria 400","packages":["@fontsource/alexandria (OFL-1.1, new)"],"scale":{"hero":"clamp(2.5rem,1.4rem+5vw,5rem)/1.2","h2":"clamp(1.375rem,1.1rem+1.2vw,2rem)/1.35","card":"0.9375rem/1.5 weight 400","price":"0.9375rem weight 700","body":"1rem/1.75","small":"0.8125rem"}},
+"shape":{"needs_opus":false,"radius":"0 everywhere; buttons sm 0","border":"None on cards; hairline only between text rows","shadow":"none","container":"1440px","space_section":"4rem","card_ratio":"portrait 4/5"},
+"sections":{
+"needs_opus":false,
+"order":[["hero",{"layout":"split"}],["category-grid",{"columns":4,"limit":5},"Mosaic: first tile 2x2"],["product-grid",{"columns":4,"limit":8,"source":"latest"}],["banner",{"size":"lg"},"Season look"],["product-carousel",{"source":"featured","tone":"surface"}],["custom-section",{"media_side":"end"}],["trust-bar",{}]],
+"presets":[{"id":"size-guide","slot":"product.after-details","section":"faq","settings":"title \"المقاسات / Sizing\"; 2 empty prompts: how to measure, how it fits"},{"id":"season-look","slot":"home.main","section":"landing","settings":"image, up to 4 products from one look"}]
+},
+"hero":{"needs_opus":false,"spec":"Image 3/5 and text 2/5, image touches the page edge; title starts on the pleat strip line. No image: title takes full width at the large size over the pleat strip.","header_slots":"header.start promo-banner, tone secondary, off by default"},
+"card":{"needs_opus":false,"spec":"Image only, no background or frame; 4px grid gap, text padding .75rem. Title one line then price on the same row when there is room. Button is outline full width. Second image on hover is not possible: the card has one image."},
+"mobile":{"needs_opus":false,"spec":"2-up wall edge to edge with 4px gap; mosaic becomes first tile full width then 2-up. Titles clamp to 2 lines. Buttons keep 44px."},
+"signature":{"needs_opus":false,"spec":"Pleat strip: repeating-linear-gradient lines 1px every 8px, 14px tall, above each plain section title and under the hero. On hover of a category tile the pleat opens (scaleX .35 to 1, 240ms, off with reduced motion)."},
+"mosaic":{"needs_opus":true,"why":"Must stay whole with 2, 3, 4 and 5 categories and with tiles that have no image","spec":".fs-category-grid__item:first-child spans 2x2 from 768px; :only-child, 2 and 3 items use equal columns. Product grid li has no class, so the guard blocks spans there."},
+"settings":{"needs_opus":false,"fields":[["pleat","خطوط الطيّة","Pleat strip","--fs-custom-pleat-size","on",{"on":"14px","thin":"6px","off":"0px"}],["wall_gap","المسافة بين الصور","Photo gap","--fs-custom-wall-gap","tight",{"tight":"4px","open":"20px"}],["photo_tone","ألوان الصور","Photo colours","--fs-custom-photo-filter","natural",{"natural":"none","soft":"saturate(0.8)"}]]}
+},
+{
+"needs_opus":true,
+"id":"fihris",
+"name":{"ar":"فهرس","en":"Fihris"},
+"store_type":"Electronics, parts, tools, large catalogues",
+"why_this_store":"Spec-led buyers compare many items; list rows beat big thumbnails.",
+"idea":"A numbered parts index: dense rows, aligned prices, nothing decorative.",
+"palette":{
+"needs_opus":false,
+"note":"White sheet, cool grey bands, burnt vermilion for action, deep steel for badges.",
+"--fs-custom-color-*":{"primary":"#a83a10","on-primary":"#ffffff","secondary":"#1d3547","on-secondary":"#ffffff","background":"#ffffff","surface":"#eff2f3","text":"#14191c","muted":"#505b61","border":"#cbd3d6","success":"#1b6440","danger":"#a01f35","warning":"#6d4a00"},
+"contrast":[6.4,12.7,17.71,15.74,6.97,6.2,6.4,5.69,7.13,6.34,7.65,6.8,7.98,7.09,3.49,3.93,7.41,7.26,8.1,8.12,5.16]
+},
+"type":{"needs_opus":false,"heading":"IBM Plex Sans Arabic 700","body":"IBM Plex Sans Arabic 400/700","packages":["already hosted"],"scale":{"hero":"clamp(1.625rem,1.3rem+1.4vw,2.375rem)/1.35","h2":"1.375rem/1.4","card":"0.9375rem/1.5 weight 700","price":"1.125rem tabular","body":"0.9375rem/1.65","small":"0.8125rem"}},
+"shape":{"needs_opus":false,"radius":"sm 4px, md 4px, lg 6px","border":"1px grid lines shared between rows, 2px text-colour rule on top of each section","shadow":"none","container":"1400px","space_section":"2.5rem","card_ratio":"square"},
+"sections":{
+"needs_opus":false,
+"order":[
+["category-grid",{"columns":5,"limit":12},"Numbered index first; its title is the h1"],
+["promo-banner",{"tone":"surface"}],
+["product-grid",{"columns":3,"limit":12,"source":"featured"}],
+["banner",{"size":"sm"}],
+["product-grid",{"columns":3,"limit":12,"source":"latest"}],
+["product-carousel",{"source":"latest"},"Merchant switches to source=category; it cannot be a default (category is required)"],
+["trust-bar",{"tone":"surface"}],
+["faq",{}]
+],
+"presets":[{"id":"compat-check","slot":"product.after-details","section":"faq","settings":"title \"التوافق والضمان / Fit and warranty\"; empty prompts only"},{"id":"brand-index","slot":"home.main","section":"platforms","settings":"title \"الماركات / Brands\"; merchant adds own logos"}]
+},
+"hero":{"needs_opus":false,"spec":"No tall hero. If the merchant adds one: 2 columns, max 22rem, contained image, one button.","header_slots":"header.end promo-banner possible. Core search in the header is the main entry; do not restyle it."},
+"card":{
+"needs_opus":true,
+"why":"Same card appears in theme grids and in the core .fs-grid on listing pages, whose columns a theme cannot set; needs container queries at 240px to 440px",
+"spec":"Row card: contained image 88px at start, title 2 lines, price then compact button in an end column. Under 300px wide: price and button drop below the text. Use container-type on the card and @container on its children. Hairline between rows, hover = surface band."
+},
+"mobile":{"needs_opus":false,"spec":"One row per product, image 72px, about 5 products per screen. Index is 2 columns of text rows, 44px high."},
+"signature":{"needs_opus":false,"spec":"Index numbers: CSS counter (decimal-leading-zero, fihris-index) before category titles, in muted tabular digits, with product count at the row end. Category images hidden here."},
+"settings":{"needs_opus":false,"fields":[["density","كثافة الصفوف","Row density","--fs-custom-row-pad","compact",{"compact":"0.5rem","roomy":"1rem"}],["thumb","حجم صورة المنتج","Product image size","--fs-custom-row-thumb","md",{"sm":"64px","md":"88px","lg":"120px"}],["grid_lines","خطوط الجدول","Grid lines","--fs-custom-grid-line","on",{"on":"1px","off":"0px"}]]}
+},
+{
+"needs_opus":true,
+"id":"sofra",
+"name":{"ar":"سفرة","en":"Sofra"},
+"store_type":"Restaurant, café, bakery, dates and sweets",
+"why_this_store":"Customers know what they want and order several items quickly.",
+"idea":"The home page is the printed menu: name, dotted line, price.",
+"palette":{
+"needs_opus":false,
+"note":"Pistachio table, white menu sheet, pomegranate action.",
+"--fs-custom-color-*":{"primary":"#972042","on-primary":"#ffffff","secondary":"#c5d99a","on-secondary":"#1f2a10","background":"#f4f7ec","surface":"#ffffff","text":"#1f2616","muted":"#545d47","border":"#cdd6bb","success":"#256038","danger":"#a32c17","warning":"#704700"},
+"contrast":[8.07,9.85,14.37,15.58,6.38,6.92,7.44,8.07,6.89,7.47,6.6,7.16,7.47,8.1,3.32,3.06,8.94,7.98,8.29,8.65,5.8]
+},
+"type":{"needs_opus":false,"heading":"Baloo Bhaijaan 2 700","body":"Tajawal 400/700","packages":["@fontsource/baloo-bhaijaan-2 (OFL-1.1, new)","Tajawal (already hosted)"],"scale":{"hero":"clamp(2.125rem,1.4rem+3.2vw,3.5rem)/1.25","h2":"clamp(1.625rem,1.3rem+1.3vw,2.25rem)/1.3","card":"1.125rem/1.45","price":"1.0625rem tabular","body":"1.0625rem/1.7","small":"0.9375rem"}},
+"shape":{"needs_opus":false,"radius":"sm 999px on buttons via theme CSS (token stays 12px), md 12px, lg 24px","border":"2px dotted leaders; no card borders","shadow":"none; the sheet stands out by colour","container":"1080px","space_section":"3.5rem","card_ratio":"square"},
+"sections":{
+"needs_opus":false,
+"order":[
+["hero",{"layout":"split"},"Short: dish photo and \"اطلب الآن\""],
+["category-grid",{"columns":5,"limit":10},"Pill row that scrolls sideways"],
+["product-grid",{"columns":2,"limit":12,"source":"featured"},"Menu block 1"],
+["product-grid",{"columns":2,"limit":12,"source":"latest"},"Menu block 2; merchant switches blocks to source=category, which needs a chosen category and so cannot be a default"],
+["banner",{"size":"sm"},"Dish of the week"],
+["booking-cta",{}],
+["faq",{}]
+],
+"presets":[{"id":"menu-block","slot":"home.main","section":"product-grid","settings":"source latest (merchant then picks a category), columns 2, limit 12, more_label \"كل الصنف / Full list\""},{"id":"visit-us","slot":"home.main","section":"booking-cta","settings":"title \"زورونا / Visit us\"; hours and phone empty for the merchant"}]
+},
+"hero":{"needs_opus":false,"spec":"Rounded 24px sheet on the pistachio ground, image at the end side as a circle (plate). Max 30rem tall so the menu shows on first screen.","header_slots":"header.start promo-banner for delivery notes, merchant text only"},
+"card":{
+"needs_opus":true,
+"why":"DOM order is media, body, actions; leader, price and thumb must align in RTL and LTR, for long names, ranges and sold-out",
+"spec":"Menu line: grid with text at start, 84px round-corner thumb at end. Title row; price row has a dotted leader (::before, flex 1). Small button under the thumb, min 44px. Wishlist hidden visually is not allowed: place it on the thumb corner. Descriptions are not in the card data."
+},
+"mobile":{"needs_opus":false,"spec":"One line per dish, thumb 76px. Pills: scroll-snap, 44px high, next pill always partly visible. Sticky pills need a platform change (see gaps)."},
+"signature":{"needs_opus":false,"spec":"Dotted leader from dish name to price, repeated in features and FAQ dividers."},
+"settings":{"needs_opus":false,"fields":[["leader","الخط المنقّط","Dotted line","--fs-custom-leader","dots",{"dots":"2px","none":"0px"}],["dish_photo","صورة الطبق","Dish photo","--fs-custom-dish-thumb","md",{"sm":"64px","md":"84px","lg":"112px"}],["hero_shape","شكل صورة الواجهة","Hero photo shape","--fs-custom-plate-radius","plate",{"plate":"50%","card":"24px"}]]}
+},
+{
+"needs_opus":true,
+"id":"ramz",
+"name":{"ar":"رمز","en":"Ramz"},
+"store_type":"Digital cards, game credit, gift cards",
+"why_this_store":"Choice is brand then value. Light and card-shaped, where aurora is dark, ticketed and subscription-led.",
+"idea":"Products look like real gift cards with a scratch strip.",
+"palette":{
+"needs_opus":false,
+"note":"Pale sky, royal ink blue, peach strip.",
+"--fs-custom-color-*":{"primary":"#223f86","on-primary":"#ffffff","secondary":"#ffb9a6","on-secondary":"#33150c","background":"#eff4fb","surface":"#ffffff","text":"#162038","muted":"#4d5975","border":"#c4cfe2","success":"#17633f","danger":"#a8243a","warning":"#704800"},
+"contrast":[9.89,10.16,14.64,16.18,6.33,6.99,8.95,9.89,6.56,7.25,6.38,7.05,7.26,8.02,3.4,3.08,10.57,7.98,8.37,8.83,5.86]
+},
+"type":{"needs_opus":false,"heading":"Readex Pro 700","body":"Readex Pro 400","packages":["already hosted"],"scale":{"hero":"clamp(2rem,1.4rem+2.8vw,3.375rem)/1.3","h2":"clamp(1.5rem,1.25rem+1vw,2rem)/1.4","card":"1rem/1.5","price":"1.375rem tabular","body":"1rem/1.7","small":"0.875rem"}},
+"shape":{"needs_opus":false,"radius":"sm 10px, md 18px, lg 24px","border":"1px on cards","shadow":"sm none; md 0 10px 24px #1620381a on hover only","container":"1200px","space_section":"3.5rem","card_ratio":"landscape 4/3, image area forced to 8/5 like a bank card"},
+"sections":{
+"needs_opus":false,
+"order":[["hero",{"layout":"split"}],["platforms",{},"Brand tiles link to categories"],["product-grid",{"columns":4,"limit":8,"product_type":"digital"}],["steps",{},"Choose, pay, find the code on the order page"],["product-carousel",{"product_type":"subscription"}],["promo-banner",{"tone":"secondary"}],["faq",{}]],
+"presets":[{"id":"brand-tiles","slot":"home.main","section":"platforms","settings":"title \"اختر البطاقة / Choose a card\"; merchant uploads logos they may use"},{"id":"redeem-steps","slot":"product.after-details","section":"steps","settings":"title \"طريقة الاستخدام / How to redeem\"; 3 steps"}]
+},
+"hero":{"needs_opus":false,"spec":"Text at start; at the end the image in 8/5 with two plain card edges behind it (box-shadow offsets). No image: a decorative SVG of three blank cards from theme assets, no brands.","header_slots":"none by default"},
+"card":{"needs_opus":false,"spec":"8/5 card face, 18px radius, contained logo on surface. Under it: scratch strip 12px, then title, large price and full-width button. Badges on the face corner."},
+"mobile":{"needs_opus":false,"spec":"2-up; price 1.125rem; button text on one line. Brand tiles 3-up. Core mobile tab bar unchanged."},
+"signature":{"needs_opus":true,"why":"Hatch must read as a scratch strip, stay clear of the price and work at 150px card width in both directions","spec":"Scratch strip: 45deg hatch in secondary colour between face and text. On hover/focus-within it slides to 30% (scaleX, 220ms, origin at inline start via :dir). Never covers price or title. Same hatch behind the promo code."},
+"settings":{"needs_opus":false,"fields":[["scratch","شريط الكشط","Scratch strip","--fs-custom-scratch-size","on",{"on":"12px","off":"0px"}],["face_fit","ملء وجه البطاقة","Card face image","--fs-custom-face-fit","contain",{"contain":"contain","cover":"cover"}],["stack","حواف خلف الصورة","Stacked edges","--fs-custom-stack-size","on",{"on":"10px","off":"0px"}]]}
+}
+],
+"sources":{
+"needs_opus":false,
+"note":"No page was opened directly. Everything external came from search result summaries (12 searches). salla.com, salla.sa and zid.sa are blocked. Palettes, layouts and names here are our own; market uniqueness of the names was not checked.",
+"items":[
+["https://help.salla.sa/article/مجلة-ثيمات-سلة2/evb2ddyjl9cd1h91cixmrlma.md","search summary","Raqmi: digital cards, browse by country or value, dark mode. Zain: dark mode, brands, quick links"],
+["https://help.salla.sa/en/article/imtiaz-theme/iadeqt83u1vgh61uhi8yiviq","search summary","Daily deals, FAQ and stats as home blocks"],
+["https://help.salla.sa/article/متجر-الثيمات/rddasl45j3g2nlj4xekoj0sp.md","search summary","Themes grouped by activity"],
+["https://intercom.help/zid/ar/articles/10650621-تخصيص-الثيمات","search summary","Zid market: featured, new, free; digital-card and supermarket themes"],
+["(coordinator brief)","not verified","Yafa, Malak, Zaher features: two searches found no source; used only as the gaps list"],
+["https://themes.shopify.com/collections/large-inventory?page=3","search summary","Large catalogues: search, filters, breadcrumbs, collection navigation"],
+["https://baymard.com/blog/product-listing-page-plp-ux","search summary","List rows for spec-led goods, grid for visual goods (fihris, tayya)"],
+["https://get.chownow.com/blog/menu-categories/","search summary","Short, clear menu categories (sofra)"],
+["https://atlassian.design/foundations/elevation","search summary","Separate tokens for sunken, raised and overlay surfaces"],
+["https://polaris.shopify.com/design/colors/color-tokens","search summary","Role-based names; status colours limited to small parts"],
+["https://design.gitlab.com/product-foundations/design-tokens-using","search summary","Same semantic name, different value per mode"],
+["https://designsystem.gov.ae/guidelines/colour-system","search summary","Default gold primary; 4.5:1 check before choosing shades. We avoid the gold"],
+["https://saudipedia.com/ar/كود-المنصات","search summary","Saudi Platforms Code exists (Nov 2024). Its colours were not found; avoiding green is our assumption"],
+["npm @fontsource/* 5.3.1","read directly (registry and package files)","Licence and file sizes"],
+["wig.md and image-to-code-salla SKILL.md","read directly","Focus, motion, contrast, 44px targets, restraint, no invented trust claims"]
+]
+}
+}

@@ -105,7 +105,7 @@ A small Markdown subset instead of HTML: `**bold**`, `*italic*`, `[text](url)`, 
 
 `initCustom({ fs, root, ctx })` returns `{ refresh, destroy }` and also starts components added later. Sliders, search, filters and forms work without it.
 Events: `fs:variant:changed` (DOM, bubbles) with `{ productId, variantId, inStock }`. It listens to `fs:wishlist:updated` with `{ productId, saved }`; the request itself belongs to the core.
-Variant prices are text prepared by the server. The browser swaps them and never calculates.
+Variant prices and delivery texts are prepared by the server. The browser swaps them and never calculates.
 
 ## Tests
 

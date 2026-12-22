@@ -36,6 +36,7 @@ export function initOptions(root, { ctx }) {
         const target = el.querySelector('bdi') ?? el;
         target.textContent = variant.price;
       });
+      page.querySelectorAll('[data-fs-delivery]').forEach((el) => { if (variant.delivery && el.textContent !== variant.delivery) el.textContent = variant.delivery; });
       page.querySelectorAll('[data-fs-price-was],[data-fs-price-saving]').forEach((el) => { el.hidden = variant.price !== originalPrice; });
     }
     if (submit && !serverDisabled) submit.disabled = !variant?.inStock;

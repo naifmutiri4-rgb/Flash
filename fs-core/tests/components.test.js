@@ -97,17 +97,17 @@ test('i18n: ar and en have the same keys, and every key used exists', () => {
   for (const file of sources) for (const [, key] of read(`fs-core/${file}`).matchAll(/'(core\.[a-zA-Z_.]+[a-zA-Z_])'/g)) used.add(key);
   const add = (prefix, list) => list.forEach((x) => used.add(`${prefix}.${x}`));
   add('core.order.status', ['pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'completed', 'cancelled', 'refunded']);
-  add('core.payment.status', ['pending', 'paid', 'failed', 'refunded']);
-  add('core.payment.status_text', ['pending', 'paid', 'failed', 'refunded']);
+  add('core.payment.status', ['pending', 'paid', 'failed', 'refund_pending', 'refund_failed', 'refunded']);
+  add('core.payment.status_text', ['pending', 'paid', 'failed', 'refund_pending', 'refund_failed', 'refunded']);
   for (const g of ['method', 'method_text']) add(`core.payment.${g}`, ['card', 'mada', 'applepay', 'stcpay', 'bank_transfer', 'cod', 'wallet', 'sandbox']);
   add('core.subscription.status', ['active', 'expiring', 'expired', 'cancelled']);
   add('core.account.nav', ['profile', 'orders', 'subscriptions', 'addresses', 'wishlist', 'wallet']);
   for (const file of ['auth', 'cart']) for (const [, code] of read(`fs-server/services/${file}.js`).matchAll(/'((?:COUPON|OTP|SMS)_[A-Z_]+|OUT_OF_STOCK|QUANTITY_UNAVAILABLE|VARIANT_REQUIRED|SLOT_REQUIRED|CART_FULL|SHIPPING_UNAVAILABLE)'/g)) used.add(`core.errors.${code}`);
-  add('core.errors', ['TRANSFER_NOT_EXPECTED', 'CART_EMPTY', 'TOO_MANY_ADDRESSES', 'CART_CHANGED', 'PAYMENT_METHOD_UNAVAILABLE', 'ORDER_NOT_PAYABLE', 'WALLET_CURRENCY', 'SUBSCRIPTION_CANCELLED', 'SUBSCRIPTION_EXPIRED', 'CURRENCY_UNAVAILABLE']);
+  add('core.errors', ['TOO_MANY_OPEN_ORDERS', 'TRANSFER_NOT_EXPECTED', 'CART_EMPTY', 'TOO_MANY_ADDRESSES', 'CART_CHANGED', 'PAYMENT_METHOD_UNAVAILABLE', 'ORDER_NOT_PAYABLE', 'WALLET_CURRENCY', 'SUBSCRIPTION_CANCELLED', 'SUBSCRIPTION_EXPIRED', 'CURRENCY_UNAVAILABLE']);
   for (const g of ['manual', 'manual_text']) add(`core.payment.${g}`, ['cod', 'transfer', 'transfer_sent']);
   add('core.payment.account', ['name', 'iban', 'number', 'swift']);
   add('core.payment.transfer', ['reference', 'senderName']);
-  add('core.order.note', ['transfer_submitted', 'payment_confirmed', 'codes_delivered', 'codes_partly_delivered', 'renewal', 'expired', 'booking_hold_expired']);
+  add('core.order.note', ['refund_requested', 'refund_retried', 'transfer_submitted', 'payment_confirmed', 'codes_delivered', 'codes_partly_delivered', 'renewal', 'expired', 'booking_hold_expired']);
   add('core.nav', ['home', 'products', 'search', 'cart', 'account']);
   add('core.address', ['country', 'city', 'district', 'street', 'building', 'postalCode']);
   for (const s of ['login', 'otp', 'register']) add(`core.auth.${s}`, ['title', 'text']);
@@ -251,6 +251,25 @@ test('names and Arabic text are not set in the code font', () => {
   assert.match(page, /<span class="fs-order-confirmation__code-text" dir="auto">متجر-1</);
   assert.match(page, /<code dir="auto">SA03 8000/);
   assert.match(page, /name="reference"[^>]*spellcheck="false"/);
+});
+
+test('a refund that has not gone through never reads as refunded, whatever the payment record says', () => {
+  const at = order.createdAt;
+  const text = (markup) => markup.toString().replace(/<span class="fs-app__sr">[^<]*<\/span>/g, ' (upcoming)').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  for (const [status, title, more] of [['refund_pending', 'Refund in progress', 'The store has started your refund'], ['refund_failed', 'Your refund is delayed', 'The store is handling it']]) {
+    const o = { ...order, status: 'paid', deliverables: [], payment: { id: 'p1', method: 'card', status }, timeline: [{ status: 'pending_payment', at }, { status: 'paid', at }, { status: 'paid', at, note: 'refund_requested' }] };
+    const page = core.orderConfirmation({ order: o, payment: { id: 'p1', status: 'refunded' } }, makeCtx('en'));
+    const shown = text(page);
+    assert.match(shown, new RegExp(`${title}[\\s\\S]*${title}[\\s\\S]*${more}`)); // badge, then the status panel
+    assert.match(shown, /The store requested your refund/);
+    assert.deepEqual(shown.match(/\b(?:Payment r|R)efunded\b.{0,12}/g).map((s) => s.trim()), ['Refunded (upcoming)']); // only as the step still ahead
+    assert.doesNotMatch(shown, /Thank|Completed|Try again|Pay now/i);
+    assert.doesNotMatch(page.toString(), /data-fs-poll="true"|payment\.pay/);
+    const list = text(core.orderHistory({ orders: { items: [o], page: 1, pageSize: 10, total: 1 } }, makeCtx('en')));
+    assert.match(list, new RegExp(title));
+    const pay = core.payment({ order: o, methods: ['card'] }, makeCtx('en')).toString();
+    assert.doesNotMatch(pay, /payment\.pay|name="paymentMethod"/);
+  }
 });
 
 test('timeline notes sent as codes are translated, other notes are shown as written', () => {

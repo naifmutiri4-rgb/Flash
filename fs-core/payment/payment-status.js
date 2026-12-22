@@ -3,7 +3,12 @@ import { icon } from '../shared/icons.js';
 import { view, resolveState } from '../shared/state.js';
 import { button, money } from '../shared/ui.js';
 
-const ICONS = { pending: 'clock', paid: 'check', failed: 'alert', refunded: 'refresh' };
+const ICONS = { pending: 'clock', paid: 'check', failed: 'alert', refund_pending: 'clock', refund_failed: 'alert', refunded: 'refresh' };
+
+/** A refund that was asked for and has not gone through: the money is not back yet, whatever the payment record says. */
+export const refundOpen = (order) => ['refund_pending', 'refund_failed'].includes(order?.payment?.status);
+/** Status to show for an order. An open refund on the order wins over its payment. */
+export const shownStatus = (order, payment) => (refundOpen(order) ? order.payment.status : payment?.status ?? order?.payment?.status ?? 'pending');
 
 /** Payment result. While pending, client/payment.js polls the server; the browser never decides that an order is paid. */
 export function paymentStatus(props = {}, ctx) {
@@ -11,7 +16,7 @@ export function paymentStatus(props = {}, ctx) {
   const { t } = ctx;
   const tone = ICONS[status] ? status : 'pending';
   return view({
-    block: 'fs-payment-status', tag: 'div', mods: [tone], state: resolveState(props), props, ctx,
+    block: 'fs-payment-status', tag: 'div', mods: [tone.startsWith('refund_') ? 'pending' : tone], state: resolveState(props), props, ctx,
     attributes: {
       role: 'status', 'data-fs-status': tone, 'data-fs-payment': paymentId, 'data-fs-order': orderNumber, 'data-fs-poll': poll && tone === 'pending' ? 'true' : null,
     },

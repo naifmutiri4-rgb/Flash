@@ -95,10 +95,18 @@ export function setFieldError(form, name, message) {
   return controls.find((c) => c.type !== 'hidden' && !c.disabled) ?? wrapper;
 }
 
-export function setFormError(form, message) {
+/** `link` = { url, label }: where the shopper can solve the problem. */
+export function setFormError(form, message, link) {
   const node = form.querySelector('[data-fs-form-error]');
   if (!node) return false;
   node.textContent = message ?? '';
+  if (message && link) {
+    const a = document.createElement('a');
+    a.className = 'fs-app__link';
+    a.href = link.url;
+    a.textContent = link.label;
+    node.append(' ', a);
+  }
   node.hidden = !message;
   return true;
 }

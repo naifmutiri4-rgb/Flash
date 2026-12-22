@@ -2,7 +2,7 @@ import { html, safeUrl } from '../shared/html.js';
 import { icon } from '../shared/icons.js';
 import { view, resolveState } from '../shared/state.js';
 import { money, picture } from '../shared/ui.js';
-import { statusBadge } from './order-parts.js';
+import { orderBadge } from './order-parts.js';
 
 export function orderHistory(props = {}, ctx) {
   const { orders = [], pageUrl = (n) => ctx.url(`/orders?page=${n}`) } = props;
@@ -21,7 +21,7 @@ export function orderHistory(props = {}, ctx) {
         <h2 class="fs-order-history__number"><a class="fs-order-history__link" href="${safeUrl(ctx.url(`/order/${encodeURIComponent(order.number)}`))}">${t('core.order.number')} <bdi dir="ltr">#${order.number}</bdi></a></h2>
         <p class="fs-order-history__meta">${ctx.formatDate(order.createdAt)}${order.items?.length > 0 && html` · ${t('core.cart.items', { count: order.items.reduce((n, i) => n + (Number(i.quantity) || 0), 0) })}`}</p>
       </div>
-      <div class="fs-order-history__status">${statusBadge(order.status, ctx)}</div>
+      <div class="fs-order-history__status">${orderBadge(order, ctx)}</div>
       <p class="fs-order-history__total">${money(order.totals?.total, ctx)}</p>
       <span class="fs-order-history__go">${icon('chevron', { size: 20 })}</span>
     </li>`)}</ul>

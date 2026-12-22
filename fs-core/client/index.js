@@ -58,7 +58,8 @@ export function initCore({ fs, root = document.getElementById('fs-app'), compone
     const message = describe(error);
     const target = fieldName && setFieldError(form, fieldName, message);
     if (target) { if (target.matches('input')) target.focus(); return; }
-    if (setFormError(form, message)) form.querySelector('[data-fs-form-error]').focus();
+    const link = error.code === 'TOO_MANY_OPEN_ORDERS' ? { url: ctx.url('/orders'), label: t('core.order.all') } : null;
+    if (setFormError(form, message, link)) form.querySelector('[data-fs-form-error]').focus();
     else toast({ message, type: 'error' });
   }
 

@@ -2,11 +2,16 @@ import { html, safeUrl } from '../shared/html.js';
 import { badge } from '../shared/ui.js';
 import { icon } from '../shared/icons.js';
 import { formatDate } from '../shared/money.js';
+import { refundOpen } from '../payment/payment-status.js';
 
 export const ORDER_STATUSES = ['pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'completed', 'cancelled', 'refunded'];
 const TONES = { pending_payment: 'warning', paid: 'success', processing: 'info', shipped: 'info', delivered: 'success', completed: 'success', cancelled: 'danger', refunded: 'neutral' };
 
-export const statusBadge = (status, ctx) => badge(ORDER_STATUSES.includes(status) ? ctx.t(`core.order.status.${status}`) : status, TONES[status] ?? 'neutral');
+/** Order status; while a refund is open, that is what the shopper needs to know. */
+export function orderBadge({ status, payment }, ctx) {
+  if (refundOpen({ payment })) return badge(ctx.t(`core.payment.status.${payment.status}`), 'warning');
+  return badge(ORDER_STATUSES.includes(status) ? ctx.t(`core.order.status.${status}`) : status, TONES[status] ?? 'neutral');
+}
 
 export function dateTime(iso, ctx) {
   const options = { dateStyle: 'medium', timeStyle: 'short' };

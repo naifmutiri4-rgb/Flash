@@ -1,7 +1,7 @@
 import { html } from '../shared/html.js';
 import { view, resolveState } from '../shared/state.js';
 import { button, formAlert, money } from '../shared/ui.js';
-import { paymentStatus } from './payment-status.js';
+import { paymentStatus, shownStatus } from './payment-status.js';
 import { isManual, manualStatus } from '../orders/manual-payment.js';
 import { paymentMethods } from './payment-methods.js';
 
@@ -9,7 +9,7 @@ import { paymentMethods } from './payment-methods.js';
 export function payment(props = {}, ctx) {
   const { order, payment: current, methods, headingLevel = 1 } = props;
   const { t } = ctx;
-  const status = current?.status ?? order?.payment?.status ?? 'pending';
+  const status = shownStatus(order, current);
   const manual = isManual(order?.payment);
   return view({
     block: 'fs-payment', state: resolveState(props, !order), props, ctx,
@@ -19,7 +19,7 @@ export function payment(props = {}, ctx) {
     ${formAlert()}
     ${(status !== 'pending' || current?.id) && paymentStatus({ status, paymentId: current?.id }, ctx)}
     ${manual && status === 'pending' && paymentStatus({ status, poll: false, ...manualStatus(order.payment, ctx) }, ctx)}
-    ${!manual && methods?.length > 0 && status !== 'paid' && paymentMethods({ methods, selected: order.payment?.method }, ctx)}
+    ${!manual && methods?.length > 0 && ['pending', 'failed'].includes(status) && paymentMethods({ methods, selected: order.payment?.method }, ctx)}
     ${!manual && (status === 'pending' || status === 'failed') && button({ label: t('core.payment.pay_now'), action: 'payment.pay', iconName: 'lock', block: true, attributes: { 'data-fs-order': order.number } })}`,
   });
 }

@@ -73,7 +73,7 @@ test('delivery methods follow the destination', { skip, timeout: 60000 }, async 
         reprice();
         return json(cart);
       }
-      if (url.pathname === '/api/v1/orders') { api.orders += 1; return json({ error: { code: 'X', message: 'x' } }, 500); }
+      if (url.pathname === '/api/v1/orders') { api.orders += 1; return json({ error: { code: api.orderError ?? 'X', message: 'x' } }, api.orderError ? 409 : 500); }
       return url.pathname === '/api/v1/cart' ? json(cart) : json({}, 404);
     });
     await page.goto(`${ORIGIN}/checkout`);
@@ -203,6 +203,26 @@ test('delivery methods follow the destination', { skip, timeout: 60000 }, async 
     await page.locator('[value="cod"]:checked').waitFor(); // the shopper's own choice comes back
     await idle();
     assert.match(await total(), /537\.00/);
+    await page.close();
+  });
+
+  await t.test('too many unpaid orders: the reason links to the orders', async () => {
+    const { page, api, idle, city } = await open();
+    api.orderError = 'TOO_MANY_OPEN_ORDERS';
+    for (const [name, value] of Object.entries({ 'contact.name': 'Sara', 'contact.phone': '0512345678', 'address.district': 'Olaya', 'address.street': 'Main', 'address.building': '1' })) {
+      const input = page.locator(`[name="${name}"]`);
+      if (await input.count()) await input.fill(value);
+    }
+    await city.fill('Riyadh');
+    await page.locator('[value="standard"]').check();
+    await page.waitForTimeout(600); // the city is debounced
+    await idle();
+    await page.locator('.fs-checkout-summary__submit').click();
+    const alert = page.locator('.fs-checkout-form [data-fs-form-error]');
+    await alert.waitFor();
+    assert.match(await alert.innerText(), /Pay one, or ask the store to cancel it/);
+    assert.equal(await alert.getByRole('link', { name: 'My orders' }).getAttribute('href'), '/orders');
+    assert.equal(api.orders, 1);
     await page.close();
   });
 

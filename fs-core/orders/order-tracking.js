@@ -1,13 +1,14 @@
 import { html, safeUrl } from '../shared/html.js';
 import { icon } from '../shared/icons.js';
 import { view, resolveState } from '../shared/state.js';
+import { refundOpen } from '../payment/payment-status.js';
 import { ORDER_STATUSES, dateTime } from './order-parts.js';
 
 const SHIPPED_PATH = ['pending_payment', 'paid', 'processing', 'shipped', 'delivered'];
 const COD_PATH = ['pending_payment', 'processing', 'shipped', 'delivered']; // paid on arrival
 const DIGITAL_PATH = ['pending_payment', 'paid', 'completed'];
 
-const NOTES = ['transfer_submitted', 'payment_confirmed', 'codes_delivered', 'codes_partly_delivered', 'renewal', 'expired', 'booking hold expired'];
+const NOTES = ['transfer_submitted', 'payment_confirmed', 'codes_delivered', 'codes_partly_delivered', 'renewal', 'refund_requested', 'refund_retried', 'expired', 'booking hold expired'];
 /** Notes the server writes as codes are translated; anything else is the merchant's own text. */
 function noteText(note, ctx) {
   if (NOTES.includes(note)) return ctx.t(`core.order.note.${note.replaceAll(' ', '_')}`);
@@ -24,7 +25,7 @@ export function trackingSteps(order) {
   const closed = ['cancelled', 'refunded', 'completed', 'delivered'].includes(order.status);
   const path = order.payment?.method === 'cod' ? COD_PATH : order.shipping || order.address ? SHIPPED_PATH : DIGITAL_PATH;
   const at = path.indexOf(order.status);
-  const next = closed ? [] : at === -1 ? path.slice(-1) : path.slice(at + 1);
+  const next = refundOpen(order) ? ['refunded'] : closed ? [] : at === -1 ? path.slice(-1) : path.slice(at + 1);
   return [...past, ...next.map((status) => ({ status, done: false }))];
 }
 

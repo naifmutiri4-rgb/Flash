@@ -32,6 +32,7 @@
 .fs-admin-main__back:hover span { text-decoration: underline; }
 .fs-admin-main__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .fs-admin-main__muted { color: var(--fs-admin-muted); font-size: 14px; }
+.fs-admin-main__lead-action { margin-block-end: 16px; }
 .fs-admin-main__panel { padding: 16px; margin-block-end: 16px; background: var(--fs-admin-surface); border: 1px solid var(--fs-admin-line); border-radius: var(--fs-admin-radius-lg); }
 .fs-admin-main__panel-title { text-wrap: balance; font-size: 17px; font-weight: 700; margin-block-end: 10px; }
 .fs-admin-main__panel p + .fs-admin-app__button, .fs-admin-main__facts + .fs-admin-app__button { margin-block-start: 12px; }
@@ -41,6 +42,7 @@
 .fs-admin-main__facts { display: grid; gap: 10px; }
 .fs-admin-main__fact dt { font-size: 13px; color: var(--fs-admin-muted); }
 .fs-admin-main__fact dd { overflow-wrap: anywhere; }
+.fs-admin-main__pre { max-block-size: 320px; margin-block: 8px 16px; padding: 12px; overflow: auto; background: var(--fs-admin-bg); border: 1px solid var(--fs-admin-line); border-radius: var(--fs-admin-radius); font: 13px/1.6 ui-monospace, Consolas, monospace; text-align: start; }
 .fs-admin-main__code { display: inline-flex; align-items: center; gap: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
 .fs-admin-main__state { display: grid; justify-items: center; gap: 8px; padding: 48px 20px; text-align: center; background: var(--fs-admin-surface); border: 1px dashed var(--fs-admin-control); border-radius: var(--fs-admin-radius-lg); }
 .fs-admin-main__panel .fs-admin-main__state, .fs-admin-section-builder .fs-admin-main__state, .fs-admin-modal .fs-admin-main__state { padding: 24px 12px; border: 0; }

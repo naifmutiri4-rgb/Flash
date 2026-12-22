@@ -82,7 +82,7 @@ export function formModal({ title, size, savedText, onDone, ...opts }) {
 export function fieldText(message) {
   const m = String(message || '');
   const n = /(\d+)/.exec(m)?.[1];
-  const known = [[/^required$/i, 'required'], [/^at most \d+ characters$/, 'tooLong'], [/^at least \d+ characters$/, 'tooShort'], [/URL|file path/i, 'url'], [/^invalid format$/, 'format'], [/^invalid date$/, 'date']].find(([re]) => re.test(m));
+  const known = [[/^required$/i, 'required'], [/^at most \d+ characters$/, 'tooLong'], [/^at least \d+ characters$/, 'tooShort'], [/^must start with https/, 'https'], [/^only ports/, 'port'], [/public internet/, 'publicUrl'], [/valid mobile number/, 'phone'], [/URL|file path/i, 'url'], [/^invalid format$/, 'format'], [/^invalid date$/, 'date']].find(([re]) => re.test(m));
   if (known && has(`field.server.${known[1]}`)) return t(`field.server.${known[1]}`, { n });
   return getLang() === 'ar' && /^[\x00-\x7f]*$/.test(m) ? t('field.invalid') : m;
 }

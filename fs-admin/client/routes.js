@@ -27,6 +27,7 @@ export const routes = [
   S('/pages/:pid', 'pages', () => import('./screens/pages.js').then((m) => m.pageEditScreen)),
   S('/domains', 'domains', () => import('./screens/store-admin.js').then((m) => m.domainsScreen)),
   S('/members', 'members', () => import('./screens/store-admin.js').then((m) => m.membersScreen)),
+  S('/automation', 'automation', () => import('./screens/automation.js').then((m) => m.automationScreen)),
   S('/audit', 'audit', () => import('./screens/store-admin.js').then((m) => m.auditScreen)),
   S('/settings', 'settings', () => import('./screens/settings.js').then((m) => m.settingsScreen)),
   S('/themes', 'themes', () => import('./theme/studio.js').then((m) => m.studioScreen)),

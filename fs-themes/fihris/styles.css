@@ -44,14 +44,14 @@
 [data-fs-theme="fihris"] .fs-product-card .fs-product-card__actions .fs-button-style:disabled { border-color: var(--fs-custom-color-border); background: var(--fs-custom-color-surface); color: var(--fs-custom-color-muted); }
 /* The heart shares the button row, clear of the small picture. */
 [data-fs-theme="fihris"] .fs-product-card > .fs-wishlist { position: relative; inset: auto; grid-column: 2 / -1; justify-self: end; align-self: end; margin-block-start: -44px; border-color: var(--fs-custom-color-border); }
-[data-fs-theme="fihris"] .fs-product-card__badges { inset-block-start: 0; inset-inline-start: 0; max-inline-size: 100%; gap: 2px; }
+[data-fs-theme="fihris"] .fs-product-card__badges { position: static; max-inline-size: 100%; gap: 2px; margin-block-start: 2px; }
 [data-fs-theme="fihris"] .fs-product-card__badges .fs-badge { padding: 0 0.3em; font-size: calc(0.6875rem * var(--fs-custom-font-scale)); }
 @container (min-width: 24rem) {
   [data-fs-theme="fihris"] .fs-product-card__title { grid-column: 2; grid-row: 1; }
   [data-fs-theme="fihris"] .fs-product-card .fs-rating { grid-column: 2; grid-row: 2; }
   [data-fs-theme="fihris"] .fs-product-card__price { grid-column: 3; grid-row: 1; justify-self: end; margin-block: 0 0.4rem; margin-inline-start: 1rem; text-align: end; }
   [data-fs-theme="fihris"] .fs-product-card__actions { grid-column: 3; grid-row: 2 / span 2; justify-self: end; align-self: start; max-inline-size: 8.5rem; margin-inline-start: 1rem; }
-  [data-fs-theme="fihris"] .fs-product-card > .fs-wishlist { grid-column: 2; grid-row: 3; justify-self: start; margin-block-start: 0; }
+  [data-fs-theme="fihris"] .fs-product-card > .fs-wishlist { grid-column: 2; grid-row: 2 / span 2; justify-self: end; align-self: start; margin-block-start: 0; margin-inline-end: -0.5rem; }
 }
 
 /* Lists become columns of rows. */

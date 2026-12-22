@@ -12,7 +12,7 @@ import { routes } from './routes.js';
 
 const NAV = [
   ['', ['dashboard']], ['sell', ['orders', 'products', 'categories', 'customers', 'reviews', 'coupons']],
-  ['design', ['themes', 'pages']], ['setup', ['shipping', 'payments', 'domains', 'members', 'settings', 'audit']]
+  ['design', ['themes', 'pages']], ['setup', ['shipping', 'payments', 'domains', 'members', 'automation', 'settings', 'audit']]
 ];
 const root = document.getElementById('fs-admin-app');
 let sidebar; let topbar; let main; let menuBtn;

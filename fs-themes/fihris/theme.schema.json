@@ -240,21 +240,9 @@
             "ar": "فهرس الأقسام",
             "en": "Category index"
           },
-          "columns": 5,
+          "columns": 3,
           "limit": 12
         }
-      },
-      {
-        "id": "promo-banner-2",
-        "type": "promo-banner",
-        "settings": {
-          "tone": "surface",
-          "text": {
-            "ar": "اكتب هنا عرضك أو موعد وصول الدفعة الجديدة",
-            "en": "Write an offer or the next restock here"
-          }
-        },
-        "slot": "home.main"
       },
       {
         "id": "product-grid-3",

@@ -1,4 +1,4 @@
-export const FS_CONTRACT_VERSION = '1.1.0';
+export const FS_CONTRACT_VERSION = '1.2.0';
 
 const parse = (v) => /^(\d+)\.(\d+)\.(\d+)$/.exec(String(v).trim())?.slice(1).map(Number) ?? null;
 const compare = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];

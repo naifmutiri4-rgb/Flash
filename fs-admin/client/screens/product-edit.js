@@ -75,7 +75,7 @@ export function productCreateScreen(params, query) {
 export function productEditScreen({ pid }) {
   const view = asyncView({ kind: 'form', load: (signal) => app.api.get(sp(`products/${seg(pid)}`), null, { signal }), render: (p) => {
     const title = document.querySelector('.fs-admin-main__title'); if (title) title.textContent = loc(p.title) || t('product.edit');
-    return h('div', { class: 'fs-admin-products' }, p.status === 'active' && h('p', null, linkButton(t('product.view'), `${location.protocol}//${app.store.slug}.${location.host.replace(/^admin\./, '')}/p/${encodeURIComponent(p.slug)}`, { icon: 'external', target: '_blank', rel: 'noopener' })), editor({ product: p, type: p.type }));
+    return h('div', { class: 'fs-admin-products' }, p.status === 'active' && h('p', { class: 'fs-admin-main__lead-action' }, linkButton(t('product.view'), `${location.protocol}//${app.store.slug}.${location.host.replace(/^admin\./, '')}/p/${encodeURIComponent(p.slug)}`, { icon: 'external', target: '_blank', rel: 'noopener' })), editor({ product: p, type: p.type }));
   } });
   return page({ title: t('product.edit'), back: { href: storeUrl('products'), label: t('nav.products') } }, view);
 }

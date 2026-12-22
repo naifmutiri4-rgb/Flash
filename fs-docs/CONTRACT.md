@@ -1,4 +1,4 @@
-# FS Platform — Shared Engineering Contract v1.1.0
+# FS Platform — Shared Engineering Contract v1.2.0
 
 Binding for every agent. Owner: Agent-01. If something here is wrong or missing, tell Agent-01 in your
 report; do not silently diverge. Existing files (`index.html`, `category.html`, `product.html`, `style.css`,
@@ -121,11 +121,11 @@ Mutations need `X-FS-CSRF` (from `GET session`) and same-origin `Origin`. Sensit
 `GET subscriptions` · `POST subscriptions/:id/renew` (Idempotency-Key) · `POST subscriptions/:id/cancel`
 `GET|POST wishlist {productId}`, `DELETE wishlist/:productId` · `GET|POST products/:slug/reviews {rating,body}` (verified buyers, moderated) · `GET wallet` · `GET loyalty`
 Webhook: `POST /webhooks/payments/:provider` header `X-FS-Signature: t=<unix>,v1=<hmac-sha256 of "t.rawBody">`, 5 min tolerance, event id dedupe; checks amount, currency, order.
-Sandbox gateway: page `/sandbox-pay/:paymentId` (non-production or store `sandbox`), whose server side sends itself a really signed webhook.
+Sandbox gateway: page `/sandbox-pay/:paymentId` (development, test and preview only; never in production), whose server side sends itself a really signed webhook.
 ### Shapes
 Product: `{id,slug,type:'physical|digital|service|booking|subscription',title,description(html, sanitised),price:Money,compareAt:Money|null,images:[{url,alt,width,height}],categoryIds,rating:{average,count},inStock,options:[{id,name,values:[{id,label,swatch?}]}],variants:[{id,optionValueIds,price,inStock}],plan:{interval:'month|year|week',intervalCount,features:[..],platform?}|null,bookingSlots?:[{id,startsAt,endsAt,remaining}],fields?:[{id,label,type,required}],featured,badge}` (title etc. already localised)
 Cart: `{id,currency,items:[{id,productId,slug,title,type,image,optionsLabel,unitPrice,quantity,maxQuantity,lineTotal}],coupon:{code,label}|null,requiresShipping,shippingMethod|null,totals:{subtotal,discount,shipping,tax,total},taxIncluded,itemCount}`
-Order: `{number,status:'pending_payment|paid|processing|shipped|delivered|completed|cancelled|refunded',createdAt,items,totals,contact,address,shipping,payment:{status:'pending|paid|failed|refunded',method},timeline:[{status,at,note}],deliverables:[{productTitle,kind:'code|link|booking',value}],trackingNumber,trackingUrl}`
+Order: `{number,status:'pending_payment|paid|processing|shipped|delivered|completed|cancelled|refunded',createdAt,items,totals,contact,address,shipping,payment:{status:'pending|paid|failed|refund_pending|refund_failed|refunded',method},timeline:[{status,at,note}],deliverables:[{productTitle,kind:'code|link|booking',value}],trackingNumber,trackingUrl}`
 Subscription: `{id,productTitle,status:'active|expiring|expired|cancelled',startsAt,endsAt,price,autoRenew}`
 ### Admin `/api/admin/v1` (admin host only; every store route is `/stores/:storeId/...` with membership check)
 `POST auth/login {email,password}` · `POST auth/logout` · `GET session {csrf,user:{id,email,name,platformRole},stores:[{id,slug,name,role}]}`
@@ -179,10 +179,18 @@ Seed (`fs-server/scripts/seed.js`): stores `demo` (ar/SAR, every product type, t
 - Out-of-stock policy for code-delivered products: `deny` (default) or `manual` (accepted, `awaiting_stock` once paid, fulfilled oldest first).
 - Manual methods `bank_transfer` and `cod`. An order is paid only through a verified webhook or an audited merchant confirmation (`orders:payment`, Idempotency-Key, exact amount). `cod` is for physical carts only; its fee is priced by the server.
 
-## 19. Automation (additive, ships as 1.2.0; exact shapes: `fs-server/README.md`)
+## 19. Automation (added in 1.2.0; exact shapes: `fs-server/README.md`)
 - Domain events are written to an outbox in the **same transaction** as the change, through `emit` in `fs-server/services/events.js`. Payloads hold ids and safe fields only: never codes, credentials, OTP or tokens.
 - Channels: merchant webhooks, customer SMS, merchant SMS. SMS is off until the merchant picks events.
 - Delivery is **at least once and unordered**. Every attempt of one event carries the same `Idempotency-Key`; receivers must deduplicate.
 - Webhooks: HTTPS on 443/8443, public addresses only, no redirects, HMAC-SHA256 signature with a timestamp, secret shown once.
 - States: `pending → running → succeeded | retrying → dead`, with exponential backoff and jitter, lease recovery, dead-letter list and manual redrive. An endpoint that keeps failing is paused.
 - Permissions `automation:read` and `automation:write` belong to the merchant role only.
+
+## 20. Invitations, refunds and limits (added in 1.2.0; exact shapes: `fs-server/README.md`)
+- An invitation is a one-time link bound to one store, role and issuer, valid 7 days. **Membership starts on acceptance, never before.** `GET|DELETE stores/:id/invites` · `POST auth/invite` · `POST auth/accept-invite`.
+- A link sets a first password only for an account with no password, no platform role and no tie to another store. An account that has a password accepts while signed in as itself. Platform-owner links come only from `create-owner.js`.
+- An order becomes `refunded` only when the gateway succeeds; until then `refund_pending` or `refund_failed`. `POST orders/:number/refunds/:id/retry` is audited and reuses the same refund id.
+- A customer has at most 5 open unpaid orders (`FS_MAX_OPEN_ORDERS`), else `TOO_MANY_OPEN_ORDERS`.
+- The server refuses to start in development on a public root domain, a public bind address or behind a trusted proxy.
+- Platform UI colours live in `fs-admin/styles/tokens.css` (light and dark, `data-fs-scheme`), shared by the dashboard and the public page `fs-storefront/platform/`. Stores never read them.

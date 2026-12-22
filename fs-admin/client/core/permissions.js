@@ -3,7 +3,7 @@
 // `store.permissions` is already the union of the membership and the platform role, so one account can hold both.
 const AREAS = {
   dashboard: ['stats:read'], orders: ['orders:read'], customers: ['customers:read'], coupons: ['coupons:read'], shipping: ['shipping:read'], payments: ['payments:read'],
-  reviews: ['reviews:read'], domains: ['domains:read'], members: ['members:read', 'members:invite'], audit: ['audit:read'], themes: ['themes:read'],
+  reviews: ['reviews:read'], domains: ['domains:read'], members: ['members:read', 'members:invite'], audit: ['audit:read'], automation: ['automation:read'], 'automation.write': ['automation:write'], themes: ['themes:read'],
   // These screens are editors: people who may only read the data (designers choosing products for a section) do not get them.
   products: ['products:write'], categories: ['categories:write'], pages: ['pages:write'],
   // Every role may read settings, but only those who run the store or the platform have a use for the screen.

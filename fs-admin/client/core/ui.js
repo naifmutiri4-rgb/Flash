@@ -38,9 +38,9 @@ export function alertBox(kind, ...children) {
 
 const TONES = {
   good: ['paid', 'delivered', 'completed', 'active', 'published', 'verified', 'approved', 'enabled', 'passed', 'valid', 'succeeded'],
-  warn: ['pending_payment', 'pending', 'expiring', 'scheduled', 'preview', 'validated', 'low_stock', 'sandbox', 'warning', 'invited', 'refund_pending'],
-  bad: ['cancelled', 'refunded', 'failed', 'refund_failed', 'rejected', 'expired', 'rolled-back', 'out_of_stock', 'error', 'blocked'],
-  info: ['processing', 'shipped']
+  warn: ['pending_payment', 'pending', 'expiring', 'scheduled', 'preview', 'validated', 'low_stock', 'sandbox', 'warning', 'invited', 'refund_pending', 'retrying'],
+  bad: ['cancelled', 'refunded', 'failed', 'refund_failed', 'rejected', 'expired', 'rolled-back', 'out_of_stock', 'error', 'blocked', 'paused', 'dead'],
+  info: ['processing', 'shipped', 'running']
 };
 export function badge(status, label) {
   const tone = Object.keys(TONES).find((k) => TONES[k].includes(status)) || 'neutral';

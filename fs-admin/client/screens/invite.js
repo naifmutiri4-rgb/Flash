@@ -19,7 +19,7 @@ export function inviteScreen(query) {
   const focus = () => { const f = box.querySelector('input:not([readonly])') || box.querySelector('button'); if (f && matchMedia('(pointer: fine)').matches) f.focus(); };
   const done = async (r) => {
     await app.reloadSession();
-    toast(t('invite.done'));
+    toast(t(app.session ? 'invite.done' : 'invite.doneLogin'));
     const home = start ? `/?start=${start}` : r?.storeId ? `/s/${seg(r.storeId)}` : '/';
     // A new account may still have to log in; an accepted one goes straight to its store.
     app.router.go(app.session ? home : `/login?next=${encodeURIComponent(home)}`, { replace: true });

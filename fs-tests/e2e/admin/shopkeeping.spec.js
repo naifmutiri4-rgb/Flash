@@ -25,7 +25,11 @@ test('merchant adds a product; shoppers find it and can buy it', async ({ page, 
   const title = page.locator('.fs-admin-field').filter({ hasText: a('product.title') }).first();
   await btn(page, 'action.save').click(); // empty on purpose
   await expect(page.locator('[aria-invalid="true"]').first()).toBeFocused();
-  for (const lang of ['ar', 'en']) await title.locator(`input[lang="${lang}"]`).fill(lang === 'ar' ? `مزهرية ${name}` : name).catch(async () => { await title.getByRole('tab', { name: lang === 'ar' ? 'العربية' : 'English' }).click(); await title.locator('input:visible').first().fill(lang === 'ar' ? `مزهرية ${name}` : name); });
+  const languages = page.getByRole('group', { name: a('languages.label') });
+  for (const [lang, text] of [['ar', `مزهرية ${name}`], ['en', name]]) {
+    await languages.locator('label').filter({ hasText: a(`lang.${lang}`) }).click();
+    await title.locator(`input[lang="${lang}"]`).fill(text);
+  }
   await field(page, 'product.price').fill('49.95');
   await field(page, 'product.stock').fill('3');
   await field(page, 'field.status').selectOption('active');

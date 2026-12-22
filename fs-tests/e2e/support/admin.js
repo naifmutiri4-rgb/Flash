@@ -5,9 +5,9 @@ import { PASSWORD, origin } from './env.js';
 export const ADMIN = origin('admin');
 export const STAFF = { owner: 'owner@fs.test', merchant: 'merchant@demo.test', designer: 'designer@demo.test', support: 'support@demo.test', atlas: 'merchant@atlas.test' };
 
-export async function adminLogin(page, email, next) {
+export async function adminLogin(page, email, next, admin = ADMIN) {
   watchOf(page).allow('GET', /^\/api\/admin\/v1\/session$/, 401); // the app asks who is signed in before it shows the login form
-  await page.goto(`${ADMIN}/login${next ? `?next=${encodeURIComponent(next)}` : ''}`);
+  await page.goto(`${admin}/login${next ? `?next=${encodeURIComponent(next)}` : ''}`);
   const english = page.getByRole('button', { name: 'English', exact: true });
   await expect(page.locator('input[type="password"]')).toBeVisible();
   if (await english.count()) await english.click();
@@ -18,6 +18,11 @@ export async function adminLogin(page, email, next) {
   await page.waitForURL((u) => !u.pathname.startsWith('/login'));
 }
 export const btn = (scope, key, vars) => scope.getByRole('button', { name: a(key, vars), exact: true });
+/** One of the less used actions behind a card's "More" button. */
+export async function more(card, key) {
+  await card.getByRole('button', { name: a('action.moreFor', { name: '' }).trim() }).click();
+  await btn(card, key).click();
+}
 /** A field by its label; required fields carry a star. */
 export const field = (scope, key) => scope.getByLabel(new RegExp(`^${a(key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\*?$`));
 export const dialog = (page) => page.locator('.fs-admin-modal').last();

@@ -2,7 +2,7 @@ import path from 'node:path';
 import { defineConfig } from '@playwright/test';
 import { PORT, REPORT_DIR } from './support/env.js';
 
-const DESKTOP_ONLY = ['admin/**/*.spec.js', 'security/**/*.spec.js'];
+const DESKTOP_ONLY = ['admin/**/*.spec.js', 'security/**/*.spec.js', 'upgrade/**/*.spec.js'];
 
 export default defineConfig({
   testDir: '.',

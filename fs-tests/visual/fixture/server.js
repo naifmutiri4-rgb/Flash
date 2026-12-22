@@ -1,4 +1,4 @@
-// Serves one core component or page per address, with fixed data and the neutral fixture theme. No database, no scripts, no clock.
+// Serves one core component or page per address, with fixed data and the neutral fixture theme; <theme>.localhost serves the storefront with that theme. No database, no clock.
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
@@ -16,6 +16,8 @@ const { formatDate, formatMoney } = await load('fs-core/shared/money.js');
 const { cssFiles } = await load('fs-core/css.js');
 const { LAYER_DECL } = await load('fs-storefront/lib/css.js');
 const { SCREENS } = await import('./screens.js');
+const { createThemes } = await import('./themes.js');
+const themes = await createThemes(ROOT);
 
 async function stylesheet() {
   const parts = [LAYER_DECL, 'body{margin:0}'];
@@ -48,6 +50,13 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const send = (status, type, body) => { res.writeHead(status, { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store' }); res.end(body); };
   try {
+    const theme = /^([a-z0-9-]+)\.localhost(?::\d+)?$/.exec(req.headers.host ?? '')?.[1];
+    if (theme) {
+      const r = await themes(theme, req.url, req.headers);
+      if (!r) return send(404, 'text/plain', 'not found');
+      res.writeHead(r.status, { ...r.headers, 'cache-control': 'no-store' });
+      return res.end(r.body);
+    }
     if (url.pathname === '/healthz') return send(200, 'text/plain', 'ok');
     if (url.pathname === '/style.css') return send(200, 'text/css', await stylesheet());
     const font = /^\/fonts\/([a-z0-9-]+\.woff2)$/.exec(url.pathname);

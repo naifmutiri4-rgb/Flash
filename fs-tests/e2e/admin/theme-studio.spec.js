@@ -1,6 +1,6 @@
 // Theme copy -> customise -> warning -> preview -> publish -> the store changes -> return to the earlier design; then a real scheduled campaign.
 import { test, expect, SHOPS, adminText as a } from '../support/test.js';
-import { STAFF, adminLogin, btn, dialog, openStore, toast } from '../support/admin.js';
+import { STAFF, adminLogin, btn, dialog, more, openStore, toast } from '../support/admin.js';
 import { ADMIN } from '../support/admin.js';
 import { sql } from '../support/api.js';
 import * as s from '../support/shop.js';
@@ -54,7 +54,11 @@ test('duplicate, customise, warn, preview, publish; then return to the earlier d
   await adminLogin(page, STAFF.designer);
   const sid = await openStore(page, /./);
   await themes(page, sid);
-  await btn(page.locator('.fs-admin-theme-customizer__copy--live'), 'action.duplicate').click();
+  // Nothing new to publish on the live design, so it is not offered there.
+  const live = page.locator('.fs-admin-theme-customizer__copy--live');
+  await expect(live).toHaveCount(1);
+  await expect(btn(live, 'publish.now')).toHaveCount(0);
+  await more(live, 'action.duplicate');
   await dialog(page).getByLabel(a('studio.copyName')).fill('E2E copy');
   await btn(dialog(page), 'action.duplicate').click();
   await toast(page, 'studio.duplicated');
@@ -128,7 +132,8 @@ test('a scheduled campaign starts by itself and the earlier design returns by it
   await adminLogin(page, STAFF.merchant);
   const sid = await openStore(page, /./);
   await themes(page, sid);
-  await btn(copyCard(page, 'E2E copy'), 'publish.schedule').click();
+  await expect(btn(copyCard(page, 'E2E copy'), 'publish.now')).toBeVisible();
+  await more(copyCard(page, 'E2E copy'), 'publish.schedule');
   const box = dialog(page);
   // Local wall time with minute precision, as a person would pick it.
   const local = (ms) => page.evaluate((t) => { const d = new Date(t); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }, ms);
@@ -166,7 +171,7 @@ test('a copy of another theme can be made from the market and deleted', async ({
   await page.waitForURL(/\/themes\/[0-9a-f-]+$/);
   await expect(page.locator('[data-section]').first()).toBeVisible();
   await themes(page, sid);
-  await btn(copyCard(page, 'Market copy'), 'action.delete').click();
+  await more(copyCard(page, 'Market copy'), 'action.delete');
   await btn(dialog(page), 'action.delete').click();
   await toast(page, 'studio.deleted');
   await expect(copyCard(page, 'Market copy')).toHaveCount(0);

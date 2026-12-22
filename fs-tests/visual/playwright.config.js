@@ -1,13 +1,18 @@
-// Visual regression of the core components. They are rendered with a neutral theme that only exists here, so theme work never moves these pictures.
+// Visual regression. core.spec.js: core components with a neutral theme that only exists here, so theme work never moves those pictures. themes.spec.js: four pages of every built-in theme.
 //   npm run test:visual                          compare
+//   npm run test:visual -- --shard=1/4           a quarter; shards share nothing (own port, own report) and may run side by side
+//   npm run test:visual -- themes -g aurora      one theme
 //   npm run test:visual -- --update-snapshots    write new baselines (after a design decision, never to silence a failure)
 import path from 'node:path';
 import { defineConfig } from '@playwright/test';
 
 const HERE = import.meta.dirname;
-const REPORT_DIR = path.resolve(process.env.FS_VISUAL_REPORT || path.join(HERE, '../../test-results/visual'));
+// Read once from the command line, then handed to the worker processes, which do not see it.
+process.env.FS_VISUAL_SHARD ??= /(?:^|\s)--shard[=\s](\d+)\/\d+/.exec(process.argv.join(' '))?.[1] ?? '';
+const SHARD = Number(process.env.FS_VISUAL_SHARD || 0);
+const REPORT_DIR = path.join(path.resolve(process.env.FS_VISUAL_REPORT || path.join(HERE, '../../test-results/visual')), SHARD ? `shard-${SHARD}` : '');
 const SNAPSHOTS = path.resolve(process.env.FS_VISUAL_SNAPSHOTS || path.join(HERE, 'baselines'));
-const PORT = Number(process.env.FS_PORT || 4108);
+const PORT = SHARD ? Number(process.env.FS_PORT || 4120) + SHARD : Number(process.env.FS_PORT || 4108);
 
 export default defineConfig({
   testDir: HERE,

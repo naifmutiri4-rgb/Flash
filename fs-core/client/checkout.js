@@ -10,7 +10,7 @@ export function checkoutBehaviour(env) {
   function destination(form) {
     const picked = form.querySelector('input[name="addressId"]:checked');
     if (picked && picked.value !== 'new') return { country: picked.dataset.fsCountry, city: picked.dataset.fsCity };
-    return { country: form.elements.namedItem('address.country')?.value, city: form.elements.namedItem('address.city')?.value.trim() };
+    return { country: form.elements.namedItem('address.country')?.value, city: form.elements.namedItem('address.city')?.value.trim() || undefined };
   }
 
   const shippingBox = (form) => form.querySelector('.fs-shipping');

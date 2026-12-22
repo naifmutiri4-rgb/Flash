@@ -81,6 +81,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
+      # Some unit suites drive a real browser and skip without one
+      - run: npx playwright install --with-deps chromium
       - run: npm run test:unit
 
   server:

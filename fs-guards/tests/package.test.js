@@ -45,8 +45,9 @@ test('manifest: __proto__, broken JSON, missing file, id mismatch', () => {
   assert.ok(codes(theme(), { expectedId: 'other' }).includes('ID_MISMATCH'));
 });
 test('contract ranges', () => {
-  assert.equal(satisfiesContract('^1.0.0'), true); assert.equal(satisfiesContract('~1.0.0'), true); assert.equal(satisfiesContract('1.0.0'), true);
-  assert.equal(satisfiesContract('^1.1.0'), false); assert.equal(satisfiesContract('^1.0.0', '1.4.2'), true); assert.equal(satisfiesContract('~1.0.0', '1.4.2'), false);
+  assert.equal(satisfiesContract('^1.0.0'), true, 'themes built for 1.0.0 keep working on the current contract');
+  assert.equal(satisfiesContract('~1.0.0', '1.0.0'), true); assert.equal(satisfiesContract('1.0.0', '1.0.0'), true);
+  assert.equal(satisfiesContract('^1.1.0', '1.0.0'), false); assert.equal(satisfiesContract('^1.0.0', '1.4.2'), true); assert.equal(satisfiesContract('~1.0.0', '1.4.2'), false);
   assert.equal(satisfiesContract('>=1.0.0'), null);
 });
 

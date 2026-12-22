@@ -1,4 +1,4 @@
-# FS Platform — Shared Engineering Contract v1.0.0
+# FS Platform — Shared Engineering Contract v1.1.0
 
 Binding for every agent. Owner: Agent-01. If something here is wrong or missing, tell Agent-01 in your
 report; do not silently diverge. Existing files (`index.html`, `category.html`, `product.html`, `style.css`,
@@ -173,3 +173,8 @@ Seed (`fs-server/scripts/seed.js`): stores `demo` (ar/SAR, every product type, t
 - One account: `platform_owner` + merchant membership = union of permissions. The session returns `platformMode`, `platformPermissions` and per-store `permissions`.
 - Private mode only: the owner may approve and publish their own theme upload with `confirmSelfApproval:true` and a note; audited; guard, hash and lifecycle checks are unchanged. The DB trigger enforces the same.
 - First owner: `node fs-server/scripts/create-owner.js --email ... --name ...` (one-time link).
+
+## 18. Added in 1.1.0 (exact shapes: `fs-server/README.md`)
+- Subscriptions may deliver encrypted multi-field credentials: once per activation, after payment; renewal keeps or replaces them per product setting.
+- Out-of-stock policy for code-delivered products: `deny` (default) or `manual` (accepted, `awaiting_stock` once paid, fulfilled oldest first).
+- Manual methods `bank_transfer` and `cod`. An order is paid only through a verified webhook or an audited merchant confirmation (`orders:payment`, Idempotency-Key, exact amount). `cod` is for physical carts only; its fee is priced by the server.

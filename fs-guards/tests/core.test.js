@@ -1,3 +1,4 @@
+import { CONTRACT_VERSION } from '../check-theme.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -45,7 +46,7 @@ function fixture() {
   const { types, slots } = read('section-types.json');
   put(root, 'fs-custom/schema/sections.js', `export const SLOTS = ${JSON.stringify(slots)}; export const sectionSchemas = ${JSON.stringify(Object.fromEntries(types.map((t) => [t, {}])))};`);
   put(root, 'fs-themes/nova/manifest.json', '{"id":"nova"}');
-  put(root, 'fs-docs/CONTRACT.md', '# Contract v1.0.0\n');
+  put(root, 'fs-docs/CONTRACT.md', `# Contract v${CONTRACT_VERSION}\n`);
   put(root, 'package.json', JSON.stringify({ type: 'module', dependencies: { pg: '^8.0.0' } }));
   put(root, 'package-lock.json', JSON.stringify({ packages: { '': {}, 'node_modules/pg': { resolved: 'https://registry.npmjs.org/pg/-/pg-8.0.0.tgz', integrity: 'sha512-x' } } }));
   put(root, '.github/CODEOWNERS', read('protected-paths.json').protected.map((g) => `/${g.replace(/\*\*$/, '')} @owner`).join('\n'));

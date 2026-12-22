@@ -1,0 +1,36 @@
+.fs-plan-card { position: relative; display: flex; flex-direction: column; inline-size: 100%; padding: 1.5rem; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-background); color: var(--fs-custom-color-text); }
+.fs-plan-card--highlighted { border-color: var(--fs-custom-color-primary); box-shadow: inset 0 0 0 1px var(--fs-custom-color-primary), var(--fs-custom-shadow-md); }
+.fs-plan-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.fs-plan-card__title { margin: 0; font-family: var(--fs-custom-font-heading); font-size: calc(1.125rem * var(--fs-custom-font-scale)); line-height: 1.5; }
+.fs-plan-card__price { margin: 1rem 0 0; line-height: 1.3; }
+.fs-plan-card__amount { font-family: var(--fs-custom-font-heading); font-size: calc(clamp(1.75rem, 1.5rem + 1vw, 2.25rem) * var(--fs-custom-font-scale)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.fs-plan-card__interval, .fs-plan-card__was { color: var(--fs-custom-color-muted); }
+.fs-plan-card__was { margin: 0.35rem 0 0; }
+.fs-plan-card__saving { font-weight: 700; color: var(--fs-custom-color-success); }
+.fs-plan-card__features { display: grid; gap: 0.6rem; margin: 1.25rem 0 0; padding: 1.25rem 0 0; border-block-start: 1px solid var(--fs-custom-color-border); list-style: none; }
+.fs-plan-card__feature { display: flex; gap: 0.5rem; line-height: 1.6; }
+.fs-plan-card__feature .fs-icon { margin-block-start: 0.25em; color: var(--fs-custom-color-success); }
+.fs-plan-card__action { margin-block-start: auto; padding-block-start: 1.5rem; }
+
+.fs-plan-comparison { color: var(--fs-custom-color-text); }
+.fs-plan-comparison__scroll { position: relative; overflow-x: auto; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-background); }
+.fs-plan-comparison__table { inline-size: 100%; min-inline-size: 36rem; border-collapse: separate; border-spacing: 0; }
+.fs-plan-comparison__table :is(th, td) { padding: 0.9rem 1rem; text-align: center; border-block-end: 1px solid var(--fs-custom-color-border); vertical-align: middle; }
+.fs-plan-comparison__table tfoot :is(th, td) { border-block-end: 0; }
+.fs-plan-comparison__table :is(.fs-plan-comparison__feature, .fs-plan-comparison__corner) { text-align: start; font-weight: 400; position: sticky; inset-inline-start: 0; z-index: 1; min-inline-size: 9rem; background: var(--fs-custom-color-background); }
+.fs-plan-comparison__plan { font-family: var(--fs-custom-font-heading); }
+.fs-plan-comparison__link { display: inline-flex; align-items: center; min-block-size: 44px; color: inherit; text-underline-offset: 0.3em; }
+.fs-plan-comparison__cell--price { font-weight: 700; font-variant-numeric: tabular-nums; }
+.fs-plan-comparison__interval { display: block; font-weight: 400; color: var(--fs-custom-color-muted); }
+.fs-plan-comparison__cell--yes { color: var(--fs-custom-color-success); }
+.fs-plan-comparison__cell--no { color: var(--fs-custom-color-muted); }
+
+.fs-platform-card { position: relative; display: flex; align-items: center; gap: 0.9rem; inline-size: 100%; padding: 1rem; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-background); color: var(--fs-custom-color-text); }
+.fs-platform-card__name { margin: 0; font-size: calc(1rem * var(--fs-custom-font-scale)); line-height: 1.5; }
+.fs-platform-card__link { color: inherit; text-decoration: none; }
+.fs-platform-card__link:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.fs-platform-card__note { margin: 0; font-size: calc(0.875rem * var(--fs-custom-font-scale)); line-height: 1.6; color: var(--fs-custom-color-muted); }
+.fs-platform-logo { display: grid; place-items: center; flex: none; inline-size: 48px; block-size: 48px; }
+.fs-platform-logo[hidden] { display: none; }
+.fs-platform-logo .fs-product-image { inline-size: 100%; }
+@media (max-width: 479px) { .fs-platform-card { flex-direction: column; align-items: start; } }

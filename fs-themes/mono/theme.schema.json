@@ -1,0 +1,258 @@
+{
+  "$version": "1.0.0",
+  "groups": [
+    {
+      "id": "colors",
+      "fields": [
+        {
+          "id": "color_primary",
+          "default": "#141414"
+        },
+        {
+          "id": "color_on_primary",
+          "default": "#ffffff"
+        },
+        {
+          "id": "color_secondary",
+          "default": "#c22a1b"
+        },
+        {
+          "id": "color_on_secondary",
+          "default": "#ffffff"
+        },
+        {
+          "id": "color_background",
+          "default": "#ffffff"
+        },
+        {
+          "id": "color_surface",
+          "default": "#f1f1ee"
+        },
+        {
+          "id": "color_text",
+          "default": "#141414"
+        },
+        {
+          "id": "color_muted",
+          "default": "#5a5a56"
+        },
+        {
+          "id": "color_border",
+          "default": "#d3d3ce"
+        },
+        {
+          "id": "color_success",
+          "default": "#1d6338"
+        },
+        {
+          "id": "color_danger",
+          "default": "#b0231a"
+        },
+        {
+          "id": "color_warning",
+          "default": "#7a4b00"
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "fields": [
+        {
+          "id": "radius_sm",
+          "default": 0
+        },
+        {
+          "id": "radius_md",
+          "default": 0
+        },
+        {
+          "id": "radius_lg",
+          "default": 0
+        },
+        {
+          "id": "shadow",
+          "default": "none"
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "fields": [
+        {
+          "id": "container_width",
+          "default": 1320
+        },
+        {
+          "id": "space_section",
+          "default": 5
+        },
+        {
+          "id": "card_ratio",
+          "default": "portrait"
+        }
+      ]
+    },
+    {
+      "id": "mono",
+      "label": {
+        "ar": "خاص بمونو",
+        "en": "Mono options"
+      },
+      "fields": [
+        {
+          "id": "photo_tone",
+          "type": "select",
+          "label": {
+            "ar": "ألوان الصور",
+            "en": "Photo colours"
+          },
+          "default": "natural",
+          "cssVar": "--fs-custom-photo-filter",
+          "options": [
+            {
+              "value": "natural",
+              "label": {
+                "ar": "طبيعية",
+                "en": "Natural"
+              },
+              "css": "none"
+            },
+            {
+              "value": "grey",
+              "label": {
+                "ar": "رمادية حتى المرور",
+                "en": "Grey until hover"
+              },
+              "css": "grayscale(1)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sections": {
+    "allowed": [
+      "hero",
+      "slider",
+      "banner",
+      "promo-banner",
+      "category-grid",
+      "product-grid",
+      "product-carousel",
+      "plans",
+      "plan-comparison",
+      "platforms",
+      "features",
+      "trust-bar",
+      "stats",
+      "steps",
+      "testimonials",
+      "faq",
+      "rich-text",
+      "custom-section",
+      "landing",
+      "services",
+      "booking-cta"
+    ],
+    "default": [
+      {
+        "id": "hero-1",
+        "type": "hero",
+        "settings": {
+          "layout": "split",
+          "title": {
+            "ar": "قطع قليلة، مختارة لتبقى",
+            "en": "Fewer things, chosen to last"
+          },
+          "text": {
+            "ar": "خامات واضحة ومقاسات دقيقة لكل قطعة.",
+            "en": "Clear materials and exact measurements for every piece."
+          },
+          "primary_label": {
+            "ar": "تسوّق الكل",
+            "en": "Shop all"
+          },
+          "primary_url": "/products"
+        }
+      },
+      {
+        "id": "product-grid-2",
+        "type": "product-grid",
+        "settings": {
+          "title": {
+            "ar": "وصل حديثًا",
+            "en": "New in"
+          },
+          "limit": 6,
+          "columns": 3
+        }
+      },
+      {
+        "id": "category-grid-3",
+        "type": "category-grid",
+        "settings": {
+          "title": {
+            "ar": "الأقسام",
+            "en": "Categories"
+          },
+          "columns": 3
+        }
+      },
+      {
+        "id": "custom-section-4",
+        "type": "custom-section",
+        "settings": {
+          "title": {
+            "ar": "عن المتجر",
+            "en": "About the store"
+          },
+          "body": {
+            "ar": "اكتب هنا من أين تأتي منتجاتك ولماذا اخترتها.",
+            "en": "Tell people where your products come from and why you chose them."
+          },
+          "tone": "surface"
+        }
+      },
+      {
+        "id": "product-grid-5",
+        "type": "product-grid",
+        "settings": {
+          "title": {
+            "ar": "مختارات",
+            "en": "Selected"
+          },
+          "source": "featured",
+          "limit": 4,
+          "columns": 4
+        }
+      },
+      {
+        "id": "testimonials-6",
+        "type": "testimonials",
+        "settings": {}
+      },
+      {
+        "id": "trust-bar-7",
+        "type": "trust-bar",
+        "settings": {
+          "items": [
+            {
+              "icon": "truck",
+              "title": {
+                "ar": "خيارات شحن واضحة",
+                "en": "Clear shipping options"
+              }
+            },
+            {
+              "icon": "lock",
+              "title": {
+                "ar": "دفع آمن",
+                "en": "Secure payment"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

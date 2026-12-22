@@ -1,0 +1,24 @@
+import { html, attrs, cx, inline, resolveState, safeUrl } from '../shared/kit.js';
+import { icon } from '../components/icon.js';
+
+const TYPE_ICON = { digital: 'download', service: 'headset', booking: 'calendar', subscription: 'refresh', physical: 'box' };
+
+/**
+ * productImage({ image:{url,alt,width,height}, type?, ratio: 'card'|'square'|'wide'|'natural', eager?, sizes?, alt? })
+ * No image => neutral placeholder with the product type icon.
+ */
+export function productImage(props = {}, ctx) {
+  const { image, type, ratio = 'card', eager = false, sizes, alt, fit } = props;
+  const state = resolveState(props, !image?.url || safeUrl(image.url) === '#');
+  // Empty and error keep their box, so a missing picture never shifts the layout.
+  if (state === 'empty' || state === 'error') {
+    return html`<span${attrs({ class: cx('fs-product-image', `fs-product-image--${ratio}`, 'fs-product-image--placeholder', fit && `fs-product-image--${fit}`), 'data-fs-state': state })}>${icon({ name: TYPE_ICON[type] ?? 'box', size: 'lg' }, ctx)}</span>`;
+  }
+  return inline({
+    block: 'fs-product-image', mods: [ratio, fit], state,
+    ready: () => html`<img${attrs({
+        class: 'fs-product-image__img', src: safeUrl(image.url), alt: alt ?? image.alt ?? '', width: image.width || 800, height: image.height || (ratio === 'wide' ? 450 : 800),
+        sizes, loading: eager ? 'eager' : 'lazy', fetchpriority: eager ? 'high' : null, decoding: 'async',
+      })}>`,
+  });
+}

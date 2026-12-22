@@ -1,0 +1,16 @@
+{
+  "id": "coupon-strip",
+  "label": {
+    "ar": "شريط كوبون",
+    "en": "Coupon strip"
+  },
+  "slot": "header.start",
+  "section": "promo-banner",
+  "settings": {
+    "tone": "secondary",
+    "text": {
+      "ar": "اكتب عرضك هنا",
+      "en": "Write your offer here"
+    }
+  }
+}

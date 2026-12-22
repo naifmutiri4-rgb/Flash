@@ -1,0 +1,15 @@
+{
+  "id": "before-visit",
+  "label": {
+    "ar": "قبل الزيارة",
+    "en": "Before your visit"
+  },
+  "slot": "product.after-details",
+  "section": "faq",
+  "settings": {
+    "title": {
+      "ar": "قبل الزيارة",
+      "en": "Before your visit"
+    }
+  }
+}

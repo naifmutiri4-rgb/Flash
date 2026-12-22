@@ -1,0 +1,35 @@
+{
+  "id": "aurora",
+  "version": "1.0.0",
+  "name": {
+    "ar": "أورورا",
+    "en": "Aurora"
+  },
+  "description": {
+    "ar": "ثيم ليلي جريء للمتاجر الرقمية والاشتراكات، ببطاقات تشبه التذاكر",
+    "en": "A bold night theme for digital and subscription stores, with ticket-shaped cards"
+  },
+  "author": "FS Platform",
+  "license": "Proprietary",
+  "contract": "^1.0.0",
+  "pages": [
+    "home",
+    "product",
+    "category",
+    "landing"
+  ],
+  "css": [
+    "tokens.css",
+    "styles.css"
+  ],
+  "schema": "theme.schema.json",
+  "assets": [
+    "assets/curtain.svg",
+    "assets/preview.svg"
+  ],
+  "preview": "assets/preview.svg",
+  "supports": {
+    "rtl": true,
+    "ltr": true
+  }
+}

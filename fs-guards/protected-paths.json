@@ -1,0 +1,20 @@
+{
+  "$comment": "A pull request that touches these needs the core-approved label AND a CODEOWNERS review. `**` matches any depth, `*` one name. The whole server is protected because pricing, tenants, sessions and OTP cross most of its files; only tests and demo data are excluded.",
+  "protected": [
+    "fs-core/**",
+    "fs-tokens/core.css",
+    "fs-assets/core/**",
+    "fs-guards/**",
+    ".github/**",
+    "fs-server/**",
+    "fs-docs/CONTRACT.md",
+    "package.json",
+    "package-lock.json",
+    ".npmrc"
+  ],
+  "exclude": [
+    "fs-server/tests/**",
+    "fs-server/seed-assets/**",
+    "fs-server/scripts/seed.js"
+  ]
+}

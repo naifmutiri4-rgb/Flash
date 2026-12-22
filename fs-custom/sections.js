@@ -1,0 +1,135 @@
+/** Section registry: schema (pure data) + component + render(settings, data, ctx) => SafeHtml. */
+import { html, loc } from './shared/kit.js';
+import { sectionSchemas } from './schema/sections.js';
+import { defaults } from './schema/engine.js';
+import { section } from './home/section.js';
+import { hero } from './home/hero.js';
+import { slider } from './home/slider.js';
+import { carousel } from './home/carousel.js';
+import { customSection } from './home/custom-section.js';
+import { banner } from './marketing/banner.js';
+import { promoBanner } from './marketing/promo-banner.js';
+import { features } from './marketing/features.js';
+import { testimonials } from './marketing/testimonials.js';
+import { faq } from './marketing/faq.js';
+import { landing } from './marketing/landing.js';
+import { categoryGrid } from './categories/category-grid.js';
+import { planCard } from './plans/plan-card.js';
+import { planComparison } from './plans/plan-comparison.js';
+import { platformCard } from './plans/platform-card.js';
+import { productCard } from './products/product-card.js';
+import { typography } from './components/typography.js';
+import { icon } from './components/icon.js';
+
+/** Data may arrive as an array, `{items}` or `{<kind>: []}`; null/undefined means the fetch failed. */
+function rows(data, kind) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.items)) return data.items;
+  return Array.isArray(data?.[kind]) ? data[kind] : null;
+}
+const picture = (image, ctx) => (image?.url ? { ...image, alt: loc(image.alt, ctx) } : null);
+const action = (s, ctx, prefix = '') => {
+  const label = loc(s[`${prefix}label`], ctx);
+  return label && s[`${prefix}url`] ? { label, url: s[`${prefix}url`] } : null;
+};
+const here = (ctx) => ctx.section ?? {};
+/** The first section of the home page carries the page's h1 and its LCP image. */
+const isLead = (ctx) => here(ctx).index === 0 && here(ctx).slot === 'home.main';
+const CONTAINED = new Set(['product.after-details', 'cart.before-items', 'cart.after-summary', 'checkout.before', 'order-confirmation.after', 'account.after', 'category.before-grid']);
+
+function frame(s, ctx, children, extra = {}) {
+  return section({
+    id: here(ctx).id ? `s-${here(ctx).id}` : undefined, title: loc(s.title, ctx), text: loc(s.text, ctx), tone: s.tone,
+    contained: CONTAINED.has(here(ctx).slot), level: isLead(ctx) ? 1 : 2, children, ...extra,
+  }, ctx);
+}
+/** Data-driven sections: failed fetch => error state, nothing to show => hidden on the live store, visible in preview. */
+function withRows(list, ctx, s, draw, empty) {
+  if (list === null) return frame(s, ctx, null, { state: 'error' });
+  if (list.length === 0) return ctx.preview ? frame(s, ctx, empty()) : html``;
+  return frame(s, ctx, draw(list), { action: action(s, ctx, 'more_') });
+}
+const cardLevel = (s, ctx) => (loc(s.title, ctx) ? 3 : 2);
+const productGrid = (items, s, ctx) => html`<ul class="fs-section__grid fs-section__grid--cols-${s.columns ?? 4}">${items.map((product, i) => html`<li>${productCard({ product, level: cardLevel(s, ctx), eager: isLead(ctx) && i < 2 }, ctx)}</li>`)}</ul>`;
+const emptyProducts = (ctx) => () => productCard({ state: 'empty' }, ctx);
+const itemsOf = (s, ctx, map) => (s.items ?? []).map((item) => map(item, ctx));
+const listSection = (component, variant, map) => (s, _data, ctx) => {
+  const items = itemsOf(s, ctx, map);
+  if (!items.length && !ctx.preview) return html``;
+  return frame(s, ctx, component({ items, variant, columns: s.columns, level: loc(s.title, ctx) ? 3 : 2 }, ctx), variant === 'bar' ? { name: 'compact' } : {});
+};
+
+const renderers = {
+  hero: [hero, (s, _d, ctx) => hero({
+    title: loc(s.title, ctx), text: loc(s.text, ctx), image: picture(s.image, ctx), layout: s.layout, primary: action(s, ctx, 'primary_'), secondary: action(s, ctx, 'secondary_'),
+    points: (s.points ?? []).map((p) => loc(p.text, ctx)).filter(Boolean), level: isLead(ctx) ? 1 : 2, eager: isLead(ctx),
+  }, ctx)],
+  slider: [slider, (s, _d, ctx) => slider({
+    label: loc(s.title, ctx), autoplay: s.autoplay, interval: s.interval, level: isLead(ctx) ? 1 : 2, eager: isLead(ctx),
+    slides: (s.slides ?? []).map((x) => ({ image: picture(x.image, ctx), title: loc(x.title, ctx), text: loc(x.text, ctx), ...(action(x, ctx) ?? {}) })),
+  }, ctx)],
+  banner: [banner, (s, _d, ctx) => (loc(s.title, ctx) || s.image?.url || ctx.preview
+    ? frame({ tone: 'plain' }, ctx, banner({ title: loc(s.title, ctx), text: loc(s.text, ctx), image: picture(s.image, ctx), action: action(s, ctx), size: s.size, level: isLead(ctx) ? 1 : 2 }, ctx)) : html``)],
+  'promo-banner': [promoBanner, (s, _d, ctx) => promoBanner({ text: loc(s.text, ctx), code: s.code, action: action(s, ctx), tone: s.tone }, ctx)],
+  'category-grid': [categoryGrid, (s, data, ctx) => withRows(rows(data, 'categories'), ctx, s,
+    (list) => categoryGrid({ categories: list.slice(0, s.limit), columns: s.columns, level: cardLevel(s, ctx) }, ctx), () => categoryGrid({ categories: [] }, ctx))],
+  'product-grid': [productCard, (s, data, ctx) => withRows(rows(data, 'products'), ctx, s, (list) => productGrid(list, s, ctx), emptyProducts(ctx))],
+  'product-carousel': [carousel, (s, data, ctx) => withRows(rows(data, 'products'), ctx, s,
+    (list) => carousel({ label: loc(s.title, ctx), items: list.map((product) => productCard({ product, level: cardLevel(s, ctx) }, ctx)) }, ctx), emptyProducts(ctx))],
+  plans: [planCard, (s, data, ctx) => withRows(rows(data, 'plans') ?? rows(data, 'products'), ctx, s,
+    (list) => html`<ul class="fs-section__grid fs-section__grid--plans fs-section__grid--cols-${Math.min(4, Math.max(2, list.length))}">${list.map((plan) => html`<li>${planCard({ plan, highlighted: Boolean(s.highlight) && plan.id === s.highlight, highlightLabel: loc(s.highlight_label, ctx), level: cardLevel(s, ctx) }, ctx)}</li>`)}</ul>`,
+    () => planCard({ state: 'empty' }, ctx))],
+  'plan-comparison': [planComparison, (s, data, ctx) => withRows(rows(data, 'plans') ?? rows(data, 'products'), ctx, s,
+    (list) => planComparison({ plans: list.slice(0, 4), caption: loc(s.title, ctx) || undefined }, ctx), () => planComparison({ plans: [] }, ctx))],
+  platforms: [platformCard, (s, _d, ctx) => ((s.items ?? []).length || ctx.preview ? frame(s, ctx, s.items?.length
+    ? html`<ul class="fs-section__grid fs-section__grid--tiles">${s.items.map((p) => html`<li>${platformCard({ name: loc(p.name, ctx), logo: picture(p.logo, ctx), iconName: p.icon, note: loc(p.note, ctx), url: p.url, level: cardLevel(s, ctx) }, ctx)}</li>`)}</ul>`
+    : platformCard({ state: 'empty' }, ctx)) : html``)],
+  features: [features, listSection(features, 'grid', (f, ctx) => ({ icon: f.icon, title: loc(f.title, ctx), text: loc(f.text, ctx) }))],
+  'trust-bar': [features, listSection(features, 'bar', (f, ctx) => ({ icon: f.icon, title: loc(f.title, ctx) }))],
+  stats: [features, listSection(features, 'stats', (f, ctx) => ({ value: f.value, title: loc(f.label, ctx) }))],
+  steps: [features, listSection(features, 'steps', (f, ctx) => ({ title: loc(f.title, ctx), text: loc(f.text, ctx) }))],
+  testimonials: [testimonials, (s, data, ctx) => {
+    const manual = s.source === 'manual';
+    const list = manual ? itemsOf(s, ctx, (t) => ({ quote: loc(t.quote, ctx), name: loc(t.name, ctx), role: loc(t.role, ctx) || null })) : rows(data, 'reviews');
+    return withRows(list, ctx, s, (all) => testimonials({ items: manual ? all : all.slice(0, s.limit) }, ctx), () => testimonials({ items: [] }, ctx));
+  }],
+  faq: [faq, (s, _d, ctx) => {
+    const items = itemsOf(s, ctx, (f) => ({ question: loc(f.question, ctx), answer: loc(f.answer, ctx) }));
+    return items.length || ctx.preview ? frame(s, ctx, faq({ items }, ctx), { name: 'narrow' }) : html``;
+  }],
+  'rich-text': [typography, (s, _d, ctx) => {
+    const text = loc(s.body, ctx);
+    return text || ctx.preview ? frame(s, ctx, typography({ text, align: s.align }, ctx), { name: s.align === 'center' ? 'centered' : 'narrow' }) : html``;
+  }],
+  'custom-section': [customSection, (s, _d, ctx) => frame({ tone: s.tone }, ctx, customSection({
+    title: loc(s.title, ctx), body: loc(s.body, ctx), image: picture(s.image, ctx), mediaSide: s.media_side, action: action(s, ctx), level: isLead(ctx) ? 1 : 2,
+  }, ctx))],
+  landing: [landing, (s, data, ctx) => frame({ tone: 'plain' }, ctx, landing({
+    title: loc(s.title, ctx), text: loc(s.text, ctx), image: picture(s.image, ctx), points: (s.points ?? []).map((p) => loc(p.text, ctx)).filter(Boolean), action: action(s, ctx),
+    products: rows(data, 'products') ?? [], note: loc(s.note, ctx), level: isLead(ctx) ? 1 : 2, eager: isLead(ctx),
+  }, ctx))],
+  services: [productCard, (s, data, ctx) => withRows(rows(data, 'products'), ctx, s, (list) => productGrid(list, s, ctx), emptyProducts(ctx))],
+  'booking-cta': [banner, (s, _d, ctx) => {
+    const phone = /^\+?[0-9 ()-]{5,24}$/.test(s.phone ?? '') ? s.phone : '';
+    const hours = loc(s.hours, ctx);
+    return frame({ tone: 'brand' }, ctx, html`${customSection({
+      title: loc(s.title, ctx), body: loc(s.text, ctx), image: picture(s.image, ctx), level: isLead(ctx) ? 1 : 2, action: action(s, ctx),
+    }, ctx)}${hours || phone ? html`<ul class="fs-section__facts">${hours ? html`<li>${icon({ name: 'clock' }, ctx)}<span>${hours}</span></li>` : ''}${phone ? html`<li>${icon({ name: 'phone' }, ctx)}<a class="fs-section__fact-link" href="tel:${phone.replace(/[^+0-9]/g, '')}"><bdi dir="ltr">${phone}</bdi></a></li>` : ''}</ul>` : ''}`, { name: 'booking' });
+  }],
+};
+
+export const sections = Object.freeze(Object.fromEntries(Object.entries(sectionSchemas).map(([type, schema]) => {
+  const [component, render] = renderers[type];
+  return [type, Object.freeze({ type, label: schema.label, description: schema.description, component, schema, slots: schema.slots, data: schema.data, render })];
+})));
+
+/**
+ * Renders one validated section instance. Hidden, disabled and unknown sections give ''.
+ * `position` = { index } within its slot. Errors propagate to the caller's slot isolation.
+ */
+export function renderSection(instance, data, ctx, position = {}) {
+  const def = Object.hasOwn(sections, instance?.type ?? '') ? sections[instance.type] : null;
+  if (!def || instance.hidden || instance.disabled) return html``;
+  const settings = { ...defaults(def.schema), ...instance.settings };
+  return def.render(settings, data, { ...ctx, section: { id: instance.id, slot: instance.slot, index: position.index } });
+}

@@ -1,0 +1,15 @@
+{
+  "id": "open-hours",
+  "label": {
+    "ar": "الحجز وأوقات العمل",
+    "en": "Booking and hours"
+  },
+  "slot": "home.main",
+  "section": "booking-cta",
+  "settings": {
+    "hours": {
+      "ar": "السبت إلى الخميس، 10 صباحًا إلى 10 مساءً",
+      "en": "Saturday to Thursday, 10am to 10pm"
+    }
+  }
+}

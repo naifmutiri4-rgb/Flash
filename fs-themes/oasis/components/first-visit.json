@@ -1,0 +1,16 @@
+{
+  "id": "first-visit",
+  "label": {
+    "ar": "عرض أول زيارة",
+    "en": "First visit offer"
+  },
+  "slot": "header.end",
+  "section": "promo-banner",
+  "settings": {
+    "tone": "secondary",
+    "text": {
+      "ar": "اكتب عرضك هنا",
+      "en": "Write your offer here"
+    }
+  }
+}

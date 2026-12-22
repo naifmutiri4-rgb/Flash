@@ -1,0 +1,65 @@
+/* FS Core tokens (LOCKED). Brand values arrive only through --fs-custom-*; the fallbacks are the neutral default look.
+   Status text is mixed with the text colour, so it keeps its contrast on light and dark stores alike. */
+.fs-app {
+  --fs-core-color-accent: var(--fs-custom-color-primary, #22262e);
+  --fs-core-color-on-accent: var(--fs-custom-color-on-primary, #ffffff);
+  --fs-core-color-background: var(--fs-custom-color-background, #f6f6f4);
+  --fs-core-color-surface: var(--fs-custom-color-surface, #ffffff);
+  --fs-core-color-text: var(--fs-custom-color-text, #1b1e24);
+  --fs-core-color-muted: var(--fs-custom-color-muted, #5a606b);
+  --fs-core-color-border: var(--fs-custom-color-border, #dfe0dd);
+  --fs-core-color-success: var(--fs-custom-color-success, #17693f);
+  --fs-core-color-danger: var(--fs-custom-color-danger, #b3261e);
+  --fs-core-color-warning: var(--fs-custom-color-warning, #8a5300);
+
+  /* Derived: control outlines (>= 3:1) and tinted surfaces. */
+  --fs-core-color-control: color-mix(in srgb, var(--fs-core-color-text) 52%, var(--fs-core-color-surface));
+  --fs-core-color-subtle: color-mix(in srgb, var(--fs-core-color-text) 5%, var(--fs-core-color-surface));
+  --fs-core-color-hover: color-mix(in srgb, var(--fs-core-color-text) 9%, var(--fs-core-color-surface));
+  --fs-core-color-selected: color-mix(in srgb, var(--fs-core-color-accent) 7%, var(--fs-core-color-surface));
+  --fs-core-color-accent-hover: color-mix(in srgb, var(--fs-core-color-accent) 88%, var(--fs-core-color-text));
+  --fs-core-color-success-text: color-mix(in srgb, var(--fs-core-color-success) 70%, var(--fs-core-color-text));
+  --fs-core-color-danger-text: color-mix(in srgb, var(--fs-core-color-danger) 70%, var(--fs-core-color-text));
+  --fs-core-color-warning-text: color-mix(in srgb, var(--fs-core-color-warning) 65%, var(--fs-core-color-text));
+  --fs-core-color-success-soft: color-mix(in srgb, var(--fs-core-color-success) 11%, var(--fs-core-color-surface));
+  --fs-core-color-danger-soft: color-mix(in srgb, var(--fs-core-color-danger) 9%, var(--fs-core-color-surface));
+  --fs-core-color-warning-soft: color-mix(in srgb, var(--fs-core-color-warning) 12%, var(--fs-core-color-surface));
+  --fs-core-color-scrim: rgb(12 14 18 / 0.56);
+
+  --fs-core-font-body: var(--fs-custom-font-body, system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif);
+  --fs-core-font-heading: var(--fs-custom-font-heading, var(--fs-core-font-body));
+  --fs-core-font-scale: var(--fs-custom-font-scale, 1);
+  --fs-core-text-sm: calc(0.875rem * var(--fs-core-font-scale));
+  --fs-core-text-md: calc(1rem * var(--fs-core-font-scale));
+  --fs-core-text-lg: calc(1.125rem * var(--fs-core-font-scale));
+  --fs-core-text-xl: calc(1.375rem * var(--fs-core-font-scale));
+  --fs-core-text-2xl: calc(clamp(1.5rem, 1.2rem + 1.4vw, 2rem) * var(--fs-core-font-scale));
+
+  --fs-core-radius-sm: var(--fs-custom-radius-sm, 6px);
+  --fs-core-radius-md: var(--fs-custom-radius-md, 10px);
+  --fs-core-radius-lg: var(--fs-custom-radius-lg, 14px);
+  --fs-core-shadow-sm: var(--fs-custom-shadow-sm, 0 1px 2px rgb(20 22 28 / 0.06));
+  --fs-core-shadow-md: var(--fs-custom-shadow-md, 0 12px 32px rgb(20 22 28 / 0.18));
+
+  --fs-core-space-1: 4px;
+  --fs-core-space-2: 8px;
+  --fs-core-space-3: 12px;
+  --fs-core-space-4: 16px;
+  --fs-core-space-5: 24px;
+  --fs-core-space-6: 32px;
+  --fs-core-space-7: 48px;
+  --fs-core-space-8: 64px;
+
+  --fs-core-touch-target: 44px;
+  --fs-core-container-width: var(--fs-custom-container-width, 1200px);
+  --fs-core-header-height: 64px;
+  --fs-core-tabbar-height: 64px;
+  --fs-core-focus-ring: 0 0 0 2px var(--fs-core-color-surface), 0 0 0 4px var(--fs-core-color-text);
+  --fs-core-duration: 160ms;
+  --fs-core-easing: cubic-bezier(0.2, 0, 0, 1);
+
+  --fs-core-z-header: 100;
+  --fs-core-z-overlay: 200;
+  --fs-core-z-modal: 300;
+  --fs-core-z-toast: 400;
+}

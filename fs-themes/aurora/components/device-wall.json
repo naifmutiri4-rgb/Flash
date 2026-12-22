@@ -1,0 +1,34 @@
+{
+  "id": "device-wall",
+  "label": {
+    "ar": "أجهزة مدعومة",
+    "en": "Supported devices"
+  },
+  "slot": "home.main",
+  "section": "platforms",
+  "settings": {
+    "items": [
+      {
+        "name": {
+          "ar": "جوال",
+          "en": "Phone"
+        },
+        "icon": "phone"
+      },
+      {
+        "name": {
+          "ar": "حاسب",
+          "en": "Computer"
+        },
+        "icon": "laptop"
+      },
+      {
+        "name": {
+          "ar": "تلفاز ذكي",
+          "en": "Smart TV"
+        },
+        "icon": "screen"
+      }
+    ]
+  }
+}

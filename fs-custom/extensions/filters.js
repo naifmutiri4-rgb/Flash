@@ -1,0 +1,34 @@
+import { html, attrs, safeUrl, resolveState, view } from '../shared/kit.js';
+import { icon } from '../components/icon.js';
+import { buttonStyle } from '../components/button-style.js';
+
+export const TYPES = ['physical', 'digital', 'service', 'booking', 'subscription'];
+export const SORTS = ['latest', 'price_asc', 'price_desc', 'rating'];
+
+/**
+ * filters({ values:{q,category,type,minPrice,maxPrice,sort}, categories?, types?, sorts?, action, total?, lockCategory? })
+ * A plain GET form (works without JS); the client submits it on change. Prices are typed in major units of ctx.currency.
+ */
+export function filters(props = {}, ctx) {
+  const { values = {}, categories = [], types = TYPES, sorts = SORTS, action = ctx.url('/products'), total, lockCategory = false } = props;
+  const option = (value, label, current) => html`<option value="${value}"${String(current ?? '') === String(value) ? html` selected` : ''}>${label}</option>`;
+  const pick = (name, label, options) => html`<div class="fs-filters__field"><label class="fs-filters__label" for="fs-filter-${name}">${label}</label><select class="fs-filters__control" id="fs-filter-${name}" name="${name}">${options}</select></div>`;
+  const price = (name, label) => html`<div class="fs-filters__field"><label class="fs-filters__label" for="fs-filter-${name}">${label}</label><input${attrs({ class: 'fs-filters__control', id: `fs-filter-${name}`, name, type: 'number', inputmode: 'decimal', min: 0, step: 'any', value: values[name] ?? '', dir: 'ltr' })}></div>`;
+  const active = ['category', 'type', 'minPrice', 'maxPrice'].filter((k) => values[k] !== undefined && values[k] !== '' && !(lockCategory && k === 'category')).length;
+  return view({
+    block: 'fs-filters', tag: 'div', state: resolveState(props), props, ctx, skeleton: { count: 2 }, attributes: { 'data-fs-filters': true },
+    empty: { title: ctx.t('custom.filters.none') },
+    ready: () => html`<form class="fs-filters__form" action="${safeUrl(action)}" method="get" aria-label="${ctx.t('custom.filters.label')}">
+  ${values.q ? html`<input type="hidden" name="q" value="${values.q}">` : ''}
+  <div class="fs-filters__bar">${Number.isInteger(total) ? html`<p class="fs-filters__total" role="status">${ctx.t('custom.filters.total', { count: total })}</p>` : ''}
+  ${pick('sort', ctx.t('custom.filters.sort'), sorts.map((s) => option(s, ctx.t(`custom.sort.${s}`), values.sort ?? sorts[0])))}</div>
+  <details class="fs-filters__panel"${active ? html` open` : ''}><summary class="fs-filters__toggle">${icon({ name: 'sliders' }, ctx)}<span>${ctx.t('custom.filters.label')}${active ? html` <bdi>(${active})</bdi>` : ''}</span></summary>
+  <div class="fs-filters__fields">
+    ${!lockCategory && categories.length ? pick('category', ctx.t('custom.filters.category'), [option('', ctx.t('custom.filters.all'), values.category), ...categories.map((c) => option(c.slug, c.title ?? c.name, values.category))]) : ''}
+    ${types.length > 1 ? pick('type', ctx.t('custom.filters.type'), [option('', ctx.t('custom.filters.all'), values.type), ...types.map((v) => option(v, ctx.t(`custom.type.${v}`), values.type))]) : ''}
+    ${price('minPrice', ctx.t('custom.filters.min', { currency: ctx.currency }))}${price('maxPrice', ctx.t('custom.filters.max', { currency: ctx.currency }))}
+    <div class="fs-filters__actions">${buttonStyle({ label: ctx.t('custom.filters.apply'), type: 'submit' }, ctx)}${active ? buttonStyle({ label: ctx.t('custom.filters.clear'), href: values.q ? `${action}?q=${encodeURIComponent(values.q)}` : action, variant: 'ghost' }, { ...ctx, url: (p) => p }) : ''}</div>
+  </div></details>
+</form>`,
+  });
+}

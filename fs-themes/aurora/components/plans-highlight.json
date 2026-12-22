@@ -1,0 +1,16 @@
+{
+  "id": "plans-highlight",
+  "label": {
+    "ar": "باقات على سطح",
+    "en": "Plans, surface tone"
+  },
+  "slot": "home.main",
+  "section": "plans",
+  "settings": {
+    "tone": "surface",
+    "title": {
+      "ar": "باقات واضحة",
+      "en": "Clear plans"
+    }
+  }
+}

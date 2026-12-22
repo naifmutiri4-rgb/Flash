@@ -1,0 +1,12 @@
+{
+  "id": "lookbook",
+  "label": {
+    "ar": "صورة عريضة",
+    "en": "Wide photograph"
+  },
+  "slot": "home.main",
+  "section": "banner",
+  "settings": {
+    "size": "lg"
+  }
+}

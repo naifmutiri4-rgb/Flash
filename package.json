@@ -1,0 +1,36 @@
+{
+  "name": "fs-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "White-label multi-tenant commerce platform (FS)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node fs-server/index.js",
+    "db:setup": "node fs-server/scripts/migrate.js",
+    "db:seed": "node fs-server/scripts/seed.js",
+    "guard": "node fs-guards/check-core.js && for t in fs-themes/*/manifest.json; do node fs-guards/check-theme.js $(dirname $t) || exit 1; done",
+    "test": "npm run test:guards && npm run test:unit && npm run test:server",
+    "test:guards": "node --test \"fs-guards/tests/**/*.test.js\"",
+    "test:unit": "node --test \"fs-core/tests/**/*.test.js\" \"fs-custom/tests/**/*.test.js\" \"fs-storefront/tests/**/*.test.js\" \"fs-admin/tests/**/*.test.js\"",
+    "test:server": "node --test --test-concurrency=1 \"fs-server/tests/**/*.test.js\"",
+    "test:e2e": "playwright test -c fs-tests/e2e/playwright.config.js --trace off",
+    "test:visual": "playwright test -c fs-tests/visual/playwright.config.js --trace off",
+    "test:quality": "playwright test -c fs-tests/quality/playwright.config.js --trace off"
+  },
+  "dependencies": {
+    "pg": "^8.23.1",
+    "postcss": "^8.5.35",
+    "postcss-selector-parser": "^7.2.1",
+    "postcss-value-parser": "^4.2.0",
+    "sanitize-html": "^2.19.0",
+    "saxes": "^6.0.0",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0"
+  }
+}

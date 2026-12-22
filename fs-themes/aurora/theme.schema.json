@@ -1,0 +1,302 @@
+{
+  "$version": "1.0.0",
+  "groups": [
+    {
+      "id": "colors",
+      "fields": [
+        {
+          "id": "color_primary",
+          "default": "#ff8a66"
+        },
+        {
+          "id": "color_on_primary",
+          "default": "#25100a"
+        },
+        {
+          "id": "color_secondary",
+          "default": "#8fe0bd"
+        },
+        {
+          "id": "color_on_secondary",
+          "default": "#08231b"
+        },
+        {
+          "id": "color_background",
+          "default": "#0a1f1c"
+        },
+        {
+          "id": "color_surface",
+          "default": "#12302b"
+        },
+        {
+          "id": "color_text",
+          "default": "#eef6ee"
+        },
+        {
+          "id": "color_muted",
+          "default": "#a9c4b8"
+        },
+        {
+          "id": "color_border",
+          "default": "#2a4d45"
+        },
+        {
+          "id": "color_success",
+          "default": "#7fd8a4"
+        },
+        {
+          "id": "color_danger",
+          "default": "#ffa394"
+        },
+        {
+          "id": "color_warning",
+          "default": "#f4c266"
+        }
+      ]
+    },
+    {
+      "id": "typography",
+      "fields": [
+        {
+          "id": "font_heading",
+          "default": "cairo"
+        },
+        {
+          "id": "font_body",
+          "default": "cairo"
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "fields": [
+        {
+          "id": "radius_sm",
+          "default": 8
+        },
+        {
+          "id": "radius_md",
+          "default": 14
+        },
+        {
+          "id": "radius_lg",
+          "default": 22
+        },
+        {
+          "id": "shadow",
+          "default": "strong"
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "fields": [
+        {
+          "id": "space_section",
+          "default": 4.5
+        }
+      ]
+    },
+    {
+      "id": "aurora",
+      "label": {
+        "ar": "خاص بأورورا",
+        "en": "Aurora options"
+      },
+      "fields": [
+        {
+          "id": "curtain",
+          "type": "select",
+          "label": {
+            "ar": "ضوء الواجهة",
+            "en": "Hero light"
+          },
+          "default": "on",
+          "cssVar": "--fs-custom-hero-art-opacity",
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "ar": "ظاهر",
+                "en": "Visible"
+              },
+              "css": "1"
+            },
+            {
+              "value": "low",
+              "label": {
+                "ar": "خافت",
+                "en": "Dim"
+              },
+              "css": "0.45"
+            },
+            {
+              "value": "off",
+              "label": {
+                "ar": "مخفي",
+                "en": "Hidden"
+              },
+              "css": "0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sections": {
+    "allowed": [
+      "hero",
+      "slider",
+      "banner",
+      "promo-banner",
+      "category-grid",
+      "product-grid",
+      "product-carousel",
+      "plans",
+      "plan-comparison",
+      "platforms",
+      "features",
+      "trust-bar",
+      "stats",
+      "steps",
+      "testimonials",
+      "faq",
+      "rich-text",
+      "custom-section",
+      "landing",
+      "services",
+      "booking-cta"
+    ],
+    "default": [
+      {
+        "id": "hero-1",
+        "type": "hero",
+        "settings": {
+          "layout": "split",
+          "title": {
+            "ar": "اشتراكاتك ومنتجاتك الرقمية في مكان واحد",
+            "en": "Your subscriptions and digital products in one place"
+          },
+          "text": {
+            "ar": "اختر الباقة، ادفع، وتجد بيانات الاستخدام في صفحة طلبك.",
+            "en": "Pick a plan, pay, and find your access details on the order page."
+          },
+          "primary_label": {
+            "ar": "قارن الباقات",
+            "en": "Compare plans"
+          },
+          "primary_url": "/plans",
+          "secondary_label": {
+            "ar": "كل المنتجات",
+            "en": "All products"
+          },
+          "secondary_url": "/products"
+        }
+      },
+      {
+        "id": "trust-bar-2",
+        "type": "trust-bar",
+        "settings": {
+          "items": [
+            {
+              "icon": "lock",
+              "title": {
+                "ar": "دفع آمن",
+                "en": "Secure payment"
+              }
+            },
+            {
+              "icon": "download",
+              "title": {
+                "ar": "استلام من صفحة الطلب",
+                "en": "Delivered on your order page"
+              }
+            },
+            {
+              "icon": "headset",
+              "title": {
+                "ar": "دعم من فريقنا",
+                "en": "Support from our team"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "plans-3",
+        "type": "plans",
+        "settings": {}
+      },
+      {
+        "id": "product-carousel-4",
+        "type": "product-carousel",
+        "settings": {
+          "title": {
+            "ar": "منتجات رقمية",
+            "en": "Digital products"
+          },
+          "product_type": "digital"
+        }
+      },
+      {
+        "id": "plan-comparison-5",
+        "type": "plan-comparison",
+        "settings": {
+          "tone": "surface"
+        }
+      },
+      {
+        "id": "steps-6",
+        "type": "steps",
+        "settings": {
+          "title": {
+            "ar": "من الطلب إلى الاستخدام",
+            "en": "From order to use"
+          },
+          "items": [
+            {
+              "title": {
+                "ar": "اختر الباقة",
+                "en": "Choose a plan"
+              },
+              "text": {
+                "ar": "المدة والمزايا واضحة قبل الدفع",
+                "en": "Duration and features are clear before you pay"
+              }
+            },
+            {
+              "title": {
+                "ar": "أكمل الدفع",
+                "en": "Complete payment"
+              },
+              "text": {
+                "ar": "بالوسيلة التي تناسبك",
+                "en": "With the method that suits you"
+              }
+            },
+            {
+              "title": {
+                "ar": "استلم بياناتك",
+                "en": "Get your access"
+              },
+              "text": {
+                "ar": "في صفحة الطلب وفي حسابك",
+                "en": "On the order page and in your account"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "testimonials-7",
+        "type": "testimonials",
+        "settings": {}
+      },
+      {
+        "id": "faq-8",
+        "type": "faq",
+        "settings": {}
+      }
+    ]
+  }
+}

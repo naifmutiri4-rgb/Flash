@@ -1,0 +1,25 @@
+// Table-driven, deny by default. A route without a permission does not start; a permission missing here is granted to nobody.
+export const PERMISSIONS = {
+  // tenant permissions -> store roles
+  'settings:read': ['merchant', 'designer', 'support', 'platform_owner'], 'settings:write': ['merchant'],
+  'products:read': ['merchant', 'designer'], 'products:write': ['merchant'],
+  'categories:read': ['merchant', 'designer'], 'categories:write': ['merchant'],
+  'coupons:read': ['merchant'], 'coupons:write': ['merchant'],
+  'shipping:read': ['merchant'], 'shipping:write': ['merchant'],
+  'members:read': ['merchant'], 'members:write': ['merchant'],
+  'domains:read': ['merchant'], 'domains:write': ['merchant'],
+  'customers:read': ['merchant', 'support'], 'customers:credit': ['merchant'],
+  'pages:read': ['merchant', 'designer'], 'pages:write': ['merchant', 'designer'],
+  'booking:read': ['merchant'], 'booking:write': ['merchant'],
+  'reviews:read': ['merchant'], 'reviews:write': ['merchant'],
+  'orders:read': ['merchant', 'support'], 'orders:write': ['merchant', 'support'], 'orders:refund': ['merchant'],
+  'payments:read': ['merchant'], 'payments:write': ['merchant'],
+  'stats:read': ['merchant'], 'audit:read': ['merchant', 'platform_owner'],
+  'uploads:write': ['merchant', 'designer'], 'uploads:read': ['merchant', 'designer'],
+  'themes:read': ['merchant', 'designer', 'platform_owner'], 'themes:write': ['merchant', 'designer'], 'themes:publish': ['merchant', 'designer'], 'themes:upload': ['merchant', 'designer'],
+  // platform permissions
+  'platform:stores': ['platform_owner'], 'platform:reviews': ['platform_owner'],
+  // any signed-in user; the service narrows further (own stores, own packages)
+  'any': ['merchant', 'designer', 'support', 'platform_owner', 'user'],
+};
+export const allowed = (permission, role) => Boolean(role && Object.hasOwn(PERMISSIONS, permission) && PERMISSIONS[permission].includes(role));

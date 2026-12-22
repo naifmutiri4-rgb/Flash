@@ -1,0 +1,27 @@
+/* Defaults of this theme. Must equal the merged schema defaults (checked in fs-custom/tests/themes.test.js). */
+[data-fs-theme="oasis"] {
+  --fs-custom-color-primary: #1f5a46;
+  --fs-custom-color-on-primary: #ffffff;
+  --fs-custom-color-secondary: #f2b544;
+  --fs-custom-color-on-secondary: #2c1f1a;
+  --fs-custom-color-background: #f8ebe2;
+  --fs-custom-color-surface: #fffaf6;
+  --fs-custom-color-text: #2c1f1a;
+  --fs-custom-color-muted: #6a5349;
+  --fs-custom-color-border: #e4cdbe;
+  --fs-custom-color-success: #1b663b;
+  --fs-custom-color-danger: #a3261a;
+  --fs-custom-color-warning: #784700;
+  --fs-custom-font-heading: "Readex Pro", system-ui, sans-serif;
+  --fs-custom-font-body: "Tajawal", system-ui, sans-serif;
+  --fs-custom-font-scale: 1.05;
+  --fs-custom-radius-sm: 14px;
+  --fs-custom-radius-md: 22px;
+  --fs-custom-radius-lg: 32px;
+  --fs-custom-shadow-sm: none;
+  --fs-custom-shadow-md: none;
+  --fs-custom-container-width: 1160px;
+  --fs-custom-space-section: 4.5rem;
+  --fs-custom-card-ratio: 4 / 3;
+  --fs-custom-arch: 999px;
+}

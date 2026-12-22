@@ -1,0 +1,78 @@
+/* Admin only. Shares nothing with the storefront: own classes, own variables, own bundle. */
+@font-face { font-family: "FS Admin Sans"; font-weight: 400; font-display: swap; src: url("/assets/fs-assets/custom/fonts/ibm-plex-sans-arabic-arabic-400.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "FS Admin Sans"; font-weight: 700; font-display: swap; src: url("/assets/fs-assets/custom/fonts/ibm-plex-sans-arabic-arabic-700.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "FS Admin Sans"; font-weight: 400; font-display: swap; src: url("/assets/fs-assets/custom/fonts/ibm-plex-sans-arabic-latin-400.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-200B, U+2012-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "FS Admin Sans"; font-weight: 700; font-display: swap; src: url("/assets/fs-assets/custom/fonts/ibm-plex-sans-arabic-latin-700.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-200B, U+2012-206F, U+20AC, U+2122, U+2212; }
+
+:root {
+  --fs-admin-ink: #17252b; --fs-admin-muted: #4d5f67; --fs-admin-line: #dbe2e4; --fs-admin-control: #788990;
+  --fs-admin-bg: #f1f4f4; --fs-admin-surface: #fff; --fs-admin-sunken: #f7f9f9; --fs-admin-hover: #e6ecec;
+  --fs-admin-accent: #0d5c75; --fs-admin-accent-strong: #094659; --fs-admin-accent-soft: #dfecf0; --fs-admin-on-accent: #fff;
+  --fs-admin-good: #17623a; --fs-admin-good-soft: #e0f1e6; --fs-admin-warn: #734600; --fs-admin-warn-soft: #faecc8;
+  --fs-admin-bad: #a02419; --fs-admin-bad-soft: #fae4e1; --fs-admin-info: #1b507a; --fs-admin-info-soft: #e0ebf5;
+  --fs-admin-radius: 6px; --fs-admin-radius-lg: 10px; --fs-admin-target: 44px; --fs-admin-sidebar: 236px;
+  --fs-admin-focus: 0 0 0 2px var(--fs-admin-surface), 0 0 0 4px var(--fs-admin-accent);
+  --fs-admin-shadow: 0 12px 32px rgb(23 37 43 / 18%);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden][hidden][hidden] { display: none; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fs-admin-bg); color: var(--fs-admin-ink); font: 400 15px/1.6 "FS Admin Sans", system-ui, sans-serif; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset, legend { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-inline-size: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, summary, select, label { cursor: pointer; }
+button:disabled, input:disabled { cursor: not-allowed; }
+a { color: var(--fs-admin-accent); }
+img { max-inline-size: 100%; }
+bdi { unicode-bidi: isolate; }
+:focus-visible { outline: 3px solid transparent; box-shadow: var(--fs-admin-focus); border-radius: var(--fs-admin-radius); }
+html.fs-admin-app__locked { overflow: hidden; }
+
+.fs-admin-app { min-block-size: 100vh; min-block-size: 100dvh; }
+.fs-admin-app[data-fs-state="ready"] { display: flex; }
+.fs-admin-app__column { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
+.fs-admin-app__skip { position: absolute; inset-block-start: -100px; inset-inline-start: 8px; z-index: 60; padding: 10px 16px; background: var(--fs-admin-ink); color: #fff; }
+.fs-admin-app__skip:focus { inset-block-start: 8px; }
+.fs-admin-app__boot { padding: 64px 24px; text-align: center; color: var(--fs-admin-muted); }
+.fs-admin-app__boot p { margin-block-end: 16px; }
+.fs-admin-app__sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fs-admin-app__icon { inline-size: 20px; block-size: 20px; flex: none; fill: none; stroke: currentcolor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .fs-admin-app__icon--flip { transform: scaleX(-1); }
+
+.fs-admin-app__button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-block-size: var(--fs-admin-target); min-inline-size: var(--fs-admin-target); padding: 6px 14px; border: 1px solid var(--fs-admin-control); border-radius: var(--fs-admin-radius); background: var(--fs-admin-surface); color: var(--fs-admin-ink); font-weight: 700; font-size: 14px; line-height: 1.3; text-decoration: none; transition: background-color .12s; }
+.fs-admin-app__button:hover:not(:disabled) { background: var(--fs-admin-hover); }
+.fs-admin-app__button--primary { background: var(--fs-admin-accent); border-color: var(--fs-admin-accent); color: var(--fs-admin-on-accent); }
+.fs-admin-app__button--primary:hover:not(:disabled) { background: var(--fs-admin-accent-strong); }
+.fs-admin-app__button--danger { background: var(--fs-admin-surface); border-color: var(--fs-admin-bad); color: var(--fs-admin-bad); }
+.fs-admin-app__button--danger:hover:not(:disabled) { background: var(--fs-admin-bad-soft); }
+.fs-admin-app__button--quiet { border-color: transparent; background: transparent; }
+.fs-admin-app__button--icon { padding: 0; inline-size: var(--fs-admin-target); }
+.fs-admin-app__button:disabled { opacity: .5; }
+.fs-admin-app__button[aria-busy="true"] { opacity: .7; cursor: progress; }
+.fs-admin-app__button[aria-pressed="true"] { background: var(--fs-admin-accent-soft); color: var(--fs-admin-accent-strong); }
+
+.fs-admin-app__alert { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--fs-admin-radius); background: var(--fs-admin-info-soft); color: var(--fs-admin-ink); margin-block-end: 16px; }
+.fs-admin-app__alert--danger { background: var(--fs-admin-bad-soft); }
+.fs-admin-app__alert--warning { background: var(--fs-admin-warn-soft); }
+.fs-admin-app__alert--success { background: var(--fs-admin-good-soft); }
+.fs-admin-app__alert-body { flex: 1; min-inline-size: 0; }
+
+.fs-admin-app__toasts { position: fixed; inset-block-end: 16px; inset-inline-end: 16px; z-index: 50; display: grid; gap: 8px; max-inline-size: min(420px, calc(100vw - 32px)); }
+.fs-admin-app__toast { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline-start: 16px; min-block-size: 48px; border-radius: var(--fs-admin-radius); background: var(--fs-admin-ink); color: #fff; box-shadow: var(--fs-admin-shadow); }
+.fs-admin-app__toast--danger { background: var(--fs-admin-bad); }
+.fs-admin-app__toast .fs-admin-app__button { color: #fff; }
+.fs-admin-app__toast .fs-admin-app__button:hover:not(:disabled) { background: rgb(255 255 255 / 16%); }
+
+.fs-admin-app__login { flex: 1; display: grid; place-items: center; padding: 24px 16px; }
+.fs-admin-app__login-box { inline-size: 100%; max-inline-size: 400px; padding: 28px 24px; background: var(--fs-admin-surface); border: 1px solid var(--fs-admin-line); border-radius: var(--fs-admin-radius-lg); }
+.fs-admin-app__login-box .fs-admin-main__lead { margin-block: 4px 20px; }
+.fs-admin-app__login-box .fs-admin-form__foot { gap: 0; margin-block-end: 8px; }
+.fs-admin-app__login-box .fs-admin-form__foot .fs-admin-app__button { flex: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms; animation-iteration-count: 1; transition-duration: .01ms; scroll-behavior: auto; }
+}
+@media (forced-colors: active) { :focus-visible { outline: 3px solid Highlight; } }

@@ -1,0 +1,47 @@
+import { html, safeUrl } from '../shared/html.js';
+import { view, resolveState } from '../shared/state.js';
+import { slot } from '../shared/slot.js';
+import { button } from '../shared/ui.js';
+import { countryName } from '../shared/countries.js';
+import { cartItem } from '../cart/cart-item.js';
+import { priceCalculator } from '../checkout/price-calculator.js';
+import { paymentStatus } from '../payment/payment-status.js';
+import { orderTracking } from './order-tracking.js';
+import { deliverables, statusBadge, dateTime } from './order-parts.js';
+
+/** Order page: result, deliverables, tracking, items and totals. */
+export function orderConfirmation(props = {}, ctx) {
+  const { order, payment } = props;
+  const { t } = ctx;
+  return view({
+    block: 'fs-order-confirmation', state: resolveState(props, !order), props, ctx,
+    attributes: { 'aria-label': t('core.order.title'), 'data-fs-order': order?.number },
+    empty: { iconName: 'box', heading: 1, title: t('core.order.not_found'), action: { url: ctx.url('/orders'), label: t('core.order.all') } },
+    ready: () => {
+      const status = payment?.status ?? order.payment?.status ?? 'pending';
+      const unpaid = order.status === 'pending_payment' && status !== 'paid';
+      const line = [order.address?.building, order.address?.street, order.address?.district, order.address?.city, order.address?.postalCode].filter(Boolean);
+      return html`<header class="fs-order-confirmation__head">
+      <div><h1 class="fs-order-confirmation__title">${t(unpaid ? 'core.order.awaiting' : order.status === 'cancelled' || order.status === 'refunded' ? 'core.order.title' : 'core.order.thanks')}</h1>
+      <p class="fs-order-confirmation__meta">${t('core.order.number')} <bdi dir="ltr">#${order.number}</bdi> · ${dateTime(order.createdAt, ctx)}</p></div>
+      ${statusBadge(order.status, ctx)}
+    </header>
+    ${order.status !== 'cancelled' && paymentStatus({ status, paymentId: payment?.id, orderNumber: order.number, poll: unpaid && Boolean(payment?.id) }, ctx)}
+    ${unpaid && status === 'pending' && button({ label: t('core.payment.complete'), action: 'payment.pay', iconName: 'lock', attributes: { 'data-fs-order': order.number } })}
+    <div class="fs-order-confirmation__columns">
+      <div class="fs-order-confirmation__main">
+        ${deliverables(order.deliverables, ctx)}
+        ${orderTracking({ order }, ctx)}
+      </div>
+      <div class="fs-order-confirmation__aside fs-app__card">
+        <h2 class="fs-app__card-title">${t('core.checkout.summary')}</h2>
+        <ul class="fs-order-confirmation__items" role="list">${(order.items ?? []).map((item) => html`<li>${cartItem({ item, compact: true }, ctx)}</li>`)}</ul>
+        ${priceCalculator({ totals: order.totals, walletApplied: order.walletApplied, amountDue: order.amountDue, taxIncluded: order.taxIncluded, coupon: order.coupon, requiresShipping: Boolean(order.shipping), shippingMethod: order.shipping }, ctx)}
+        ${line.length > 0 && html`<div class="fs-order-confirmation__address"><h3>${t('core.checkout.address')}</h3><p>${order.address.name ?? order.contact?.name}</p><p>${line.join(ctx.dir === 'rtl' ? '، ' : ', ')}${order.address.country && html` · ${countryName(order.address.country, ctx.locale)}`}</p></div>`}
+      </div>
+    </div>
+    ${slot('order-confirmation.after', ctx)}
+    <p class="fs-order-confirmation__links"><a class="fs-app__btn fs-app__btn--ghost" href="${safeUrl(ctx.url('/orders'))}">${t('core.order.all')}</a><a class="fs-app__btn fs-app__btn--secondary" href="${safeUrl(ctx.url('/products'))}">${t('core.cart.continue')}</a></p>`;
+    },
+  });
+}

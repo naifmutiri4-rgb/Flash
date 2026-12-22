@@ -1,0 +1,69 @@
+// Pure option/variant logic for the product editor.
+export const MAX_VARIANTS = 100;
+export const newValueId = (used, prefix) => { let n = 1; while (used.has(`${prefix}${n}`)) n += 1; used.add(`${prefix}${n}`); return `${prefix}${n}`; };
+
+/** Every combination of option values, in option order. No options (or an empty one) => []. */
+export function combinations(options) {
+  const lists = options.map((o) => o.values.map((v) => v.id));
+  if (!lists.length || lists.some((l) => !l.length)) return [];
+  return lists.reduce((acc, ids) => acc.flatMap((a) => ids.map((id) => [...a, id])), [[]]);
+}
+const keyOf = (ids) => [...ids].sort().join('|');
+/** Rebuilds the variant list after options change, keeping price, stock and SKU of combinations that still exist. */
+export function syncVariants(options, variants) {
+  const old = new Map(variants.map((v) => [keyOf(v.optionValueIds), v]));
+  return combinations(options).map((ids) => ({ sku: '', price: null, stock: null, active: true, ...old.get(keyOf(ids)), optionValueIds: ids }));
+}
+export function countVariants(options) { return options.length ? options.reduce((n, o) => n * o.values.length, 1) : 0; }
+
+/** Weekly opening hours -> slots. All inputs are local times; output is ISO. */
+export function generateSlots({ from, to, days, start, end, minutes, capacity }) {
+  const out = [];
+  const [sh, sm] = start.split(':').map(Number); const [eh, em] = end.split(':').map(Number);
+  const [fy, fm, fd] = from.split('-').map(Number); const [ty, tm, td] = to.split('-').map(Number);
+  const last = new Date(ty, tm - 1, td);
+  if (!(minutes > 0)) return out;
+  for (let d = new Date(fy, fm - 1, fd); d <= last && out.length < 500; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+    if (!days.includes(String(d.getDay()))) continue;
+    for (let m = sh * 60 + sm; m + minutes <= eh * 60 + em && out.length < 500; m += minutes) {
+      const at = (x) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, x).toISOString();
+      out.push({ startsAt: at(m), endsAt: at(m + minutes), capacity });
+    }
+  }
+  return out;
+}
+
+/* ---- server shape <-> form values ---- */
+export const TYPES = ['physical', 'digital', 'service', 'booking', 'subscription'];
+const blank = (x) => !x || !Object.values(x).some((s) => String(s || '').trim());
+
+/** Admin product -> what the form edits. */
+export function toForm(p = {}) {
+  const options = p.options || [];
+  // The API returns switched-off variants with their values; a combination it does not have was never on sale.
+  const variants = p.id && options.length ? syncVariants(options, p.variants || []).map((v) => (v.id ? v : { ...v, active: false })) : p.variants || [];
+  return {
+    type: p.type || 'physical', title: p.title || {}, slug: p.slug || '', description: p.description || {}, price: p.price ?? null, compareAt: p.compareAt ?? null,
+    sku: p.sku || '', stock: p.stock ?? null,
+    images: p.images || [], options, variants,
+    plan: { interval: p.plan?.interval || 'month', intervalCount: p.plan?.intervalCount ?? 1, platform: p.plan?.platform || '', features: (p.plan?.features || []).map((text) => ({ text })) },
+    digital: { kind: p.digital?.kind || 'manual', url: p.digital?.url || '' },
+    fields: p.fields || [], categoryIds: p.categoryIds || [], featured: p.featured === true, badge: p.badge || {}, status: p.status || 'active', seo: p.seo || {}
+  };
+}
+
+/** Form values -> request body. Sections that do not belong to the type are sent as null so nothing stale survives. */
+export function toBody(v, { isNew }) {
+  const used = new Set(v.fields.map((f) => f.id).filter(Boolean));
+  return {
+    ...(isNew ? { type: v.type } : {}), title: v.title, ...(v.slug ? { slug: v.slug } : {}), description: v.description, price: v.price, compareAt: v.compareAt,
+    ...(v.options.length ? {} : { sku: v.sku || '', stock: v.type === 'booking' ? null : v.stock }),
+    images: v.images.map(({ url, alt, width, height }) => ({ url, alt: alt || {}, width: width ?? null, height: height ?? null })),
+    options: v.options,
+    variants: v.options.length ? v.variants : [],
+    plan: v.type === 'subscription' ? { interval: v.plan.interval, intervalCount: v.plan.intervalCount, features: v.plan.features.map((f) => f.text).filter((x) => !blank(x)), ...(v.plan.platform ? { platform: v.plan.platform } : {}) } : null,
+    digital: v.type === 'digital' && v.digital.kind !== 'manual' ? { kind: v.digital.kind, ...(v.digital.kind === 'link' ? { url: v.digital.url } : {}) } : null, // null = the merchant delivers it
+    fields: v.fields.map((f) => ({ ...f, id: f.id || newValueId(used, 'field') })),
+    categoryIds: v.categoryIds, featured: v.featured, badge: blank(v.badge) ? null : v.badge, status: v.status, seo: v.seo || {}
+  };
+}

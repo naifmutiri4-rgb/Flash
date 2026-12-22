@@ -1,0 +1,264 @@
+{
+  "$version": "1.0.0",
+  "groups": [
+    {
+      "id": "colors",
+      "fields": [
+        {
+          "id": "color_primary",
+          "default": "#1f5a46"
+        },
+        {
+          "id": "color_on_primary",
+          "default": "#ffffff"
+        },
+        {
+          "id": "color_secondary",
+          "default": "#f2b544"
+        },
+        {
+          "id": "color_on_secondary",
+          "default": "#2c1f1a"
+        },
+        {
+          "id": "color_background",
+          "default": "#f8ebe2"
+        },
+        {
+          "id": "color_surface",
+          "default": "#fffaf6"
+        },
+        {
+          "id": "color_text",
+          "default": "#2c1f1a"
+        },
+        {
+          "id": "color_muted",
+          "default": "#6a5349"
+        },
+        {
+          "id": "color_border",
+          "default": "#e4cdbe"
+        },
+        {
+          "id": "color_success",
+          "default": "#1b663b"
+        },
+        {
+          "id": "color_danger",
+          "default": "#a3261a"
+        },
+        {
+          "id": "color_warning",
+          "default": "#784700"
+        }
+      ]
+    },
+    {
+      "id": "typography",
+      "fields": [
+        {
+          "id": "font_heading",
+          "default": "readex-pro"
+        },
+        {
+          "id": "font_body",
+          "default": "tajawal"
+        },
+        {
+          "id": "font_scale",
+          "default": 1.05
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "fields": [
+        {
+          "id": "radius_sm",
+          "default": 14
+        },
+        {
+          "id": "radius_md",
+          "default": 22
+        },
+        {
+          "id": "radius_lg",
+          "default": 32
+        },
+        {
+          "id": "shadow",
+          "default": "none"
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "fields": [
+        {
+          "id": "container_width",
+          "default": 1160
+        },
+        {
+          "id": "space_section",
+          "default": 4.5
+        },
+        {
+          "id": "card_ratio",
+          "default": "landscape"
+        }
+      ]
+    },
+    {
+      "id": "oasis",
+      "label": {
+        "ar": "خاص بواحة",
+        "en": "Oasis options"
+      },
+      "fields": [
+        {
+          "id": "arch",
+          "type": "select",
+          "label": {
+            "ar": "شكل صورة الواجهة",
+            "en": "Hero image shape"
+          },
+          "default": "arch",
+          "cssVar": "--fs-custom-arch",
+          "options": [
+            {
+              "value": "arch",
+              "label": {
+                "ar": "قوس",
+                "en": "Arch"
+              },
+              "css": "999px"
+            },
+            {
+              "value": "soft",
+              "label": {
+                "ar": "زوايا ناعمة",
+                "en": "Soft corners"
+              },
+              "css": "32px"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sections": {
+    "allowed": [
+      "hero",
+      "slider",
+      "banner",
+      "promo-banner",
+      "category-grid",
+      "product-grid",
+      "product-carousel",
+      "plans",
+      "plan-comparison",
+      "platforms",
+      "features",
+      "trust-bar",
+      "stats",
+      "steps",
+      "testimonials",
+      "faq",
+      "rich-text",
+      "custom-section",
+      "landing",
+      "services",
+      "booking-cta"
+    ],
+    "default": [
+      {
+        "id": "hero-1",
+        "type": "hero",
+        "settings": {
+          "layout": "split",
+          "title": {
+            "ar": "احجز وقتك، واترك الباقي علينا",
+            "en": "Book your time and leave the rest to us"
+          },
+          "text": {
+            "ar": "اختر الخدمة والموعد المناسب، ويصلك التأكيد بعد الدفع.",
+            "en": "Choose a service and a time that suits you. Confirmation follows payment."
+          },
+          "primary_label": {
+            "ar": "احجز موعدًا",
+            "en": "Book a time"
+          },
+          "primary_url": "/products?type=booking",
+          "secondary_label": {
+            "ar": "كل الخدمات",
+            "en": "All services"
+          },
+          "secondary_url": "/products?type=service"
+        }
+      },
+      {
+        "id": "services-2",
+        "type": "services",
+        "settings": {}
+      },
+      {
+        "id": "steps-3",
+        "type": "steps",
+        "settings": {
+          "title": {
+            "ar": "كيف يتم الحجز",
+            "en": "How booking works"
+          },
+          "items": [
+            {
+              "title": {
+                "ar": "اختر الخدمة",
+                "en": "Choose a service"
+              },
+              "text": {
+                "ar": "السعر والمدة واضحان من البداية",
+                "en": "Price and duration are clear from the start"
+              }
+            },
+            {
+              "title": {
+                "ar": "اختر الموعد",
+                "en": "Choose a time"
+              },
+              "text": {
+                "ar": "المواعيد المتاحة فقط تظهر لك",
+                "en": "You only see times that are open"
+              }
+            },
+            {
+              "title": {
+                "ar": "أكّد بالدفع",
+                "en": "Confirm by paying"
+              },
+              "text": {
+                "ar": "ويظهر الحجز في صفحة طلبك",
+                "en": "Your booking then appears on the order page"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "booking-cta-4",
+        "type": "booking-cta",
+        "settings": {}
+      },
+      {
+        "id": "testimonials-5",
+        "type": "testimonials",
+        "settings": {}
+      },
+      {
+        "id": "faq-6",
+        "type": "faq",
+        "settings": {}
+      }
+    ]
+  }
+}

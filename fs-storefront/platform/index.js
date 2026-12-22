@@ -55,6 +55,22 @@ function screen({ name, alt, lang, scheme, first = false }) {
   return html`<picture><source srcset="${MEDIA}/screens/${name}-${lang}-dark.webp" media="${media}" data-dark><img src="${MEDIA}/screens/${name}-${lang}-light.webp" alt="${alt}" width="1440" height="900" decoding="async" ${raw(first ? 'fetchpriority="high"' : 'loading="lazy"')}></picture>`;
 }
 
+const schemeForm = ({ t, lang, scheme }) => html`<form data-part="scheme" action="/scheme" method="get">
+      <input type="hidden" name="back" value="${HOME[lang]}">
+      <select name="to" aria-label="${t.scheme.label}" autocomplete="off" data-fs-scheme-select>${SCHEMES.map((s) => html`<option value="${s}"${s === (scheme ?? 'system') ? raw(' selected') : ''}>${t.scheme[s]}</option>`)}</select>
+      <noscript><button>${t.scheme.apply}</button></noscript>
+    </form>`;
+
+/** Line icons drawn for this page, on a 24 grid. */
+const PATHS = {
+  dukhoon: 'M9 8h6v3l2 2v7a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-7l2-2zM10 8V4h4v4M7 15h10', tayya: 'M9 3l3 2 3-2 5 4-2.5 3L16 9v12H8V9l-1.500 1L4 7z',
+  sofra: 'M4 11h16a8 8 0 0 1-16 0zM8 21h8M9 4v3M12 3v4M15 4v3', ramz: 'M3 6h18v12H3zM3 10h18M7 15h4', fihris: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z',
+  oasis: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4', mono: 'M9 3h6l-1 4c3 2 4 4 4 7 0 4-2 7-3 7H9c-1 0-3-3-3-7 0-3 1-5 4-7z', aurora: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
+  sell: 'M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2', design: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3', pay: 'M3 6h18v12H3zM3 10h18M7 15h4', team: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c0-4 3-6 6-6s6 2 6 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 1 3 3 3 5.500',
+  check: 'M5 12.500l4.500 4.500L19 7.500', cart: 'M4 5h2l2 11h10l2-8H7M10 20h.01M17 20h.01', menu: 'M4 7h16M4 12h16M4 17h16',
+};
+const icon = (name) => raw(`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[name]}"/></svg>`);
+
 function layout({ t, lang, scheme, bg, title, head = '', main, adminUrl, home = false }) {
   const other = lang === 'ar' ? 'en' : 'ar';
   const media = (s) => (scheme ? (scheme === s ? 'all' : 'not all') : `(prefers-color-scheme: ${s})`);
@@ -79,13 +95,8 @@ ${['alexandria', 'ibm-plex-sans-arabic'].map((f, i) => html`<link rel="preload" 
 <a data-part="skip" href="#main">${t.skip}</a>
 <header data-part="top"><div>
   <a data-part="wordmark" href="${HOME[lang]}"><img src="/assets/fs-admin/styles/icon.svg" alt="" width="32" height="32"><span translate="no">${t.name}</span></a>
-  ${home ? html`<nav aria-label="${t.nav.label}">${['themes', 'works', 'missing'].map((id) => html`<a href="#${id}">${t.nav[id]}</a>`)}</nav>` : ''}
+  ${home ? html`<nav aria-label="${t.nav.label}">${['sectors', 'works', 'before'].map((id) => html`<a href="#${id}">${t.nav[id]}</a>`)}</nav>` : ''}
   <div data-part="tools">
-    <form data-part="scheme" action="/scheme" method="get">
-      <input type="hidden" name="back" value="${HOME[lang]}">
-      <select name="to" aria-label="${t.scheme.label}" autocomplete="off" data-fs-scheme-select>${SCHEMES.map((s) => html`<option value="${s}"${s === (scheme ?? 'system') ? raw(' selected') : ''}>${t.scheme[s]}</option>`)}</select>
-      <noscript><button>${t.scheme.apply}</button></noscript>
-    </form>
     <a data-part="language" href="${HOME[other]}" lang="${other}" dir="${other === 'ar' ? 'rtl' : 'ltr'}" hreflang="${other}">${t.language.other}</a>
     <a data-part="login" href="${adminUrl}/login">${t.nav.login}</a>
   </div>
@@ -98,46 +109,53 @@ ${['alexandria', 'ibm-plex-sans-arabic'].map((f, i) => html`<link rel="preload" 
 
 function homePage({ t, lang, list, adminUrl, scheme }) {
   const byId = new Map(list.map((x) => [x.id, x]));
-  const beside = (ids) => html`<div>${ids.filter((id) => byId.get(id)?.kind === 'photo').map((id) => html`<img src="${byId.get(id).image}" alt="" width="800" height="1000" decoding="async">`)}</div>`;
-  const card = (theme) => html`<li id="theme-${theme.id}"><figure>
-      <div><img src="${theme.image}" alt="${t.themes.alts[theme.kind].replace('{name}', () => theme.name[lang])}" width="800" height="1000" loading="lazy" decoding="async"></div>
-      <figcaption><h3>${theme.name[lang]}</h3>${theme.kind === 'drawing' ? html`<small>${t.themes.drawing}</small>` : ''}${theme.description[lang] ? html`<p>${theme.description[lang]}</p>` : ''}</figcaption>
-    </figure></li>`;
-  const group = (g) => html`<div data-part="text"><h3>${g.title}</h3><ul role="list">${g.items.map((i) => html`<li>${i}</li>`)}</ul></div>`;
-  const [selling, money, design, care] = t.works.groups;
+  const photo = (id) => (byId.get(id)?.kind === 'photo' ? html`<img src="${byId.get(id).image}" alt="" width="800" height="1000" loading="lazy" decoding="async">` : '');
+  const beside = (ids) => html`<div>${ids.map(photo)}</div>`;
+  const login = `${adminUrl}/login`;
+  const trades = Object.entries(t.sectors.list).filter(([id]) => byId.has(id));
+  const points = (items) => html`<ul role="list">${items.map((i) => html`<li>${icon('check')}<span>${i}</span></li>`)}</ul>`;
+  // A sketch of a shop on a phone and of parts of the dashboard, in the page's own markup, so they stay sharp and follow language and scheme.
+  const phone = html`<div data-part="phone" aria-hidden="true"><div>${icon('menu')}<b>${t.shop.name}</b>${icon('cart')}</div><ul role="list">${t.shop.items.map(([id, name, price]) => html`<li>${photo(id)}<span>${name}</span><b>${price} ${t.shop.currency}</b><i>${t.shop.add}</i></li>`)}</ul></div>`;
+  const sketch = (g) => html`<div data-part="sketch" data-kind="${g.id}" aria-hidden="true">
+      ${g.id === 'design' ? html`<div data-part="swatches">${[1, 2, 3, 4, 5].map((n) => html`<i data-tone="${n}"></i>`)}</div>` : ''}
+      <ul role="list">${g.rows.map(([name, state, tone, id]) => html`<li>${id ? photo(id) : ''}<span>${name}</span><b data-tone="${tone}">${state}</b></li>`)}</ul>
+      ${g.id === 'design' ? html`<div data-part="thumbs">${['tayya', 'oasis', 'fihris'].map(photo)}</div>` : ''}
+    </div>`;
   return html`
 <section data-part="hero">
   <div data-part="offer">
-    <h1>${t.hero.heading.split(/(?<=[،,]) /).map((x, i) => html`${i ? ' ' : ''}<span>${x}</span>`)}</h1>
+    <h1>${t.hero.heading}</h1>
     <p>${t.hero.text}</p>
-    <div><a data-part="action" href="${adminUrl}/login">${t.hero.action}</a><a data-part="more" href="#themes">${t.hero.more}</a></div>
+    <div><a data-part="action" href="${login}">${t.hero.action}</a><a data-part="more" href="#sectors">${t.hero.more}</a></div>
     <small>${t.hero.note}</small>
   </div>
   <div data-part="stage">
     ${beside(SIDES[0])}
-    <div data-part="window">${screen({ name: 'home', alt: t.hero.picture, lang, scheme, first: true })}</div>
+    <div data-part="pairing"><div data-part="window">${screen({ name: 'home', alt: t.hero.picture, lang, scheme, first: true })}</div>${phone}</div>
     ${beside(SIDES[1])}
   </div>
 </section>
-${list.length ? html`<section data-part="themes" aria-labelledby="themes">
-  <header><h2 id="themes">${t.themes.heading}</h2><p>${t.themes.text}</p></header>
-  <ul role="list" tabindex="0" aria-labelledby="themes">${list.map(card)}</ul>
+${trades.length ? html`<section data-part="sectors" aria-labelledby="sectors">
+  <header><h2 id="sectors">${t.sectors.heading}</h2><p>${t.sectors.text}</p></header>
+  <div data-part="trades" role="radiogroup" aria-labelledby="sectors">${trades.map(([id, [name]], i) => html`<label><input type="radio" name="trade" value="${id}"${i ? '' : raw(' checked')}>${icon(id)}<span>${name}</span></label>`)}</div>
+  ${trades.map(([id, [name, items]]) => html`<article data-trade="${id}" id="theme-${id}">
+    <img src="${byId.get(id).image}" alt="${byId.get(id).kind === 'photo' ? t.sectors.alt.replace('{name}', () => name) : t.sectors.drawing}" width="800" height="1000" loading="lazy" decoding="async">
+    <div><small>${name}</small><h3>${t.sectors.theme.replace('{name}', () => byId.get(id).name[lang])}</h3><p>${byId.get(id).description[lang] ?? ''}</p>${points(items)}</div>
+  </article>`)}
 </section>` : ''}
 <section data-part="works" aria-labelledby="works">
   <h2 id="works">${t.works.heading}</h2>
-  <div data-part="feature">${group(selling)}<div data-part="window">${screen({ name: 'orders', alt: t.works.orders, lang, scheme })}</div></div>
-  <div data-part="feature">${group(design)}<div data-part="window">${screen({ name: 'studio', alt: t.works.studio, lang, scheme })}</div></div>
-  <div data-part="pair">${group(money)}${group(care)}</div>
+  ${t.works.groups.map((g) => html`<article>${sketch(g)}<div data-part="text"><small>${icon(g.id)}${g.tag}</small><h3>${g.title}</h3><p>${g.text}</p>${points(g.items)}</div></article>`)}
 </section>
-<section data-part="missing" aria-labelledby="missing">
-  <h2 id="missing">${t.missing.heading}</h2>
-  <dl>${t.missing.items.map((i) => html`<div><dt>${i.title}</dt><dd>${i.text}</dd></div>`)}</dl>
+<section data-part="before" aria-labelledby="before">
+  <header><h2 id="before">${t.before.heading}</h2><p>${t.before.text}</p></header>
+  <dl>${t.before.items.map((i) => html`<div><dt>${i.title}</dt><dd>${i.text}</dd></div>`)}</dl>
 </section>
+<section data-part="close"><div><h2>${t.close.heading}</h2><p>${t.close.text}</p><a data-part="action" href="${login}">${t.close.action}</a></div></section>
 <footer data-part="end"><div>
-  <div><b translate="no">${t.name}</b><p>${t.footer.about}</p></div>
-  <nav aria-label="${t.footer.page}"><b>${t.footer.page}</b>${['themes', 'works', 'missing'].map((id) => html`<a href="#${id}">${t.nav[id]}</a>`)}</nav>
-  <nav aria-label="${t.footer.manage}"><b>${t.footer.manage}</b><a href="${adminUrl}/login">${t.nav.login}</a></nav>
-  <div><b>${t.footer.buying}</b><p>${t.footer.shopper}</p></div>
+  <div><b translate="no">${t.name}</b><p>${t.footer.shopper}</p></div>
+  <nav aria-label="${t.footer.page}">${['sectors', 'works', 'before'].map((id) => html`<a href="#${id}">${t.nav[id]}</a>`)}</nav>
+  ${schemeForm({ t, lang, scheme })}
 </div></footer>`;
 }
 

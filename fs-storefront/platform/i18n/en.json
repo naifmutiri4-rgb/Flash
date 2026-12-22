@@ -1,108 +1,288 @@
 {
   "name": "FS Platform",
-  "title": "FS Platform: run several online stores",
-  "description": "A private platform that runs several online stores from one dashboard, each with its own design, name and domain.",
+  "title": "FS Platform | All your stores in one dashboard",
+  "description": "Add products, follow orders and restyle every store from one dashboard, on your phone or computer.",
   "skip": "Skip to content",
   "language": {
     "other": "العربية"
   },
   "scheme": {
     "label": "Appearance",
-    "system": "Auto",
+    "system": "Match device",
     "light": "Light",
     "dark": "Dark",
     "apply": "Apply"
   },
   "nav": {
     "label": "Page sections",
-    "themes": "Themes",
+    "sectors": "Themes",
     "works": "Features",
-    "missing": "Still to come",
+    "before": "Before you sell",
     "login": "Log in"
   },
   "hero": {
-    "heading": "All your stores in one dashboard, each with its own look",
-    "text": "Add products, follow orders and change the design yourself. Your customers see only your store’s name and logo.",
-    "action": "Open the dashboard",
-    "picture": "The dashboard home: store sales and latest orders",
-    "note": "This platform is private. Its owner invites every user.",
-    "more": "See the themes"
+    "heading": "All your stores, right in front of you",
+    "text": "Add products, follow orders and restyle your store from your phone or computer. Customers see only your store’s name and logo.",
+    "action": "Open your dashboard",
+    "more": "See the themes",
+    "note": "The platform’s owner invites every user.",
+    "picture": "The dashboard home with sales and latest orders"
   },
-  "themes": {
-    "heading": "Pick a theme that fits what you sell",
-    "text": "Change its colours, fonts and sections, and preview it before customers see it.",
-    "drawing": "Layout drawing, not a screenshot",
-    "alts": {
-      "photo": "A product from the trade the {name} theme is made for",
-      "drawing": "Layout drawing of the {name} theme"
+  "shop": {
+    "name": "Oud House",
+    "add": "Add to cart",
+    "items": [
+      [
+        "dukhoon",
+        "Oud perfume 100 ml",
+        "320"
+      ],
+      [
+        "sofra",
+        "Dallah and cups",
+        "245"
+      ],
+      [
+        "mono",
+        "Ceramic vase",
+        "180"
+      ],
+      [
+        "ramz",
+        "Gift card",
+        "100"
+      ]
+    ],
+    "currency": "SAR"
+  },
+  "sectors": {
+    "heading": "What do you sell?",
+    "text": "Pick your trade to see the theme made for it.",
+    "theme": "{name} theme",
+    "alt": "A product for: {name}",
+    "drawing": "Layout drawing of the theme",
+    "list": {
+      "dukhoon": [
+        "Perfume and oud",
+        [
+          "A price and stock count per size",
+          "Reviews from people who bought",
+          "Coupons for seasons and gifts"
+        ]
+      ],
+      "tayya": [
+        "Fashion and bags",
+        [
+          "Sizes and colours for each piece",
+          "A size guide inside the store",
+          "A wishlist shoppers can return to"
+        ]
+      ],
+      "sofra": [
+        "Food and sweets",
+        [
+          "Your items and prices on one page",
+          "A delivery price for each area",
+          "Cash on delivery"
+        ]
+      ],
+      "ramz": [
+        "Cards and games",
+        [
+          "Codes reach customers after payment",
+          "An alert when codes run low",
+          "You choose what happens at zero"
+        ]
+      ],
+      "fihris": [
+        "Electronics",
+        [
+          "Search by part name or description",
+          "Filters that shorten the list",
+          "A tracking number per shipment"
+        ]
+      ],
+      "oasis": [
+        "Services and bookings",
+        [
+          "Customers see only open times",
+          "Price and length shown before booking",
+          "Booking confirmed after payment"
+        ]
+      ],
+      "mono": [
+        "Decor and gifts",
+        [
+          "Large pictures with room to breathe",
+          "A shipping price for each area",
+          "Pages for your story and policies"
+        ]
+      ],
+      "aurora": [
+        "Subscriptions",
+        [
+          "Plans with different lengths and prices",
+          "Customers renew or cancel themselves",
+          "A balance wallet for each customer"
+        ]
+      ]
     }
   },
   "works": {
-    "heading": "What works today",
-    "orders": "The order list in the dashboard",
-    "studio": "The design editor with a live store preview",
+    "heading": "From the first product to the latest order",
     "groups": [
       {
-        "title": "Selling",
+        "id": "sell",
+        "tag": "Selling",
+        "title": "Sell what you have, whatever it is",
+        "text": "A parcel, an instant code, an appointment or a subscription, all in the same store.",
         "items": [
-          "Physical and digital products, services, bookings by appointment, and renewing subscriptions.",
-          "Digital codes reach the customer after payment. When they run out, stop selling or take the order and deliver later.",
-          "Coupons, reviews, wishlists and a customer wallet."
+          "Digital codes arrive after payment",
+          "Selling stops when stock runs out",
+          "Coupons, reviews and a customer wallet"
+        ],
+        "rows": [
+          [
+            "Digital gift card",
+            "Code sent",
+            "good",
+            "ramz"
+          ],
+          [
+            "Oud perfume 100 ml",
+            "Ready to ship",
+            "info",
+            "dukhoon"
+          ],
+          [
+            "Relaxation session",
+            "Thu 5:00 PM",
+            "warn",
+            "oasis"
+          ]
         ]
       },
       {
-        "title": "Payment and shipping",
+        "id": "design",
+        "tag": "Design",
+        "title": "Change how your store looks yourself",
+        "text": "Reorder sections, switch colours and fonts, and see the result before anyone else does.",
         "items": [
-          "Bank transfer and cash on delivery. You confirm each payment in the dashboard.",
-          "Shipping zones with their own prices, and a tracking number on the order.",
-          "Tax and several currencies. The server calculates every amount."
+          "Publish now or pick a time",
+          "Bring back any design you published",
+          "Arabic and English, each in its direction"
+        ],
+        "rows": [
+          [
+            "Main banner",
+            "Visible",
+            "good"
+          ],
+          [
+            "Product grid",
+            "Visible",
+            "good"
+          ],
+          [
+            "Customer reviews",
+            "Hidden",
+            "muted"
+          ]
         ]
       },
       {
-        "title": "Design",
+        "id": "pay",
+        "tag": "Payment and shipping",
+        "title": "You decide how customers pay and what delivery costs",
+        "text": "Turn on the methods you want and set a price for each area.",
         "items": [
-          "Edit and preview before publishing, then publish now or on a date.",
-          "Go back to any design you published before.",
-          "Stores in Arabic and English, each in its own reading direction."
+          "Bank transfer and cash on delivery",
+          "A payment counts only once you confirm it",
+          "Tax and more than one currency"
+        ],
+        "rows": [
+          [
+            "Bank transfer",
+            "On",
+            "good"
+          ],
+          [
+            "Cash on delivery",
+            "On",
+            "good"
+          ],
+          [
+            "Riyadh delivery",
+            "SAR 15",
+            "muted"
+          ],
+          [
+            "Other cities",
+            "SAR 30",
+            "muted"
+          ]
         ]
       },
       {
-        "title": "Team and safety",
+        "id": "team",
+        "tag": "Team",
+        "title": "Let your team work and see what changed",
+        "text": "Each member sees their own part, and every change carries a name.",
         "items": [
-          "Permissions for each team member, and a log of who changed what and when.",
-          "Each store’s data is isolated from the other stores.",
-          "A custom domain for each store, once you prove you own it."
+          "Different permissions per member",
+          "A log nobody can edit or erase",
+          "Each store’s data kept separate"
+        ],
+        "rows": [
+          [
+            "Sara confirmed the transfer for 1042",
+            "5 minutes ago",
+            "muted"
+          ],
+          [
+            "Khalid changed the oud perfume price",
+            "1 hour ago",
+            "muted"
+          ],
+          [
+            "Noura published the new design",
+            "Yesterday",
+            "muted"
+          ]
         ]
       }
     ]
   },
-  "missing": {
-    "heading": "What is still missing",
+  "before": {
+    "heading": "Before your first order",
+    "text": "These need accounts in your own name and don’t come with the platform.",
     "items": [
       {
         "title": "Card payments",
-        "text": "The included gateway is for testing only. Real payments need an account with a payment provider and an integration."
+        "text": "Open an account with a payment provider, then we connect it. The card option you see now is only for testing."
       },
       {
         "title": "Text messages",
-        "text": "Sign-in codes arrive by SMS, and sending them needs an account with an SMS provider."
+        "text": "Customers log in with a code sent by text, so you need an account with a messaging provider."
       },
       {
         "title": "Shipping companies",
-        "text": "There is no direct connection. Tracking numbers are typed in by hand."
+        "text": "There is no direct link to them. You type the tracking number and the customer sees it."
       }
     ]
   },
+  "close": {
+    "heading": "Ready to start?",
+    "text": "Open your dashboard and add the first product.",
+    "action": "Open your dashboard"
+  },
   "footer": {
-    "about": "A private platform for running all your stores.",
     "page": "On this page",
-    "manage": "Management",
-    "buying": "For shoppers",
     "shopper": "Looking to buy? Open the store’s own address."
   },
   "notFound": {
-    "title": "Page not found",
-    "text": "The link is wrong or the page has moved.",
+    "title": "We couldn’t find this page",
+    "text": "The link may be incomplete or the page has moved.",
     "action": "Back to the home page"
   }
 }

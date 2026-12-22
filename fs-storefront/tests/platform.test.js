@@ -44,15 +44,15 @@ test('the vendored files are the recorded ones, with their licence beside them',
 
 test('the dashboard pictures follow the saved scheme, and exist in every language and scheme', async () => {
   const media = async (cookie) => [...(await get('/', cookie ? { cookie } : {})).body.matchAll(/<source srcset="([^"]+)" media="([^"]+)" data-dark/g)].map((m) => [m[1], m[2]]);
-  for (const [cookie, want] of [['fs_admin_scheme=dark', 'all'], ['fs_admin_scheme=light', 'not all'], ['', '(prefers-color-scheme: dark)']]) assert.deepEqual((await media(cookie)).map((m) => m[1]), [want, want, want]);
-  for (const n of ['home', 'orders', 'studio']) for (const l of ['ar', 'en']) for (const s of ['light', 'dark']) assert.equal((await get(`/assets/fs-storefront/platform/media/screens/${n}-${l}-${s}.webp`)).status, 200, `${n} ${l} ${s}`);
+  for (const [cookie, want] of [['fs_admin_scheme=dark', 'all'], ['fs_admin_scheme=light', 'not all'], ['', '(prefers-color-scheme: dark)']]) assert.deepEqual((await media(cookie)).map((m) => m[1]), [want]);
+  for (const n of ['home']) for (const l of ['ar', 'en']) for (const s of ['light', 'dark']) assert.equal((await get(`/assets/fs-storefront/platform/media/screens/${n}-${l}-${s}.webp`)).status, 200, `${n} ${l} ${s}`);
 });
 
-test('one call to action, to the dashboard login, and nothing that offers an account', async () => {
+test('every call to action goes to the dashboard login, and nothing that offers an account', async () => {
   for (const url of ['/', '/en']) {
     const { body } = await get(url);
     const actions = [...body.matchAll(/<a data-part="action" href="([^"]*)"/g)].map((m) => m[1]);
-    assert.deepEqual(actions, ['https://admin.fs.example/login']);
+    assert.deepEqual(actions, ['https://admin.fs.example/login', 'https://admin.fs.example/login']);
     assert.doesNotMatch(body, /sign ?up|register|free trial|أنشئ حساب|سجّل الآن/i);
   }
 });
@@ -89,6 +89,18 @@ test('every theme has its own photograph, and nothing but pictures is served fro
   } finally { for (const f of others) await fs.rm(new URL(f, dir), { force: true }); }
 });
 
+test('every installed theme has its trade in both languages, and the choice works without a script', async () => {
+  const css = await fs.readFile(new URL('../platform/page.css', import.meta.url), 'utf8');
+  for (const url of ['/', '/en']) {
+    const { body } = await get(url);
+    for (const { id } of await installedThemes()) {
+      assert.ok(body.includes(`name="trade" value="${id}"`) && body.includes(`data-trade="${id}"`), `${url} ${id}`);
+      assert.ok(css.includes(`:has([value="${id}"]:checked) [data-trade="${id}"]`), id);
+    }
+    assert.equal(body.match(/name="trade"[^>]* checked/g).length, 1);
+  }
+});
+
 test('a broken theme package is left out instead of breaking the page', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'fs-plat-'));
   const add = async (id, manifest, image) => {
@@ -107,7 +119,7 @@ test('the saved colour scheme is rendered on <html>, and can be chosen without a
   const dark = await get('/', { cookie: 'a=b; fs_admin_scheme=dark' });
   assert.match(dark.body, /<html [^>]*data-fs-scheme="dark"/);
   assert.match(dark.body, /<option value="dark" selected>/);
-  assert.match(dark.body, /media="not all">\s*<meta name="theme-color" content="#11151c" media="all">/);
+  assert.match(dark.body, /media="not all">\s*<meta name="theme-color" content="#150d19" media="all">/);
   assert.equal(dark.headers.vary, 'Cookie');
   assert.doesNotMatch((await get('/', { cookie: 'fs_admin_scheme="><script>' })).body, /data-fs-scheme="/);
 

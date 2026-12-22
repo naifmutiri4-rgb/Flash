@@ -1,30 +1,30 @@
-/* "Hibr" platform colours: the only file with colour values. Shared by the dashboard and the platform's public page, never by a store.
+/* "Mulberry and mint" platform colours: the only file with colour values. Shared by the dashboard and the platform's public page, never by a store.
    Meaning of each token and the usage rules: fs-docs/platform-colors.md. Contrast of every pair in use: fs-admin/tests/contrast.test.js.
    Light is the default. Dark follows the device, or <html data-fs-scheme="light|dark">, which the server sets from a cookie.
    Dark applies to screens only, so a page printed from dark mode is dark ink on white paper. The two dark blocks must stay identical. */
 :root {
   color-scheme: light;
-  --fs-admin-ink: #1b2330; --fs-admin-muted: #4c5667; --fs-admin-line: #d8dde6; --fs-admin-control: #6f7a8c;
-  --fs-admin-bg: #f1f3f6; --fs-admin-sunken: #f7f8fa; --fs-admin-surface: #ffffff; --fs-admin-raised: #ffffff; --fs-admin-overlay: #ffffff; --fs-admin-hover: #e7ebf1;
-  --fs-admin-accent: #37507a; --fs-admin-accent-strong: #283c5e; --fs-admin-accent-soft: #e2e9f4; --fs-admin-on-accent: #ffffff;
-  --fs-admin-good: #1f6142; --fs-admin-good-soft: #e1f0e7; --fs-admin-warn: #6e4808; --fs-admin-warn-soft: #f8ecd0;
+  --fs-admin-ink: #24142c; --fs-admin-muted: #5b4d64; --fs-admin-line: #e1dae5; --fs-admin-control: #7f7089;
+  --fs-admin-bg: #f5f3f7; --fs-admin-sunken: #faf8fb; --fs-admin-surface: #ffffff; --fs-admin-raised: #ffffff; --fs-admin-overlay: #ffffff; --fs-admin-hover: #ebe5ef;
+  --fs-admin-accent: #4d1f59; --fs-admin-accent-strong: #351240; --fs-admin-accent-soft: #cff3e3; --fs-admin-on-accent: #ffffff;
+  --fs-admin-good: #3f5c13; --fs-admin-good-soft: #e9f3d5; --fs-admin-warn: #6e4808; --fs-admin-warn-soft: #f8ecd0;
   --fs-admin-bad: #9a2b2b; --fs-admin-bad-soft: #f8e4e2; --fs-admin-on-bad: #ffffff; --fs-admin-info: #22596a; --fs-admin-info-soft: #dfeef2;
-  --fs-admin-inverse: #1b2330; --fs-admin-on-inverse: #ffffff; --fs-admin-knob: #ffffff;
+  --fs-admin-inverse: #351240; --fs-admin-on-inverse: #ffffff; --fs-admin-knob: #ffffff;
   --fs-admin-brass: #7a5a22; --fs-admin-brass-soft: #f3ecdd;
-  --fs-admin-scrim: rgb(27 35 48 / 45%);
-  --fs-admin-shadow: 0 12px 32px rgb(27 35 48 / 16%);
+  --fs-admin-scrim: rgb(36 20 44 / 45%);
+  --fs-admin-shadow: 0 12px 32px rgb(36 20 44 / 16%);
   --fs-admin-focus: 0 0 0 2px var(--fs-admin-surface), 0 0 0 4px var(--fs-admin-accent);
 }
 
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-fs-scheme="light"]) {
     color-scheme: dark;
-    --fs-admin-ink: #e6eaf1; --fs-admin-muted: #b0bac9; --fs-admin-line: #353f4e; --fs-admin-control: #8f9cb1;
-    --fs-admin-bg: #11151c; --fs-admin-sunken: #161b23; --fs-admin-surface: #1b212b; --fs-admin-raised: #222a36; --fs-admin-overlay: #28313e; --fs-admin-hover: #2f3847;
-    --fs-admin-accent: #a6bee7; --fs-admin-accent-strong: #c8d7f1; --fs-admin-accent-soft: #26354e; --fs-admin-on-accent: #121a28;
-    --fs-admin-good: #8acfa7; --fs-admin-good-soft: #1b3427; --fs-admin-warn: #e4bf78; --fs-admin-warn-soft: #382d17;
+    --fs-admin-ink: #f0eaf3; --fs-admin-muted: #c0b3c8; --fs-admin-line: #443650; --fs-admin-control: #9c8ba8;
+    --fs-admin-bg: #150d19; --fs-admin-sunken: #1a1120; --fs-admin-surface: #211628; --fs-admin-raised: #291c31; --fs-admin-overlay: #31223a; --fs-admin-hover: #3a2a44;
+    --fs-admin-accent: #9ee5c7; --fs-admin-accent-strong: #c4f3de; --fs-admin-accent-soft: #3d2449; --fs-admin-on-accent: #10271d;
+    --fs-admin-good: #b9d68b; --fs-admin-good-soft: #2b351a; --fs-admin-warn: #e4bf78; --fs-admin-warn-soft: #382d17;
     --fs-admin-bad: #f1a69e; --fs-admin-bad-soft: #412220; --fs-admin-on-bad: #2b1210; --fs-admin-info: #8fc8da; --fs-admin-info-soft: #18333d;
-    --fs-admin-inverse: #e6eaf1; --fs-admin-on-inverse: #1b2330; --fs-admin-knob: #11151c;
+    --fs-admin-inverse: #f0eaf3; --fs-admin-on-inverse: #24142c; --fs-admin-knob: #150d19;
     --fs-admin-brass: #d3b475; --fs-admin-brass-soft: #352c1c;
     --fs-admin-scrim: rgb(5 7 10 / 65%);
     --fs-admin-shadow: 0 12px 32px rgb(0 0 0 / 50%);
@@ -33,12 +33,12 @@
 @media screen {
   :root[data-fs-scheme="dark"] {
     color-scheme: dark;
-    --fs-admin-ink: #e6eaf1; --fs-admin-muted: #b0bac9; --fs-admin-line: #353f4e; --fs-admin-control: #8f9cb1;
-    --fs-admin-bg: #11151c; --fs-admin-sunken: #161b23; --fs-admin-surface: #1b212b; --fs-admin-raised: #222a36; --fs-admin-overlay: #28313e; --fs-admin-hover: #2f3847;
-    --fs-admin-accent: #a6bee7; --fs-admin-accent-strong: #c8d7f1; --fs-admin-accent-soft: #26354e; --fs-admin-on-accent: #121a28;
-    --fs-admin-good: #8acfa7; --fs-admin-good-soft: #1b3427; --fs-admin-warn: #e4bf78; --fs-admin-warn-soft: #382d17;
+    --fs-admin-ink: #f0eaf3; --fs-admin-muted: #c0b3c8; --fs-admin-line: #443650; --fs-admin-control: #9c8ba8;
+    --fs-admin-bg: #150d19; --fs-admin-sunken: #1a1120; --fs-admin-surface: #211628; --fs-admin-raised: #291c31; --fs-admin-overlay: #31223a; --fs-admin-hover: #3a2a44;
+    --fs-admin-accent: #9ee5c7; --fs-admin-accent-strong: #c4f3de; --fs-admin-accent-soft: #3d2449; --fs-admin-on-accent: #10271d;
+    --fs-admin-good: #b9d68b; --fs-admin-good-soft: #2b351a; --fs-admin-warn: #e4bf78; --fs-admin-warn-soft: #382d17;
     --fs-admin-bad: #f1a69e; --fs-admin-bad-soft: #412220; --fs-admin-on-bad: #2b1210; --fs-admin-info: #8fc8da; --fs-admin-info-soft: #18333d;
-    --fs-admin-inverse: #e6eaf1; --fs-admin-on-inverse: #1b2330; --fs-admin-knob: #11151c;
+    --fs-admin-inverse: #f0eaf3; --fs-admin-on-inverse: #24142c; --fs-admin-knob: #150d19;
     --fs-admin-brass: #d3b475; --fs-admin-brass-soft: #352c1c;
     --fs-admin-scrim: rgb(5 7 10 / 65%);
     --fs-admin-shadow: 0 12px 32px rgb(0 0 0 / 50%);

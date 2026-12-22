@@ -169,3 +169,46 @@ ui('no page scrolls sideways at 390px, in Arabic or English', async () => {
     assert.deepEqual(p.problems, []);
   }
 });
+
+ui('private platform: approving your own theme needs the checkbox and a note; open platform: it stays blocked', async () => {
+  const mine = server.versions.find((v) => v.uploadedBy === server.users[0].id);
+  const card = `.fs-admin-theme-review__item:has-text("${mine.themeId}")`;
+  const before = server.log.length;
+  const posts = () => server.log.slice(before).filter((x) => /transition$/.test(x.path));
+  server.platformMode = 'open';
+  let p = await open('owner@fs.test'); await p.goto(`${base}/platform/reviews`);
+  assert.equal(await p.locator(`${card} .fs-admin-theme-review__actions .fs-admin-app__button--primary`).isDisabled(), true);
+  server.platformMode = 'private';
+  p = await open('owner@fs.test');
+  for (const to of ['approved', 'published']) {
+    await p.goto(`${base}/platform/reviews`);
+    await p.click(`${card} .fs-admin-theme-review__actions .fs-admin-app__button--primary`);
+    const sent = posts().length;
+    assert.equal(await p.isChecked('.fs-admin-modal [data-field="confirm"] input'), false);
+    await p.fill('.fs-admin-modal textarea', '   '); await p.click('.fs-admin-modal button[type=submit]');
+    await p.waitForSelector('[data-field="confirm"] .fs-admin-field__error:not([hidden])');
+    await p.check('.fs-admin-modal [data-field="confirm"] input'); await p.click('.fs-admin-modal button[type=submit]');
+    await p.waitForSelector('[data-field="note"] .fs-admin-field__error:not([hidden])');
+    assert.equal(posts().length, sent);
+    await p.fill('.fs-admin-modal textarea', 'checked in preview'); await p.click('.fs-admin-modal button[type=submit]');
+    await p.waitForSelector('.fs-admin-modal', { state: 'detached' });
+    const { body } = posts().at(-1);
+    assert.deepEqual([body.to, body.note, body.confirmSelfApproval], [to, 'checked in preview', true]);
+  }
+  assert.equal(mine.status, 'published');
+  // Someone else's theme keeps the ordinary dialog and never claims a self-approval.
+  await p.click('.fs-admin-theme-review__item:has-text("night-market") .fs-admin-theme-review__actions .fs-admin-app__button--primary');
+  assert.equal(await p.locator('.fs-admin-modal [data-field="confirm"]').count(), 0);
+  await p.click('.fs-admin-modal button[type=submit]'); await p.waitForSelector('.fs-admin-modal', { state: 'detached' });
+  assert.ok(!('confirmSelfApproval' in posts().at(-1).body));
+  assert.deepEqual(p.problems, []);
+});
+
+ui('an owner who also runs a store sees both navigation groups', async () => {
+  const owner = server.users[0]; owner.role = 'merchant';
+  try {
+    const p = await open(owner.email); await p.waitForSelector('.fs-admin-sidebar__link');
+    const nav = await p.$$eval('.fs-admin-sidebar__link', (x) => x.map((e) => e.textContent.trim()));
+    for (const x of ['Overview', 'Payments', 'Store design', 'Theme reviews', 'Theme check log']) assert.ok(nav.includes(x), x);
+  } finally { delete owner.role; }
+});

@@ -20,7 +20,7 @@ export function customersScreen(params, query) {
       facts([[t('field.phone'), ltr(c.phone)], [t('field.email'), ltr(c.email || '—')], [t('customers.since'), timeEl(c.createdAt)], [t('customers.lastLogin'), timeEl(c.lastLoginAt)], c.walletBalance != null && [t('customers.wallet'), money(c.walletBalance)]]),
       panel(t('nav.orders'), asyncView({ kind: 'form', load: async (signal) => asList(await app.api.get(sp('orders'), { customerId: c.id, q: c.phone, pageSize: 20 }, { signal })).items, empty: (d) => (d.length ? null : emptyState(t('customers.noOrders'))),
         render: (rows) => dataTable({ caption: t('nav.orders'), rows, columns: [{ id: 'number', label: t('orders.number'), primary: true, render: (o) => h('a', { href: storeUrl(`orders/${seg(o.number)}`) }, ltr(o.number)) }, { id: 'at', label: t('orders.date'), render: (o) => timeEl(o.createdAt, false) }, { id: 'status', label: t('field.status'), render: (o) => badge(o.status) }, { id: 'total', label: t('orders.total'), num: true, render: (o) => money(o.total ?? o.totals?.total, o.currency) }] }) }))),
-    footer: [can(app.store.role, 'customers.credit') && button(t('customers.credit'), { onClick: () => { m.close(); credit(c); } }), button(t('action.close'), { onClick: () => { m.close(); } })] });
+    footer: [can(app.store, 'customers.credit') && button(t('customers.credit'), { onClick: () => { m.close(); credit(c); } }), button(t('action.close'), { onClick: () => { m.close(); } })] });
   }
   const credit = (c) => {
     const key = newKey(); // one key per dialog: pressing twice, or retrying after a dropped reply, credits once

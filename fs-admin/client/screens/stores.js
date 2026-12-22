@@ -3,7 +3,7 @@ import { t, tOr, ltr } from '../core/i18n.js';
 import { app } from '../core/app.js';
 import { page, button, linkButton, badge, asyncView, emptyState } from '../core/ui.js';
 import { toast, confirmDialog } from '../core/overlay.js';
-import { isPlatform, homeFor } from '../core/permissions.js';
+import { isPlatform, isPrivate, homeFor } from '../core/permissions.js';
 import { createForm } from '../components/form.js';
 import { showInvite } from '../components/invite.js';
 import { asList } from '../components/table.js';
@@ -28,10 +28,10 @@ export function storesScreen() {
       const mine = app.session?.stores || [];
       if (!isPlatform(app.session)) return mine;
       const all = asList(await app.api.get('stores', { pageSize: 100 })).items;
-      return all.map((s) => ({ ...s, role: mine.find((m) => m.id === s.id)?.role || s.role || 'platform_owner' }));
+      return all.map((s) => ({ ...s, role: s.role || 'platform_owner' }));
     },
     empty: (d) => (d.length ? null : emptyState(t('stores.empty'), t(create ? 'stores.emptyText' : 'stores.askOwner'))),
-    render: (list) => h('ul', { class: 'fs-admin-main__stores' }, list.map((s) => h('li', { class: 'fs-admin-main__store-item' }, h('a', { class: 'fs-admin-main__store', href: `/s/${encodeURIComponent(s.id)}${homeFor(s.role) && `/${homeFor(s.role)}`}` },
+    render: (list) => h('ul', { class: 'fs-admin-main__stores' }, list.map((s) => h('li', { class: 'fs-admin-main__store-item' }, h('a', { class: 'fs-admin-main__store', href: `/s/${encodeURIComponent(s.id)}${homeFor(s) && `/${homeFor(s)}`}` },
       h('strong', null, s.name), ltr(s.slug), h('span', { class: 'fs-admin-main__store-role' }, tOr(`role.${s.role}`, s.role), s.status === 'suspended' && [' ', badge('suspended')])), create && status(s))))
   });
   return page({ title: t('stores.title'), lead: t('stores.lead'), actions: create }, view);
@@ -57,14 +57,17 @@ export function createStoreScreen() {
         { id: 'baseCurrency', type: 'select', label: t('stores.currency'), hint: t('stores.currencyHint'), options: currencyOptions() }] },
       { title: t('stores.stepType'), hint: t('stores.typeHint'), fields: [
         { id: 'storeType', type: 'select', label: t('stores.type'), options: ['physical', 'digital', 'service', 'booking', 'subscription'].map((v) => ({ value: v, label: t(`stores.type.${v}`) })) }] },
-      { title: t('stores.stepOwner'), hint: t('stores.ownerHint'), fields: [{ id: 'merchantEmail', type: 'email', label: t('stores.ownerEmail'), maxLength: 200, width: 'half' }, { id: 'merchantName', type: 'text', label: t('stores.ownerName'), maxLength: 120, width: 'half' }] }
+      { title: t('stores.stepOwner'), hint: t(isPrivate(app.session) ? 'stores.ownerHintPrivate' : 'stores.ownerHint'), fields: [{ id: 'merchantEmail', type: 'email', label: t('stores.ownerEmail'), maxLength: 200, width: 'half' }, { id: 'merchantName', type: 'text', label: t('stores.ownerName'), maxLength: 120, width: 'half' }] }
     ],
     onSubmit: async (v, f) => {
       if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(v.slug)) { f.field('slug').setError(t('stores.slugInvalid')); f.field('slug').focus(); return false; }
       type = v.storeType;
       return app.api.post('stores', { name: v.name.trim(), slug: v.slug, defaultLocale: v.defaultLocale, baseCurrency: v.baseCurrency, merchantEmail: v.merchantEmail.trim() || null, merchantName: v.merchantName.trim() });
     },
-    onSaved: async (s) => { await app.reloadSession(); toast(t('stores.created')); await app.router.go('/stores'); setTimeout(() => showInvite(s.invite, type), 100); }
+    onSaved: async (s) => { await app.reloadSession(); toast(t('stores.created'));
+      // Without an invitation the person who created the store runs it, so open the first product form right away.
+      if (!s.invite && app.session?.stores?.some((x) => x.id === s.id && x.role === 'merchant')) { app.router.go(`/s/${encodeURIComponent(s.id)}/products/new?type=${type}`); return; }
+      await app.router.go('/stores'); setTimeout(() => showInvite(s.invite, type), 100); }
   });
   return page({ title: t('stores.create'), back: { href: '/stores', label: t('stores.title') } }, form.el);
 }

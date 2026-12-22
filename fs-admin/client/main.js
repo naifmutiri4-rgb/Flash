@@ -57,7 +57,7 @@ async function openStore(id) {
   const known = app.session.stores?.find((s) => s.id === id);
   if (!known && !isPlatform(app.session)) return false;
   if (app.store?.id !== id) {
-    app.store = { id, slug: known?.slug, name: known?.name || '', role: known?.role || 'platform_owner' };
+    app.store = { id, slug: known?.slug, name: known?.name || '', role: known?.role || 'platform_owner', permissions: known?.permissions || app.session.platformPermissions || [] };
     app.locales = ['ar', 'en']; app.defaultLocale = 'ar'; app.currency = 'SAR'; app.settings = null;
     // Currency and languages drive every money and text field, so they load before the first screen.
     await app.refreshStore();
@@ -104,7 +104,7 @@ function drawNav(area, path) {
     h('a', { class: 'fs-admin-sidebar__store', href: '/stores', title: t('stores.switch') }, h('span', { class: 'fs-admin-sidebar__mark', 'aria-hidden': 'true' }, (inStore ? app.store.name : 'FS').slice(0, 1).toUpperCase()),
       h('span', { class: 'fs-admin-sidebar__store-text' }, h('strong', null, inStore ? app.store.name : t('app.name')), h('span', null, t('stores.switch')))),
     inStore && NAV.map(([group, areas]) => {
-      const show = areas.filter((a) => can(app.store.role, a));
+      const show = areas.filter((a) => can(app.store, a));
       return show.length > 0 && h('div', { class: 'fs-admin-sidebar__group' }, group && h('p', { class: 'fs-admin-sidebar__title' }, t(`nav.${group}`)), show.map((a) => link(storeUrl(a === 'dashboard' ? '' : a), t(`nav.${a}`), a, a === area)));
     }),
     isPlatform(app.session) && h('div', { class: 'fs-admin-sidebar__group' }, h('p', { class: 'fs-admin-sidebar__title' }, t('nav.platform')),
@@ -152,7 +152,7 @@ async function onRoute(route, params, query) {
     // First visit of a new merchant: open the product form of the type chosen when the store was created.
     const own = /^[a-z]+$/.test(query.start || '') && stores.find((x) => x.role === 'merchant');
     if (own) return app.router.go(`/s/${own.id}/products/new?type=${query.start}`, { replace: true });
-    return app.router.go(stores.length === 1 ? `/s/${stores[0].id}${homeFor(stores[0].role) && `/${homeFor(stores[0].role)}`}` : '/stores', { replace: true });
+    return app.router.go(stores.length === 1 ? `/s/${stores[0].id}${homeFor(stores[0]) && `/${homeFor(stores[0])}`}` : '/stores', { replace: true });
   }
   const first = !sidebar;
   if (first) shell();
@@ -161,10 +161,10 @@ async function onRoute(route, params, query) {
     if (params.sid) {
       if (!(await openStore(params.sid))) return show(message(t('error.FORBIDDEN')), 'none');
       if (mine !== turn) return undefined;
-      if (route.area === 'dashboard' && !can(app.store.role, 'dashboard')) return app.router.go(storeUrl(homeFor(app.store.role)), { replace: true });
+      if (route.area === 'dashboard' && !can(app.store, 'dashboard')) return app.router.go(storeUrl(homeFor(app.store)), { replace: true });
     }
     if (!route) return show(message(t('error.NOT_FOUND')), 'none');
-    if ((route.area && !can(app.store.role, route.area)) || (route.platform && !isPlatform(app.session))) return show(message(t('error.FORBIDDEN')), 'none');
+    if ((route.area && !can(app.store, route.area)) || (route.platform && !isPlatform(app.session))) return show(message(t('error.FORBIDDEN')), 'none');
     const screen = route.screen || await route.load();
     if (mine !== turn) return undefined;
     show(screen(params, query), route.area, route.wide);

@@ -1,11 +1,18 @@
 // Navigation hints only. The server enforces every one of these again.
+// Areas of this dashboard -> server permissions (fs-server/services/rbac.js). One of the listed names is enough.
+// `store.permissions` is already the union of the membership and the platform role, so one account can hold both.
 const AREAS = {
-  merchant: ['dashboard', 'products', 'categories', 'orders', 'orders.write', 'orders.refund', 'customers', 'coupons', 'shipping', 'payments', 'reviews', 'pages', 'domains', 'members', 'settings', 'audit', 'settings.write', 'customers.credit', 'themes', 'themes.write', 'themes.publish'],
-  designer: ['themes', 'themes.write', 'themes.publish', 'pages'],
-  support: ['orders', 'orders.write', 'customers'],
-  // The platform team looks after stores and themes; it reads a store but never changes its catalogue, orders or money.
-  platform_owner: ['settings', 'audit', 'themes']
+  dashboard: ['stats:read'], orders: ['orders:read'], customers: ['customers:read'], coupons: ['coupons:read'], shipping: ['shipping:read'], payments: ['payments:read'],
+  reviews: ['reviews:read'], domains: ['domains:read'], members: ['members:read'], audit: ['audit:read'], themes: ['themes:read'],
+  // These screens are editors: people who may only read the data (designers choosing products for a section) do not get them.
+  products: ['products:write'], categories: ['categories:write'], pages: ['pages:write'],
+  // Every role may read settings, but only those who run the store or the platform have a use for the screen.
+  settings: ['settings:write', 'audit:read'],
+  'settings.write': ['settings:write'], 'orders.write': ['orders:write'], 'orders.refund': ['orders:refund'], 'customers.credit': ['customers:credit'],
+  'themes.write': ['themes:write'], 'themes.publish': ['themes:publish']
 };
-export function can(role, area) { return (AREAS[role] || []).includes(area); }
-export const homeFor = (role) => (can(role, 'dashboard') ? '' : can(role, 'orders') ? 'orders' : can(role, 'settings') ? 'settings' : 'themes');
+export function can(store, area) { return (AREAS[area] || []).some((p) => store?.permissions?.includes(p)); }
+export const homeFor = (store) => ['dashboard', 'orders', 'settings', 'themes'].find((a) => can(store, a))?.replace('dashboard', '') ?? 'themes';
 export const isPlatform = (session) => session?.user?.platformRole === 'platform_owner';
+/** One owner runs the whole platform (server setting FS_PLATFORM_MODE). Anything unknown counts as the stricter open mode. */
+export const isPrivate = (session) => session?.platformMode === 'private';

@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { permissionsOf } from '../../../fs-server/services/rbac.js';
 import { handleAdminPage } from '../../index.js';
 import { mergeSchema, defaults, validateSettings, validateSections } from '../../../fs-custom/schema/engine.js';
 
@@ -82,21 +83,24 @@ export async function createMock() {
     if (!u) throw new Fail(401, 'UNAUTHENTICATED');
     if (M !== 'GET' && req.headers['x-fs-csrf'] !== 'mock-csrf') throw new Fail(403, 'CSRF_INVALID');
     if (p[0] === 'auth') { sessions.clear(); return { data: null }; }
-    const role = u.platformRole || u.role;
-    if (p[0] === 'session') return { data: { csrf: 'mock-csrf', user: { id: u.id, email: u.email, name: u.name, platformRole: u.platformRole || null }, stores: u.platformRole ? [] : [{ ...st, role }] } };
+    const role = u.role || u.platformRole;
+    if (p[0] === 'session') return { data: { csrf: 'mock-csrf', user: { id: u.id, email: u.email, name: u.name, platformRole: u.platformRole || null }, platformMode: server.platformMode, platformPermissions: permissionsOf(u.platformRole), stores: u.role ? [{ ...st, role, permissions: permissionsOf(u.role, u.platformRole) }] : [] } };
     const list = (rows) => { const q = url.searchParams; const size = Number(q.get('pageSize')) || 20; const page = Number(q.get('page')) || 1; const f = rows.filter((r) => ['status', 'type', 'productId'].every((k) => !q.get(k) || r[k] === q.get(k)) && (!q.get('q') || JSON.stringify(r).includes(q.get('q')))); return { data: { items: f.slice((page - 1) * size, page * size), page, pageSize: size, total: f.length } }; };
     if (['theme-reviews', 'guard-log'].includes(p[0]) || (p[0] === 'stores' && p.length === 1 && M === 'POST')) {
       const own = p[2] === 'transition' && body.to === 'preview';
-      if (role !== 'platform_owner' && !own) throw new Fail(403, 'FORBIDDEN');
+      if (!u.platformRole && !own) throw new Fail(403, 'FORBIDDEN');
     }
     if (p[0] === 'guard-log') return list(guardLog);
     if (p[0] === 'theme-reviews') {
       if (M === 'GET') return list(versions.map((v) => ({ ...v, store: st })));
       const v = versions.find((x) => x.id === p[1]);
-      if (['approved', 'published', 'rolled-back'].includes(body.to) && v.uploadedBy === u.id) throw new Fail(403, 'SELF_APPROVAL');
-      v.history.push({ from: v.status, to: body.to, note: body.note, at: new Date().toISOString() }); v.status = body.to; return { data: v };
+      const self = ['approved', 'published'].includes(body.to) && v.uploadedBy === u.id;
+      if (self && server.platformMode !== 'private') throw new Fail(403, 'SELF_APPROVAL');
+      if (self && !body.confirmSelfApproval) throw new Fail(403, 'SELF_APPROVAL_CONFIRM');
+      if (self && !body.note?.trim()) throw new Fail(400, 'VALIDATION', { note: 'required' });
+      v.history.push({ from: v.status, to: body.to, note: body.note, selfApproved: self, at: new Date().toISOString() }); v.status = body.to; return { data: v };
     }
-    if (p.length === 1) { if (M === 'GET') return list([st]); if (body.slug === 'admin') throw new Fail(400, 'VALIDATION', { slug: 'reserved' }); return { data: { id: st.id, slug: body.slug, name: body.name, invite: body.merchantEmail ? { token: 'mock-invite-token-000000', expiresIn: 1 } : undefined }, status: 201 }; }
+    if (p.length === 1) { if (M === 'GET') return list([{ ...st, role: u.role || null, permissions: permissionsOf(u.role, u.platformRole) }]); if (body.slug === 'admin') throw new Fail(400, 'VALIDATION', { slug: 'reserved' }); return { data: { id: st.id, slug: body.slug, name: body.name, invite: body.merchantEmail ? { token: 'mock-invite-token-000000', expiresIn: 1 } : undefined }, status: 201 }; }
     if (p[1] !== st.id) throw new Fail(404, 'NOT_FOUND');
     if (p[2] === 'status') { st.status = body.status; return { data: { id: st.id, status: st.status } }; }
     if (role === 'platform_owner' && !(M === 'GET' && ['settings', 'audit-log', 'themes'].includes(p[2]))) throw new Fail(403, 'FORBIDDEN');
@@ -176,7 +180,7 @@ export async function createMock() {
       return send(e.status || 500, { 'content-type': 'application/json' }, JSON.stringify({ error: { code: e.code || 'INTERNAL', message: e.message, fields: e.fields } }));
     }
   });
-  Object.assign(server, { log, db, copies, Fail, store: st });
+  Object.assign(server, { platformMode: 'private', users, versions, log, db, copies, Fail, store: st });
   return server;
 }
 

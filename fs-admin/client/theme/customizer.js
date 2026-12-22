@@ -244,7 +244,7 @@ function build({ base, cid, copy, schema }) {
   document.addEventListener('keydown', keys);
   onLeave(() => document.removeEventListener('keydown', keys));
 
-  const canPublish = can(app.store.role, 'themes.publish');
+  const canPublish = can(app.store, 'themes.publish');
   const ready = async () => { if (await saver.flush()) return true; toast(t('publish.saveFirst'), 'danger'); return false; };
   const failing = () => checkContrast(schema, history.value.settings).filter((c) => !c.ok).length;
   const root = h('div', { class: 'fs-admin-theme-customizer', 'data-view': 'edit' });

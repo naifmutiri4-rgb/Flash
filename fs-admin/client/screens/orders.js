@@ -41,7 +41,7 @@ function detail(o, path, reload) {
   const T = o.totals || {};
   const next = o.nextStatuses || NEXT_STATUS[o.status] || [];
   const ships = (o.items || []).some((i) => i.type === 'physical');
-  const write = can(app.store.role, 'orders.write');
+  const write = can(app.store, 'orders.write');
   const payStatus = o.payment?.status ?? o.paymentStatus;
   const form = write && (next.length > 0 || ships) && createForm({
     submitLabel: t('orders.update'), values: { status: o.status, trackingNumber: o.trackingNumber || '', trackingUrl: o.trackingUrl || '', note: '' },
@@ -58,7 +58,7 @@ function detail(o, path, reload) {
     },
     onSaved: () => { toast(t('orders.updated')); reload(); }
   });
-  const refundable = can(app.store.role, 'orders.refund') && payStatus === 'paid' && !['refunded', 'pending_payment'].includes(o.status);
+  const refundable = can(app.store, 'orders.refund') && payStatus === 'paid' && !['refunded', 'pending_payment'].includes(o.status);
   const refund = async () => {
     const key = newKey(); // one key per dialog: pressing twice, or retrying after a dropped reply, refunds once
     const currency = o.totals?.total?.currency || o.currency;

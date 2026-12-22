@@ -31,8 +31,8 @@ function nameModal({ title, name, submitLabel, send, onDone, savedText }) {
 }
 
 function copies() {
-  const allowed = can(app.store.role, 'themes.publish');
-  const write = can(app.store.role, 'themes.write');
+  const allowed = can(app.store, 'themes.publish');
+  const write = can(app.store, 'themes.write');
   const view = asyncView({ kind: 'cards', load: async (signal) => {
     const [list, plans] = await Promise.all([app.api.get(sp('themes/copies'), null, { signal }), app.api.get(sp('themes/schedules'), null, { signal })]);
     // Only the latest attempt of a copy matters: a later success or a new plan replaces an old failure.
@@ -71,12 +71,12 @@ function market() {
       const img = v.preview;
       return h('li', { class: 'fs-admin-theme-customizer__theme' }, h('div', { class: 'fs-admin-theme-customizer__thumb' }, img && h('img', { src: img, alt: '', loading: 'lazy', on: { error: (e) => e.target.remove() } })),
         h('div', { class: 'fs-admin-theme-customizer__theme-text' }, h('h2', { class: 'fs-admin-theme-customizer__copy-name' }, themeName(v)), h('p', { class: 'fs-admin-main__muted' }, loc(v.description)), h('p', { class: 'fs-admin-main__muted' }, v.author, ' ', ltr(v.version)),
-          can(app.store.role, 'themes.write') && button(t('studio.useTheme'), { kind: 'primary', onClick: () => { nameModal({ title: t('studio.newCopy'), name: themeName(v), submitLabel: t('studio.createCopy'), savedText: t('studio.created'), send: (name) => app.api.post(sp('themes/copies'), { name, themeId: v.themeId, version: v.version }), onDone: (c) => app.router.go(storeUrl(c?.id ? `themes/${seg(c.id)}` : 'themes')) }); } })));
+          can(app.store, 'themes.write') && button(t('studio.useTheme'), { kind: 'primary', onClick: () => { nameModal({ title: t('studio.newCopy'), name: themeName(v), submitLabel: t('studio.createCopy'), savedText: t('studio.created'), send: (name) => app.api.post(sp('themes/copies'), { name, themeId: v.themeId, version: v.version }), onDone: (c) => app.router.go(storeUrl(c?.id ? `themes/${seg(c.id)}` : 'themes')) }); } })));
     })) });
 }
 
 function publications() {
-  const allowed = can(app.store.role, 'themes.publish');
+  const allowed = can(app.store, 'themes.publish');
   const view = asyncView({ load: async (signal) => asList(await app.api.get(sp('themes/publications'), null, { signal })).items,
     empty: (d) => (d.length ? null : emptyState(t('rollback.none'), t('rollback.noneText'))),
     render: (list) => h('div', { class: 'fs-admin-rollback' }, h('p', { class: 'fs-admin-main__muted' }, t('rollback.lead')), h('ol', { class: 'fs-admin-rollback__list' }, list.map((p) => {
@@ -99,7 +99,7 @@ function packages() {
       h('div', { class: 'fs-admin-theme-review__head' }, h('h2', { class: 'fs-admin-theme-review__name' }, themeName(p), ' ', ltr(p.version)), badge(p.status, tOr(`review.${p.status}`, p.status)), h('span', { class: 'fs-admin-main__muted' }, timeEl(p.createdAt))),
       guardResult({ warnings: p.warnings }, p.hash),
       p.status !== 'published' && h('p', { class: 'fs-admin-main__muted' }, tOr(`review.next.${p.status}`, '')),
-      p.status === 'validated' && can(app.store.role, 'themes.write') && button(t('review.toPreview'), { onClick: () => app.api.post(`theme-reviews/${seg(p.id)}/transition`, { to: 'preview', note: '' }).then(() => { toast(t('review.moved')); list.reload(); }).catch(toastError) })))) });
+      p.status === 'validated' && can(app.store, 'themes.write') && button(t('review.toPreview'), { onClick: () => app.api.post(`theme-reviews/${seg(p.id)}/transition`, { to: 'preview', note: '' }).then(() => { toast(t('review.moved')); list.reload(); }).catch(toastError) })))) });
   const drop = dropZone({ accept: '.zip,application/zip', label: t('package.choose'), hint: t('package.hint'), check: (f) => (!/\.zip$/i.test(f.name) ? t('package.notZip') : f.size > 5 * 1024 * 1024 ? t('package.tooBig') : null), send: async (file) => {
     replace(result);
     try {
@@ -111,5 +111,5 @@ function packages() {
     }
     list.reload();
   } });
-  return h('div', { class: 'fs-admin-theme-review' }, can(app.store.role, 'themes.write') && [h('p', { class: 'fs-admin-main__muted' }, t('package.lead')), h('div', { class: 'fs-admin-uploader' }, drop.el)], result, list);
+  return h('div', { class: 'fs-admin-theme-review' }, can(app.store, 'themes.write') && [h('p', { class: 'fs-admin-main__muted' }, t('package.lead')), h('div', { class: 'fs-admin-uploader' }, drop.el)], result, list);
 }

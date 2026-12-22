@@ -2,7 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseMajor, toMajor, parsePercent, toPercent, exponent } from '../client/core/money.js';
 import { createApi, normalizeFields } from '../client/core/api.js';
-import { can, homeFor } from '../client/core/permissions.js';
+import { can as canIn, homeFor, isPrivate } from '../client/core/permissions.js';
+import { permissionsOf } from '../../fs-server/services/rbac.js';
+
+const holder = (...roles) => ({ permissions: permissionsOf(...roles) });
+const can = (role, area) => canIn(holder(role), area);
 import { compile, match } from '../client/core/router.js';
 import { safeNext } from '../client/screens/login.js';
 import { combinations, syncVariants, countVariants, generateSlots, toForm, toBody } from '../client/screens/product-model.js';
@@ -149,7 +153,9 @@ test('roles follow the contract', () => {
   assert.ok(can('platform_owner', 'settings') && can('platform_owner', 'audit') && !can('platform_owner', 'payments') && !can('platform_owner', 'settings.write') && !can('platform_owner', 'themes.write'));
   assert.ok(can('designer', 'themes') && can('designer', 'pages') && !can('designer', 'orders') && !can('designer', 'payments'));
   assert.ok(can('support', 'orders') && can('support', 'customers') && !can('support', 'orders.refund') && !can('support', 'products') && !can(undefined, 'orders'));
-  assert.deepEqual(['merchant', 'designer', 'support', 'platform_owner'].map(homeFor), ['', 'themes', 'orders', 'settings']);
+  assert.deepEqual(['merchant', 'designer', 'support', 'platform_owner'].map((r) => homeFor(holder(r))), ['', 'themes', 'orders', 'settings']);
+  const solo = holder('merchant', 'platform_owner'); assert.ok(canIn(solo, 'payments') && canIn(solo, 'themes.write') && homeFor(solo) === '');
+  assert.ok(!canIn({}, 'orders') && !canIn(undefined, 'orders') && !isPrivate({}) && !isPrivate(null) && isPrivate({ platformMode: 'private' }));
 });
 
 test('router patterns and safe return address', () => {

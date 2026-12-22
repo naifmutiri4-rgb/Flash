@@ -18,7 +18,7 @@ export const validRate = (s) => /^\d{1,11}(\.\d{1,8})?$/.test(String(s).trim()) 
 export const rateText = (n) => (/e/i.test(String(n)) ? Number(n).toFixed(8).replace(/\.?0+$/, '') : String(n));
 
 export function settingsScreen(params, query) {
-  const write = can(app.store.role, 'settings.write');
+  const write = can(app.store, 'settings.write');
   const view = asyncView({ kind: 'form', load: (signal) => app.api.get(sp('settings'), null, { signal }), render: (s) => {
     let current = s;
     let form = null;

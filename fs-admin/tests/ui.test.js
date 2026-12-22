@@ -163,7 +163,7 @@ ui('navigation follows the role and a direct address is refused', async () => {
 ui('no page scrolls sideways at 390px, in Arabic or English', async () => {
   for (const lang of ['ar', 'en']) {
     const p = await open('merchant@demo.test', { lang, width: 390 });
-    for (const path of ['', '/orders', '/products', '/categories', '/customers', '/coupons', '/shipping', '/payments', '/reviews', '/pages', '/domains', '/members', '/settings', '/audit', '/themes', '/products/new?type=subscription', `/themes/${server.copies[0].id}`]) {
+    for (const path of ['', '/orders', '/products', '/categories', '/customers', '/coupons', '/shipping', '/payments', '/reviews', '/pages', '/domains', '/members', '/automation', '/automation?tab=deliveries', '/automation?tab=notifications', '/settings', '/audit', '/themes', '/products/new?type=subscription', `/themes/${server.copies[0].id}`]) {
       await p.goto(p.store + path); await p.waitForSelector('[data-fs-state=ready], [data-fs-state=empty], .fs-admin-form');
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${lang} ${path}`);
     }
@@ -292,7 +292,7 @@ const WHO = {
   '/': [M, D, S, O], '/stores': [M, D, S, O], '/stores/new': [O], '/platform/reviews': [O], '/platform/guard-log': [O],
   '/s/:sid': [M], '/s/:sid/products': [M], '/s/:sid/products/new': [M], '/s/:sid/products/:pid': [M], '/s/:sid/categories': [M],
   '/s/:sid/orders': [M, S], '/s/:sid/orders/:number': [M, S], '/s/:sid/customers': [M, S], '/s/:sid/coupons': [M], '/s/:sid/shipping': [M], '/s/:sid/payments': [M], '/s/:sid/reviews': [M],
-  '/s/:sid/pages': [M, D], '/s/:sid/pages/:pid': [M, D], '/s/:sid/domains': [M], '/s/:sid/members': [M, O], '/s/:sid/audit': [M, O], '/s/:sid/settings': [M, O], '/s/:sid/themes': [M, D, O], '/s/:sid/themes/:cid': [M, D]
+  '/s/:sid/automation': [M], '/s/:sid/pages': [M, D], '/s/:sid/pages/:pid': [M, D], '/s/:sid/domains': [M], '/s/:sid/members': [M, O], '/s/:sid/audit': [M, O], '/s/:sid/settings': [M, O], '/s/:sid/themes': [M, D, O], '/s/:sid/themes/:cid': [M, D]
 };
 ui('every route x every role: allowed screens open, all others show the no-permission view and ask the server for nothing', async () => {
   const guarded = routes.filter((r) => !r.public).map((r) => r.path);
@@ -398,4 +398,107 @@ ui('a failed refund says so and can be sent again; support cannot', async () => 
     const p = await open(); await p.goto(`${p.store}/orders/${o.number}`); await p.waitForSelector('text=Refund failed'); await p.click('button:has-text("Try again")'); await p.waitForSelector('text=Refund in progress');
     assert.ok(last('POST', /refunds\/r1\/retry$/)); assert.equal(await p.locator('button:has-text("Try again")').count(), 0); assert.deepEqual(p.problems, []);
   } finally { for (const k of Object.keys(o)) delete o[k]; Object.assign(o, keep); }
+});
+
+ui('webhooks: add with plain event names, see the secret once, change it, resume and turn off', async () => {
+  const p = await open(); await p.goto(`${p.store}/automation`);
+  const panels = p.locator('.fs-admin-main__panel'); await panels.nth(1).waitFor(); assert.equal(await panels.count(), 2);
+  await panels.nth(1).getByRole('button', { name: 'Resume sending' }).click(); await p.waitForFunction(() => !document.querySelector('.fs-admin-app__alert--danger')); assert.deepEqual(last('PATCH', /webhooks/).body, { status: 'active' });
+  const box = p.locator('.fs-admin-modal__box');
+  await p.getByRole('button', { name: 'Add webhook' }).click(); await box.getByLabel('Link').fill('http://x.example.com'); await box.locator('button[type=submit]').click();
+  await box.getByText('Choose at least one event.').waitFor(); await box.getByLabel('An order is paid').check(); await box.locator('button[type=submit]').click(); await box.getByText('The link must start with https://.').first().waitFor();
+  await box.getByLabel('Link').fill('https://x.example.com'); await box.locator('button[type=submit]').click(); await box.getByText('whsec_once').waitFor();
+  assert.deepEqual(last('POST', /webhooks$/).body, { url: 'https://x.example.com', description: '', events: ['order.paid'] });
+  await box.getByRole('button', { name: 'Close' }).click(); await panels.nth(2).waitFor(); assert.equal(await p.getByText('whsec_once').count(), 0);
+  await panels.nth(2).getByRole('button', { name: 'Change secret' }).click(); await box.getByLabel('Stop the old secret now').check(); await box.getByRole('button', { name: 'Change secret' }).click(); await box.getByText('whsec_rotated').waitFor(); assert.deepEqual(last('POST', /rotate-secret$/).body, { expireOldNow: true });
+  await box.getByRole('button', { name: 'Close' }).click(); await panels.nth(2).getByRole('button', { name: 'Turn off' }).click(); await box.getByRole('button', { name: 'Turn off' }).click(); await panels.nth(2).getByRole('button', { name: 'Turn on' }).waitFor();
+  await panels.nth(2).getByRole('button', { name: 'Delete' }).click(); await box.getByRole('button', { name: 'Delete' }).click(); await p.waitForFunction(() => document.querySelectorAll('.fs-admin-main__panel').length === 2); assert.deepEqual(p.problems, []);
+});
+ui('deliveries: failures in plain words, detail as text, send one or all again within the filter', async () => {
+  const p = await open(); await p.goto(`${p.store}/automation`); await p.getByRole('link', { name: '2', exact: true }).click(); await p.getByText('The receiving system answered with error 503').waitFor();
+  const rows = p.locator('tbody tr'); assert.equal(await rows.count(), 2); assert.equal(await p.getByRole('tab', { selected: true }).innerText(), 'Deliveries');
+  await rows.first().getByRole('button', { name: /^Details/ }).click(); const box = p.locator('.fs-admin-modal__box'); await box.getByText('<img src=x>').waitFor(); await box.getByRole('button', { name: 'Send again' }).click();
+  await p.waitForFunction(() => document.querySelectorAll('tbody tr').length === 1);
+  await p.getByRole('button', { name: 'Send all undelivered again' }).click(); await box.getByText('erp.example.com — All events').waitFor(); await box.getByRole('button', { name: 'Send all undelivered again' }).click(); await p.getByText('Events being sent again: 1').waitFor();
+  assert.deepEqual(last('POST', /deliveries\/redrive$/).body, { channel: 'webhook', endpointId: server.db.webhooks[0].id });
+  await p.getByRole('button', { name: 'Clear' }).click(); await p.waitForFunction(() => document.querySelectorAll('tbody tr').length === 5); assert.match(p.url(), /tab=deliveries/); assert.deepEqual(p.problems, []);
+});
+ui('text messages: says when they are not set up, needs a number, and unsaved choices are not lost', async () => {
+  const p = await open(); await p.goto(`${p.store}/automation?tab=notifications`); await p.getByText('Text messages are not set up on the platform').waitFor();
+  await p.getByLabel('A product is running low').check(); await p.locator('button[type=submit]').click(); await p.getByText('Enter the number that receives these messages.').first().waitFor();
+  await p.getByRole('tab', { name: 'Webhooks' }).click(); const box = p.locator('.fs-admin-modal__box'); await box.waitFor(); await box.getByRole('button').nth(1).click();
+  assert.equal(await p.getByRole('tab', { selected: true }).innerText(), 'Text messages');
+  await p.locator('input[type=tel]').fill('0500000001'); await p.locator('button[type=submit]').click(); await p.getByText('Saved').first().waitFor();
+  assert.deepEqual(last('PATCH', /notifications$/).body, { customerEvents: ['order.shipped'], merchantEvents: ['stock.low'], merchantPhone: '0500000001', lowStockThreshold: 5 });
+  await p.getByRole('tab', { name: 'Webhooks' }).click(); await p.locator('.fs-admin-main__panel').first().waitFor(); assert.deepEqual(p.problems, []);
+});
+
+ui('photos are reduced in the browser before upload; SVG, animations, small files and photos that would grow stay as they are', async () => {
+  const p = await open(); await p.goto(`${p.store}/products/${server.db.products[0].id}`); await p.waitForSelector('.fs-admin-uploader__input', { state: 'attached' });
+  const out = await p.evaluate(async () => {
+    const { shrinkImage, isAnimated } = await import('/assets/fs-admin/client/components/shrink.js');
+    const paint = (w, h, type, noisy = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); const d = x.createImageData(w, h); for (let i = 0; i < d.data.length; i += 4) { const left = (i / 4) % w < w / 2; d.data[i] = left ? 220 : 20; d.data[i + 2] = left ? 20 : 220; d.data[i + 1] = noisy * 90 * Math.random(); d.data[i + 3] = 255; } x.putImageData(d, 0, 0); return new Promise((r) => { c.toBlob(r, type, 0.95); }); };
+    const file = (b, name, type = b.type) => new File([b], name, { type });
+    const look = async (f) => { const b = await createImageBitmap(f); const c = new OffscreenCanvas(b.width, b.height).getContext('2d'); c.drawImage(b, 0, 0); const at = (x, y) => { const q = c.getImageData(x, y, 1, 1).data; return q[0] > q[2] ? 'red' : 'blue'; }; return { size: [b.width, b.height], top: at(b.width >> 1, 9), bottom: at(b.width >> 1, b.height - 9), type: f.type, name: f.name }; };
+    const jpeg = await paint(2400, 1200, 'image/jpeg');
+    // EXIF orientation 6: the camera was held upright, so the picture must be turned a quarter clockwise.
+    const exif = new Uint8Array([0xff, 0xe1, 0, 34, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x4d, 0x4d, 0, 0x2a, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0]);
+    const turned = file(new Blob([jpeg.slice(0, 2), exif, jpeg.slice(2)]), 'photo.JPG', 'image/jpeg');
+    const big = file(jpeg, 'wide.jpg'); const small = file(await paint(60, 60, 'image/png'), 'logo.png');
+    const svg = file(new Blob(['<svg xmlns="http://www.w3.org/2000/svg"/>', ' '.repeat(2e5)]), 'a.svg', 'image/svg+xml'); const gif = file(new Blob([new Uint8Array(2e5)]), 'a.gif', 'image/gif'); const broken = file(new Blob([new Uint8Array(2e5)]), 'b.jpg', 'image/jpeg');
+    const webp = await shrinkImage(big); const png = new Uint8Array(await small.arrayBuffer());
+    const actl = new Uint8Array([0, 0, 0, 8, 0x61, 0x63, 0x54, 0x4c, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0]); const apng = new Uint8Array(await new Blob([png.slice(0, 33), actl, png.slice(33)]).arrayBuffer());
+    const vp8x = new Uint8Array(30); vp8x.set(new TextEncoder().encode('RIFF....WEBPVP8X')); const still = vp8x.slice(); vp8x[20] = 2;
+    const bigApng = file(new Blob([apng, new Uint8Array(2e5)]), 'c.png', 'image/png');
+    const real = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function (cb) { cb(new Blob([new Uint8Array(9e6)], { type: 'image/webp' })); }; const grew = (await shrinkImage(big)) === big;
+    HTMLCanvasElement.prototype.toBlob = function (cb) { cb(new Blob(['x'], { type: 'image/png' })); }; const noWebp = (await shrinkImage(big)) === big; HTMLCanvasElement.prototype.toBlob = real;
+    const dt = new DataTransfer(); dt.items.add(turned); const input = document.querySelector('.fs-admin-uploader__input'); input.files = dt.files; input.dispatchEvent(new Event('change'));
+    return { wide: await look(webp), smaller: webp.size < big.size, turned: await look(await shrinkImage(turned)), kept: [await shrinkImage(svg) === svg, await shrinkImage(gif) === gif, await shrinkImage(small) === small, await shrinkImage(broken) === broken, await shrinkImage(bigApng) === bigApng, grew, noWebp], anim: [isAnimated(apng), isAnimated(png), isAnimated(vp8x), isAnimated(still), isAnimated(new TextEncoder().encode('....ftypavis....')), isAnimated(new TextEncoder().encode('....ftypavif....'))] };
+  });
+  assert.deepEqual(out.wide.size, [1600, 800]); assert.equal(out.wide.type, 'image/webp'); assert.equal(out.wide.name, 'wide.webp'); assert.ok(out.smaller);
+  assert.deepEqual(out.turned, { size: [800, 1600], top: 'red', bottom: 'blue', type: 'image/webp', name: 'photo.webp' });
+  assert.deepEqual(out.kept, Array(7).fill(true)); assert.deepEqual(out.anim, [true, false, true, false, true, false]);
+  await p.getByText(/Reduced from [\d.,]+ [kM]B to [\d.,]+ [kM]B/).waitFor(); assert.equal([...server.uploads.values()].at(-1).type, 'image/webp'); assert.deepEqual(p.problems, []);
+});
+
+ui('product texts: one language on screen, both saved, and a problem in the hidden one is opened, named and spoken', async () => {
+  const p = await open(); await p.goto(`${p.store}/products/${server.db.products[0].id}`);
+  const ar = p.locator('[data-field="title"] input[lang=ar]'); const en = p.locator('[data-field="title"] input[lang=en]'); await ar.waitFor(); assert.equal(await en.isVisible(), false);
+  const lang = (name) => p.locator('.fs-admin-form__foot').getByRole('radio', { name }).check();
+  await ar.fill(''); await lang('English'); assert.equal(await ar.isVisible(), false); assert.equal(await p.locator('[data-field="title"] .fs-admin-field__required').isVisible(), false);
+  await en.fill('Yirgacheffe'); await p.locator('button[type=submit]').click(); await ar.waitFor(); assert.ok(await ar.evaluate((x) => x === document.activeElement));
+  assert.equal(await p.locator('[data-field="title"] .fs-admin-field__error').innerText(), 'Arabic: This field is required.'); assert.equal(await ar.getAttribute('aria-invalid'), 'true'); assert.equal(await en.getAttribute('aria-invalid'), null);
+  await p.waitForFunction(() => document.getElementById('fs-admin-live')?.textContent === 'Now showing the texts in Arabic'); assert.ok(await p.getByRole('radio', { name: 'Arabic' }).isChecked());
+  // The server can refuse the hidden language too.
+  await ar.fill('يرغاشيفي'); await p.route('**/products/*', (r) => r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: { code: 'VALIDATION', message: 'x', fields: { 'seo.title.en': 'at most 70 characters' } } }) }), { times: 1 });
+  await p.locator('button[type=submit]').click(); await p.getByText('English: At most 70 characters.').waitFor(); assert.ok(await p.locator('[data-field="seo.title"] input[lang=en]').isVisible());
+  await p.locator('button[type=submit]').click(); await p.getByText('Product saved').first().waitFor(); assert.deepEqual(last('PATCH', /products\//).body.title, { ar: 'يرغاشيفي', en: 'Yirgacheffe' });
+  await en.waitFor(); assert.equal(await en.inputValue(), 'Yirgacheffe'); assert.deepEqual(p.problems, []); // still English after saving
+});
+ui('theme copies: less used actions sit in a menu, and an unchanged live copy offers no Publish', async () => {
+  const p = await open(); await p.goto(`${p.store}/themes`); const live = p.locator('.fs-admin-theme-customizer__copy--live'); await live.waitFor();
+  assert.equal(await live.getByRole('button', { name: 'Publish', exact: true }).count(), 0); assert.ok(await p.getByRole('button', { name: 'Publish', exact: true }).count() > 0);
+  const more = live.getByRole('button', { name: /^More options/ }); assert.equal(await live.getByRole('button', { name: 'Duplicate' }).count(), 0);
+  await more.focus(); await p.keyboard.press('Enter'); await live.getByRole('button', { name: 'Schedule' }).waitFor(); assert.equal(await more.getAttribute('aria-expanded'), 'true'); assert.equal(await live.getByRole('button', { name: 'Delete' }).count(), 0);
+  await p.keyboard.press('Escape'); assert.equal(await more.getAttribute('aria-expanded'), 'false'); assert.ok(await more.evaluate((x) => x === document.activeElement));
+  await more.click(); await p.locator('h1').click(); assert.equal(await more.getAttribute('aria-expanded'), 'false');
+  await more.click(); await live.getByRole('button', { name: 'Rename' }).click(); await p.locator('.fs-admin-modal__box input').fill('Main'); await p.locator('.fs-admin-modal__box button[type=submit]').click(); await p.getByText('Main').first().waitFor(); assert.deepEqual(p.problems, []);
+});
+
+ui('reduced motion stops every transition, and links, tabs and range options are at least 44px tall', async () => {
+  const p = await open(); await p.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of ['', '/coupons', '/automation', '/themes', `/products/${server.db.products[0].id}`]) {
+    await p.goto(p.store + path); await p.waitForSelector('.fs-admin-main__data[data-fs-state=ready], .fs-admin-form');
+    const slow = await p.evaluate(() => [...document.querySelectorAll('body *')].flatMap((e) => [null, '::before', '::after'].flatMap((x) => { const s = getComputedStyle(e, x); return `${s.transitionDuration},${s.animationDuration}`.split(',').some((d) => parseFloat(d) > 0.001) ? [`${e.className} ${x || ''}`] : []; })));
+    assert.deepEqual(slow, [], path);
+    const low = await p.evaluate(() => [...document.querySelectorAll('.fs-admin-toolbar__option, .fs-admin-app__alert a, .fs-admin-main__fact a, [role=tab], .fs-admin-app__button')].filter((e) => e.offsetParent && (e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().width < 44)).map((e) => `${e.className} ${e.textContent} ${e.getBoundingClientRect().height}`));
+    assert.deepEqual(low, [], path);
+  }
+});
+ui('the actions menu stays on the screen on a phone, in both directions', async () => {
+  for (const lang of ['en', 'ar']) {
+    const p = await open('merchant@demo.test', { lang, width: 390 }); await p.goto(`${p.store}/themes`); await p.waitForSelector('.fs-admin-toolbar__more');
+    for (const more of await p.locator('.fs-admin-toolbar__more').all()) { await more.locator('button').first().click(); const b = await more.locator('ul').boundingBox(); assert.ok(b.x >= 0 && b.x + b.width <= 390, `${lang} ${JSON.stringify(b)}`); await p.keyboard.press('Escape'); }
+    assert.ok(await p.locator('.fs-admin-toolbar__more').count() > 0);
+  }
 });

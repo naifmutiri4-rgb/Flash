@@ -52,12 +52,14 @@ export async function createMock() {
   const pubs = [{ id: id(), copyId: copies[0].id, name: copies[0].name, revision: 1, themeId: themes[0].themeId, version: themes[0].version, hash: themes[0].hash, scheduled: false, publishedAt: ago(2), publishedBy: 'Demo Merchant', active: true }, { id: id(), copyId: copies[0].id, name: 'التصميم الافتراضي', revision: 1, themeId: themes[0].themeId, version: themes[0].version, hash: themes[0].hash, scheduled: false, publishedAt: ago(30), publishedBy: 'Demo Merchant', active: false }];
   const version = (themeId, status, uploadedBy) => ({ id: id(), themeId, version: '1.0.0', name: themeId, status, hash: crypto.createHash('sha256').update(themeId).digest('hex'), storeId: st.id, isGlobal: false, uploadedBy, warnings: [], preview: null, createdAt: ago(3), history: [{ from: 'draft', to: 'validated', note: '', at: ago(3) }] });
   const versions = [version('desert-rose', 'validated', users[1].id), version('own-theme', 'preview', users[0].id), version('night-market', 'preview', users[1].id)];
+  const hook = (url, more) => ({ id: id(), url, description: '', events: [], status: 'active', consecutiveFailures: 0, failingSince: null, pausedAt: null, previousSecretUntil: null, waiting: 0, dead: 0, createdAt: ago(9), updatedAt: ago(1), ...more });
   const db = {
     products, categories: cat, orders: [order('1004', 'paid', 'paid', 16300, 0.2), order('1003', 'shipped', 'paid', 15800, 1), order('1002', 'pending_payment', 'pending', 13800, 2), order('1001', 'completed', 'paid', 13800, 6)],
     customers: [{ id: id(), name: 'عميل تجريبي', phone: '+966500000001', email: '', ordersCount: 4, totalSpent: 59700, createdAt: ago(40), lastLoginAt: ago(0.1), walletBalance: 0 }],
     coupons: [{ id: id(), code: 'WELCOME10', type: 'percent', value: 1000, maxDiscount: 5000, minSubtotal: null, usageLimit: 100, perCustomerLimit: 1, usedCount: 12, startsAt: null, endsAt: null, active: true }, { id: id(), code: 'OLD', type: 'fixed', value: 2000, usedCount: 3, endsAt: ago(3), active: true }],
     'shipping-methods': [{ id: id(), name: L('توصيل سريع', 'Express'), description: {}, price: 2500, freeOver: 30000, countries: ['SA'], cities: [], minDays: 1, maxDays: 2, active: true, sort: 0 }],
     invites: [],
+    webhooks: [hook('https://erp.example.com/fs', { description: 'ERP', events: ['order.paid', 'stock.low'], waiting: 1, dead: 2 }), hook('https://ship.example.com/in', { events: ['*'], status: 'paused', consecutiveFailures: 20, failingSince: ago(2), pausedAt: ago(1) })],
     members: users.slice(1).map((u) => ({ id: id(), role: u.role, userId: u.id, email: u.email, name: u.name, createdAt: ago(60) })),
     domains: [{ id: id(), domain: 'shop.example.com', status: 'pending', verified: false, record: { type: 'TXT', name: '_fs-verify.shop.example.com', value: 'fs-verify=mock-token' } }],
     pages: [{ id: id(), slug: 'about', title: L('من نحن', 'About us'), body: L('<p>نص</p>', '<p>Text</p>'), published: true, seo: {}, updatedAt: ago(4) }],
@@ -65,6 +67,10 @@ export async function createMock() {
     'booking-slots': [1, 2].map((d) => ({ id: id(), productId: products[3].id, startsAt: ago(-d), endsAt: ago(-d - 1 / 24), capacity: 6, booked: d - 1 })),
     'audit-log': [{ id: 1, actor: { id: users[1].id, name: 'Demo Merchant' }, action: 'product.update', entity: 'product', entityId: products[0].id, before: { price: 5900 }, after: { price: 6900 }, ip: '', at: ago(1) }]
   };
+  const delivery = (type, status, w, more = {}) => ({ id: id(), event: { id: id(), type, createdAt: ago(0.5) }, channel: w ? 'webhook' : 'customer_sms', endpoint: w ? { id: w.id, url: w.url, status: w.status } : null, status, attempts: 3, maxAttempts: 10, redrives: 0, nextAttemptAt: null, lastError: null, lastStatus: null, canRedrive: status === 'dead' && w?.status === 'active', createdAt: ago(0.5), updatedAt: ago(0.1), ...more });
+  const [erp, ship] = db.webhooks;
+  db.deliveries = [delivery('order.paid', 'dead', erp, { lastError: 'http_503', lastStatus: 503, attempts: 10 }), delivery('stock.low', 'dead', erp, { lastError: 'timeout', attempts: 10 }), delivery('order.created', 'dead', ship, { lastError: 'dns_failed' }), delivery('order.paid', 'retrying', erp, { lastError: 'tls_error', nextAttemptAt: ago(-0.01) }), delivery('order.shipped', 'succeeded', null)];
+  db.notifications = { smsAvailable: false, customerEvents: ['order.shipped'], merchantEvents: [], merchantPhone: '', lowStockThreshold: 5, available: { customer: ['order.paid', 'order.shipped'], merchant: ['order.created', 'stock.low'] } };
   Object.assign(db.orders[2], { canConfirmPayment: true, amountDue: m(13800) }); Object.assign(db.orders[2].payment, { kind: 'manual', method: 'bank_transfer', transfer: { reference: 'TR-77', senderName: 'سارة', submittedAt: ago(1) } });
   const payments = [{ id: 'sandbox', label: L('دفع تجريبي', 'Test payment'), available: true, enabled: true, configured: true, publicConfig: {}, secretFields: [], webhookPath: '/webhooks/payments/sandbox' }, { id: 'gateway', label: L('بوابة بطاقات', 'Card gateway'), available: true, enabled: false, configured: false, publicConfig: { publicKey: '' }, secretFields: [{ id: 'apiKey', set: false, masked: null }, { id: 'webhookSecret', set: false, masked: null }], webhookPath: '/webhooks/payments/gateway' }];
   const manualMethods = [{ id: 'bank_transfer', label: L('تحويل بنكي', 'Bank transfer'), enabled: false, configured: false, config: { accounts: [], instructions: {}, expiryHours: 48 } }, { id: 'cod', label: L('الدفع عند الاستلام', 'Cash on delivery'), enabled: true, configured: true, config: { fee: 1500, countries: ['SA'], cities: [], instructions: {}, expiryHours: 336 } }];
@@ -123,6 +129,7 @@ export async function createMock() {
     if (kind === 'themes') return theme(M, key, p.slice(4), body, url, list, u);
     if (kind === 'products' && sub === 'inventory') { const x = products.find((y) => y.id === key); const fresh = M === 'PATCH' ? new Set(body.codes.map((c) => JSON.stringify(c))).size : 0; x.codesAvailable = (x.codesAvailable || 0) + fresh; return { data: { productId: x.id, stock: x.stock, variants: [], codes: { available: x.codesAvailable }, ...(M === 'PATCH' ? { addedCodes: fresh, fulfilledOrders: x.digital?.fields ? 1 : 0, skippedCodes: body.codes.length - fresh } : {}) } }; }
     if (kind === 'domains' && sub === 'verify') throw new Fail(409, 'DOMAIN_NOT_VERIFIED');
+    if (['webhooks', 'deliveries', 'notifications'].includes(kind)) return automation(M, kind, key, sub, body, url, list);
     const rows = db[kind];
     if (!rows) throw new Fail(404, 'NOT_FOUND');
     const find = () => rows.find((r) => r.id === key || r.number === key) || (() => { throw new Fail(404, 'NOT_FOUND'); })();
@@ -152,6 +159,22 @@ export async function createMock() {
     if (M === 'PATCH') { Object.assign(row, body); if (kind === 'orders' && body.status) row.timeline.push({ status: body.status, at: new Date().toISOString(), note: body.note || '' }); }
     if (M === 'DELETE') { rows.splice(rows.indexOf(row), 1); return { data: null }; }
     return { data: row };
+  }
+  function automation(M, kind, key, sub, body, url, list) {
+    if (kind === 'notifications') { if (M === 'PATCH') Object.assign(db.notifications, body); return { data: db.notifications }; }
+    const row = db[kind].find((x) => x.id === key);
+    if (kind === 'deliveries') {
+      if (key === 'redrive') { const rows = db.deliveries.filter((x) => x.canRedrive && (!body.endpointId || x.endpoint.id === body.endpointId) && (!body.type || x.event.type === body.type)); for (const x of rows) Object.assign(x, { status: 'pending', canRedrive: false }); return { data: { redriven: rows.length } }; }
+      if (row && sub === 'redrive') { if (row.status !== 'dead') throw new Fail(409, 'NOT_DEAD'); Object.assign(row, { status: 'pending', canRedrive: false, redrives: 1 }); return { data: row }; }
+      if (row) return { data: { ...row, data: { number: '1004', note: '<img src=x>' } } };
+      const q = url.searchParams; const items = db.deliveries.filter((x) => (!q.get('status') || q.get('status').split(',').includes(x.status)) && (!q.get('type') || x.event.type === q.get('type')) && (!q.get('channel') || x.channel === q.get('channel')) && (!q.get('endpointId') || x.endpoint?.id === q.get('endpointId')));
+      return { data: { items, page: 1, pageSize: 20, total: items.length } };
+    }
+    if (body?.url && !body.url.startsWith('https://')) throw new Fail(400, 'VALIDATION', { url: 'must start with https://' });
+    if (sub === 'rotate-secret') { row.previousSecretUntil = body.expireOldNow ? null : ago(-1); return { data: { ...row, secret: 'whsec_rotated' } }; }
+    if (!row) { if (M === 'GET') return { data: { items: db.webhooks, eventTypes: ['order.created', 'order.paid', 'order.shipped', 'stock.low'] } }; const w = hook(body.url, body); db.webhooks.push(w); return { data: { ...w, secret: 'whsec_once' }, status: 201 }; }
+    if (M === 'DELETE') { db.webhooks.splice(db.webhooks.indexOf(row), 1); return { data: null }; }
+    Object.assign(row, body); if (body.status === 'active') Object.assign(row, { consecutiveFailures: 0, failingSince: null, pausedAt: null }); return { data: row };
   }
   function theme(M, area, rest, body, url, list, u) {
     if (area === 'market') return { data: { items: themes } };
@@ -204,7 +227,7 @@ export async function createMock() {
       return send(e.status || 500, { 'content-type': 'application/json' }, JSON.stringify({ error: { code: e.code || 'INTERNAL', message: e.message, fields: e.fields } }));
     }
   });
-  Object.assign(server, { platformMode: 'private', users, versions, log, db, copies, Fail, store: st });
+  Object.assign(server, { platformMode: 'private', users, versions, log, db, uploads, copies, Fail, store: st });
   return server;
 }
 

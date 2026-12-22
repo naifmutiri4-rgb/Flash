@@ -7,13 +7,12 @@ import { toast } from '../core/overlay.js';
 import { latin, parseMajor, toMajor } from '../core/money.js';
 import { createFieldset, moveItem } from '../components/fields.js';
 import { fieldEnv } from '../components/env.js';
-import { dropZone } from '../components/uploader.js';
+import { dropZone, sendImage, checkImage, IMAGE_TYPES } from '../components/uploader.js';
 import { formModal } from '../components/form.js';
 import { deleteRow } from './catalog.js';
 import { asList } from '../components/table.js';
 import { MAX_VARIANTS, newValueId, syncVariants, countVariants, generateSlots, parseCodes } from './product-model.js';
 
-const TYPES = 'image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml';
 const input = (label, value, onInput, extra = {}) => h('input', { type: 'text', class: 'fs-admin-field__input', 'aria-label': label, value: value ?? '', autocomplete: 'off', ...extra, on: { input: (e) => onInput(e.target.value, e.target) } });
 const mark = (el, bad) => { if (bad) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); };
 const tool = (label, icon, onClick, disabled = false) => button(label, { icon, iconOnly: true, kind: 'quiet', disabled, onClick: () => { onClick(); } });
@@ -22,9 +21,9 @@ const tool = (label, icon, onClick, disabled = false) => button(label, { icon, i
 export function imageList(value, emit) {
   let list = [...value];
   const grid = h('ul', { class: 'fs-admin-products__images' });
-  const drop = dropZone({ id: uid('img'), accept: TYPES, label: t('product.addImage'), hint: t('upload.imageHint'),
-    check: (f) => (f.type && !TYPES.includes(f.type) ? t('upload.badType') : f.size > 5 * 1024 * 1024 ? t('upload.tooBig') : null),
-    send: async (f) => { const r = await app.api.upload(sp('uploads'), f); list.push({ url: r.url, alt: {}, width: r.width ?? null, height: r.height ?? null }); draw(); emit(); } });
+  const drop = dropZone({ id: uid('img'), accept: IMAGE_TYPES, label: t('product.addImage'), hint: t('upload.imageHint'),
+    check: checkImage,
+    send: async (f) => { const r = await sendImage(f, (x) => app.api.upload(sp('uploads'), x)); list.push({ url: r.url, alt: {}, width: r.width ?? null, height: r.height ?? null }); draw(); emit(); return r.note; } });
   function move(i, to) { list = moveItem(list, i, to); draw(); emit(); const b = grid.children[to]?.querySelectorAll('button'); (to < i ? b[0] : b[1])?.disabled ? b[2].focus() : (to < i ? b[0] : b[1])?.focus(); }
   function draw() {
     replace(grid, list.map((img, i) => {

@@ -54,6 +54,7 @@ html.fs-admin-app__locked { overflow: hidden; }
 .fs-admin-app__alert--danger { background: var(--fs-admin-bad-soft); }
 .fs-admin-app__alert--warning { background: var(--fs-admin-warn-soft); }
 .fs-admin-app__alert--success { background: var(--fs-admin-good-soft); }
+.fs-admin-app__alert a, .fs-admin-main__fact a { display: inline-flex; align-items: center; min-block-size: var(--fs-admin-target); min-inline-size: var(--fs-admin-target); margin-block: -11px; }
 .fs-admin-app__alert-body { flex: 1; min-inline-size: 0; }
 
 .fs-admin-app__toasts { position: fixed; inset-block-end: 16px; inset-inline-end: 16px; z-index: 50; display: grid; gap: 8px; max-inline-size: min(420px, calc(100vw - 32px)); }
@@ -78,6 +79,7 @@ html.fs-admin-app__locked { overflow: hidden; }
 .fs-admin-app__scheme-select { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; font-size: 16px; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms; animation-iteration-count: 1; transition-duration: .01ms; scroll-behavior: auto; }
+  /* Repeated :root outranks every class rule below it, so no !important is needed. */
+  :root, :root:root:root:root *, :root:root:root:root *::before, :root:root:root:root *::after { animation-duration: .01ms; animation-iteration-count: 1; transition-duration: .01ms; scroll-behavior: auto; }
 }
 @media (forced-colors: active) { :focus-visible { outline: 3px solid Highlight; } }

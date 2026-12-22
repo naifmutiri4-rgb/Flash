@@ -36,6 +36,7 @@
 .fs-admin-main__panel { padding: 16px; margin-block-end: 16px; background: var(--fs-admin-surface); border: 1px solid var(--fs-admin-line); border-radius: var(--fs-admin-radius-lg); }
 .fs-admin-main__panel-title { text-wrap: balance; font-size: 17px; font-weight: 700; margin-block-end: 10px; }
 .fs-admin-main__panel p + .fs-admin-app__button, .fs-admin-main__facts + .fs-admin-app__button { margin-block-start: 12px; }
+.fs-admin-main__facts + .fs-admin-main__actions { margin-block-start: 16px; }
 .fs-admin-main__row { display: flex; align-items: center; gap: 12px; }
 .fs-admin-main__row .fs-admin-main__panel-title { margin: 0; overflow-wrap: anywhere; }
 .fs-admin-main__row .fs-admin-app__button { margin-inline-start: auto; }

@@ -1,7 +1,7 @@
 import { h, replace } from '../core/dom.js';
 import { t, tOr, loc, timeEl, ltr, fmtDate } from '../core/i18n.js';
 import { app, sp, seg, storeUrl } from '../core/app.js';
-import { page, tabs, asyncView, button, linkButton, badge, emptyState, alertBox } from '../core/ui.js';
+import { page, tabs, asyncView, button, linkButton, moreMenu, badge, emptyState, alertBox } from '../core/ui.js';
 import { confirmDialog, toast, toastError } from '../core/overlay.js';
 import { can } from '../core/permissions.js';
 import { formModal } from '../components/form.js';
@@ -55,11 +55,14 @@ function copies() {
         write && h('div', { class: 'fs-admin-theme-customizer__copy-actions' },
           linkButton(t('studio.customize'), storeUrl(`themes/${seg(c.id)}`), { icon: 'edit', kind: 'primary' }),
           button(t('studio.preview'), { icon: 'eye', onClick: () => openPreview(c.id) }),
-          allowed && button(t('publish.now'), { icon: 'check', onClick: () => publishCopy({ base, name: c.name, onDone: () => view.reload() }) }),
-          allowed && button(when ? t('schedule.edit') : t('publish.schedule'), { icon: 'clock', onClick: () => { scheduleCopy({ base, copy: c, onDone: () => view.reload() }); } }),
-          button(t('action.duplicate'), { icon: 'copy', onClick: () => { nameModal({ title: t('studio.duplicate'), name: t('studio.copyOf', { name: c.name }).slice(0, 80), submitLabel: t('action.duplicate'), savedText: t('studio.duplicated'), send: (name) => app.api.post(sp('themes/copies'), { name, themeId: c.themeId, version: c.version, fromCopyId: c.id }), onDone: () => view.reload() }); } }),
-          button(t('action.rename'), { icon: 'edit', onClick: () => { nameModal({ title: t('studio.rename'), name: c.name, submitLabel: t('action.rename'), send: (name) => app.api.put(base, { name, revision: c.revision }), onDone: () => view.reload() }); } }),
-          !live && button(t('action.delete'), { icon: 'trash', kind: 'quiet', onClick: async () => { if (await confirmDialog({ title: t('studio.deleteTitle', { name: c.name }), text: t('studio.deleteText'), confirm: t('action.delete'), danger: true, action: () => app.api.delete(base) })) { toast(t('studio.deleted')); view.reload(); } } })));
+          // A live copy with nothing new has nothing to publish.
+          allowed && (!live || ahead) && button(t('publish.now'), { icon: 'check', onClick: () => publishCopy({ base, name: c.name, onDone: () => view.reload() }) }),
+          moreMenu(c.name, [
+            allowed && [when ? t('schedule.edit') : t('publish.schedule'), 'clock', () => scheduleCopy({ base, copy: c, onDone: () => view.reload() })],
+            [t('action.duplicate'), 'copy', () => nameModal({ title: t('studio.duplicate'), name: t('studio.copyOf', { name: c.name }).slice(0, 80), submitLabel: t('action.duplicate'), savedText: t('studio.duplicated'), send: (name) => app.api.post(sp('themes/copies'), { name, themeId: c.themeId, version: c.version, fromCopyId: c.id }), onDone: () => view.reload() })],
+            [t('action.rename'), 'edit', () => nameModal({ title: t('studio.rename'), name: c.name, submitLabel: t('action.rename'), send: (name) => app.api.put(base, { name, revision: c.revision }), onDone: () => view.reload() })],
+            !live && [t('action.delete'), 'trash', async () => { if (await confirmDialog({ title: t('studio.deleteTitle', { name: c.name }), text: t('studio.deleteText'), confirm: t('action.delete'), danger: true, action: () => app.api.delete(base) })) { toast(t('studio.deleted')); view.reload(); } }, true]
+          ])));
     })) });
   return view;
 }

@@ -217,14 +217,17 @@ export function createField(spec, value, env = {}) {
   let set;
   let labelled;
   let current = clone(value);
+  let bad = null; // the language with the problem
   if (spec.localized) {
     current = typeof current === 'string' ? Object.fromEntries(locales.map((l) => [l, current])) : { ...(current || {}) };
     parts = locales.map((l) => ({ locale: l, control: named(build(spec, current[l] ?? '', emit, a11y({ id: `${id}-${l}`, lang: l, dir: l === 'ar' ? 'rtl' : 'ltr', 'aria-label': `${label} — ${LANG_NAMES[l] || l}`, required: spec.required && l === (env.defaultLocale || locales[0]) }), env), `${id}-${l}`, `${spec.id}.${l}`) }));
     // Languages the store has turned off keep their stored text.
     get = () => ({ ...current, ...Object.fromEntries(parts.map((p) => [p.locale, p.control.get()])) });
     set = (v) => { current = { ...(v || {}) }; parts.forEach((p) => p.control.set(current[p.locale] ?? '')); };
-    labelled = h('fieldset', { class: 'fs-admin-field__set' }, h('legend', { class: 'fs-admin-field__label' }, label, spec.required && mark()),
-      parts.map((p) => h('div', { class: 'fs-admin-field__locale' }, parts.length > 1 && h('span', { class: 'fs-admin-field__lang', 'aria-hidden': 'true' }, tOr(`lang.${p.locale}`, p.locale)), p.control.el)));
+    const star = spec.required && mark();
+    for (const p of parts) p.box = h('div', { class: 'fs-admin-field__locale' }, parts.length > 1 && h('span', { class: 'fs-admin-field__lang', 'aria-hidden': 'true' }, tOr(`lang.${p.locale}`, p.locale)), p.control.el);
+    labelled = h('fieldset', { class: 'fs-admin-field__set' }, h('legend', { class: 'fs-admin-field__label' }, label, star), parts.map((p) => p.box));
+    env.languages?.follow((l) => { for (const p of parts) p.box.hidden = p.locale !== l; if (star) star.hidden = l !== (env.defaultLocale || locales[0]); });
   } else {
     const control = named(build(spec, value, emit, a11y({ id }), env), id, spec.id);
     parts = [{ locale: null, control }];
@@ -247,17 +250,25 @@ export function createField(spec, value, env = {}) {
     const c = parts[0].control;
     if (!msg && !rest) { c.clearErrors?.(); clear(); return true; }
     if (rest && c.routeError?.(rest, msg)) return true;
-    const locale = spec.localized ? rest.replace(/^\./, '') : null;
-    errEl.textContent = msg || t('field.invalid'); errEl.hidden = false;
+    const locale = spec.localized ? rest.replace(/^\./, '') || bad : null;
+    bad = parts.find((p) => p.locale && p.locale === locale)?.locale || null;
+    // With one language on screen the message has to say which one it is about.
+    errEl.textContent = env.languages && bad ? t('languages.problem', { lang: tOr(`lang.${bad}`, bad), message: msg || t('field.invalid') }) : msg || t('field.invalid'); errEl.hidden = false;
     el.classList.add('fs-admin-field--invalid');
     if (!c.group || !rest) for (const i of inputs(locale)) i.setAttribute('aria-invalid', 'true');
     return true;
   }
   const isBlank = () => { const v = get(); const x = spec.localized ? v[env.defaultLocale || locales[0]] : v; return x == null || x === '' || (Array.isArray(x) && !x.length) || (spec.type === 'richtext' && !String(x).replace(/<[^>]*>/g, '').trim()); };
   return {
-    id: spec.id, spec, el, get, set: (v) => { clear(); set(v); }, setError, focus: () => parts[0].control.focus(), visible: (on) => { el.hidden = !on; },
+    id: spec.id, spec, el, get, set: (v) => { clear(); set(v); }, setError,
+    focus: () => { if (bad) env.languages?.open(bad, { tell: true }); (parts.find((p) => p.locale === (bad || env.languages?.current)) || parts[0]).control.focus(); }, visible: (on) => { el.hidden = !on; },
     /** Client-side check; the server repeats it. */
-    check: () => parts.map((p) => p.control.invalid?.()).find(Boolean) || (spec.required && isBlank() ? t('field.required') : null)
+    check: () => {
+      const wrong = parts.find((p) => p.control.invalid?.());
+      const blank = !wrong && spec.required && isBlank();
+      bad = wrong ? wrong.locale : blank && spec.localized ? env.defaultLocale || locales[0] : null;
+      return wrong ? wrong.control.invalid() : blank ? t('field.required') : null;
+    }
   };
 }
 const mark = () => h('span', { class: 'fs-admin-field__required', 'aria-hidden': 'true' }, ' *');
@@ -292,7 +303,7 @@ export function createFieldset(specs, values, env = {}) {
     /** Marks every client-side problem; true when clean. */
     validate() {
       const v = get(); let ok = true;
-      for (const f of fields) { const m = shown(f, v) ? f.check() : null; f.setError(null); if (m) { f.setError(m); ok = false; } }
+      for (const f of fields) { f.setError(null); const m = shown(f, v) ? f.check() : null; if (m) { f.setError(m); ok = false; } }
       return ok;
     },
     focusFirst: () => fields.find((f) => !f.el.hidden)?.focus(),

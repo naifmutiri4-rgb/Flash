@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handleAdminPage, adminCsp, pickLang, pickScheme } from '../index.js';
+import { EVENT_TYPES } from '../../fs-server/services/events.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
@@ -41,8 +42,11 @@ test('every dynamic key family is complete', () => {
     save: ['saved', 'dirty', 'saving', 'invalid', 'error', 'conflict', 'undo', 'redo'], sections: ['up', 'down', 'hide', 'show', 'duplicate', 'delete'], device: ['phone', 'tablet', 'desktop'],
     slot: ['header.start', 'header.end', 'footer.before', 'home.main', 'category.before-grid', 'product.after-details', 'cart.before-items', 'cart.after-summary', 'checkout.before', 'account.after', 'order-confirmation.after'],
     review: ['validated', 'preview', 'approved', 'published', 'rejected', 'rolled-back'], 'review.do': ['preview', 'approved', 'published', 'rejected', 'rolled-back'],
-    nav: ['dashboard', 'orders', 'products', 'categories', 'customers', 'reviews', 'coupons', 'themes', 'pages', 'shipping', 'payments', 'domains', 'members', 'settings', 'audit', 'sell', 'design', 'setup']
+    'delivery.error': ['http', 'timeout', 'connection_failed', 'tls_error', 'dns_failed', 'blocked_address', 'https_required', 'port_not_allowed', 'invalid_url', 'redirect_refused', 'endpoint_disabled', 'endpoint_deleted', 'recipient_missing', 'sms_failed', 'sms_not_configured', 'worker_lost', 'internal_error'],
+    'delivery.channel': ['webhook', 'customer_sms', 'merchant_sms'], 'webhook.done': ['active', 'disabled'],
+    nav: ['automation', 'dashboard', 'orders', 'products', 'categories', 'customers', 'reviews', 'coupons', 'themes', 'pages', 'shipping', 'payments', 'domains', 'members', 'settings', 'audit', 'sell', 'design', 'setup']
   };
+  need.event = EVENT_TYPES; need.status.push('paused', 'disabled', 'running', 'retrying', 'succeeded', 'dead');
   for (const [p, keys] of Object.entries(need)) for (const k of keys) assert.ok(`${p}.${k}` in dict.ar, `${p}.${k}`);
 });
 

@@ -4,9 +4,12 @@ import { app, sp, seg, storeUrl } from '../core/app.js';
 import { page, linkButton, asyncView } from '../core/ui.js';
 import { toast } from '../core/overlay.js';
 import { createForm } from '../components/form.js';
+import { languageSwitch } from '../components/languages.js';
 import { TYPES, DELIVERY, toForm, toBody } from './product-model.js';
 import { imageList, optionEditor, slotEditor, codeEditor } from './product-parts.js';
 
+/** The language someone writes in stays chosen while they save and move between products. */
+let writing = null;
 const FIELD_TYPES = ['text', 'textarea', 'email', 'tel', 'number', 'date'];
 const opts = (list, key) => list.map((v) => ({ value: v, label: t(`${key}.${v}`) }));
 
@@ -51,9 +54,10 @@ function editor({ product, type, onType, touched = false }) {
     { title: t('field.seo'), fields: [{ id: 'slug', type: 'code', label: t('field.slug'), hint: t('field.slugHint'), maxLength: 100 }, { id: 'seo.title', type: 'text', localized: true, label: t('field.seoTitle'), maxLength: 70 }, { id: 'seo.description', type: 'textarea', localized: true, label: t('field.seoDescription'), maxLength: 160 }] }
   ].filter(Boolean);
 
+  const languages = app.locales.length > 1 ? languageSwitch({ locales: app.locales, start: writing || app.defaultLocale, onChange: (l) => { writing = l; } }) : null;
   const collect = () => ({ ...form.get(), images: images.get(), ...(options ? options.get() : { options: [], variants: [] }) });
   form = createForm({ groups, values: { ...v, typeName: t(`stores.type.${type}`) },
-    env: { onChange: (id, value, o, f) => { if (id === 'type') onType(value, { ...collect(), type: value }); else if (id === 'digital.kind' && f) showCodes(f.get()); } },
+    footExtra: languages?.el, env: { languages, onChange: (id, value, o, f) => { if (id === 'type') onType(value, { ...collect(), type: value }); else if (id === 'digital.kind' && f) showCodes(f.get()); } },
     onSubmit: () => { const body = toBody({ ...collect(), type }, { isNew }); return isNew ? app.api.post(sp('products'), body, { key: true }) : app.api.patch(sp(`products/${seg(product.id)}`), body); },
     onSaved: (r) => { toast(t(isNew ? 'product.created' : 'product.saved')); if (isNew) app.router.go(storeUrl(`products/${seg(r.id)}`), { replace: true }); else app.router.refresh(); } });
   const raw = () => JSON.stringify(images.get()) + (options?.raw() || '');

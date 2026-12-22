@@ -10,7 +10,7 @@ import { fieldEnv } from './env.js';
  * Form from field specs. `groups: [{title, hint, fields, node}]` or `fields`.
  * Handles inline client and server errors, focus on the first problem, double submit and dirty state.
  */
-export function createForm({ groups, fields, values = {}, submitLabel, onSubmit, onSaved, extra, submitKind = 'primary', guard = true, env, footer = true }) {
+export function createForm({ groups, fields, values = {}, submitLabel, onSubmit, onSaved, extra, footExtra, submitKind = 'primary', guard = true, env, footer = true }) {
   const list = groups || [{ fields }];
   let saved;
   const e = fieldEnv({ ...env, onChange: (id, v, o) => { if (sets) { const all = get(); for (const s of sets) s.sync(all); } env?.onChange?.(id, v, o, form); state(); } });
@@ -51,7 +51,7 @@ export function createForm({ groups, fields, values = {}, submitLabel, onSubmit,
       onSaved?.(result);
     } catch (err) { if (!err.status && err.status !== 0) console.error(err); showErrors(err.fields || {}, err); } finally { setBusy(submit, false); }
   } } }, summary, list.map((g, i) => h('section', { class: 'fs-admin-form__group' }, g.title && h('h2', { class: 'fs-admin-form__title' }, g.title), g.hint && h('p', { class: 'fs-admin-form__hint' }, g.hint), sets[i].el, g.node)), extra,
-  footer && h('div', { class: 'fs-admin-form__foot' }, submit, note));
+  footer && h('div', { class: 'fs-admin-form__foot' }, submit, note, footExtra));
   function showErrorsClient() { replace(summary, alertBox('danger', t('form.fix'))); sets.some((s) => s.focusError()); }
   const form = { el, submit, get, sets, field: (id) => sets.map((s) => s.field(id)).find(Boolean), dirty, state, markSaved: () => { saved = JSON.stringify(raw()); state(); }, extraDirty: null, extraCheck: null, extraErrors: null, extraSaved: null };
   form.markSaved();

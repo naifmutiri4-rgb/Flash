@@ -39,6 +39,11 @@ export function fmtDate(iso, withTime = true) {
   const d = new Date(iso);
   return Number.isNaN(+d) ? '—' : new Intl.DateTimeFormat(locale(), withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' }).format(d);
 }
+/** File size for people: 850 KB, 4.2 MB. */
+export function fmtSize(bytes) {
+  const mb = bytes >= 1e6;
+  return new Intl.NumberFormat(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en', { style: 'unit', unit: mb ? 'megabyte' : 'kilobyte', unitDisplay: 'short', maximumFractionDigits: mb ? 1 : 0 }).format(bytes / (mb ? 1e6 : 1e3));
+}
 export const fmtDay = (iso) => new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(iso));
 export const timeEl = (iso, withTime) => h('time', { datetime: iso || null }, fmtDate(iso, withTime));
 /** Codes, slugs, emails and numbers keep their own direction inside Arabic text. */

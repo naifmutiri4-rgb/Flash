@@ -105,6 +105,21 @@ export function page({ title, back, actions, lead, wide = false }, ...children) 
 export const panel = (title, ...children) => h('section', { class: 'fs-admin-main__panel' }, title && h('h2', { class: 'fs-admin-main__panel-title' }, title), children);
 export const facts = (rows) => h('dl', { class: 'fs-admin-main__facts' }, rows.filter(Boolean).map(([k, v]) => h('div', { class: 'fs-admin-main__fact' }, h('dt', null, k), h('dd', null, v ?? '—'))));
 
+/** Less used actions behind one button. items: falsy or [label, icon, onClick, danger]. Escape and leaving close it. */
+export function moreMenu(name, items) {
+  const list = h('ul', { class: 'fs-admin-toolbar__menu', hidden: true }, items.filter(Boolean).map(([label, ic, run, danger]) => h('li', null, button(label, { icon: ic, kind: danger ? 'danger' : 'quiet', onClick: () => { show(false); trigger.focus(); run(); } }))));
+  const show = (on) => {
+    list.hidden = !on; trigger.setAttribute('aria-expanded', String(on));
+    if (!on) return;
+    // Opens towards the side that has room.
+    list.classList.remove('fs-admin-toolbar__menu--end');
+    const r = list.getBoundingClientRect(); if (r.left < 8 || r.right > document.documentElement.clientWidth - 8) list.classList.add('fs-admin-toolbar__menu--end');
+    list.querySelector('button')?.focus();
+  };
+  const trigger = button(t('action.more'), { icon: 'more', 'aria-label': t('action.moreFor', { name }), 'aria-expanded': 'false', onClick: () => { show(list.hidden); } });
+  return h('div', { class: 'fs-admin-toolbar__more', on: { keydown: (e) => { if (e.key === 'Escape' && !list.hidden) { e.stopPropagation(); show(false); trigger.focus(); } }, focusout: (e) => { if (!list.hidden && !e.currentTarget.contains(e.relatedTarget)) show(false); } } }, trigger, list);
+}
+
 /** WAI-ARIA tabs with arrow keys. tabs: [{id,label,render}] */
 export function tabs({ label, items, active, onChange }) {
   const panelEl = h('div', { class: 'fs-admin-toolbar__panel', role: 'tabpanel', tabindex: '0' });

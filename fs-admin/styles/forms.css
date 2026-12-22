@@ -9,6 +9,7 @@
 .fs-admin-form__foot { display: flex; align-items: center; gap: 12px; }
 .fs-admin-form > .fs-admin-form__foot { position: sticky; inset-block-end: 0; z-index: 5; padding-block: 10px; background: var(--fs-admin-bg); }
 .fs-admin-main__panel .fs-admin-form > .fs-admin-form__foot, .fs-admin-app__login-box .fs-admin-form > .fs-admin-form__foot { position: static; background: none; }
+.fs-admin-form__foot .fs-admin-toolbar__segment { margin-inline-start: auto; }
 .fs-admin-form__note { color: var(--fs-admin-muted); font-size: 14px; }
 .fs-admin-form__summary:empty { display: none; }
 

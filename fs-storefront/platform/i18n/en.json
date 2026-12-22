@@ -22,15 +22,15 @@
   },
   "hero": {
     "heading": "All your stores in one dashboard, each with its own look",
-    "text": "Products, orders, payments and design in one place. Your customers see only your store’s name and logo.",
+    "text": "Add products, follow orders and change the design yourself. Your customers see only your store’s name and logo.",
     "action": "Open the dashboard",
     "picture": "The dashboard home: store sales and latest orders",
     "note": "This platform is private. Its owner invites every user.",
     "more": "See the themes"
   },
   "themes": {
-    "heading": "Same dashboard, a theme for every store",
-    "text": "Pick a theme, change its colours, fonts and sections, and preview it before customers see it.",
+    "heading": "Pick a theme that fits what you sell",
+    "text": "Change its colours, fonts and sections, and preview it before customers see it.",
     "drawing": "Layout drawing, not a screenshot",
     "alts": {
       "photo": "A product from the trade the {name} theme is made for",
@@ -94,7 +94,7 @@
     ]
   },
   "footer": {
-    "about": "A private platform for running several stores from one place.",
+    "about": "A private platform for running all your stores.",
     "page": "On this page",
     "manage": "Management",
     "buying": "For shoppers",

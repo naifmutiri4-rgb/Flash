@@ -5,10 +5,10 @@
  "platform": {
   "needs_opus": false,
   "name": {
-   "ar": "بنفسجي ونعناعي",
-   "en": "Violet and mint"
+   "ar": "توتي ونعناعي",
+   "en": "Mulberry and mint"
   },
-  "rationale": "Radix Colors scales (MIT): violet for actions, mint for quiet areas, mauve neutrals. A step that misses the contrast floor on any background is moved toward step 12 of its own scale.",
+  "rationale": "Chosen by the owner from six palettes: mulberry for actions, mint for quiet areas. In dark mode the roles swap: mint buttons, mulberry areas.",
   "scope": "Public platform site + merchant dashboard. Never leaks into a store.",
   "rules": [
    "Colour = action or status only; layout is neutrals. About 90% neutral, 8% accent, 2% status.",
@@ -22,122 +22,122 @@
   "tokens": {
    "ink": [
     "#211f26",
-    "#eeeef0"
+    "#f0eaf3"
    ],
    "muted": [
     "#65636d",
-    "#b5b2bc"
+    "#c0b3c8"
    ],
    "line": [
     "#dbd8e0",
-    "#3c393f"
+    "#443650"
    ],
    "control": [
     "#84828e",
-    "#82808a"
+    "#9c8ba8"
    ],
    "bg": [
     "#faf9fb",
-    "#121113"
+    "#150d19"
    ],
    "surface": [
     "#ffffff",
-    "#1a191b"
+    "#211628"
    ],
    "sunken": [
     "#fdfcfd",
-    "#1a191b"
+    "#1a1120"
    ],
    "hover": [
     "#f2eff3",
-    "#323035"
+    "#3a2a44"
    ],
    "accent": [
-    "#6550b9",
-    "#baa7ff"
+    "#4d1f59",
+    "#9ee5c7"
    ],
    "accent-strong": [
-    "#2f265f",
-    "#e2ddfe"
+    "#351240",
+    "#c4f3de"
    ],
    "accent-soft": [
-    "#c8f4e9",
-    "#33255b"
+    "#cff3e3",
+    "#3d2449"
    ],
    "on-accent": [
     "#ffffff",
-    "#14121f"
+    "#10271d"
    ],
    "good": [
     "#207860",
-    "#1fd8a4"
+    "#b9d68b"
    ],
    "good-soft": [
     "#e6f7ed",
-    "#0f2e22"
+    "#2b351a"
    ],
    "warn": [
     "#9d5d05",
-    "#ffca16"
+    "#e4bf78"
    ],
    "warn-soft": [
     "#fff7c2",
-    "#302008"
+    "#382d17"
    ],
    "bad": [
     "#c92b30",
-    "#ff9592"
+    "#f1a69e"
    ],
    "bad-soft": [
     "#feebec",
-    "#3b1219"
+    "#412220"
    ],
    "info": [
     "#10738c",
-    "#4ccce6"
+    "#8fc8da"
    ],
    "info-soft": [
     "#def7f9",
-    "#082c36"
+    "#18333d"
    ],
    "raised": [
     "#ffffff",
-    "#232225"
+    "#291c31"
    ],
    "overlay": [
     "#ffffff",
-    "#2b292d"
+    "#31223a"
    ],
    "inverse": [
-    "#2f265f",
-    "#eeeef0"
+    "#351240",
+    "#f0eaf3"
    ],
    "on-inverse": [
     "#ffffff",
-    "#211f26"
+    "#24142c"
    ],
    "on-bad": [
     "#ffffff",
-    "#191111"
+    "#2b1210"
    ],
    "knob": [
     "#ffffff",
-    "#121113"
+    "#150d19"
    ],
    "brass": [
     "#7d5e54",
-    "#d4b3a5"
+    "#d3b475"
    ],
    "brass-soft": [
     "#f6edea",
-    "#262220"
+    "#352c1c"
    ],
    "scrim": [
-    "rgb(27 35 48 / 45%)",
+    "rgb(36 20 44 / 45%)",
     "rgb(5 7 10 / 65%)"
    ],
    "shadow": [
-    "0 12px 32px rgb(27 35 48 / 16%)",
+    "0 12px 32px rgb(36 20 44 / 16%)",
     "0 12px 32px rgb(0 0 0 / 50%)"
    ],
    "focus": [

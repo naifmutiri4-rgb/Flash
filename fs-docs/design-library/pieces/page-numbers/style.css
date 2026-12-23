@@ -22,6 +22,6 @@
 @container (max-width: 480px) {
   .o-pages { --o-pages-cell: 44px; padding: 48px 12px; }
   .o-pages__bar { gap: 0; padding: 3px; }
-  .o-pages__far { display: none; }
+  .o-pages__far, .o-pages__r:has(+ .o-pages__far) { display: none; }
   .o-pages__bar .o-pages__gap { width: 28px; }
 }

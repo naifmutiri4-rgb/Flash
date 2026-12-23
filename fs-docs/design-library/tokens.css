@@ -17,8 +17,8 @@
   --o-on-brand: var(--fs-admin-on-accent, #ffffff);
   --o-soft: var(--fs-admin-accent-soft, #cff3e3);
   --o-accent: var(--fs-admin-good, #207860);
-  --o-ok: var(--fs-admin-good, #207860);
-  --o-warn: var(--fs-admin-warn, #9d5d05);
+  --o-ok: color-mix(in srgb, var(--fs-admin-good, #207860) 86%, var(--o-text)); /* a touch deeper: it is written on its own light tint */
+  --o-warn: color-mix(in srgb, var(--fs-admin-warn, #9d5d05) 78%, var(--o-text));
   --o-bad: var(--fs-admin-bad, #c92b30);
   --o-ink: var(--fs-admin-inverse, #351240);
   --o-on-ink: var(--fs-admin-on-inverse, #ffffff);

@@ -38,6 +38,12 @@
   --fs-core-radius-sm: var(--fs-custom-radius-sm, 6px);
   --fs-core-radius-md: var(--fs-custom-radius-md, 10px);
   --fs-core-radius-lg: var(--fs-custom-radius-lg, 14px);
+  /* Buttons follow the small corner unless a theme or store gives them their own (999px = pill). */
+  --fs-core-radius-button: var(--fs-custom-radius-button, var(--fs-core-radius-sm));
+  /* Floating panels (bar, drawer, toast, dialog): a see-through fill and a one-pixel edge. Text sits on --fs-core-color-surface. */
+  --fs-core-glass: color-mix(in srgb, var(--fs-core-color-surface) 86%, transparent);
+  --fs-core-edge: color-mix(in srgb, var(--fs-core-color-text) 12%, transparent);
+  --fs-core-blur: 18px;
   --fs-core-shadow-sm: var(--fs-custom-shadow-sm, 0 1px 2px rgb(20 22 28 / 0.06));
   --fs-core-shadow-md: var(--fs-custom-shadow-md, 0 12px 32px rgb(20 22 28 / 0.18));
 

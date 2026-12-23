@@ -22,6 +22,8 @@ STRONGER = {
 }
 
 def css_of(text):
+    # A page number that is not shown must not stay in the keyboard's way.
+    text = text.replace('.o-pages__far { display: none; }', '.o-pages__far, .o-pages__r:has(+ .o-pages__far) { display: none; }')
     out = []
     for line in text.strip().split('\n'):
         if '!important' in line and not line.startswith('@media (prefers-reduced-motion'):
@@ -36,6 +38,11 @@ def block(text, heading, lang):
     m = re.search(re.escape(heading) + r'[^\n]*\n```' + lang + r'\n(.*?)```', text, re.S)
     if not m: raise SystemExit('missing ' + heading)
     return m[1].strip() + '\n'
+
+def html_of(text):
+    """Two small repairs for screen readers: a labelled group of stars or dots is a picture, and radio buttons are not tabs."""
+    text = re.sub(r'(<(?:p|span) class="[^"]*__(?:stars|dots)")( aria-label=)', r'\1 role="img"\2', text)
+    return text.replace('class="o-tabs__bar" role="tablist"', 'class="o-tabs__bar" role="radiogroup"')
 
 def write(path, text):
     path = HERE / path; path.parent.mkdir(parents=True, exist_ok=True); path.write_text(text, encoding='utf-8')
@@ -58,7 +65,7 @@ for (ar, en), rows in groups.items():
         text = (REF / 'components' / f'{pid}.md').read_text(encoding='utf-8')
         piece = {'id': pid, 'ar': name_ar, 'en': name_en,
                  'about': {'ar': between(text, r'\*\*الوصف \(AR\):\*\*'), 'en': between(text, r'\*\*About \(EN\):\*\*')}}
-        code = {'ar': block(text, '## HTML (AR', 'html'), 'en': block(text, '## HTML (EN', 'html'), 'css': css_of(block(text, '## CSS', 'css'))}
+        code = {'ar': html_of(block(text, '## HTML (AR', 'html')), 'en': html_of(block(text, '## HTML (EN', 'html')), 'css': css_of(block(text, '## CSS', 'css'))}
         pieces[pid] = code; library['pieces'].append(piece)
         write(f'pieces/{pid}/ar.html', code['ar']); write(f'pieces/{pid}/en.html', code['en']); write(f'pieces/{pid}/style.css', code['css'])
 

@@ -1,0 +1,2 @@
+.fs-admin-app__demo { position: fixed; inset-block-end: 0; inset-inline: 0; z-index: 5; margin: 0; padding: 4px 16px; background: var(--fs-admin-inverse); color: var(--fs-admin-on-inverse); font-size: 0.8125rem; text-align: center; pointer-events: none; }
+body { padding-block-end: 1.75rem; }

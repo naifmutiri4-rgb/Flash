@@ -1,0 +1,28 @@
+@property --o-quote-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.o-quote { display: grid; justify-items: center; gap: 44px; padding: 88px 40px; background: var(--o-backdrop); text-align: center; }
+.o-quote__fig { display: grid; justify-items: center; gap: 28px; max-width: 760px; margin: 0; }
+.o-quote__mark { color: color-mix(in srgb, var(--o-text) 22%, transparent); }
+.o-quote blockquote { margin: 0; font-family: var(--o-font-head); font-size: clamp(24px, 3.6cqw, 34px); font-weight: var(--o-head-weight); letter-spacing: var(--o-head-track); line-height: 1.3; text-wrap: balance; }
+.o-quote mark { padding-inline: 4px; border-radius: 6px; background: linear-gradient(transparent 60%, color-mix(in srgb, var(--o-brand) 16%, transparent) 60%); color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.o-quote figcaption { display: grid; justify-items: center; gap: 4px; }
+.o-quote figcaption b { margin-block-start: 10px; font-size: 16px; font-weight: 600; }
+.o-quote figcaption small { color: var(--o-quiet); font-size: 14.5px; }
+.o-quote__av { position: relative; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; }
+.o-quote__av span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, var(--o-brand), color-mix(in srgb, var(--o-accent) 85%, var(--o-brand))); color: var(--o-on-brand); font-size: 20px; font-weight: 700; box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--o-brand) 70%, transparent); }
+.o-quote__av::before { content: ""; position: absolute; inset: 0; padding: 2px; border-radius: 50%; background: conic-gradient(from var(--o-quote-a), var(--o-page), color-mix(in srgb, var(--o-text) 80%, var(--o-page)), color-mix(in srgb, var(--o-page) 85%, var(--o-text)), color-mix(in srgb, var(--o-text) 92%, var(--o-page)), var(--o-page)); -webkit-mask: linear-gradient(var(--o-text) 0 0) content-box, linear-gradient(var(--o-text) 0 0); -webkit-mask-composite: xor; mask: linear-gradient(var(--o-text) 0 0) content-box exclude, linear-gradient(var(--o-text) 0 0); animation: o-quote-turn 7s linear infinite; }
+@keyframes o-quote-turn { to { --o-quote-a: 360deg; } }
+.o-quote__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; max-width: 720px; margin: 0; padding: 8px; border: 1px solid var(--o-edge); border-radius: var(--o-radius-l); background: var(--o-glass); -webkit-backdrop-filter: blur(var(--o-blur)) saturate(160%); backdrop-filter: blur(var(--o-blur)) saturate(160%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-surface) 70%, transparent), var(--o-shadow); }
+.o-quote__stats div { display: grid; gap: 4px; padding: 16px 12px; }
+.o-quote__stats div + div { border-inline-start: 1px solid var(--o-line); }
+.o-quote__stats dt { font-family: var(--o-font-head); font-size: 26px; font-weight: var(--o-head-weight); letter-spacing: var(--o-head-track); font-variant-numeric: tabular-nums; }
+.o-quote__stats dd { margin: 0; color: var(--o-quiet); font-size: 13.5px; }
+@media (prefers-reduced-motion: reduce) { .o-quote__av::before { animation: none; } }
+@container (max-width: 640px) {
+  .o-quote { gap: 32px; padding: 64px 18px; }
+  .o-quote__fig { gap: 22px; }
+  .o-quote__mark { width: 36px; height: 27px; }
+  .o-quote__stats { grid-template-columns: minmax(0, 1fr); max-width: 360px; padding: 4px 16px; }
+  .o-quote__stats div { grid-template-columns: auto 1fr; align-items: baseline; gap: 12px; padding: 14px 4px; text-align: start; }
+  .o-quote__stats div + div { border-inline-start: 0; border-block-start: 1px solid var(--o-line); }
+  .o-quote__stats dt { font-size: 22px; }
+}

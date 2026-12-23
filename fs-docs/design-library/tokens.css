@@ -1,0 +1,80 @@
+/* The library's variables in the platform's own colours ("mulberry and mint").
+   Each colour reads the platform token first, so a change in fs-admin/styles/tokens.css reaches every piece; the hex is the same value, for a page without that file.
+   Light is the default. Dark follows the device, or <html data-fs-scheme="light|dark">. The two dark blocks must stay identical. */
+@font-face { font-family: "Alyamama"; font-weight: 300 900; font-display: swap; src: url("fonts/alyamama-arabic-wght-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "Alyamama"; font-weight: 300 900; font-display: swap; src: url("fonts/alyamama-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F, U+20AC; }
+@font-face { font-family: "Geist"; font-weight: 100 900; font-display: swap; src: url("fonts/geist-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F, U+20AC; }
+@font-face { font-family: "Instrument Sans"; font-weight: 400 700; font-display: swap; src: url("fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F, U+20AC; }
+
+:root {
+  color-scheme: light;
+  --o-page: var(--fs-admin-bg, #faf9fb);
+  --o-surface: var(--fs-admin-surface, #ffffff);
+  --o-text: var(--fs-admin-ink, #211f26);
+  --o-quiet: var(--fs-admin-muted, #65636d);
+  --o-line: var(--fs-admin-line, #dbd8e0);
+  --o-brand: var(--fs-admin-accent, #4d1f59);
+  --o-on-brand: var(--fs-admin-on-accent, #ffffff);
+  --o-soft: var(--fs-admin-accent-soft, #cff3e3);
+  --o-accent: var(--fs-admin-good, #207860);
+  --o-ok: var(--fs-admin-good, #207860);
+  --o-warn: var(--fs-admin-warn, #9d5d05);
+  --o-bad: var(--fs-admin-bad, #c92b30);
+  --o-ink: var(--fs-admin-inverse, #351240);
+  --o-on-ink: var(--fs-admin-on-inverse, #ffffff);
+  --o-glow: #ffffff;
+  --o-radius-s: 10px;
+  --o-radius-m: 14px;
+  --o-radius-l: 22px;
+  --o-radius-btn: 999px;
+  --o-font-head: "Instrument Sans", "Alyamama", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --o-font-body: "Geist", "Alyamama", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --o-head-weight: 650;
+  --o-head-track: -0.025em;
+  --o-head-lead: 1.1;
+  --o-shadow: 0 1px 2px rgb(36 20 44 / 0.06), 0 14px 34px -18px rgb(36 20 44 / 0.22);
+  --o-glass: color-mix(in srgb, var(--o-surface) 64%, transparent);
+  --o-edge: color-mix(in srgb, var(--o-text) 12%, transparent);
+  --o-blur: 18px;
+  --o-backdrop: radial-gradient(70% 60% at 12% 0%, color-mix(in srgb, var(--o-accent) 20%, transparent), transparent 70%), radial-gradient(60% 55% at 92% 12%, color-mix(in srgb, var(--o-brand) 14%, transparent), transparent 70%), var(--o-page);
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-fs-scheme="light"]) {
+    color-scheme: dark;
+    --o-page: var(--fs-admin-bg, #150d19);
+    --o-surface: var(--fs-admin-surface, #211628);
+    --o-text: var(--fs-admin-ink, #f0eaf3);
+    --o-quiet: var(--fs-admin-muted, #c0b3c8);
+    --o-line: var(--fs-admin-line, #443650);
+    --o-brand: var(--fs-admin-accent, #9ee5c7);
+    --o-on-brand: var(--fs-admin-on-accent, #10271d);
+    --o-soft: var(--fs-admin-accent-soft, #3d2449);
+    --o-accent: #d3a9e2;
+    --o-ok: var(--fs-admin-good, #b9d68b);
+    --o-warn: var(--fs-admin-warn, #e4bf78);
+    --o-bad: var(--fs-admin-bad, #f1a69e);
+    --o-ink: var(--fs-admin-overlay, #31223a);
+    --o-on-ink: var(--fs-admin-ink, #f0eaf3);
+    --o-shadow: 0 0 0 1px rgb(255 255 255 / 0.04), 0 18px 40px -20px rgb(0 0 0 / 0.7);
+  }
+}
+@media screen {
+  :root[data-fs-scheme="dark"] {
+    color-scheme: dark;
+    --o-page: var(--fs-admin-bg, #150d19);
+    --o-surface: var(--fs-admin-surface, #211628);
+    --o-text: var(--fs-admin-ink, #f0eaf3);
+    --o-quiet: var(--fs-admin-muted, #c0b3c8);
+    --o-line: var(--fs-admin-line, #443650);
+    --o-brand: var(--fs-admin-accent, #9ee5c7);
+    --o-on-brand: var(--fs-admin-on-accent, #10271d);
+    --o-soft: var(--fs-admin-accent-soft, #3d2449);
+    --o-accent: #d3a9e2;
+    --o-ok: var(--fs-admin-good, #b9d68b);
+    --o-warn: var(--fs-admin-warn, #e4bf78);
+    --o-bad: var(--fs-admin-bad, #f1a69e);
+    --o-ink: var(--fs-admin-overlay, #31223a);
+    --o-on-ink: var(--fs-admin-ink, #f0eaf3);
+    --o-shadow: 0 0 0 1px rgb(255 255 255 / 0.04), 0 18px 40px -20px rgb(0 0 0 / 0.7);
+  }
+}

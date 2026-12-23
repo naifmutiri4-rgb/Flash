@@ -1,0 +1,44 @@
+.o-prog { display: grid; place-items: center; padding: 56px 32px; background: var(--o-backdrop); }
+.o-prog__card { display: grid; gap: 28px; width: 100%; max-width: 580px; padding: 26px; border: 1px solid var(--o-edge); border-radius: var(--o-radius-l); background: var(--o-glass); -webkit-backdrop-filter: blur(var(--o-blur)) saturate(160%); backdrop-filter: blur(var(--o-blur)) saturate(160%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-surface) 70%, transparent), var(--o-shadow); }
+.o-prog__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.o-prog__head h3 { font-size: 19px; }
+.o-prog__head span { color: var(--o-quiet); font-size: 13.5px; font-weight: 500; }
+.o-prog__steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.o-prog__steps::before, .o-prog__steps::after { content: ""; position: absolute; inset-block-start: 15px; inset-inline-start: 12.5%; height: 2px; border-radius: 2px; }
+.o-prog__steps::before { inset-inline-end: 12.5%; background: var(--o-line); }
+.o-prog__steps::after { width: 50%; background: var(--o-brand); box-shadow: 0 0 10px color-mix(in srgb, var(--o-brand) 45%, transparent); animation: o-prog-fill 0.7s 0.1s ease-out both; }
+@keyframes o-prog-fill { from { width: 0; } }
+.o-prog__steps li { position: relative; z-index: 1; display: grid; justify-items: center; gap: 10px; padding-inline: 4px; color: var(--o-quiet); font-size: 13.5px; text-align: center; }
+.o-prog__steps i { display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--o-line); border-radius: 50%; background: var(--o-surface); color: var(--o-quiet); font-size: 13px; font-style: normal; font-weight: 700; }
+.o-prog__steps .is-done { color: var(--o-text); }
+.o-prog__steps .is-done i { border-color: var(--o-brand); background: var(--o-brand); color: var(--o-on-brand); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-on-brand) 28%, transparent); }
+.o-prog__steps .is-done path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: o-prog-tick 0.4s ease-out forwards; }
+.o-prog__steps .is-done:nth-child(1) path { animation-delay: 0.15s; }
+.o-prog__steps .is-done:nth-child(2) path { animation-delay: 0.4s; }
+@keyframes o-prog-tick { to { stroke-dashoffset: 0; } }
+.o-prog__steps .is-now { color: var(--o-text); font-weight: 650; }
+.o-prog__steps .is-now i { border-color: var(--o-brand); color: var(--o-text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--o-brand) 14%, transparent); animation: o-prog-breathe 2.4s ease-in-out infinite; }
+@keyframes o-prog-breathe { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--o-brand) 6%, transparent); } }
+.o-prog__job { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--o-line); border-radius: var(--o-radius-m); background: color-mix(in srgb, var(--o-page) 55%, transparent); }
+.o-prog__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+.o-prog__row span { display: inline-flex; align-items: center; gap: 8px; color: var(--o-text); font-weight: 500; }
+.o-prog__row span svg { color: var(--o-quiet); }
+.o-prog__row b { color: var(--o-quiet); font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.o-prog__bar { height: 8px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--o-text) 9%, transparent); }
+.o-prog__bar span { position: relative; display: block; width: 60%; height: 100%; overflow: hidden; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--o-brand) 70%, var(--o-accent)), var(--o-brand)); animation: o-prog-grow 0.9s ease-out both; }
+.o-prog__bar:dir(rtl) span { background: linear-gradient(270deg, color-mix(in srgb, var(--o-brand) 70%, var(--o-accent)), var(--o-brand)); }
+.o-prog__bar span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--o-on-brand) 45%, transparent), transparent); translate: -100% 0; animation: o-prog-sheen 2s 0.9s ease-in-out infinite; }
+.o-prog__bar:dir(rtl) span::after { animation-name: o-prog-sheen-rtl; translate: 100% 0; }
+@keyframes o-prog-grow { from { width: 0; } }
+@keyframes o-prog-sheen { to { translate: 100% 0; } }
+@keyframes o-prog-sheen-rtl { to { translate: -100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .o-prog__steps::after, .o-prog__steps .is-now i, .o-prog__bar span, .o-prog__bar span::after { animation: none; }
+  .o-prog__steps .is-done path { animation: none; stroke-dashoffset: 0; }
+}
+@container (max-width: 480px) {
+  .o-prog { padding: 40px 12px; }
+  .o-prog__card { padding: 20px 16px; gap: 24px; }
+  .o-prog__steps li { font-size: 12.5px; padding-inline: 2px; }
+  .o-prog__row { font-size: 13.5px; }
+}

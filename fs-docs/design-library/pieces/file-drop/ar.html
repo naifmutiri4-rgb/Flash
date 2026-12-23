@@ -1,0 +1,31 @@
+<div class="o-drop">
+  <div class="o-drop__card">
+    <h3>استورد مخزونك</h3>
+    <p class="o-drop__lead">دخّل منتجاتك من جدول أو من نظامك القديم.</p>
+    <label class="o-drop__zone" for="o-drop-file">
+      <svg class="o-drop__ants" aria-hidden="true"><rect x="1" y="1" rx="17" ry="17"/></svg>
+      <span class="o-drop__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v3.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V14"/></svg></span>
+      <b>أفلت الملفات هنا أو <u>اختر من جهازك</u></b>
+      <small>CSV أو XLSX أو PDF، لين 10 MB</small>
+      <input id="o-drop-file" type="file" multiple accept=".csv,.xlsx,.pdf">
+    </label>
+    <ul class="o-drop__files">
+      <li class="o-drop__file">
+        <span class="o-drop__type" aria-hidden="true">CSV</span>
+        <div class="o-drop__info">
+          <p><b>stock-riyadh.csv</b><span>2.4 MB</span></p>
+          <div class="o-drop__bar" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="يرفع stock-riyadh.csv"><i></i></div>
+        </div>
+        <span class="o-drop__pct">62%</span>
+        <button class="o-drop__x" type="button" aria-label="ألغِ الرفع"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </li>
+      <li class="o-drop__file is-done">
+        <span class="o-drop__type" aria-hidden="true">XLSX</span>
+        <div class="o-drop__info">
+          <p><b>stock-jeddah.xlsx</b><span>1.1 MB</span></p>
+        </div>
+        <span class="o-drop__done"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>انرفع</span>
+      </li>
+    </ul>
+  </div>
+</div>

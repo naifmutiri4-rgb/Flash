@@ -1,0 +1,28 @@
+@property --o-beam-a { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+.o-beam { display: grid; place-items: center; padding: 64px 32px; background: var(--o-backdrop); }
+.o-beam__card { --o-beam-light: conic-gradient(from var(--o-beam-a), transparent 0 68%, color-mix(in srgb, var(--o-accent) 60%, transparent) 80%, var(--o-brand) 92%, transparent 97%); position: relative; isolation: isolate; width: 100%; max-width: 440px; border-radius: var(--o-radius-l); animation: o-beam-turn 6s linear infinite; }
+.o-beam__card::before { content: ""; position: absolute; inset: 0; z-index: 2; padding: 1.5px; border-radius: inherit; background: var(--o-beam-light); -webkit-mask: linear-gradient(var(--o-text) 0 0) content-box, linear-gradient(var(--o-text) 0 0); -webkit-mask-composite: xor; mask: linear-gradient(var(--o-text) 0 0) content-box exclude, linear-gradient(var(--o-text) 0 0); pointer-events: none; }
+.o-beam__glow { position: absolute; inset: -2px; z-index: -1; border-radius: inherit; background: var(--o-beam-light); filter: blur(14px); opacity: 0.45; }
+@keyframes o-beam-turn { to { --o-beam-a: 360deg; } }
+.o-beam__body { display: grid; justify-items: start; gap: 10px; padding: 28px; border: 1px solid var(--o-line); border-radius: inherit; background: var(--o-surface); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-surface) 70%, transparent), var(--o-shadow); }
+.o-beam__new { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 9px; border: 1px solid var(--o-edge); border-radius: 999px; background: var(--o-soft); color: var(--o-brand); font-size: 12.5px; font-weight: 600; }
+.o-beam__new:dir(rtl) { padding: 4px 9px 4px 11px; }
+.o-beam__icon { display: grid; place-items: center; width: 48px; height: 48px; margin-block: 10px 4px; border-radius: 14px; background: linear-gradient(160deg, var(--o-soft), color-mix(in srgb, var(--o-accent) 14%, var(--o-surface))); color: var(--o-brand); box-shadow: inset 0 0 0 1px var(--o-edge), inset 0 1px 0 color-mix(in srgb, var(--o-surface) 80%, transparent); }
+.o-beam__body h3 { font-size: 22px; text-wrap: balance; }
+.o-beam__body p { color: var(--o-quiet); font-size: 15px; line-height: 1.6; }
+.o-beam__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-block-start: 12px; }
+.o-beam__btn { display: inline-flex; align-items: center; min-height: 42px; padding: 0 20px; border-radius: var(--o-radius-btn); background: var(--o-brand); color: var(--o-on-brand); font-size: 15px; font-weight: 600; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-on-brand) 28%, transparent), 0 8px 18px -8px color-mix(in srgb, var(--o-brand) 70%, transparent); transition: transform 0.15s ease; }
+.o-beam__btn:hover { transform: translateY(-1px); }
+.o-beam__btn:active { transform: translateY(1px); }
+.o-beam__link { display: inline-flex; align-items: center; gap: 6px; color: var(--o-text); font-size: 15px; font-weight: 600; }
+.o-beam__link svg { transition: transform 0.2s ease; }
+.o-beam__link:dir(rtl) svg { transform: scaleX(-1); }
+.o-beam__link:hover svg { transform: translateX(3px); }
+.o-beam__link:dir(rtl):hover svg { transform: scaleX(-1) translateX(3px); }
+.o-beam a:focus-visible { outline: 2px solid var(--o-brand); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .o-beam__card { animation: none; --o-beam-a: 200deg; } .o-beam__btn, .o-beam__link svg { transition: none; } }
+@container (max-width: 480px) {
+  .o-beam { padding: 48px 12px; }
+  .o-beam__body { padding: 22px 20px; }
+  .o-beam__btn { min-height: 44px; }
+}

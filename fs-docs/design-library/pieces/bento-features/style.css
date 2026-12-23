@@ -1,0 +1,59 @@
+@property --o-bento-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.o-bento { padding: 80px 40px; background: var(--o-backdrop); text-align: center; }
+.o-bento__kicker { display: inline-block; padding: 5px 12px; border: 1px solid var(--o-edge); border-radius: 999px; background: var(--o-glass); color: var(--o-quiet); font-size: 13px; font-weight: 600; }
+.o-bento h2 { margin: 16px auto 0; font-size: clamp(30px, 4.4cqw, 46px); letter-spacing: -0.03em; text-wrap: balance; }
+.o-bento h2:dir(rtl) { letter-spacing: 0; }
+.o-bento__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; max-width: 1000px; margin: 44px auto 0; text-align: start; }
+.o-bento__tile { position: relative; display: grid; grid-column: span 2; grid-template-rows: 1fr auto auto; gap: 6px; padding: 18px 18px 22px; border: 1px solid var(--o-edge); border-radius: calc(var(--o-radius-l) + 2px); background: var(--o-glass); -webkit-backdrop-filter: blur(var(--o-blur)) saturate(160%); backdrop-filter: blur(var(--o-blur)) saturate(160%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-surface) 70%, transparent), var(--o-shadow); transition: transform 0.25s ease; }
+.o-bento__tile:hover { transform: translateY(-2px); }
+.o-bento__tile h3 { margin-block-start: 12px; padding-inline: 4px; font-size: 17px; }
+.o-bento__tile > p { padding-inline: 4px; color: var(--o-quiet); font-size: 14px; line-height: 1.5; }
+.o-bento__pic { display: grid; align-content: center; gap: 8px; min-height: 120px; padding: 16px; border: 1px solid var(--o-line); border-radius: var(--o-radius-m); background: color-mix(in srgb, var(--o-surface) 70%, transparent); }
+.o-bento__big { grid-column: span 4; }
+.o-bento__big .o-bento__pic { align-content: start; min-height: 220px; }
+.o-bento__total { display: flex; align-items: center; gap: 10px; }
+.o-bento__total b { font-family: var(--o-font-head); font-size: 30px; font-weight: var(--o-head-weight); letter-spacing: var(--o-head-track); line-height: 1; font-variant-numeric: tabular-nums; }
+.o-bento__total small { color: var(--o-quiet); font-size: 14px; font-weight: 500; }
+.o-bento__total em { padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--o-ok) 14%, transparent); color: var(--o-ok); font-size: 12.5px; font-style: normal; font-weight: 700; }
+.o-bento__chart { display: block; width: 100%; height: 130px; }
+.o-bento__grid-line { stroke: var(--o-line); }
+.o-bento__area { fill: color-mix(in srgb, var(--o-accent) 24%, transparent); }
+.o-bento__line { stroke: var(--o-brand); }
+.o-bento__days { display: flex; justify-content: space-between; color: var(--o-quiet); font-size: 12px; direction: ltr; }
+.o-bento__days:dir(rtl) { flex-direction: row; }
+.o-bento__beam::before { content: ""; position: absolute; inset: -1px; padding: 1.5px; border-radius: inherit; background: conic-gradient(from var(--o-bento-a), transparent 0 72%, color-mix(in srgb, var(--o-accent) 70%, transparent) 82%, var(--o-brand) 90%, transparent 96%); -webkit-mask: linear-gradient(var(--o-text) 0 0) content-box, linear-gradient(var(--o-text) 0 0); -webkit-mask-composite: xor; mask: linear-gradient(var(--o-text) 0 0) content-box exclude, linear-gradient(var(--o-text) 0 0); pointer-events: none; animation: o-bento-turn 6s linear infinite; }
+@keyframes o-bento-turn { to { --o-bento-a: 360deg; } }
+.o-bento__inv { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.o-bento__inv p { display: grid; gap: 4px; font-size: 13.5px; }
+.o-bento__inv p span { color: var(--o-quiet); }
+.o-bento__inv .o-bento__paid { justify-self: start; padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--o-ok) 14%, transparent); color: var(--o-ok); font-size: 12px; font-weight: 700; }
+.o-bento__inv svg { padding: 6px; border-radius: var(--o-radius-s); background: var(--o-page); color: var(--o-text); box-shadow: 0 0 0 1px var(--o-line); }
+.o-bento__alerts p { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--o-radius-s); background: var(--o-surface); box-shadow: 0 0 0 1px var(--o-line); font-size: 13.5px; }
+.o-bento__alerts p + p { opacity: 0.7; }
+.o-bento__alerts i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--o-warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--o-warn) 22%, transparent); }
+.o-bento__alerts b { margin-inline-start: auto; color: var(--o-warn); font-size: 12.5px; }
+.o-bento__branches p { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 13px; }
+.o-bento__branches span { color: var(--o-quiet); }
+.o-bento__branches i { height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--o-brand), color-mix(in srgb, var(--o-accent) 70%, var(--o-brand))); }
+.o-bento__branches i:dir(rtl) { background: linear-gradient(270deg, var(--o-brand), color-mix(in srgb, var(--o-accent) 70%, var(--o-brand))); }
+.o-bento__b1 { width: 100%; } .o-bento__b2 { width: 79%; } .o-bento__b3 { width: 60%; }
+.o-bento__branches b { font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.o-bento__people p { display: flex; align-items: center; }
+.o-bento__people i { display: grid; place-items: center; width: 44px; height: 44px; margin-inline-end: -10px; border: 3px solid var(--o-surface); border-radius: 50%; background: color-mix(in srgb, var(--o-text) 10%, var(--o-surface)); font-size: 15px; font-style: normal; font-weight: 700; }
+.o-bento__people i:nth-child(2) { background: var(--o-soft); color: var(--o-brand); }
+.o-bento__people i:nth-child(3) { background: color-mix(in srgb, var(--o-accent) 30%, var(--o-surface)); }
+.o-bento__people i:nth-child(4) { background: var(--o-brand); color: var(--o-on-brand); }
+.o-bento__people b { margin-inline-start: 22px; font-family: var(--o-font-head); font-size: 22px; letter-spacing: var(--o-head-track); }
+@media (prefers-reduced-motion: reduce) { .o-bento__beam::before { animation: none; } .o-bento__tile { transition: none; } }
+@container (max-width: 860px) {
+  .o-bento { padding: 56px 16px; }
+  .o-bento__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .o-bento__tile { grid-column: span 1; }
+  .o-bento__big { grid-column: span 2; }
+}
+@container (max-width: 560px) {
+  .o-bento__grid { grid-template-columns: minmax(0, 1fr); }
+  .o-bento__tile, .o-bento__big { grid-column: auto; }
+  .o-bento__big .o-bento__pic { min-height: 0; }
+  .o-bento__chart { height: 100px; }
+}

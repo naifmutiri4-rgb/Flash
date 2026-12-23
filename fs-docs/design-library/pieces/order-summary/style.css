@@ -1,0 +1,39 @@
+@property --o-osum-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.o-osum { display: grid; grid-template-columns: minmax(0, 440px); justify-content: center; align-items: center; padding: 56px 32px; background: var(--o-backdrop); }
+.o-osum__card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; width: 100%; max-width: 440px; padding: 26px; border: 1px solid var(--o-edge); border-radius: var(--o-radius-l); background: var(--o-glass); -webkit-backdrop-filter: blur(var(--o-blur)) saturate(160%); backdrop-filter: blur(var(--o-blur)) saturate(160%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-surface) 70%, transparent), var(--o-shadow); }
+.o-osum__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.o-osum h2 { font-size: 21px; }
+.o-osum__head a { color: var(--o-quiet); font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.o-osum__head a:hover { color: var(--o-text); }
+.o-osum__items { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: var(--o-radius-m); background: color-mix(in srgb, var(--o-surface) 55%, transparent); }
+.o-osum__stack { display: flex; flex: none; }
+.o-osum__stack span { display: grid; place-items: center; width: 46px; height: 46px; border: 2px solid var(--o-surface); border-radius: var(--o-radius-s); background: radial-gradient(60% 60% at 50% 45%, color-mix(in srgb, var(--o-accent) 26%, var(--o-surface)), color-mix(in srgb, var(--o-text) 7%, var(--o-surface)) 80%); box-shadow: 0 4px 10px -6px color-mix(in srgb, var(--o-text) 40%, transparent); }
+.o-osum__stack span + span { margin-inline-start: -12px; }
+.o-osum__stack svg { width: 30px; height: 30px; }
+.o-osum__d { fill: color-mix(in srgb, var(--o-text) 86%, var(--o-surface)); }
+.o-osum__band { fill: none; stroke: color-mix(in srgb, var(--o-text) 70%, var(--o-surface)); }
+.o-osum__bolt { fill: var(--o-surface); }
+.o-osum__count { font-size: 14.5px; font-weight: 600; }
+.o-osum__items > div:last-child { min-width: 0; }
+.o-osum__names { overflow: hidden; color: var(--o-quiet); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.o-osum__lines { display: grid; gap: 12px; margin: 0; font-size: 15px; }
+.o-osum__lines div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.o-osum__lines dt { display: flex; align-items: center; gap: 8px; color: var(--o-quiet); }
+.o-osum__lines dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.o-osum__save dd { color: var(--o-ok); }
+.o-osum__code { padding: 3px 8px; border: 1px dashed color-mix(in srgb, var(--o-ok) 60%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--o-ok) 10%, transparent); color: var(--o-ok); font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; }
+.o-osum__vat { font-size: 13.5px; }
+.o-osum__vat dd { color: var(--o-quiet); font-weight: 500; }
+.o-osum__total { display: flex; align-items: baseline; justify-content: space-between; padding-block-start: 16px; border-block-start: 1px solid var(--o-line); color: var(--o-quiet); font-size: 15px; font-weight: 600; }
+.o-osum__total p:first-child { color: var(--o-text); font-size: 17px; }
+.o-osum__total b { color: var(--o-text); font-family: var(--o-font-head); font-size: 34px; font-weight: var(--o-head-weight); letter-spacing: var(--o-head-track); line-height: 1; font-variant-numeric: tabular-nums; }
+.o-osum__saved { display: flex; align-items: center; gap: 7px; margin-block-start: -8px; color: var(--o-ok); font-size: 13.5px; font-weight: 600; }
+.o-osum__pay { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 54px; border: 2px solid transparent; border-radius: var(--o-radius-btn); background: linear-gradient(var(--o-brand), var(--o-brand)) padding-box, conic-gradient(from var(--o-osum-a), var(--o-page), color-mix(in srgb, var(--o-text) 70%, var(--o-page)), color-mix(in srgb, var(--o-page) 85%, var(--o-text)), color-mix(in srgb, var(--o-text) 92%, var(--o-page)), var(--o-page)) border-box; color: var(--o-on-brand); font-size: 16px; font-weight: 600; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-on-brand) 28%, transparent), 0 10px 22px -10px color-mix(in srgb, var(--o-brand) 75%, transparent); animation: o-osum-turn 6s linear infinite; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.o-osum__pay:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-on-brand) 28%, transparent), 0 14px 26px -10px color-mix(in srgb, var(--o-brand) 75%, transparent); }
+.o-osum__pay:active { transform: translateY(1px); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-on-brand) 20%, transparent), 0 4px 10px -6px color-mix(in srgb, var(--o-brand) 75%, transparent); }
+@keyframes o-osum-turn { to { --o-osum-a: 360deg; } }
+.o-osum__ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.o-osum__ways li { padding: 4px 10px; border: 1px solid var(--o-line); border-radius: 6px; background: var(--o-surface); color: var(--o-quiet); font-size: 12.5px; font-weight: 600; }
+.o-osum :where(a):focus-visible { outline: 2px solid var(--o-brand); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .o-osum__pay { animation: none; transition: none; } }
+@container (max-width: 480px) { .o-osum { padding: 28px 12px; } .o-osum__card { padding: 20px 16px; } }

@@ -1,0 +1,30 @@
+.o-todo { display: grid; place-items: center; padding: 56px 32px; background: var(--o-backdrop); }
+.o-todo__card { width: 100%; max-width: 460px; padding: 26px 24px 20px; border: 1px solid var(--o-edge); border-radius: var(--o-radius-l); background: var(--o-glass); -webkit-backdrop-filter: blur(var(--o-blur)) saturate(160%); backdrop-filter: blur(var(--o-blur)) saturate(160%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-surface) 70%, transparent), var(--o-shadow); counter-reset: o-todo-done; }
+.o-todo__card h3 { font-size: 21px; }
+.o-todo__lead { margin-block-start: 4px; color: var(--o-quiet); font-size: 14.5px; }
+.o-todo__bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-block: 18px 12px; }
+.o-todo__seg { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--o-text) 11%, transparent); transition: background-color 0.3s ease, box-shadow 0.3s ease; }
+.o-todo__card:has(.o-todo__i--1 :checked) .o-todo__seg--1, .o-todo__card:has(.o-todo__i--2 :checked) .o-todo__seg--2, .o-todo__card:has(.o-todo__i--3 :checked) .o-todo__seg--3, .o-todo__card:has(.o-todo__i--4 :checked) .o-todo__seg--4, .o-todo__card:has(.o-todo__i--5 :checked) .o-todo__seg--5 { background: var(--o-brand); box-shadow: 0 0 10px color-mix(in srgb, var(--o-brand) 45%, transparent); }
+.o-todo__list { display: grid; gap: 2px; }
+.o-todo__i { position: relative; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 10px; border-radius: var(--o-radius-m); cursor: pointer; transition: background-color 0.2s ease; }
+.o-todo__i:hover { background: color-mix(in srgb, var(--o-text) 5%, transparent); }
+.o-todo__i.is-next { background: color-mix(in srgb, var(--o-surface) 85%, transparent); box-shadow: inset 0 0 0 1px var(--o-edge), 0 6px 16px -10px color-mix(in srgb, var(--o-text) 40%, transparent); }
+.o-todo__i input { flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid color-mix(in srgb, var(--o-text) 30%, transparent); border-radius: 8px; background: var(--o-surface); cursor: pointer; -webkit-appearance: none; appearance: none; transition: background-color 0.2s ease, border-color 0.2s ease, scale 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.o-todo__i:hover input:not(:checked) { border-color: color-mix(in srgb, var(--o-text) 55%, transparent); }
+.o-todo__i input:checked { border-color: var(--o-brand); background: var(--o-brand); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-on-brand) 30%, transparent), 0 3px 8px -3px color-mix(in srgb, var(--o-brand) 60%, transparent); counter-increment: o-todo-done; animation: o-todo-pop 0.3s ease; }
+.o-todo__i input:focus-visible { outline: 2px solid var(--o-brand); outline-offset: 3px; }
+.o-todo__tick { position: absolute; inset-inline-start: 10px; pointer-events: none; stroke: var(--o-on-brand); stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset 0.3s ease 0.05s; }
+.o-todo__i:has(:checked) .o-todo__tick { stroke-dashoffset: 0; }
+.o-todo__txt { display: grid; flex: 1; min-width: 0; }
+.o-todo__txt b { justify-self: start; font-size: 15px; font-weight: 500; background: linear-gradient(currentColor, currentColor) 0 55% / 0% 1.5px no-repeat; transition: background-size 0.35s ease, color 0.3s ease; }
+.o-todo__txt b:dir(rtl) { background-position: 100% 55%; }
+.o-todo__i:has(:checked) .o-todo__txt b { color: var(--o-quiet); background-size: 100% 1.5px; }
+.o-todo__txt small { color: var(--o-quiet); font-size: 13px; }
+.o-todo__go { flex: none; color: var(--o-text); }
+.o-todo__go:dir(rtl) { transform: scaleX(-1); }
+.o-todo__count { margin-block-start: 14px; padding-block-start: 14px; border-block-start: 1px solid var(--o-line); color: var(--o-quiet); font-size: 14px; }
+.o-todo__n { color: var(--o-text); font-variant-numeric: tabular-nums; }
+.o-todo__n::before { content: counter(o-todo-done); }
+@keyframes o-todo-pop { 50% { scale: 1.15; } }
+@media (prefers-reduced-motion: reduce) { .o-todo__i input { animation: none; } .o-todo__seg, .o-todo__i, .o-todo__i input, .o-todo__tick, .o-todo__txt b { transition: none; } }
+@container (max-width: 480px) { .o-todo { padding: 40px 16px; } .o-todo__card { padding: 22px 14px 16px; } }

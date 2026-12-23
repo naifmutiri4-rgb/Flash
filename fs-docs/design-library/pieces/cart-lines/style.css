@@ -1,0 +1,51 @@
+.o-cart { display: grid; place-items: center; padding: 56px 32px; background: var(--o-backdrop); }
+.o-cart__panel { display: grid; gap: 16px; width: 100%; max-width: 460px; padding: 22px; border: 1px solid var(--o-edge); border-radius: var(--o-radius-l); background: var(--o-glass); -webkit-backdrop-filter: blur(var(--o-blur)) saturate(160%); backdrop-filter: blur(var(--o-blur)) saturate(160%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-surface) 70%, transparent), var(--o-shadow); }
+.o-cart__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.o-cart h2 { font-size: 22px; }
+.o-cart h2 span { margin-inline-start: 6px; color: var(--o-quiet); font-family: var(--o-font-body); font-size: 14px; font-weight: 500; letter-spacing: 0; }
+.o-cart__close { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--o-edge); border-radius: 50%; background: color-mix(in srgb, var(--o-surface) 60%, transparent); color: var(--o-text); cursor: pointer; transition: transform 0.15s ease, background-color 0.2s ease; }
+.o-cart__close:hover { background: var(--o-surface); }
+.o-cart__close:active { transform: scale(0.94); }
+.o-cart__free { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: var(--o-radius-m); background: color-mix(in srgb, var(--o-ok) 12%, transparent); color: var(--o-ok); font-size: 14px; font-weight: 600; }
+.o-cart__lines { display: grid; }
+.o-cart__line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; padding-block: 14px; border-block-start: 1px solid var(--o-line); }
+.o-cart__line:first-child { border-block-start: 0; padding-block-start: 4px; }
+.o-cart__pic { display: grid; place-items: center; width: 76px; height: 76px; border: 1px solid var(--o-edge); border-radius: var(--o-radius-m); background: radial-gradient(60% 60% at 50% 45%, color-mix(in srgb, var(--o-accent) 26%, var(--o-surface)), color-mix(in srgb, var(--o-text) 6%, var(--o-surface)) 80%); }
+.o-cart__pic svg { width: 54px; height: 54px; }
+.o-cart__d { fill: color-mix(in srgb, var(--o-text) 86%, var(--o-surface)); }
+.o-cart__band { fill: none; stroke: color-mix(in srgb, var(--o-text) 70%, var(--o-surface)); }
+.o-cart__glow { fill: color-mix(in srgb, var(--o-accent) 28%, transparent); }
+.o-cart__bolt { fill: var(--o-surface); }
+.o-cart__text { display: grid; justify-items: start; gap: 2px; }
+.o-cart h3 { font-family: var(--o-font-body); font-size: 15px; font-weight: 600; letter-spacing: 0; line-height: 1.35; }
+.o-cart__text p { color: var(--o-quiet); font-size: 13px; }
+.o-cart__qty { display: flex; align-items: center; margin-block-start: 8px; padding: 2px; border: 1px solid var(--o-line); border-radius: 999px; background: var(--o-surface); }
+.o-cart__qty button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--o-text); cursor: pointer; transition: background-color 0.2s ease, transform 0.15s ease; }
+.o-cart__qty button:hover { background: color-mix(in srgb, var(--o-text) 8%, transparent); }
+.o-cart__qty button:active { transform: scale(0.94); }
+.o-cart__qty input { width: 26px; padding: 0; border: 0; background: none; color: var(--o-text); font: inherit; font-size: 14px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.o-cart__end { display: grid; justify-items: end; align-content: space-between; height: 100%; gap: 8px; }
+.o-cart__end b { font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.o-cart__end small, .o-cart__sum small { color: var(--o-quiet); font-size: 12.5px; font-weight: 600; }
+.o-cart__bin { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--o-quiet); cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease; }
+.o-cart__bin:hover { background: color-mix(in srgb, var(--o-bad) 10%, transparent); color: var(--o-bad); }
+.o-cart__foot { display: grid; gap: 8px; padding-block-start: 16px; border-block-start: 1px solid var(--o-line); }
+.o-cart__sum { display: flex; align-items: baseline; justify-content: space-between; font-size: 15px; font-weight: 600; }
+.o-cart__sum b { font-family: var(--o-font-head); font-size: 26px; font-weight: var(--o-head-weight); letter-spacing: var(--o-head-track); font-variant-numeric: tabular-nums; }
+.o-cart__note { color: var(--o-quiet); font-size: 13px; }
+.o-cart__go { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; margin-block-start: 8px; border-radius: var(--o-radius-btn); background: var(--o-brand); color: var(--o-on-brand); font-size: 16px; font-weight: 600; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-on-brand) 28%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--o-text) 18%, transparent), 0 10px 22px -10px color-mix(in srgb, var(--o-brand) 75%, transparent); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.o-cart__go:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-on-brand) 28%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--o-text) 18%, transparent), 0 14px 26px -10px color-mix(in srgb, var(--o-brand) 75%, transparent); }
+.o-cart__go:active { transform: translateY(1px); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-on-brand) 20%, transparent), 0 4px 10px -6px color-mix(in srgb, var(--o-brand) 75%, transparent); }
+.o-cart__more { justify-self: center; padding: 8px 12px; color: var(--o-quiet); font-size: 14px; font-weight: 500; }
+.o-cart__more:hover { color: var(--o-text); }
+.o-cart :where(a, button, input):focus-visible { outline: 2px solid var(--o-brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .o-cart__close, .o-cart__qty button, .o-cart__bin, .o-cart__go { transition: none; } }
+@container (max-width: 480px) {
+  .o-cart { padding: 24px 12px; }
+  .o-cart__panel { padding: 18px 16px; }
+  .o-cart__line { gap: 12px; }
+  .o-cart__pic { width: 64px; height: 64px; }
+  .o-cart__pic svg { width: 46px; height: 46px; }
+  .o-cart__qty button { width: 44px; height: 44px; }
+  .o-cart__bin { width: 44px; height: 44px; margin-inline-end: -10px; }
+}

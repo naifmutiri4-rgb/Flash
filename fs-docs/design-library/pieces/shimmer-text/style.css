@@ -1,0 +1,27 @@
+.o-shine { display: grid; justify-items: center; gap: 18px; padding: 72px 32px; background: var(--o-backdrop); text-align: center; }
+.o-shine__pill { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 6px 14px; border: 1px solid var(--o-edge); border-radius: 999px; background: var(--o-glass); -webkit-backdrop-filter: blur(var(--o-blur)) saturate(160%); backdrop-filter: blur(var(--o-blur)) saturate(160%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--o-surface) 70%, transparent), 0 4px 14px -8px color-mix(in srgb, var(--o-text) 35%, transparent); color: var(--o-quiet); font-size: 13.5px; font-weight: 500; white-space: nowrap; transition: border-color 0.2s ease; }
+.o-shine__pill:hover { border-color: color-mix(in srgb, var(--o-text) 25%, transparent); }
+.o-shine__pill:focus-visible { outline: 2px solid var(--o-brand); outline-offset: 3px; }
+.o-shine__arrow { transition: transform 0.2s ease; }
+.o-shine__pill:dir(rtl) .o-shine__arrow { transform: scaleX(-1); }
+.o-shine__pill:hover .o-shine__arrow { transform: translateX(2px); }
+.o-shine__pill:dir(rtl):hover .o-shine__arrow { transform: scaleX(-1) translateX(2px); }
+.o-shine__soft, .o-shine__glow { -webkit-background-clip: text; background-clip: text; color: transparent; background-repeat: no-repeat; animation: o-shine-sweep 4.5s ease-in-out infinite; }
+.o-shine__soft { overflow: hidden; text-overflow: ellipsis; background-image: linear-gradient(100deg, transparent 38%, color-mix(in srgb, var(--o-glow) 65%, transparent) 50%, transparent 62%), linear-gradient(var(--o-quiet), var(--o-quiet)); background-size: 300% 100%, 100% 100%; background-position: 100% 0, 0 0; }
+.o-shine h2 { max-width: 15em; font-size: clamp(30px, 6.4cqw, 52px); text-wrap: balance; }
+.o-shine__glow { padding-block-end: 0.08em; background-image: linear-gradient(100deg, transparent 38%, color-mix(in srgb, var(--o-glow) 55%, transparent) 50%, transparent 62%), linear-gradient(90deg, color-mix(in srgb, var(--o-text) 82%, var(--o-accent)), color-mix(in srgb, var(--o-text) 55%, var(--o-accent))); background-size: 300% 100%, 100% 100%; background-position: 100% 0, 0 0; animation-delay: 0.3s; }
+.o-shine:dir(rtl) .o-shine__glow { background-image: linear-gradient(260deg, transparent 38%, color-mix(in srgb, var(--o-glow) 55%, transparent) 50%, transparent 62%), linear-gradient(270deg, color-mix(in srgb, var(--o-text) 82%, var(--o-accent)), color-mix(in srgb, var(--o-text) 55%, var(--o-accent))); }
+.o-shine:dir(rtl) :is(.o-shine__soft, .o-shine__glow) { animation-name: o-shine-sweep-rtl; background-position: 0 0, 0 0; }
+@keyframes o-shine-sweep { 0% { background-position: 100% 0, 0 0; } 35%, 100% { background-position: 0% 0, 0 0; } }
+@keyframes o-shine-sweep-rtl { 0% { background-position: 0% 0, 0 0; } 35%, 100% { background-position: 100% 0, 0 0; } }
+.o-shine > p { max-width: 32em; color: var(--o-quiet); font-size: 17px; line-height: 1.55; text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) {
+  .o-shine__soft, .o-shine__glow { animation: none; background: none; color: var(--o-text); }
+  .o-shine__soft { color: var(--o-quiet); }
+  .o-shine__pill, .o-shine__arrow { transition: none; }
+}
+@container (max-width: 480px) {
+  .o-shine { padding: 56px 16px; gap: 16px; }
+  .o-shine__pill { font-size: 13px; }
+  .o-shine > p { font-size: 15.5px; }
+}

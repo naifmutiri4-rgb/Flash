@@ -4,7 +4,7 @@
     python3 fs-docs/design-library/build.py /some/where
 
 Writes pieces/<id>/{ar.html,en.html,style.css}, flows/<id>/…, pages/<id>.{ar,en}.html, systems.css and library.json beside this file.
-Shapes, spacing, words and colours are the library's. tokens.css holds the palette in use (Lapis); palettes.css the others.
+Shapes, spacing, words and colours are the library's. tokens.css holds the system in use (Pulse); palettes.css the others.
 """
 import json, re, shutil, sys
 from pathlib import Path
@@ -152,6 +152,9 @@ for part in re.split(r'^## ', (REF / 'palettes.md').read_text(encoding='utf-8'),
     en, ar, pid = re.match(r'(.+?) — (.+?) \(`([a-z-]+)`\)', part).groups()
     light, dark = re.search(r'```css\n(.*?)```', part, re.S)[1].split('@media')
     library['palettes'].append({'id': pid, 'ar': ar, 'en': en}); palette(pid, picked(light).replace('#1a7f4e', '#177246').replace('#96590a', '#8c5309'), picked(dark))  # one shade deeper: status text sits on its own tint and must reach 4.5:1
+PULSE = ('fafafb ffffff 0b0b12 585a68 e6e6ec 5b2ee8 ffffff eee8fd 84cc16 177246 8c5309 c2362b 0e0e12 f5f5f7 ffffff', '09090d 121218 f2f2f7 9c9dad 24242e a98bff 09090d 231b44 bef264 5ad69a f0b458 ff8a7a 1a1a20 f5f5f7 ffffff')
+library['palettes'].insert(0, {'id': 'pulse', 'ar': 'نبض', 'en': 'Pulse'})
+palette('pulse', *(' '.join(f'--o-{k}: #{v};' for k, v in zip(COLOURS, row.split())) for row in PULSE))
 library['palettes'].append({'id': 'mulberry', 'ar': 'توتي ونعناعي', 'en': 'Mulberry and mint'})
 palette('mulberry', *(' '.join(f'--o-{k}: #{v};' for k, v in zip(COLOURS, row.split())) for row in MULBERRY))
 write('palettes.css', '\n'.join(out) + '\n')

@@ -102,6 +102,7 @@
 {"kind":"system","id":"souq","ar":"سوق","en":"Souq"},
 {"kind":"system","id":"pulse","ar":"نبض","en":"Pulse"},
 {"kind":"system","id":"cloud","ar":"غيمة","en":"Cloud"},
+{"kind":"palette","id":"pulse","ar":"نبض","en":"Pulse"},
 {"kind":"palette","id":"mono","ar":"حبر","en":"Ink"},
 {"kind":"palette","id":"lapis","ar":"لازورد","en":"Lapis"},
 {"kind":"palette","id":"dusk","ar":"غروب","en":"Dusk"},

@@ -101,7 +101,7 @@ function draw() {
   fill($('show'), all.map((g) => [g.key, `${g.name} (${g.items.length})`]), view);
   fill($('scheme'), ['', 'light', 'dark'].map((v, i) => [v, w.scheme[i]]), root.dataset.fsScheme || '');
   fill($('palette'), of('palette').map((s) => [s.id, s[lang]]), root.dataset.oPalette || 'pulse');
-  fill($('system'), [['', w.base], ...of('system').map((s) => [s.id, s[lang]])], root.dataset.oSystem || '');
+  fill($('system'), of('system').map((s) => [s.id, s[lang]]), root.dataset.oSystem || 'pulse');
   $('list').replaceChildren(...all.find((g) => g.key === view).items.map(card));
 }
 const wear = (key, value) => { if (value) root.dataset[key] = value; else delete root.dataset[key]; };

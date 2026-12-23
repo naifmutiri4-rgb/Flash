@@ -40,10 +40,12 @@
   --fs-core-radius-lg: var(--fs-custom-radius-lg, 14px);
   /* Buttons follow the small corner unless a theme or store gives them their own (999px = pill). */
   --fs-core-radius-button: var(--fs-custom-radius-button, var(--fs-core-radius-sm));
-  /* Floating panels (bar, drawer, toast, dialog): a see-through fill and a one-pixel edge. Text sits on --fs-core-color-surface. */
-  --fs-core-glass: color-mix(in srgb, var(--fs-core-color-surface) 86%, transparent);
+  /* The library's glass and light (fs-docs/design-library): a see-through fill, a one-pixel edge, a blur, and soft colour behind. */
+  --fs-core-glass: color-mix(in srgb, var(--fs-core-color-surface) 64%, transparent);
   --fs-core-edge: color-mix(in srgb, var(--fs-core-color-text) 12%, transparent);
   --fs-core-blur: 18px;
+  --fs-core-glow: #ffffff;
+  --fs-core-backdrop: radial-gradient(70% 60% at 12% 0%, color-mix(in srgb, var(--fs-custom-color-secondary, var(--fs-core-color-accent)) 20%, transparent), transparent 70%), radial-gradient(60% 55% at 92% 12%, color-mix(in srgb, var(--fs-core-color-accent) 14%, transparent), transparent 70%), var(--fs-core-color-background);
   --fs-core-shadow-sm: var(--fs-custom-shadow-sm, 0 1px 2px rgb(20 22 28 / 0.06));
   --fs-core-shadow-md: var(--fs-custom-shadow-md, 0 12px 32px rgb(20 22 28 / 0.18));
 

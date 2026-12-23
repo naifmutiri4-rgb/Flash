@@ -88,7 +88,7 @@ export function createThemesService({ db, audit, config, vault, log }) {
         LEFT JOIN theme_active a ON a.store_id = p.store_id AND a.publication_id = p.id ORDER BY (a.publication_id IS NOT NULL) DESC, p.published_at DESC LIMIT 1`);
       if (p) return activeShape(p);
       // Nothing published: the theme this store started with (older stores: aurora, newer: pulse; see migration 008), then any platform theme.
-      const { rows: [t] } = await c.query("SELECT * FROM theme_versions WHERE is_global AND status = 'published' ORDER BY (theme_id = (SELECT default_theme FROM store_settings)) DESC, (theme_id = 'lapis') DESC, created_at DESC LIMIT 1");
+      const { rows: [t] } = await c.query("SELECT * FROM theme_versions WHERE is_global AND status = 'published' ORDER BY (theme_id = (SELECT default_theme FROM store_settings)) DESC, (theme_id = 'pulse') DESC, created_at DESC LIMIT 1");
       return t ? { publicationId: `default-${t.id}`, themeId: t.theme_id, version: t.version, hash: t.hash, ...(await defaultsFor(t)) } : null;
     }),
     /** token -> { publicationId: 'preview-<cid>-<rev>', ... } or null. The host store must match the token's store. */

@@ -100,3 +100,22 @@ export function localised(value, ctx) {
 }
 
 export { idOf };
+
+/**
+ * Numbered pages: pagination({ page, pages, href: (n) => url }, ctx). First, last and the neighbours of the open page; phones fold the neighbours into the dots.
+ */
+export function pagination({ page, pages, href, label }, ctx) {
+  if (!(pages > 1)) return '';
+  const { t } = ctx;
+  const at = Math.min(Math.max(Math.trunc(page) || 1, 1), pages);
+  const shown = [...new Set([1, at - 1, at, at + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  const folds = (n) => pages > 4 && Math.abs(n - at) === 1 && n !== 1 && n !== pages;
+  const step = (n, rel, text) => (n < 1 || n > pages
+    ? html`<span class="fs-app__page fs-app__page--off" aria-hidden="true">${icon(rel === 'prev' ? 'back' : 'chevron', { size: 18 })}</span>`
+    : html`<a class="fs-app__page" rel="${rel}" href="${safeUrl(href(n))}" aria-label="${text}">${icon(rel === 'prev' ? 'back' : 'chevron', { size: 18 })}</a>`);
+  return html`<nav class="fs-app__pages" aria-label="${label ?? t('core.pagination.label')}">
+  ${step(at - 1, 'prev', t('core.pagination.previous'))}${shown.map((n, i) => html`${n - (shown[i - 1] ?? n - 1) > 1 && html`<span class="fs-app__page-gap" aria-hidden="true">…</span>`}${n === at
+    ? html`<span class="fs-app__page" aria-current="page" aria-label="${t('core.pagination.page', { page: n, pages })}">${n}</span>`
+    : html`<a class="${cx('fs-app__page', folds(n) && 'fs-app__page--near')}" href="${safeUrl(href(n))}" aria-label="${t('core.pagination.page', { page: n, pages })}">${n}</a>${folds(n) && (n === 2 || n === pages - 1) && html`<span class="fs-app__page-gap fs-app__page-gap--phone" aria-hidden="true">…</span>`}`}`)}${step(at + 1, 'next', t('core.pagination.next'))}
+</nav>`;
+}

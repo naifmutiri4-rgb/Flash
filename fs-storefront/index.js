@@ -43,7 +43,7 @@ const uiLocale = (locale) => (UI_LOCALES.includes(locale) ? locale : 'en');
 /** Services return database types (Date); components expect what the API sends. One JSON pass makes both paths identical. */
 function wire(services) {
   const wrapped = { ...services };
-  for (const name of ['catalog', 'cart', 'orders', 'subscriptions', 'engagement', 'payments']) {
+  for (const name of ['catalog', 'cart', 'orders', 'subscriptions', 'engagement', 'payments', 'blog']) {
     const target = services[name];
     if (!target) continue;
     wrapped[name] = new Proxy(target, { get(t, key) {
@@ -67,14 +67,15 @@ const logger = (services) => (error, info) => {
   else if (process.env.FS_ENV !== 'test') console.error('[storefront]', info ?? '', error);
 };
 
-function navigation({ ctx, view, categories, hasPlans, route, params, infoLinks }) {
+function navigation({ ctx, view, categories, hasPlans, hasBlog, route, params, infoLinks }) {
   const { t, url } = ctx;
   const cat = (c) => ({ label: c.title ?? c.name, url: url(`/c/${encodeURIComponent(c.slug)}`), active: route?.name === 'category' && params?.slug === c.slug });
   const top = categories.filter((c) => !c.parentId);
   const plansLink = hasPlans ? [{ label: t('page.nav.plans'), url: url('/plans'), active: route?.name === 'plans' }] : [];
-  const links = [{ label: t('page.nav.products'), url: url('/products'), active: route?.name === 'products' }, ...top.slice(0, 4).map(cat), ...plansLink];
+  const blogLink = hasBlog ? [{ label: t('page.nav.blog'), url: url('/blog'), active: ['blog', 'article'].includes(route?.name) }] : [];
+  const links = [{ label: t('page.nav.products'), url: url('/products'), active: route?.name === 'products' }, ...top.slice(0, 4).map(cat), ...plansLink, ...blogLink];
   const columns = [
-    { title: t('page.nav.shop'), links: [{ label: t('page.nav.all'), url: url('/products') }, ...top.slice(0, 5).map(cat).map(({ active, ...l }) => l), ...plansLink.map(({ active, ...l }) => l)] },
+    { title: t('page.nav.shop'), links: [{ label: t('page.nav.all'), url: url('/products') }, ...top.slice(0, 5).map(cat).map(({ active, ...l }) => l), ...[...plansLink, ...blogLink].map(({ active, ...l }) => l)] },
     { title: t('page.nav.account'), links: [{ label: t('page.nav.account'), url: url('/account') }, { label: t('page.nav.orders'), url: url('/orders') }, { label: t('page.nav.wishlist'), url: url('/wishlist') }] },
     ...(infoLinks.length ? [{ title: t('page.nav.info'), links: infoLinks }] : []),
   ];
@@ -117,7 +118,7 @@ export async function handleStorefront(req, { services: live, store, session = {
   const token = previewToken ?? query.get('fs_preview');
   const indexable = !storeView(store, store.defaultLocale).seo.noindex;
   if (pathname === '/robots.txt') return finish(reply(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' }, robotsTxt(store, origin, { indexable })));
-  if (pathname === '/sitemap.xml') return finish(await sitemap(live, store, origin));
+  if (pathname === '/sitemap.xml') return finish(await sitemap(wire(live), store, origin));
 
   // One address per page: no trailing slash, no prefix for the default locale.
   if (pathname.length > 1 && pathname.endsWith('/')) return redirect((pathname.replace(/\/+$/, '') || '/') + base.search, 301);
@@ -161,12 +162,13 @@ export async function handleStorefront(req, { services: live, store, session = {
     const opts = { locale, currency };
     const soft = (promise, fallbackValue, part) => Promise.resolve(promise).catch((e) => { onError(e, { part }); return fallbackValue; });
     const shopper = token ? { customer, currency, locale } : session;
-    const [categories, cart, wishlist, plans, infoLinks] = await Promise.all([
+    const [categories, cart, wishlist, plans, infoLinks, hasBlog] = await Promise.all([
       soft(services.catalog.listCategories(store.id, opts).then((r) => r.items ?? r), [], 'categories'),
       soft(services.cart.get(store.id, shopper, opts), null, 'cart'),
       customer ? soft(services.engagement.wishlist(store.id, customer.id, opts).then((r) => r.items ?? r), null, 'wishlist') : [],
       soft(services.catalog.listProducts(store.id, { type: 'subscription', pageSize: 1 }, opts), { total: 0 }, 'plans'),
       soft(informationLinks(services, store, opts, ctx), [], 'pages'),
+      soft(services.blog?.any(store.id), false, 'blog'),
     ]);
     const env = {
       ctx, services, store, view, session: shopper, opts, query, params: matched?.params ?? {}, origin, categories, cart, wishlist, onError, storeId: store.id,
@@ -188,7 +190,7 @@ export async function handleStorefront(req, { services: live, store, session = {
     }
     if (page?.redirect) return redirect(page.redirect);
     page ??= notFoundPage(ctx);
-    return finish(render({ env, page, theme, look, build, matched, plans, infoLinks, token, pathname, base, indexable }));
+    return finish(render({ env, page, theme, look, build, matched, plans, infoLinks, hasBlog, token, pathname, base, indexable }));
   } catch (error) {
     const ref = randomUUID().slice(0, 8);
     onError(error, { ref });
@@ -197,11 +199,11 @@ export async function handleStorefront(req, { services: live, store, session = {
   }
 }
 
-function render({ env, page, theme, look, build, matched, plans, infoLinks, token, pathname, base, indexable }) {
+function render({ env, page, theme, look, build, matched, plans, infoLinks, hasBlog, token, pathname, base, indexable }) {
   const { ctx, view, categories, cart, origin, store } = env;
   const status = page.status ?? 200;
   const name = page.name ?? matched.route.name;
-  const nav = navigation({ ctx, view, categories, hasPlans: plans.total > 0, route: matched?.route, params: matched?.params, infoLinks });
+  const nav = navigation({ ctx, view, categories, hasPlans: plans.total > 0, hasBlog, route: matched?.route, params: matched?.params, infoLinks });
   const search = new URLSearchParams(base.search);
   search.delete('fs_preview');
   const qs = search.toString();
@@ -276,6 +278,8 @@ async function sitemap(services, store, origin) {
     const pages = await services.catalog.listPages(store.id, opts);
     for (const p of pages.items ?? pages) entries.push({ path: `/pages/${p.slug}`, lastmod: p.updatedAt });
   }
+  const posts = await services.blog?.addresses(store.id) ?? [];
+  if (posts.length) entries.push({ path: '/blog' }, ...posts.map((p) => ({ path: `/blog/${p.slug}`, lastmod: p.updatedAt })));
   const ctx = await basicContext(store, store.defaultLocale);
   for (const p of policyList(store, ctx)) if (!entries.some((e) => e.path === `/pages/${p.slug}`)) entries.push({ path: `/pages/${p.slug}` });
   return reply(200, { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' }, sitemapXml(entries, store, origin));

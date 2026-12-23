@@ -1,5 +1,5 @@
 // Section list operations. Pure: every function returns a new array and never mutates its input.
-import { sectionSchemas, SLOTS } from '../../../fs-custom/schema/sections.js';
+import { sectionSchemas, pageTemplates, SLOTS } from '../../../fs-custom/schema/sections.js';
 import { defaults } from '../../../fs-custom/schema/engine.js';
 
 export { SLOTS };
@@ -22,6 +22,15 @@ export function add(sections, type, slot) {
   if (!def || !def.slots.includes(slot) || sections.length >= MAX_SECTIONS) return { sections, id: null };
   const id = newId(sections, type);
   return { id, sections: [...sections, { id, type, slot, hidden: false, settings: defaults(def) }] };
+}
+/** Ready pages with only the section types this theme allows; a page left with none is not offered. */
+export const readyPages = (schema) => pageTemplates.map((page) => { const types = new Set(available(schema, page.slot).map((d) => d.type)); return { ...page, sections: page.sections.filter((s) => types.has(s.type)) }; }).filter((page) => page.sections.length);
+/** Puts a ready page in its slot, after the sections there or in place of them. The same list comes back when it would pass the limit. */
+export function usePage(sections, page, replace = false) {
+  let out = replace ? sections.filter((s) => s.slot !== page.slot) : sections;
+  if (out.length + page.sections.length > MAX_SECTIONS) return sections;
+  for (const { type, settings } of page.sections) { const next = add(out, type, page.slot); out = patch(next.sections, next.id, { settings: { ...defaults(definition(type)), ...copy(settings || {}) } }); }
+  return out;
 }
 /** Moves a section to `index` among the sections of its own slot. Other slots keep their order. */
 export function moveTo(sections, id, index) {

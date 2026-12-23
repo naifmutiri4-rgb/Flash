@@ -43,7 +43,7 @@ test('naming another merchant, and inviting staff, still work', async () => {
   assert.ok(!(await owner.get('/session')).body.stores.some((x) => x.slug === 'theirs')); assert.equal((await owner.get(`/stores/${r.body.id}/orders`)).status, 403);
   const [mine] = (await owner.get('/session')).body.stores, staff = await owner.post(`/stores/${mine.id}/members`, { email: 'staff@x.test', name: 'S', role: 'support' }); assert.equal(staff.status, 201);
   const g = t.admin(); assert.equal((await g.post('/auth/accept-invite', { token: staff.body.invite.token, password: 'a-long-password' })).status, 200);
-  const s = (await g.post('/auth/login', { email: 'staff@x.test', password: 'a-long-password' })).body; assert.deepEqual(s.stores.map((x) => x.slug), ['mine']); assert.deepEqual(s.stores[0].permissions.sort(), ['customers:read', 'orders:read', 'orders:write', 'settings:read']); assert.deepEqual(s.platformPermissions, []);
+  const s = (await g.post('/auth/login', { email: 'staff@x.test', password: 'a-long-password' })).body; assert.deepEqual(s.stores.map((x) => x.slug), ['mine']); assert.deepEqual(s.stores[0].permissions.sort(), ['customers:read', 'messages:read', 'messages:write', 'orders:read', 'orders:write', 'settings:read']); assert.deepEqual(s.platformPermissions, []);
   g.csrf = s.csrf; assert.equal((await g.post('/stores', { name: 'X', slug: 'staff-store' })).status, 403);
 });
 test('create-owner: one-time link, repeatable, one owner in private mode', async () => {

@@ -55,6 +55,18 @@
   "page.nav.orders": "My orders",
   "page.nav.wishlist": "Wishlist",
   "page.nav.info": "Information",
+  "page.nav.blog": "Blog",
+  "page.blog.of": "{store} blog",
+  "page.blog.description": "The latest articles from {store}.",
+  "page.blog.minutes": {
+    "one": "1 min read",
+    "other": "{count} min read"
+  },
+  "page.blog.all": "All articles",
+  "page.blog.more": "More articles",
+  "page.blog.shop": "See what the store sells",
+  "page.blog.empty": "No articles yet",
+  "page.blog.empty_text": "When the store publishes an article, you will find it here.",
   "page.related.title": "You may also like",
   "page.pages.prev": "Previous",
   "page.pages.next": "Next",

@@ -7,6 +7,16 @@
 .fs-account__id { min-inline-size: 0; }
 .fs-account__name { font-size: calc(1rem * var(--fs-core-font-scale)); font-weight: 600; overflow-wrap: anywhere; }
 .fs-account__phone { color: var(--fs-core-color-muted); font-size: 0.84375rem; }
+/* On the first section the head is the profile card: a coloured cover, and the picture on its edge in a slow chrome ring. */
+.fs-account--home .fs-account__card { display: grid; justify-items: center; gap: 0; padding: 0 0 18px; text-align: center; }
+.fs-account__cover { justify-self: stretch; block-size: 96px; border-radius: max(0px, calc(var(--fs-core-radius-lg) - 4px)); background: radial-gradient(80% 140% at 85% 0%, color-mix(in srgb, var(--fs-core-color-surface) 35%, transparent), transparent 60%), linear-gradient(120deg, var(--fs-core-color-accent), color-mix(in srgb, var(--fs-custom-color-light, var(--fs-core-color-soft)) 85%, var(--fs-core-color-accent))); }
+.fs-account--home .fs-account__avatar { position: relative; inline-size: 92px; block-size: 92px; margin-block: -46px 12px; border: 6px solid var(--fs-core-color-surface); font-size: 1.625rem; background-clip: padding-box; box-shadow: none; }
+.fs-account--home .fs-account__avatar::before {
+  content: ""; position: absolute; inset: -6px; padding: 2px; border-radius: 50%; background: conic-gradient(from var(--fs-core-turn), var(--fs-core-color-background), color-mix(in srgb, var(--fs-core-color-text) 80%, var(--fs-core-color-background)), color-mix(in srgb, var(--fs-core-color-background) 85%, var(--fs-core-color-text)), color-mix(in srgb, var(--fs-core-color-text) 92%, var(--fs-core-color-background)), var(--fs-core-color-background));
+  mask: linear-gradient(var(--fs-core-color-text) 0 0) content-box exclude, linear-gradient(var(--fs-core-color-text) 0 0); animation: fs-core-turn 7s linear infinite;
+}
+.fs-account--home .fs-account__name { font-family: var(--fs-core-font-heading); font-size: calc(1.25rem * var(--fs-core-font-scale)); font-weight: 650; letter-spacing: var(--fs-core-heading-tracking); }
+.fs-account--home .fs-account__name:dir(rtl) { letter-spacing: 0; }
 .fs-account__form { display: grid; gap: 16px; max-inline-size: 440px; }
 .fs-account__form > .fs-app__btn { min-block-size: 48px; margin-block-start: 6px; }
 .fs-account__side .fs-sidebar__list { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 4px; border: 1px solid var(--fs-core-edge); border-radius: var(--fs-core-radius-md); background: color-mix(in srgb, var(--fs-core-color-surface) 70%, transparent); }

@@ -53,8 +53,8 @@ for (const [name, v] of [['light', light.v], ['dark', dark.v]]) {
   test(`${name}: text on its own tint, and text on glass over the light of the page, reach 4.5:1`, () => {
     const low = TONES.flatMap((k) => ['surface', 'overlay'].map((bg) => [k, bg, ratio(v[k], over(k === 'muted' ? v.ink : v[k], k === 'muted' ? 0.04 : 0.12, v[bg]))])).filter(([, , x]) => !(x >= 4.5));
     assert.deepEqual(low, []);
-    // The strongest light of the backdrop is 20% of `second` and 14% of `accent`; glass lets 36% of it through.
-    const lit = [['second', 0.2], ['accent', 0.14]].map(([k, share]) => over(v.surface, 0.64, over(v[k], share, v.bg)));
+    // The strongest light of the backdrop is 22% of `accent`; glass lets 28% of it through.
+    const lit = [['accent', 0.22]].map(([k, share]) => over(v.surface, 0.72, over(v[k], share, v.bg)));
     assert.deepEqual(ON_GLASS.flatMap((k) => lit.map((bg) => [k, bg, ratio(v[k], bg)])).filter(([, , x]) => !(x >= 4.5)), []);
   });
 }

@@ -1,5 +1,5 @@
 // Theme customiser. The whole form comes from the merged schema: no field is named in this file.
-import { h, replace, setVar, clone } from '../core/dom.js';
+import { h, uid, replace, setVar, clone } from '../core/dom.js';
 import { t, loc, getLang } from '../core/i18n.js';
 import { app, sp, seg, storeUrl, onLeave } from '../core/app.js';
 import { icon } from '../core/icons.js';
@@ -98,13 +98,14 @@ function build({ base, cid, copy, schema }) {
   let openGroups = new Set([schema.groups[0]?.id]);
   /* Ready colour sets, above the single colours. A click fills the theme's own colour settings, so undo, checks and saving work as for one colour. */
   const colours = schema.groups.find((g) => g.fields.some((f) => f.type === 'color'));
-  const chips = new Map(colours ? Object.entries(PALETTES).map(([id, p]) => [id, h('button', { type: 'button', class: 'fs-admin-theme-customizer__palette', 'data-palette': id, on: { click: () => {
+  const chips = new Map(colours ? Object.entries(PALETTES).map(([id, p]) => [id, h('button', { type: 'button', class: 'fs-admin-theme-customizer__preset', 'data-palette': id, on: { click: () => {
     commit({ settings: applyPalette(schema, history.value.settings, id) }); redraw(); chips.get(id).focus(); announce(t('palettes.applied', { name: loc(p.label) }));
   } } },
-  h('span', { class: 'fs-admin-theme-customizer__palette-colours', 'aria-hidden': 'true' }, ['color_background', 'color_primary', 'color_light', 'color_text'].map((k) => setVar(h('span'), 'background-color', p.settings[k]))),
-  h('span', { class: 'fs-admin-theme-customizer__palette-name' }, loc(p.label)))]) : []);
+  h('span', { class: 'fs-admin-theme-customizer__preset-colours', 'aria-hidden': 'true' }, ['color_background', 'color_primary', 'color_light', 'color_text'].map((k) => setVar(h('span'), 'background-color', p.settings[k]))),
+  h('span', { class: 'fs-admin-theme-customizer__preset-name' }, loc(p.label)))]) : []);
+  const presetsId = uid('presets');
   const ownColours = h('p', { class: 'fs-admin-field__hint' }, t('palettes.own'));
-  const palettes = h('div', { class: 'fs-admin-theme-customizer__palettes', role: 'group', 'aria-labelledby': 'fs-admin-palettes' }, h('h3', { class: 'fs-admin-field__label', id: 'fs-admin-palettes' }, t('palettes.title')), h('div', { class: 'fs-admin-theme-customizer__palette-list' }, [...chips.values()]), ownColours);
+  const palettes = h('div', { class: 'fs-admin-theme-customizer__presets', role: 'group', 'aria-labelledby': presetsId }, h('h3', { class: 'fs-admin-field__label', id: presetsId }, t('palettes.title')), h('div', { class: 'fs-admin-theme-customizer__preset-list' }, [...chips.values()]), ownColours);
   function markPalette() {
     const now = colours && activePalette(schema, history.value.settings);
     for (const [id, el] of chips) el.setAttribute('aria-pressed', String(id === now));
@@ -155,7 +156,7 @@ function build({ base, cid, copy, schema }) {
     const listEl = h('ol', { class: 'fs-admin-section-builder__list', 'aria-label': t('sections.list') }, rows.map((x, i) => rowEl(x, i, rows)));
     replace(builder, h('label', { class: 'fs-admin-field__label', for: 'fs-admin-slot' }, t('sections.area')), pick,
       rows.length ? listEl : emptyState(t('sections.empty'), t('sections.emptyText'), null, 'plus'),
-      button(t('sections.add'), { icon: 'plus', onClick: () => { addDialog(); } }));
+      h('div', { class: 'fs-admin-section-builder__add' }, button(t('sections.add'), { icon: 'plus', onClick: () => { addDialog(); } }), pages.length > 0 && button(t('sections.pages'), { kind: 'quiet', icon: 'pages', onClick: () => { pagesDialog(); } })));
     showProblems();
     return undefined;
   }
@@ -235,6 +236,20 @@ function build({ base, cid, copy, schema }) {
       h('div', { class: 'fs-admin-field' }, h('label', { class: 'fs-admin-field__label', for: 'fs-admin-section-name' }, t('sections.name')), nameInput, h('p', { class: 'fs-admin-field__hint' }, t('sections.nameHint'))),
       sectionSet?.el);
     showProblems();
+  }
+  const pages = ops.readyPages(schema);
+  function pagesDialog() {
+    const m = openModal({ title: t('sections.pages'), size: 'lg', body: h('ul', { class: 'fs-admin-section-builder__catalog' }, pages.map((page) => h('li', null, h('button', { type: 'button', class: 'fs-admin-section-builder__choice', 'data-page': page.id, on: { click: () => { m.close(); if (ops.inSlot(history.value.sections, page.slot).length) askPage(page); else putPage(page); } } }, h('strong', null, loc(page.label)), h('span', null, loc(page.description)))))) });
+  }
+  /** The page already has sections: the merchant says whether the new ones follow them or take their place. */
+  function askPage(page) {
+    const go = (replace) => () => { m.close(); putPage(page, replace); };
+    const m = openModal({ title: t('sections.pageUse', { name: loc(page.label) }), role: 'alertdialog', body: h('p', { class: 'fs-admin-modal__text' }, t('sections.pageAsk', { area: t(`slot.${page.slot}`), n: ops.inSlot(history.value.sections, page.slot).length })), footer: [button(t('sections.pageReplace'), { onClick: go(true) }), button(t('sections.pageAppend'), { kind: 'primary', onClick: go(false) })] });
+  }
+  function putPage(page, replace) {
+    const next = ops.usePage(history.value.sections, page, replace);
+    if (next === history.value.sections) { toast(t('sections.limit', { n: ops.MAX_SECTIONS }), 'danger'); return; }
+    openSection = null; slot = page.slot; update(next); preview.show(slot); drawBuilder(); toast(t('sections.pageDone', { name: loc(page.label) })); builder.querySelector('select')?.focus();
   }
   function addDialog() {
     const list = ops.available(schema, slot);

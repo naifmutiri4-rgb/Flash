@@ -30,6 +30,8 @@ export const storefrontRoutes = [
   { method: 'GET', path: '/categories', run: async ({ services, store, opts }) => list(await services.catalog.listCategories(store.id, opts)) },
   { method: 'GET', path: '/reviews', run: ({ services, store, query, opts }) => services.catalog.listReviews(store.id, query, opts) },
   { method: 'GET', path: '/pages/:slug', run: async ({ services, store, params, opts }) => { const p = await services.catalog.getPage(store.id, params.slug, opts); if (!p) throw notFound('Page not found.'); return p; } },
+  { method: 'GET', path: '/articles', run: ({ services, store, query, opts }) => services.blog.list(store.id, query, opts) },
+  { method: 'GET', path: '/articles/:slug', run: async ({ services, store, params, opts }) => { const a = await services.blog.get(store.id, params.slug, opts); if (!a) throw notFound('Article not found.'); return a; } },
 
   { method: 'POST', path: '/newsletter', run: ({ live, store, body, ip, opts }) => live.newsletter.subscribe(store.id, body, { ip, locale: opts.locale }) },
   { method: 'POST', path: '/messages', run: ({ live, store, body, ip, opts }) => live.messages.send(store, body, { ip, locale: opts.locale }) },

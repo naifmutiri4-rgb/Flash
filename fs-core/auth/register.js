@@ -14,6 +14,6 @@ export function register(props = {}, ctx) {
     block: 'fs-register', tag: 'form', state: resolveState(props), props, ctx,
     attributes: { 'data-fs-form': 'account.update', method: 'post', novalidate: true, 'data-fs-redirect': props.redirect },
     ready: () => html`${formAlert()}${profileFields({ name: props.name, email: props.email, prefix: 'fs-register' }, ctx)}
-    ${button({ label: ctx.t('core.auth.finish'), type: 'submit', variant: 'metal', block: true })}`,
+    ${button({ label: ctx.t('core.auth.finish'), type: 'submit', block: true })}`,
   });
 }

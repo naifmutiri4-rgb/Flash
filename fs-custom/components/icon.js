@@ -9,6 +9,7 @@ const PATHS = {
   headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v5H5.5A1.5 1.5 0 0 1 4 17.5zM20 14h-3v5h1.5a1.5 1.5 0 0 0 1.5-1.5zM18 19c0 1.5-1.5 2-4 2"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
   calendar: '<path d="M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4"/>',
+  cart: '<path d="M3 4h2.2l2.3 11h10l2-8H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>',
   card: '<path d="M3 6h18v12H3zM3 10h18M7 14.5h4"/>',
   refresh: '<path d="M20 12a8 8 0 0 1-14.3 4.9M4 12A8 8 0 0 1 18.3 7.1"/><path d="M18.5 3v4.3h-4.3M5.5 21v-4.3h4.3"/>',
   lock: '<path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -28,17 +29,18 @@ const PATHS = {
   'star-empty': '<path d="m12 3.5 2.600 5.400 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.700l5.9-.8z"/>',
   heart: '<path d="M12 20C6 15.8 3.5 12.600 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2c0 3.600-2.5 6.8-8.5 11z"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-  down: '<path d="m6 9 6 6 6-6"/>',
   minus: '<path d="M6 12h12"/>', plus: '<path d="M6 12h12M12 6v12"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>',
   copy: '<path d="M9 9h11v11H9z"/><path d="M5 15H4V4h11v1"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
   sliders: '<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   next: '<path d="m9.5 5 7 7-7 7"/>', prev: '<path d="m14.5 5-7 7 7 7"/>', down: '<path d="m5 9 7 7 7-7"/>',
+  enter: '<path d="M19 6v5a3 3 0 0 1-3 3H5M9 10l-4 4 4 4"/>',
   play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M9 5v14M15 5v14"/>',
   alert: '<path d="M12 4 3 19.5h18zM12 10v4.5M12 17v.2"/>',
 };
 /** Icons that point along the reading direction and mirror in RTL. */
-const DIRECTIONAL = new Set(['next', 'prev', 'truck']);
+const DIRECTIONAL = new Set(['arrow', 'next', 'prev', 'truck', 'cart']);
 export const iconNames = Object.freeze(Object.keys(PATHS));
 
 /** icon({ name, size: 'sm'|'md'|'lg', label? }). Decorative unless `label` is given. */

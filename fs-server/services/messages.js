@@ -27,7 +27,7 @@ export function createMessagesService({ db, audit, limit }) {
       if (Object.keys(errors).length) throw invalid(errors);
       // A form sent twice in a row (double click, page reload) is one message.
       await db.withStore(store.id, (c) => c.query(`INSERT INTO store_messages (store_id, name, email, phone, topic, body, locale) SELECT $1::uuid, $2::text, $3::text, $4::text, $5::text, $6::text, $7::text
-        WHERE NOT EXISTS (SELECT 1 FROM store_messages WHERE created_at > now() - interval '10 minutes' AND body = $6 AND topic = $5 AND email IS NOT DISTINCT FROM $3 AND phone IS NOT DISTINCT FROM $4)`,
+        WHERE NOT EXISTS (SELECT 1 FROM store_messages WHERE created_at > now() - interval '10 minutes' AND name = $2 AND body = $6 AND topic = $5 AND email IS NOT DISTINCT FROM $3 AND phone IS NOT DISTINCT FROM $4)`,
       [store.id, b.name, email, phone, line(b.topic), b.message, locale]));
       return { ok: true };
     },

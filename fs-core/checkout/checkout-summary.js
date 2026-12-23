@@ -30,6 +30,7 @@ export function checkoutSummary(props = {}, ctx) {
     ${!isZero(cart.totals.discount) && html`<p class="fs-checkout-summary__saved">${icon('tag', { size: 16 })}<span>${t('core.coupon.saved', { amount: ctx.formatMoney({ ...cart.totals.discount, amount: Math.abs(cart.totals.discount.amount) }) })}</span></p>`}</div>
     ${submit && html`<div class="fs-checkout-summary__action"><button type="submit" form="fs-checkout-form" class="fs-app__btn fs-app__btn--primary fs-app__btn--block fs-checkout-summary__submit">${icon('lock', { size: 18 })}<span class="fs-app__btn-label">${t('core.checkout.submit')} <span class="fs-checkout-summary__amount" data-fs-bind="cart.total">${money(total, ctx)}</span></span></button></div>
     ${ways.length > 0 && html`<ul class="fs-checkout-summary__ways" role="list" aria-label="${t('core.footer.payments')}">${ways.map((way) => html`<li class="fs-checkout-summary__way">${way}</li>`)}</ul>`}
+    <p class="fs-checkout-summary__note">${t('core.checkout.after')}</p>
     <p class="fs-checkout-summary__note">${t('core.checkout.secure')}</p>`}`,
   });
 }

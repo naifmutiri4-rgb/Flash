@@ -177,7 +177,14 @@
       "custom-section",
       "landing",
       "services",
-      "booking-cta"
+      "booking-cta",
+      "big-quote",
+      "newsletter-band",
+      "contact-form",
+      "contact-bubble",
+      "logo-marquee",
+      "link-page",
+      "cookie-note"
     ],
     "default": [
       {
@@ -302,12 +309,7 @@
         "settings": {}
       },
       {
-        "id": "faq-6",
-        "type": "faq",
-        "settings": {}
-      },
-      {
-        "id": "features-7",
+        "id": "features-6",
         "type": "features",
         "slot": "product.after-details",
         "settings": {
@@ -359,6 +361,12 @@
             }
           ]
         }
+      },
+      {
+        "id": "faq-7",
+        "type": "faq",
+        "slot": "product.after-details",
+        "settings": {}
       }
     ]
   }

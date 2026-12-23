@@ -78,7 +78,7 @@
 .fs-section--booking .fs-typography { max-inline-size: 28em; color: color-mix(in srgb, currentColor 85%, transparent); line-height: 1.55; }
 /* Facts are small glass notes, one behind the other. */
 .fs-section--booking .fs-section__facts { display: grid; gap: 0.75rem; margin-block-start: 2rem; }
-.fs-section--booking .fs-section__facts li { min-block-size: 3.5rem; padding: 0.375rem 1rem; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: var(--fs-custom-radius-lg); background: color-mix(in srgb, currentColor 12%, transparent); -webkit-backdrop-filter: var(--fs-custom-frost); backdrop-filter: var(--fs-custom-frost); box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 25%, transparent), 0 18px 34px -18px color-mix(in srgb, var(--fs-custom-color-text) 55%, transparent); }
+.fs-section--booking .fs-section__facts li { min-block-size: 3.5rem; padding: 0.375rem 1rem; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: var(--fs-custom-radius-lg); background: color-mix(in srgb, currentColor 12%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 25%, transparent), 0 18px 34px -18px color-mix(in srgb, var(--fs-custom-color-text) 55%, transparent); }
 .fs-section--booking .fs-section__facts li + li { margin-inline-start: 1.25rem; }
 @media (min-width: 768px) {
   .fs-section--booking:not(.fs-section--contained) { padding-block: 3.5rem; }
@@ -94,7 +94,7 @@
 @media (min-width: 821px) {
   .fs-section:not(.fs-section--contained) .fs-section__inner:has(> .fs-section-title + .fs-section__body > :is(.fs-faq:not(.fs-faq--cards), .fs-features--stats)) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3.5rem; align-items: start; }
   .fs-section:not(.fs-section--contained) .fs-section__inner:has(> .fs-section-title + .fs-section__body > .fs-features--stats) { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; }
-  .fs-section__inner:has(> .fs-section-title + .fs-section__body > .fs-faq:not(.fs-faq--cards)) .fs-section-title__heading { font-size: calc(clamp(1.75rem, 3.8vw, 2.5rem) * var(--fs-custom-font-scale)); }
+  .fs-section:not(.fs-section--contained) .fs-section__inner:has(> .fs-section-title + .fs-section__body > .fs-faq:not(.fs-faq--cards)) .fs-section-title__heading { font-size: calc(clamp(1.75rem, 3.8vw, 2.5rem) * var(--fs-custom-font-scale)); }
   .fs-section:not(.fs-section--contained) .fs-section__inner:has(> .fs-section-title + .fs-section__body > :is(.fs-faq:not(.fs-faq--cards), .fs-features--stats)) > .fs-section-title { margin: 0; }
 }
 .fs-section--narrow:not(.fs-section--contained) .fs-section__body:has(.fs-faq) { max-inline-size: none; }
@@ -210,6 +210,6 @@
   .fs-hero__content > :nth-child(2) { animation-delay: 50ms; }
   .fs-hero__content > :nth-child(n + 3) { animation-delay: 100ms; }
   @supports (animation-timeline: view()) {
-    .fs-section__grid > li, .fs-category-grid__item, .fs-features--grid .fs-features__item, .fs-features--steps .fs-features__item, .fs-custom-section__media, .fs-banner { animation: fs-custom-settle linear backwards; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    .fs-section__grid > li, .fs-category-grid__item, .fs-features--grid .fs-features__item, .fs-features--steps .fs-features__list, .fs-custom-section__media, .fs-banner { animation: fs-custom-settle linear backwards; animation-timeline: view(); animation-range: entry 0% entry 60%; }
   }
 }

@@ -7,7 +7,7 @@
 [data-fs-theme="ramz"] .fs-hero__text { color: inherit; }
 [data-fs-theme="ramz"] .fs-hero .fs-button-style--primary { background: var(--fs-custom-color-secondary); color: var(--fs-custom-color-on-secondary); }
 [data-fs-theme="ramz"] .fs-hero .fs-button-style--primary:hover { background: var(--fs-custom-color-surface); color: var(--fs-custom-color-text); }
-[data-fs-theme="ramz"] .fs-hero .fs-button-style--outline { color: inherit; }
+[data-fs-theme="ramz"] .fs-hero .fs-button-style--outline { background: transparent; color: inherit; }
 [data-fs-theme="ramz"] .fs-hero .fs-button-style--outline:hover { border-color: var(--fs-custom-color-surface); background: var(--fs-custom-color-surface); color: var(--fs-custom-color-text); }
 [data-fs-theme="ramz"] .fs-hero--split .fs-hero__media { align-self: end; }
 [data-fs-theme="ramz"] .fs-hero:not(.fs-hero--full) .fs-hero__media .fs-product-image { aspect-ratio: 8 / 5; border: 1px solid var(--fs-custom-color-border); }

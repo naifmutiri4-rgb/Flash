@@ -8,6 +8,7 @@ import * as ui from '../shared/ui.js';
 import { notificationItem } from '../shared/notification.js';
 import { initials } from '../account/account.js';
 import { createToasts } from '../client/toast.js';
+import { leavesTo, pageLoading } from '../client/loading.js';
 import { customer, dictionary, makeCart, makeCtx, order, propsFor, sar } from './fixtures.js';
 
 const root = new URL('../../', import.meta.url);
@@ -141,7 +142,8 @@ test('CSS rules: no colours outside tokens, no @layer/@import, logical propertie
     assert.doesNotMatch(rest, /!important/, file);
     assert.equal((css.match(/\{/g) ?? []).length, (css.match(/\}/g) ?? []).length, file);
   }
-  const defined = new Set([...read('fs-tokens/core.css').matchAll(/(--fs-core-[\w-]+)\s*:/g)].map((m) => m[1]));
+  // Tokens live in fs-tokens/core.css; a block may keep private ones in its own core file.
+  const defined = new Set([...[...new Set(['fs-tokens/core.css', ...cssFiles.map((c) => c.file)])].map(read).join('\n').matchAll(/(--fs-core-[\w-]+)\s*:/g)].map((m) => m[1]));
   for (const { file } of cssFiles) for (const [, token] of read(file).matchAll(/var\((--fs-core-[\w-]+)/g)) assert.ok(defined.has(token), `${file}: ${token}`);
 });
 
@@ -320,6 +322,19 @@ test('order progress: an event in the same status is titled by what happened, no
   assert.doesNotMatch(page, /transfer_submitted/);
 });
 
+test('order history: filters appear only when all orders are on the page and there is something to tell apart', () => {
+  const list = [{ ...order, status: 'shipped' }, { ...order, status: 'delivered' }, { ...order, status: 'cancelled' }];
+  const page = (props) => core.orderHistory(props, makeCtx('en')).toString();
+  assert.deepEqual([...page({ orders: list }).matchAll(/name="fs-order-filter" value="(\w+)"/g)].map((m) => m[1]), ['all', 'live', 'done']);
+  assert.deepEqual([...page({ orders: list }).matchAll(/data-group="(\w+)"/g)].map((m) => m[1]), ['live', 'done', 'other']);
+  assert.doesNotMatch(page({ orders: list, page: 1, pageSize: 3, total: 9 }), /fs-order-filter/); // the rest is on other pages
+  assert.doesNotMatch(page({ orders: [list[0]] }), /fs-order-filter/);
+});
+
+test('a deduction keeps its minus on the left of its digits in Arabic, and its amount is the server\'s', () => {
+  assert.match(core.priceCalculator({ cart: makeCart() }, makeCtx('ar')).toString(), /<bdi dir="ltr">−52[.]20<\/bdi>/);
+});
+
 test('login: short country label on the control, full names in its options', () => {
   const page = core.login({ country: 'SA' }, makeCtx('ar')).toString();
   assert.match(page, /<option value="SA" selected>\+966 المملكة العربية السعودية<\/option>/);
@@ -391,4 +406,30 @@ test('undo: the action of a message runs once and takes the message away', () =>
     click();
   } finally { globalThis.document = had; }
   assert.deepEqual([ran, removed], [1, 1]);
+});
+
+test('numbered pages: first, last and neighbours; the open page is not a link', () => {
+  const at = (page, pages) => ui.pagination({ page, pages, href: (n) => `/p?page=${n}` }, makeCtx('en')).toString();
+  const cells = (markup) => [...markup.matchAll(/>(\d+|…)<\//g)].map((m) => m[1]).join(' ');
+  assert.equal(at(1, 1), '');
+  assert.equal(cells(at(1, 3)), '1 2 3');
+  assert.equal(cells(at(5, 24)), '1 … 4 5 6 … 24');
+  assert.match(at(5, 24), /<span class="fs-app__page" aria-current="page" aria-label="Page 5 of 24">5</);
+  assert.doesNotMatch(at(1, 3), /rel="prev"/);
+  assert.match(at(1, 3), /rel="next" href="\/p\?page=2"/);
+  assert.equal(cells(at(99, 3)), '1 2 3');
+});
+
+test('leaving a page: the home page is announced as a skeleton, others as a spinner', () => {
+  assert.match(pageLoading(true, makeCtx('ar')).toString(), /role="status"[\s\S]*fs-loading__card/);
+  assert.match(pageLoading(false, makeCtx('ar')).toString(), /role="status"[\s\S]*fs-loading__spinner/);
+  const here = 'https://shop.test/products?page=2';
+  const link = (href, more = {}, attributes = []) => ({ type: 'click', button: 0, target: { closest: () => ({ href, target: '', hasAttribute: (name) => attributes.includes(name) }) }, ...more });
+  assert.equal(leavesTo(link('https://shop.test/cart'), here).pathname, '/cart');
+  for (const [event, why] of [
+    [link('https://shop.test/products?page=2#top'), 'same page'], [link('https://other.test/'), 'another site'], [link('mailto:a@b.test'), 'mail'], [link('https://shop.test/api/v1/file'), 'a file'],
+    [link('https://shop.test/cart', { ctrlKey: true }), 'new tab'], [link('https://shop.test/cart', { defaultPrevented: true }), 'handled'], [link('https://shop.test/a', {}, ['download']), 'download'],
+    [{ type: 'submit', target: { method: 'post', action: 'https://shop.test/x' } }, 'post form'],
+  ]) assert.equal(leavesTo(event, here), null, why);
+  assert.equal(leavesTo({ type: 'submit', target: { method: 'get', action: 'https://shop.test/search' } }, here).pathname, '/search');
 });

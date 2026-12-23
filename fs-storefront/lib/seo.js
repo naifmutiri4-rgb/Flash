@@ -52,6 +52,12 @@ export function productLd(product, { origin, url, store }) {
   };
 }
 
+export const articleLd = (post, { origin, url, store }) => ({
+  '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title.slice(0, 110), url, mainEntityOfPage: url, datePublished: post.publishedAt, dateModified: post.updatedAt,
+  ...(post.summary && { description: post.summary }), ...(post.cover && { image: abs(origin, post.cover.url) }),
+  author: post.author ? { '@type': 'Person', name: post.author } : { '@type': 'Organization', name: store.name }, publisher: { '@type': 'Organization', name: store.name },
+});
+
 export const breadcrumbLd = (crumbs, origin) => ({
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, ...(c.url && { item: abs(origin, c.url) }) })),

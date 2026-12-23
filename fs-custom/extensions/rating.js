@@ -7,7 +7,7 @@ export function rating(props = {}, ctx) {
   if (mode === 'input') {
     return inline({
       block: 'fs-rating', tag: 'fieldset', mods: ['input'], state: resolveState(props),
-      ready: () => html`<legend class="fs-rating__legend">${legend ?? ctx.t('custom.reviews.rating')}</legend><div class="fs-rating__choices">${[1, 2, 3, 4, 5].map((n) => html`<label class="fs-rating__choice"><input class="fs-rating__radio" type="radio" name="${name}" value="${n}" required${n === value ? html` checked` : ''}><span class="fs-rating__face">${icon({ name: 'star-empty' }, ctx)}</span><span class="fs-app__sr">${ctx.t('custom.reviews.stars', { count: n })}</span></label>`)}</div>`,
+      ready: () => html`<legend class="fs-rating__legend">${legend ?? ctx.t('custom.reviews.rating')}</legend><div class="fs-rating__choices">${[1, 2, 3, 4, 5].map((n) => html`<label class="fs-rating__choice"><input class="fs-rating__radio" type="radio" name="${name}" value="${n}" required${n === value ? html` checked` : ''}><span class="fs-rating__face">${icon({ name: 'star-empty' }, ctx)}</span><span class="fs-app__sr">${ctx.t('custom.reviews.stars', { count: n })}: ${ctx.t(`custom.reviews.word_${n}`)}</span></label>`)}</div><p class="fs-rating__words" aria-hidden="true">${[1, 2, 3, 4, 5].map((n) => html`<span class="fs-rating__word">${ctx.t(`custom.reviews.word_${n}`)}</span>`)}</p>`,
     });
   }
   const score = Math.min(5, Math.max(0, Number(average) || 0));

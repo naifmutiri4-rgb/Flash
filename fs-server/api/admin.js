@@ -50,6 +50,11 @@ export const adminRoutes = [
   { method: 'GET', path: `${S}/messages`, can: 'messages:read', run: ({ sv, sid, query }) => sv.messages.admin.list(sid, query) },
   { method: 'PATCH', path: `${S}/messages/:id`, can: 'messages:write', run: ({ sv, sid, params, body }) => sv.messages.admin.update(sid, params.id, body) },
   { method: 'DELETE', path: `${S}/messages/:id`, can: 'messages:write', status: 204, run: ({ sv, sid, params, actor }) => sv.messages.admin.remove(sid, params.id, actor) },
+  { method: 'GET', path: `${S}/articles`, can: 'blog:read', run: ({ sv, sid, query }) => sv.blog.admin.list(sid, query) },
+  { method: 'POST', path: `${S}/articles`, can: 'blog:write', status: 201, bodyLimit: 1024 * 1024, run: ({ sv, sid, body, actor }) => sv.blog.admin.create(sid, body, actor) },
+  { method: 'GET', path: `${S}/articles/:id`, can: 'blog:read', run: ({ sv, sid, params }) => sv.blog.admin.get(sid, params.id) },
+  { method: 'PATCH', path: `${S}/articles/:id`, can: 'blog:write', bodyLimit: 1024 * 1024, run: ({ sv, sid, params, body, actor }) => sv.blog.admin.update(sid, params.id, body, actor) },
+  { method: 'DELETE', path: `${S}/articles/:id`, can: 'blog:write', status: 204, run: ({ sv, sid, params, actor }) => sv.blog.admin.remove(sid, params.id, actor) },
   { method: 'GET', path: `${S}/reviews`, can: 'reviews:read', run: ({ sv, sid, query }) => sv.admin.reviews.list(sid, query) },
   { method: 'PATCH', path: `${S}/reviews/:id`, can: 'reviews:write', run: ({ sv, sid, params, body, actor }) => sv.admin.reviews.update(sid, params.id, body, actor) },
 

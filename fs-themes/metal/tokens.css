@@ -17,6 +17,11 @@
   --fs-custom-font-body: "Geist", "Alyamama", system-ui, sans-serif;
   --fs-custom-heading-weight: 600;
   --fs-custom-heading-track: -0.035em;
+  --fs-custom-heading-lead: 1.05;
+  --fs-custom-glass: color-mix(in srgb, var(--fs-custom-color-surface) 78%, transparent);
+  --fs-custom-edge: color-mix(in srgb, var(--fs-custom-color-text) 18%, transparent);
+  --fs-custom-blur: 14px;
+  --fs-custom-backdrop: radial-gradient(80% 60% at 50% -10%, color-mix(in srgb, var(--fs-custom-color-text) 12%, transparent), transparent 65%), var(--fs-custom-color-background);
   --fs-custom-font-scale: 1;
   --fs-custom-radius-sm: 8px;
   --fs-custom-radius-md: 12px;

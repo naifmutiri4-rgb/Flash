@@ -177,7 +177,14 @@
       "custom-section",
       "landing",
       "services",
-      "booking-cta"
+      "booking-cta",
+      "big-quote",
+      "newsletter-band",
+      "contact-form",
+      "contact-bubble",
+      "logo-marquee",
+      "link-page",
+      "cookie-note"
     ],
     "default": [
       {
@@ -359,6 +366,12 @@
             }
           ]
         }
+      },
+      {
+        "id": "faq-8",
+        "type": "faq",
+        "slot": "product.after-details",
+        "settings": {}
       }
     ]
   }

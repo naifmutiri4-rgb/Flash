@@ -45,7 +45,14 @@
   --fs-core-edge: color-mix(in srgb, var(--fs-core-color-text) 12%, transparent);
   --fs-core-blur: 18px;
   --fs-core-glow: #ffffff;
-  --fs-core-backdrop: radial-gradient(70% 60% at 12% 0%, color-mix(in srgb, var(--fs-custom-color-light, var(--fs-custom-color-secondary, var(--fs-core-color-accent))) 20%, transparent), transparent 70%), radial-gradient(60% 55% at 92% 12%, color-mix(in srgb, var(--fs-core-color-accent) 14%, transparent), transparent 70%), var(--fs-core-color-background);
+  --fs-core-backdrop: var(--fs-custom-backdrop, radial-gradient(70% 60% at 12% 0%, color-mix(in srgb, var(--fs-custom-color-light, var(--fs-custom-color-secondary, var(--fs-core-color-accent))) 20%, transparent), transparent 70%), radial-gradient(60% 55% at 92% 12%, color-mix(in srgb, var(--fs-core-color-accent) 14%, transparent), transparent 70%), var(--fs-core-color-background));
+  --fs-core-light: var(--fs-core-backdrop); /* the coloured light behind a page */
+  --fs-core-lit: inset 0 1px 0 color-mix(in srgb, var(--fs-core-color-surface) 70%, transparent); /* a lit upper edge */
+  --fs-core-lift: 0 1px 2px color-mix(in srgb, var(--fs-core-color-scrim) 11%, transparent), 0 14px 34px -18px color-mix(in srgb, var(--fs-core-color-scrim) 42%, transparent); /* a floating card */
+  --fs-core-color-soft: var(--fs-custom-color-secondary, color-mix(in srgb, var(--fs-core-color-accent) 12%, var(--fs-core-color-surface))); /* the plate behind an icon */
+  --fs-core-color-on-soft: var(--fs-custom-color-on-secondary, var(--fs-core-color-text));
+  --fs-core-heading-tracking: -0.04em;
+  --fs-core-heading-leading: 1.04;
   --fs-core-shadow-sm: var(--fs-custom-shadow-sm, 0 1px 2px rgb(20 22 28 / 0.06));
   --fs-core-shadow-md: var(--fs-custom-shadow-md, 0 12px 32px rgb(20 22 28 / 0.18));
 

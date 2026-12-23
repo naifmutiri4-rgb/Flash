@@ -1,4 +1,4 @@
-/* Pulse: Crisp white, electric violet and a lime spark. Suits software, digital goods and cards. Corners, type, depth and colours are in the tokens; this file adds the opening picture and what the look asks for. */
+/* Pulse: The look every new store starts with: crisp white, electric violet and a lime spark, for any trade. Corners, type, depth and colours are in the tokens; this file adds the opening picture and what the look asks for. */
 
 /* No picture chosen yet: a drawn product on the lit stage fills the second column, so the first screen is complete from day one. */
 [data-fs-theme="pulse"] .fs-hero--plain .fs-hero__inner::before, [data-fs-theme="pulse"] .fs-hero--plain .fs-hero__inner::after { content: ""; grid-column: 1; grid-row: 2; }
@@ -19,7 +19,7 @@
 @keyframes pulse-float { 50% { transform: translateY(-7px); } }
 
 /* The light behind each block, and this look's headings. Arabic letters stay joined and get more room between lines. */
-[data-fs-theme="pulse"] :is(.fs-hero:not(.fs-hero--full), .fs-section--plain:not(.fs-section--contained)) { background: radial-gradient(50% 60% at 50% -15%, color-mix(in srgb, var(--fs-custom-color-primary) 22%, transparent), transparent 70%), var(--fs-custom-color-background); }
+[data-fs-theme="pulse"] :is(.fs-hero:not(.fs-hero--full), .fs-section--plain:not(.fs-section--contained)) { background: var(--fs-custom-backdrop); }
 [data-fs-theme="pulse"] :is(.fs-hero__title, .fs-section-title__heading, .fs-slider__title, .fs-custom-section__title, .fs-banner__title, .fs-landing__title, .fs-category-card__title) { font-weight: 650; letter-spacing: -0.04em; line-height: 1.04; }
 [data-fs-theme="pulse"] :is(.fs-hero__title, .fs-section-title__heading, .fs-slider__title, .fs-custom-section__title, .fs-banner__title, .fs-landing__title, .fs-category-card__title):dir(rtl) { letter-spacing: 0; line-height: 1.25; }
 

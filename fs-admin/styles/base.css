@@ -2,7 +2,6 @@
 @font-face { font-family: "Alyamama"; font-weight: 300 900; font-display: swap; src: url("/assets/fs-assets/custom/fonts/alyamama-arabic-wght-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
 @font-face { font-family: "Alyamama"; font-weight: 300 900; font-display: swap; src: url("/assets/fs-assets/custom/fonts/alyamama-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F, U+20AC; }
 @font-face { font-family: "Geist"; font-weight: 100 900; font-display: swap; src: url("/assets/fs-assets/custom/fonts/geist-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F, U+20AC; }
-@font-face { font-family: "Instrument Sans"; font-weight: 400 700; font-display: swap; src: url("/assets/fs-assets/custom/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F, U+20AC; }
 
 :root {
   /* Steps of scale.css under the names this dashboard uses: page title, key figure, section title, small text. */
@@ -11,7 +10,7 @@
   --fs-admin-duration-press: 120ms; --fs-admin-duration-state: 200ms; --fs-admin-duration-arrive: 320ms; --fs-admin-duration-leave: 160ms; --fs-admin-duration-moment: 560ms;
   --fs-admin-ease-out: cubic-bezier(0.2, 0, 0, 1); --fs-admin-ease-arrive: cubic-bezier(0.22, 1, 0.36, 1); --fs-admin-ease-in: cubic-bezier(0.4, 0, 1, 1);
 }
-:root { --fs-admin-radius-s: 10px; --fs-admin-radius: 14px; --fs-admin-radius-lg: 22px; --fs-admin-radius-button: 999px; --fs-admin-target: 44px; --fs-admin-sidebar: 260px; --fs-admin-bar: 72px; }
+:root { --fs-admin-radius-s: 8px; --fs-admin-radius: 12px; --fs-admin-radius-lg: 16px; --fs-admin-radius-button: 10px; --fs-admin-target: 44px; --fs-admin-sidebar: 260px; --fs-admin-bar: 72px; }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden][hidden][hidden] { display: none; }
@@ -54,7 +53,7 @@ html.fs-admin-app__locked { overflow: hidden; }
 .fs-admin-app__button--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--fs-admin-bad) 12%, transparent); }
 .fs-admin-app__button--quiet { border-color: transparent; background: transparent; box-shadow: none; }
 .fs-admin-app__button--quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--fs-admin-ink) 8%, transparent); transform: none; }
-.fs-admin-app__button--icon { padding: 0; inline-size: var(--fs-admin-target); }
+.fs-admin-app__button--icon { border-radius: 50%; padding: 0; inline-size: var(--fs-admin-target); }
 .fs-admin-app__button--icon.fs-admin-app__button--quiet { color: var(--fs-admin-muted); }
 .fs-admin-app__button--icon.fs-admin-app__button--quiet:hover:not(:disabled) { color: var(--fs-admin-ink); }
 .fs-admin-app__button--icon.fs-admin-app__button--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--fs-admin-bad) 13%, transparent); color: var(--fs-admin-bad); }

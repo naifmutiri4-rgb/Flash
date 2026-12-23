@@ -59,6 +59,15 @@ const DEMO = {
   coupons: [{ code: 'WELCOME10', type: 'percent', value: 1000, maxDiscount: 10000, perCustomerLimit: 1 }, { code: 'SHIPFREE', type: 'free_shipping', minSubtotal: 15000 }, { code: 'SAVE25', type: 'fixed', value: 2500, minSubtotal: 20000 }],
   shipping: [{ name: t('توصيل قياسي', 'Standard delivery'), description: t('خلال ٢ إلى ٥ أيام عمل', 'In 2 to 5 working days'), price: 2500, freeOver: 30000, countries: ['SA'], minDays: 2, maxDays: 5 }, { name: t('توصيل سريع', 'Express delivery'), description: t('الرياض وجدة خلال يوم', 'Riyadh and Jeddah, next day'), price: 4500, countries: ['SA'], cities: ['الرياض', 'جدة', 'Riyadh', 'Jeddah'], minDays: 1, maxDays: 1, sort: 1 }, { name: t('شحن دول الخليج', 'GCC shipping'), price: 6500, countries: ['AE', 'KW', 'QA', 'BH', 'OM'], minDays: 4, maxDays: 8, sort: 2 }],
   pages: [{ slug: 'about', title: t('من نحن', 'About us'), body: t(p('متجر تجريبي يعرض إمكانات المنصة: منتجات مادية ورقمية وخدمات وحجوزات واشتراكات.'), p('A sample store that shows what the platform can do: physical and digital products, services, bookings and subscriptions.')) }],
+  articles: [
+    { slug: 'store-coffee-beans', status: 'published', picture: 'coffee', author: 'سارة العتيبي', title: t('كيف تحفظ حبوب القهوة طازجة', 'How to keep coffee beans fresh'), summary: t('أربع عادات بسيطة تحفظ الطعم أسابيع أطول.', 'Four small habits that keep the taste for weeks longer.'),
+      body: t('<p>الهواء والضوء والحرارة والرطوبة هي ما يفسد القهوة. أبعدها عن الأربعة وستبقى نكهتها أطول.</p><h2>الوعاء أولًا</h2><p>استخدم وعاءً محكم الإغلاق لا يمرّ منه الضوء، وضعه في خزانة بعيدة عن الفرن.</p><h2>اطحن عند الحاجة</h2><ul><li>اطحن ما يكفي كوبك فقط.</li><li>اشترِ كمية تكفي أسبوعين أو ثلاثة.</li><li>لا تضع الحبوب في الثلاجة، فهي تمتص الرطوبة والروائح.</li></ul>', '<p>Air, light, heat and damp are what spoil coffee. Keep it away from all four and the taste lasts longer.</p><h2>Start with the jar</h2><p>Use a tight jar that lets no light in, and keep it in a cupboard away from the oven.</p><h2>Grind when you need it</h2><ul><li>Grind only enough for your cup.</li><li>Buy what you will drink in two or three weeks.</li><li>Keep beans out of the fridge: they take in damp and smells.</li></ul>') },
+    { slug: 'warm-light-at-home', status: 'published', picture: 'lamp', author: 'خالد المطيري', title: t('إضاءة دافئة لغرفة المعيشة', 'Warm light for the living room'), summary: t('أين تضع المصباح، وأي درجة لون تختار.', 'Where to put the lamp and which colour of light to choose.'),
+      body: t('<p>مصباح واحد في السقف يضيء الغرفة كلها بالتساوي، لذلك تبدو مسطحة. وزّع الضوء على مستويات مختلفة.</p><h2>اختر الدرجة</h2><p>درجة 2700 كلفن مريحة للمساء، و4000 كلفن أنسب للعمل.</p>', '<p>One ceiling light covers the whole room evenly, so the room looks flat. Spread the light over different heights.</p><h2>Choose the colour</h2><p>2700 K is restful in the evening. 4000 K suits work better.</p>') },
+    { slug: 'care-for-linen', status: 'published', title: t('العناية بقماش الكتان', 'Looking after linen'), summary: t('الغسيل والكي والتخزين في دقيقة.', 'Washing, ironing and storing it, in a minute.'),
+      body: t('<p>اغسل الكتان بماء فاتر وجففه في الظل، واكوه وهو رطب قليلًا.</p>', '<p>Wash linen in lukewarm water, dry it in the shade and iron it while it is still slightly damp.</p>') },
+    { slug: 'gift-ideas', title: t('أفكار للهدايا', 'Gift ideas'), summary: t('مسودة لم تُنشر.', 'A draft that is not published.') },
+  ],
   reviews: [['linen-shirt', 'سارة', 5, 'القماش ناعم والمقاس مضبوط.'], ['linen-shirt', 'خالد', 4, 'جودة ممتازة، التوصيل أخذ أربعة أيام.'], ['coffee-beans', 'نورة', 5, 'طعم متوازن ورائحة رائعة.'], ['table-lamp', 'فهد', 5, 'إضاءة هادئة ومناسبة للقراءة.'], ['gift-card', 'ريم', 5, 'وصلني الرمز مباشرة بعد الدفع.'], ['consultation', 'عبدالله', 4, 'جلسة مفيدة ومنظمة.'], ['ceramic-mug', 'هند', 5, 'أجمل من الصورة.'], ['coffee-box', 'ماجد', 5, 'اختيارات مختلفة كل شهر.']],
 };
 const ATLAS = {
@@ -84,7 +93,7 @@ const ATLAS = {
 async function seedStore(sv, owner, merchant, def) {
   const s = await sv.store.create(def.store, owner, sv.auth.members), id = s.id;
   const img = {};
-  for (const f of new Set([def.logo, ...def.categories.map((c) => `${c[3]}.webp`), ...def.products.flatMap((x) => x.img.map((i) => `${i}.webp`))])) img[path.parse(f).name] = await sv.admin.uploads.create(id, await fs.readFile(path.join(f === def.logo ? ASSETS : PICTURES, f)), f, merchant);
+  for (const f of new Set([def.logo, ...def.categories.map((c) => `${c[3]}.webp`), ...def.products.flatMap((x) => x.img.map((i) => `${i}.webp`)), ...(def.articles ?? []).filter((x) => x.picture).map((x) => `${x.picture}.webp`)])) img[path.parse(f).name] = await sv.admin.uploads.create(id, await fs.readFile(path.join(f === def.logo ? ASSETS : PICTURES, f)), f, merchant);
   await sv.store.update(id, { ...def.settings, logo: img[def.logo.replace('.svg', '')].url, favicon: img[def.logo.replace('.svg', '')].url }, merchant);
   const cat = {};
   for (const [i, [slug, ar, en, pic]] of def.categories.entries()) cat[slug] = (await sv.admin.categories.create(id, { slug, title: t(ar, en), image: img[pic].url, sort: i }, merchant)).id;
@@ -102,6 +111,7 @@ async function seedStore(sv, owner, merchant, def) {
   for (const x of def.coupons) await sv.admin.coupons.create(id, x, merchant);
   for (const x of def.shipping) await sv.admin.shippingMethods.create(id, x, merchant);
   for (const x of def.pages) await sv.admin.pages.create(id, x, merchant);
+  for (const { picture, ...x } of def.articles ?? []) await sv.blog.admin.create(id, { ...x, cover: picture ? img[picture].url : null }, merchant);
   await sv.db.withStore(id, async (c) => {
     for (const [slug, author, rating, text] of def.reviews) await c.query("INSERT INTO reviews (store_id, product_id, author, rating, body, status, verified) VALUES ($1,$2,$3,$4,$5,'approved',false)", [id, bySlug[slug].id, author, rating, text]);
     for (const slug of new Set(def.reviews.map((r) => r[0]))) await refreshRating(c, bySlug[slug].id);

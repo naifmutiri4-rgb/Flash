@@ -42,19 +42,15 @@
 
 [data-fs-theme="aurora"] .fs-category-card { min-block-size: 7rem; }
 [data-fs-theme="aurora"] .fs-category-card__title { font-size: calc(1.25rem * var(--fs-custom-font-scale)); }
-[data-fs-theme="aurora"] .fs-features--steps .fs-features__item { padding: 1.25rem; border-radius: var(--fs-custom-radius-md); background: var(--aurora-ticket, var(--fs-custom-color-surface)); }
 [data-fs-theme="aurora"] .fs-features__number { border: 0; background: var(--fs-custom-color-primary); color: var(--fs-custom-color-on-primary); }
 [data-fs-theme="aurora"] .fs-plan-comparison__scroll, [data-fs-theme="aurora"] .fs-plan-comparison__feature, [data-fs-theme="aurora"] .fs-plan-comparison__corner { background: var(--aurora-ticket, var(--fs-custom-color-surface)); }
 [data-fs-theme="aurora"] .fs-plan-comparison__table .fs-plan-comparison__feature, [data-fs-theme="aurora"] .fs-plan-comparison__table .fs-plan-comparison__corner { background: var(--aurora-ticket, var(--fs-custom-color-surface)); }
-[data-fs-theme="aurora"] .fs-testimonials__item, [data-fs-theme="aurora"] .fs-platform-card { border: 0; background: var(--aurora-ticket, var(--fs-custom-color-surface)); }
+[data-fs-theme="aurora"] .fs-testimonials:not(.fs-testimonials--quote) .fs-testimonials__item, [data-fs-theme="aurora"] .fs-platform-card { border: 0; background: var(--aurora-ticket, var(--fs-custom-color-surface)); }
 [data-fs-theme="aurora"] .fs-faq__item, [data-fs-theme="aurora"] .fs-faq__item:first-child { margin-block-end: 0.6rem; padding-inline: 1.25rem; border: 0; border-radius: var(--fs-custom-radius-md); background: var(--aurora-ticket, var(--fs-custom-color-surface)); }
 [data-fs-theme="aurora"] .fs-section--brand .fs-faq { background: transparent; padding: 0; }
-[data-fs-theme="aurora"] .fs-banner__content { background: var(--fs-custom-color-surface); }
 /* Tones: on the coral ground, cards stay night green. */
 [data-fs-theme="aurora"] .fs-section--brand .fs-category-card { background: var(--fs-custom-color-surface); }
 [data-fs-theme="aurora"] .fs-section--brand .fs-section-title .fs-button-style--link { color: inherit; }
-[data-fs-theme="aurora"] .fs-section--brand .fs-features--steps .fs-features__item { color: var(--fs-custom-color-text); }
-[data-fs-theme="aurora"] .fs-section--brand .fs-features--steps .fs-features__text { color: var(--fs-custom-color-muted); }
 [data-fs-theme="aurora"] .fs-section--compact.fs-section--surface { background: var(--fs-custom-color-surface); color: var(--fs-custom-color-text); }
 [data-fs-theme="aurora"] .fs-section--compact.fs-section--brand { background: var(--fs-custom-color-primary); color: var(--fs-custom-color-on-primary); }
 @media (min-width: 768px) {

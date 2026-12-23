@@ -55,15 +55,25 @@
 .fs-button-style[aria-busy="true"] { cursor: progress; }
 
 .fs-badge {
-  display: inline-block; padding: 0.25em 0.85em; border-radius: var(--fs-core-radius-button);
+  display: inline-block; padding: 0.25em 0.85em; border-radius: calc(var(--fs-custom-radius-lg) * 99);
   background: var(--fs-custom-color-secondary); color: var(--fs-custom-color-on-secondary);
   font-size: calc(0.8125rem * var(--fs-custom-font-scale)); font-weight: 600; line-height: 1.5;
 }
 .fs-badge[hidden] { display: none; }
 .fs-badge--primary { background: var(--fs-custom-color-primary); color: var(--fs-custom-color-on-primary); }
 .fs-badge--neutral { background: var(--fs-custom-color-surface); color: var(--fs-custom-color-text); }
-.fs-badge--success { background: transparent; color: var(--fs-custom-color-success); box-shadow: inset 0 0 0 1px currentColor; }
-.fs-badge--danger { background: transparent; color: var(--fs-custom-color-danger); box-shadow: inset 0 0 0 1px currentColor; }
+/* A state: a dot and a word, tinted with the state's own colour. */
+:is(.fs-badge--success, .fs-badge--warning, .fs-badge--danger, .fs-badge--draft) { display: inline-flex; align-items: center; gap: 7px; padding-block: 4px; padding-inline: 9px 10px; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); line-height: 1.2; white-space: nowrap; }
+:is(.fs-badge--success, .fs-badge--warning, .fs-badge--danger, .fs-badge--draft)::before { content: ""; flex: none; inline-size: 6px; block-size: 6px; border-radius: 50%; background: currentColor; }
+.fs-badge--success { background: color-mix(in srgb, var(--fs-custom-color-success) 12%, var(--fs-custom-color-surface)); color: var(--fs-custom-color-success); }
+.fs-badge--warning { background: color-mix(in srgb, var(--fs-custom-color-warning) 12%, var(--fs-custom-color-surface)); color: var(--fs-custom-color-warning); }
+.fs-badge--danger { background: color-mix(in srgb, var(--fs-custom-color-danger) 12%, var(--fs-custom-color-surface)); color: var(--fs-custom-color-danger); }
+.fs-badge--draft { border-style: dashed; border-color: color-mix(in srgb, var(--fs-custom-color-muted) 50%, transparent); background: color-mix(in srgb, var(--fs-custom-color-text) 4%, transparent); color: var(--fs-custom-color-muted); }
+.fs-badge--draft::before { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+/* `live`: someone still has to act. */
+.fs-badge--live::before { animation: fs-custom-live 2s ease-out infinite; }
+@keyframes fs-custom-live { from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent); } 70%, to { box-shadow: 0 0 0 6px transparent; } }
+@media (prefers-reduced-motion: reduce) { .fs-badge--live::before { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 25%, transparent); } }
 
 .fs-typography { max-inline-size: 68ch; line-height: 1.8; color: var(--fs-custom-color-text); overflow-wrap: break-word; }
 .fs-typography > * + * { margin-block-start: 1em; }

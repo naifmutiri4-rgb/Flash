@@ -44,7 +44,7 @@ test('every dynamic key family is complete', () => {
     review: ['validated', 'preview', 'approved', 'published', 'rejected', 'rolled-back'], 'review.do': ['preview', 'approved', 'published', 'rejected', 'rolled-back'],
     'delivery.error': ['http', 'timeout', 'connection_failed', 'tls_error', 'dns_failed', 'blocked_address', 'https_required', 'port_not_allowed', 'invalid_url', 'redirect_refused', 'endpoint_disabled', 'endpoint_deleted', 'recipient_missing', 'sms_failed', 'sms_not_configured', 'worker_lost', 'internal_error'],
     'delivery.channel': ['webhook', 'customer_sms', 'merchant_sms'], 'webhook.done': ['active', 'disabled'],
-    nav: ['automation', 'dashboard', 'orders', 'products', 'categories', 'customers', 'reviews', 'coupons', 'themes', 'pages', 'shipping', 'payments', 'domains', 'members', 'settings', 'audit', 'marketing', 'design', 'setup']
+    nav: ['automation', 'dashboard', 'orders', 'products', 'categories', 'customers', 'messages', 'subscribers', 'reviews', 'coupons', 'themes', 'pages', 'blog', 'shipping', 'payments', 'domains', 'members', 'settings', 'audit', 'marketing', 'design', 'setup']
   };
   need.event = EVENT_TYPES; need.status.push('paused', 'disabled', 'running', 'retrying', 'succeeded', 'dead');
   for (const [p, keys] of Object.entries(need)) for (const k of keys) assert.ok(`${p}.${k}` in dict.ar, `${p}.${k}`);

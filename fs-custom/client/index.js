@@ -3,6 +3,8 @@ import { initGallery } from './gallery.js';
 import { initOptions } from './options.js';
 import { initFilters } from './filters.js';
 import { initReviewForm } from './reviews.js';
+import { initCookieNote, initPieceForm } from './pieces.js';
+import { initPriceSlider } from './price-slider.js';
 import { initSearch } from './search.js';
 import { initWishlist } from './wishlist.js';
 import { initAnimation } from './animation.js';
@@ -10,7 +12,9 @@ import { initPageTransition } from './transition.js';
 
 const BEHAVIOURS = [
   ['[data-fs-slider]', initSlider], ['[data-fs-carousel]', initCarousel], ['[data-fs-gallery]', initGallery], ['[data-fs-options][data-fs-variants]', initOptions],
-  ['[data-fs-filters]', initFilters], ['[data-fs-review-form]', initReviewForm], ['[data-fs-search="suggest"]', initSearch], ['[data-fs-animate="idle"]', initAnimation],
+  ['[data-fs-filters]', initFilters], ['[data-fs-price-slider]', initPriceSlider], ['[data-fs-review-form]', initReviewForm], ['[data-fs-search="suggest"]', initSearch], ['[data-fs-animate="idle"]', initAnimation],
+  ['form[data-fs-piece]', initPieceForm],
+  ['[data-fs-cookie-note]', initCookieNote],
 ];
 
 /**

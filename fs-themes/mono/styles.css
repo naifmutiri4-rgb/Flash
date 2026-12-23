@@ -37,10 +37,8 @@
 [data-fs-theme="mono"] .fs-testimonials__item { padding-block-end: 0; }
 [data-fs-theme="mono"] .fs-testimonials__quote { font-size: calc(1.25rem * var(--fs-custom-font-scale)); line-height: 1.75; }
 [data-fs-theme="mono"] .fs-features__title { font-size: calc(1.0625rem * var(--fs-custom-font-scale)); }
-[data-fs-theme="mono"] .fs-features--grid .fs-features__icon { color: var(--fs-custom-color-text); }
 [data-fs-theme="mono"] .fs-features--bar .fs-features__list { justify-content: space-between; }
 [data-fs-theme="mono"] .fs-features--bar .fs-features__title { font-weight: 400; }
-[data-fs-theme="mono"] .fs-features__number { border-width: 0 0 1px; justify-items: start; }
 [data-fs-theme="mono"] .fs-promo-banner__text { font-weight: 400; }
 [data-fs-theme="mono"] .fs-faq__question { font-weight: 400; font-size: calc(1.0625rem * var(--fs-custom-font-scale)); }
 [data-fs-theme="mono"] .fs-product-layout__title { font-weight: 400; }

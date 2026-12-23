@@ -29,6 +29,7 @@ export function account(props = {}, ctx) {
     empty: { iconName: 'user', title: t('core.account.signed_out'), text: t('core.account.signed_out_text'), action: { url: ctx.url('/login'), label: t('core.header.login') } },
     ready: () => html`<div class="fs-account__side">
       <div class="fs-account__card">
+        ${section === 'profile' && html`<span class="fs-account__cover" aria-hidden="true"></span>`}
         <span class="fs-account__avatar" aria-hidden="true">${initials(customer.name, ctx.locale) || icon('user', { size: 24 })}</span>
         <div class="fs-account__id"><p class="fs-account__name">${customer.name || t('core.account.guest_name')}</p><p class="fs-account__phone"><bdi dir="ltr">${customer.phone}</bdi></p></div>
       </div>

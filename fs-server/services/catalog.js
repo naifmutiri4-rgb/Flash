@@ -78,15 +78,24 @@ export function createCatalogService({ db }) {
           LEFT JOIN categories kp ON kp.store_id = k.store_id AND kp.id = k.parent_id
           WHERE pc.store_id = p.store_id AND pc.product_id = p.id AND (${UUID.test(ref) ? `k.id = ${arg(ref)} OR kp.id = $${args.length}` : `k.slug = ${arg(ref)} OR kp.slug = $${args.length}`}))`);
       }
+      const prices = [];
       for (const [k, op] of [['minPrice', '>='], ['maxPrice', '<=']]) {
         const n = Number(query[k]);
-        if (query[k] !== undefined && query[k] !== '' && Number.isSafeInteger(n) && n >= 0) where.push(`p.price ${op} ${arg(toBase(n, o.base, o.currency, o.rate))}`);
+        if (query[k] !== undefined && query[k] !== '' && Number.isSafeInteger(n) && n >= 0) prices.push(`p.price ${op} ${arg(toBase(n, o.base, o.currency, o.rate))}`);
       }
       const sort = SORTS[String(query.sort || '').replace(/-/g, '_')];
       const order = sort || (query.featured ? SORTS.featured : SORTS.default);
-      const total = (await c.query(`SELECT count(*) AS n FROM products p WHERE ${where.join(' AND ')}`, args)).rows[0].n;
+      // One pass: the count of what is shown, and (when asked) the lowest and highest price before the price filter, for the slider.
+      const wantsRange = Boolean(query.priceRange);
+      const found = prices.join(' AND ') || 'true';
+      const { rows: [sum] } = wantsRange
+        ? await c.query(`SELECT count(*) FILTER (WHERE ${found}) AS n, min(p.price) AS low, max(p.price) AS high FROM products p WHERE ${where.join(' AND ')}`, args)
+        : await c.query(`SELECT count(*) AS n FROM products p WHERE ${[...where, ...prices].join(' AND ')}`, args);
+      const total = sum.n;
+      where.push(...prices);
+      const m = (amount) => money(convert(amount, o.base, o.currency, o.rate), o.currency);
       const { rows } = await c.query(`SELECT p.* FROM products p WHERE ${where.join(' AND ')} ORDER BY ${order}, p.id LIMIT ${pageSize} OFFSET ${offset}`, args);
-      return { items: await hydrateProducts(c, rows, o), page, pageSize, total };
+      return { items: await hydrateProducts(c, rows, o), page, pageSize, total, ...(wantsRange ? { priceRange: sum.low === null ? null : { min: m(sum.low), max: m(sum.high) } } : {}) };
     }),
     getProduct: (storeId, slug, opts) => scoped(storeId, opts, async (c, o) => {
       const { rows } = await c.query("SELECT * FROM products WHERE slug = $1 AND status = 'active' AND deleted_at IS NULL", [String(slug)]);

@@ -1,7 +1,7 @@
 import { html, href, resolveState, view } from '../shared/kit.js';
 import { icon } from '../components/icon.js';
 
-/** promoBanner({ text, code?, action?:{label,url}, tone:'primary'|'secondary'|'surface' }) */
+/** promoBanner({ text, code?, action?:{label,url}, tone:'primary'|'ink'|'secondary'|'surface' }) */
 export function promoBanner(props = {}, ctx) {
   const { text, code, action, tone = 'primary' } = props;
   return view({

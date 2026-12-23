@@ -1,7 +1,7 @@
 .fs-cart { display: grid; gap: var(--fs-core-space-5); align-items: start; }
 .fs-cart__main, .fs-cart__aside { min-inline-size: 0; display: grid; gap: 16px; }
 .fs-cart__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.fs-cart__title { font-family: var(--fs-core-font-heading); font-weight: 650; letter-spacing: -0.025em; line-height: 1.1; font-size: calc(1.375rem * var(--fs-core-font-scale)); }
+.fs-cart__title { font-family: var(--fs-core-font-heading); font-weight: var(--fs-custom-heading-weight, 650); letter-spacing: var(--fs-custom-heading-track, -0.025em); line-height: 1.1; font-size: calc(1.375rem * var(--fs-core-font-scale)); }
 .fs-cart__count { color: var(--fs-core-color-muted); font-size: calc(0.875rem * var(--fs-core-font-scale)); font-weight: 500; }
 .fs-cart__free { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: var(--fs-core-radius-md); background: color-mix(in srgb, var(--fs-core-color-success) 12%, transparent); color: var(--fs-core-color-success-text); font-size: calc(0.875rem * var(--fs-core-font-scale)); font-weight: 600; }
 .fs-cart__items > li + li { border-block-start: 1px solid var(--fs-core-color-border); }
@@ -10,14 +10,14 @@
 .fs-cart[aria-busy="true"] .fs-cart-item__total, .fs-cart[aria-busy="true"] .fs-price-calculator { opacity: 0.55; }
 
 /* Glass: a see-through fill, a blur, a one-pixel edge, a lit upper line and a soft shade. */
-.fs-cart__main, .fs-cart-summary { border: 1px solid var(--fs-core-edge); border-radius: var(--fs-core-radius-lg); background: var(--fs-core-glass); -webkit-backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fs-core-color-surface) 70%, transparent), 0 1px 2px rgb(20 22 28 / 0.06), 0 14px 34px -18px rgb(20 22 28 / 0.22); }
+.fs-cart__main, .fs-cart-summary { border: 1px solid var(--fs-core-edge); border-radius: var(--fs-core-radius-lg); background: var(--fs-core-glass); -webkit-backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fs-core-color-surface) 70%, transparent), var(--fs-core-shadow-sm); }
 .fs-cart__main { padding: 22px; }
 
 .fs-cart-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 8px 14px; padding-block: 14px; }
 .fs-cart__items > li:first-child .fs-cart-item { padding-block-start: 4px; }
 .fs-cart-item:not([data-fs-state="ready"]) { display: block; }
 .fs-cart-item__media { position: relative; align-self: start; grid-row: 1 / span 2; }
-.fs-cart-item__image { inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--fs-core-edge); border-radius: var(--fs-core-radius-md); background: radial-gradient(60% 60% at 50% 45%, color-mix(in srgb, var(--fs-custom-color-secondary, var(--fs-core-color-accent)) 26%, var(--fs-core-color-surface)), color-mix(in srgb, var(--fs-core-color-text) 6%, var(--fs-core-color-surface)) 80%); }
+.fs-cart-item__image { inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--fs-core-edge); border-radius: var(--fs-core-radius-md); background: radial-gradient(60% 60% at 50% 45%, color-mix(in srgb, var(--fs-custom-color-light, var(--fs-custom-color-secondary, var(--fs-core-color-accent))) 26%, var(--fs-core-color-surface)), color-mix(in srgb, var(--fs-core-color-text) 6%, var(--fs-core-color-surface)) 80%); }
 .fs-cart-item__info { min-inline-size: 0; display: grid; gap: 2px; align-content: start; }
 .fs-cart-item__title { font-family: inherit; font-size: calc(0.9375rem * var(--fs-core-font-scale)); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; text-wrap: pretty; }
 /* One line of text, a 44px target: the extra height lies over the lines around it and moves nothing. */
@@ -41,13 +41,13 @@
 .fs-cart-item__currency, .fs-price-calculator__currency { color: var(--fs-core-color-muted); font-family: var(--fs-core-font-body); font-size: calc(0.78125rem * var(--fs-core-font-scale)); font-weight: 600; letter-spacing: 0; }
 
 /* A pill. On a line it is small and flat; away from a line (buying a product) it is pressed in, with raised keys. */
-.fs-cart-quantity { display: inline-flex; align-items: center; padding: 2px; border: 1px solid var(--fs-core-color-border); border-radius: calc(var(--fs-core-radius-button) * 1.35); background: var(--fs-core-color-surface); }
+.fs-cart-quantity { display: inline-flex; align-items: center; padding: 2px; border: 1px solid var(--fs-core-color-border); border-radius: 999px; background: var(--fs-core-color-surface); }
 /* Drawn 32px, answers in 44px: the extra room lies outside the pill. */
 .fs-cart-quantity__btn { position: relative; isolation: isolate; display: grid; place-items: center; inline-size: 44px; block-size: 44px; margin-block: -6px; -webkit-tap-highlight-color: transparent; }
 .fs-cart-quantity__btn:first-child { margin-inline-start: -12px; padding-inline-start: 12px; }
 .fs-cart-quantity__btn:last-child { margin-inline-end: -12px; padding-inline-end: 12px; }
 .fs-cart-quantity__btn > svg { inline-size: 16px; block-size: 16px; stroke-width: 2.4; }
-.fs-cart-quantity__btn::before { content: ""; position: absolute; inset-block: 6px; inset-inline: 0 12px; z-index: -1; border-radius: var(--fs-core-radius-button); transition: background-color 0.2s ease, transform 0.15s ease; }
+.fs-cart-quantity__btn::before { content: ""; position: absolute; inset-block: 6px; inset-inline: 0 12px; z-index: -1; border-radius: 50%; transition: background-color 0.2s ease, transform 0.15s ease; }
 .fs-cart-quantity__btn:first-child::before { inset-inline: 12px 0; }
 .fs-cart-quantity__btn:active:not(:disabled) { transform: scale(0.94); }
 .fs-cart-quantity__btn:disabled { color: var(--fs-core-color-muted); opacity: 0.6; cursor: not-allowed; }
@@ -57,7 +57,7 @@
 .fs-cart-quantity--choose { gap: 6px; padding: 5px; background: color-mix(in srgb, var(--fs-core-color-text) 5%, var(--fs-core-color-surface)); box-shadow: inset 0 2px 4px color-mix(in srgb, var(--fs-core-color-text) 8%, transparent); }
 .fs-cart-quantity--choose .fs-cart-quantity__btn { margin: 0; padding: 0; transition: transform 0.12s ease; }
 .fs-cart-quantity--choose .fs-cart-quantity__btn > svg { inline-size: 20px; block-size: 20px; }
-.fs-cart-quantity--choose .fs-cart-quantity__btn::before { inset: 0; border: 1px solid var(--fs-core-color-border); background: var(--fs-core-color-surface); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fs-core-color-surface) 80%, transparent), 0 2px 4px -1px rgb(20 22 28 / 0.18); }
+.fs-cart-quantity--choose .fs-cart-quantity__btn::before { inset: 0; border: 1px solid var(--fs-core-color-border); background: var(--fs-core-color-surface); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fs-core-color-surface) 80%, transparent), 0 2px 4px -1px color-mix(in srgb, var(--fs-core-color-scrim) 32%, transparent); }
 .fs-cart-quantity--choose .fs-cart-quantity__btn:active:not(:disabled) { transform: translateY(1px) scale(0.94); }
 .fs-cart-quantity--choose .fs-cart-quantity__btn:last-child:not(:disabled) { color: var(--fs-core-color-on-accent); }
 .fs-cart-quantity--choose .fs-cart-quantity__btn:last-child:not(:disabled)::before { border-color: transparent; background: var(--fs-core-color-accent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fs-core-color-on-accent) 28%, transparent), 0 4px 10px -4px color-mix(in srgb, var(--fs-core-color-accent) 70%, transparent); }
@@ -69,7 +69,7 @@
 .fs-cart-quantity--choose .fs-cart-quantity__input { inline-size: 52px; block-size: 44px; font-family: var(--fs-core-font-heading); font-size: calc(1.5rem * var(--fs-core-font-scale)); font-weight: 650; }
 
 .fs-cart-summary { display: grid; gap: 16px; padding: 22px; }
-.fs-cart-summary > .fs-app__card-title { font-family: var(--fs-core-font-heading); font-weight: 650; letter-spacing: -0.025em; line-height: 1.1; font-size: calc(1.3125rem * var(--fs-core-font-scale)); }
+.fs-cart-summary > .fs-app__card-title { font-family: var(--fs-core-font-heading); font-weight: var(--fs-custom-heading-weight, 650); letter-spacing: var(--fs-custom-heading-track, -0.025em); line-height: 1.1; font-size: calc(1.3125rem * var(--fs-core-font-scale)); }
 .fs-cart-summary .fs-price-calculator__row--total dd { font-size: calc(1.625rem * var(--fs-core-font-scale)); }
 .fs-cart-summary__action > .fs-app__btn { min-block-size: 52px; }
 /* The main step: a lit upper line, a shaded lower one and a shade of its own colour. Up under the pointer, down when pressed. */
@@ -82,7 +82,7 @@
 /* Phones: one panel from the title to the button, and the button stays in reach above the tab bar. The wrappers step aside
    (display: contents) so that it can stay pinned along the whole cart, not only inside the summary. */
 @media (max-width: 767.98px) {
-  .fs-cart[data-fs-state="ready"] { display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 18px 16px; border: 1px solid var(--fs-core-edge); border-radius: var(--fs-core-radius-lg); background: var(--fs-core-glass); -webkit-backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fs-core-color-surface) 70%, transparent), 0 1px 2px rgb(20 22 28 / 0.06), 0 14px 34px -18px rgb(20 22 28 / 0.22); }
+  .fs-cart[data-fs-state="ready"] { display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 18px 16px; border: 1px solid var(--fs-core-edge); border-radius: var(--fs-core-radius-lg); background: var(--fs-core-glass); -webkit-backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fs-core-color-surface) 70%, transparent), var(--fs-core-shadow-sm); }
   .fs-cart[data-fs-state="ready"] .fs-cart__main { padding: 0; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
   .fs-cart[data-fs-state="ready"] :is(.fs-cart__aside, .fs-cart-summary[data-fs-state="ready"]) { display: contents; }
   .fs-cart[data-fs-state="ready"] .fs-cart-summary > .fs-app__card-title { padding-block-start: 16px; border-block-start: 1px solid var(--fs-core-color-border); }

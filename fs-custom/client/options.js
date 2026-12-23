@@ -1,4 +1,5 @@
 import { confirmChange } from '../../fs-core/client/motion.js';
+import { moneyParts } from './money-parts.js';
 
 /** Pure matching logic, tested in Node. A variant matches when it holds every chosen value. */
 export function matchVariant(variants, chosen) {
@@ -7,6 +8,15 @@ export function matchVariant(variants, chosen) {
 /** Can `valueId` still lead to an in-stock variant, given the choices in the other options? */
 export function isValueAvailable(variants, valueId, others) {
   return variants.some((v) => v.inStock && v.values.includes(valueId) && others.every((id) => v.values.includes(id)));
+}
+
+/** Writes a formatted price, keeping the small currency apart from the number as the server drew it. */
+function writePrice(target, text) {
+  const parts = moneyParts(text);
+  const small = target.querySelector('span');
+  if (!parts || !small) { target.textContent = text; return; }
+  const currency = (part) => { if (!part) return ''; const el = small.cloneNode(false); el.textContent = part; return el; };
+  target.replaceChildren(currency(parts.before), parts.number, currency(parts.after));
 }
 
 export function initOptions(root, { ctx }) {
@@ -37,7 +47,7 @@ export function initOptions(root, { ctx }) {
       page.querySelectorAll('[data-fs-price-now]').forEach((el) => {
         const target = el.querySelector('bdi') ?? el;
         const changed = target.textContent.trim() !== variant.price.trim();
-        target.textContent = variant.price;
+        if (changed) writePrice(target, variant.price);
         if (event && changed) confirmChange(el);
       });
       page.querySelectorAll('[data-fs-delivery]').forEach((el) => { if (variant.delivery && el.textContent !== variant.delivery) el.textContent = variant.delivery; });

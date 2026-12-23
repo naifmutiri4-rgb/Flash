@@ -1,4 +1,4 @@
-/** Ready colour sets a merchant can start from (light values of the design library's 12 palettes). Plain data: a palette only fills the theme's own
+/** Ready colour sets a merchant can start from (light values of the design library's 12 palettes, and Pulse, the default theme's own). Plain data: a palette only fills the theme's own
  *  colour settings, so the usual validation, contrast check and saving apply, and every colour can still be changed afterwards.
  *  `success` and `warning` are one shade deeper than the library's: they must reach 4.5:1 on their own light tint. */
 const STATUS = { color_success: '#177246', color_warning: '#8c5309', color_danger: '#c2362b' };
@@ -11,6 +11,7 @@ const palette = (ar, en, page, text, quiet, line, brand, soft, light) => Object.
 });
 
 export const PALETTES = Object.freeze({
+  pulse: palette('نبض', 'Pulse', '#fafafb', '#0b0b12', '#585a68', '#e6e6ec', '#5b2ee8', '#eee8fd', '#84cc16'),
   mono: palette('حبر', 'Ink', '#fafafa', '#0a0a0a', '#5c5c5c', '#e3e3e3', '#0a0a0a', '#efefef', '#7a7a7a'),
   lapis: palette('لازورد', 'Lapis', '#f3f3fa', '#0e1025', '#50536e', '#d7d8e7', '#2b3fe0', '#e8eafc', '#7c4dff'),
   dusk: palette('غروب', 'Dusk', '#f8f4f3', '#1d1010', '#625355', '#e2d9d9', '#c2410c', '#faf0ec', '#db2777'),

@@ -5,12 +5,12 @@
 .fs-layout { display: grid; gap: var(--fs-core-space-4); }
 /* The path: a glass pill, the home as an icon, the open page as a small plate cut with an ellipsis (the title below has it in full). */
 .fs-layout__crumbs { display: flex; min-inline-size: 0; }
-.fs-layout__crumb-list { display: flex; align-items: center; min-inline-size: 0; max-inline-size: 100%; padding: 5px; border-radius: min(var(--fs-core-radius-button), 28px); font-size: var(--fs-core-text-sm); color: var(--fs-core-color-muted); }
+.fs-layout__crumb-list { display: flex; align-items: center; min-inline-size: 0; max-inline-size: 100%; padding: 5px; border-radius: 28px; font-size: var(--fs-core-text-sm); color: var(--fs-core-color-muted); }
 .fs-layout__crumb { flex: 0 1 auto; display: flex; align-items: center; min-inline-size: 0; }
 .fs-layout__crumb:has(> .fs-layout__crumb-link--home), .fs-layout__crumb--more { flex-shrink: 0; }
 .fs-layout__crumb--more { display: none; }
 .fs-layout__crumb > .fs-app__icon { margin-inline: 2px; opacity: 0.7; }
-.fs-layout__crumb-link, .fs-layout__crumb > span { min-block-size: 44px; padding-inline: 12px; border-radius: var(--fs-core-radius-button); white-space: nowrap; }
+.fs-layout__crumb-link, .fs-layout__crumb > span { min-block-size: 44px; padding-inline: 12px; border-radius: 999px; white-space: nowrap; }
 .fs-layout__crumb-link { display: flex; align-items: center; justify-content: center; min-inline-size: var(--fs-core-touch-target); font-weight: 500; text-decoration: none; transition: background-color 200ms ease, color 200ms ease; }
 .fs-layout__crumb-link > span { overflow: hidden; text-overflow: ellipsis; }
 .fs-layout__crumb-link--home { padding: 0; }

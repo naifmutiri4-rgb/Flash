@@ -19,7 +19,7 @@
 @keyframes cloud-float { 50% { transform: translateY(-7px); } }
 
 /* The light behind each block, and this look's headings. Arabic letters stay joined and get more room between lines. */
-[data-fs-theme="cloud"] :is(.fs-hero:not(.fs-hero--full), .fs-section--plain:not(.fs-section--contained)) { background: radial-gradient(60% 60% at 0% 0%, color-mix(in srgb, var(--fs-custom-color-light) 22%, transparent), transparent 70%), radial-gradient(60% 60% at 100% 100%, color-mix(in srgb, var(--fs-custom-color-primary) 18%, transparent), transparent 70%), var(--fs-custom-color-background); }
+[data-fs-theme="cloud"] :is(.fs-hero:not(.fs-hero--full), .fs-section--plain:not(.fs-section--contained)) { background: var(--fs-custom-backdrop); }
 [data-fs-theme="cloud"] :is(.fs-hero__title, .fs-section-title__heading, .fs-slider__title, .fs-custom-section__title, .fs-banner__title, .fs-landing__title, .fs-category-card__title) { font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; }
 [data-fs-theme="cloud"] :is(.fs-hero__title, .fs-section-title__heading, .fs-slider__title, .fs-custom-section__title, .fs-banner__title, .fs-landing__title, .fs-category-card__title):dir(rtl) { letter-spacing: 0; line-height: 1.25; }
 

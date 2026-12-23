@@ -12,8 +12,8 @@ import { hints } from './core/hint.js';
 import { routes } from './routes.js';
 
 const NAV = [
-  ['', ['dashboard', 'orders', 'products', 'categories', 'customers']], ['marketing', ['coupons', 'reviews', 'automation']],
-  ['design', ['themes', 'pages']], ['setup', ['payments', 'shipping', 'domains', 'members', 'settings', 'audit']]
+  ['', ['dashboard', 'orders', 'products', 'categories', 'customers', 'messages']], ['marketing', ['coupons', 'subscribers', 'reviews', 'automation']],
+  ['design', ['themes', 'pages', 'blog']], ['setup', ['payments', 'shipping', 'domains', 'members', 'settings', 'audit']]
 ];
 const root = document.getElementById('fs-admin-app');
 let sidebar; let topbar; let main; let menuBtn;

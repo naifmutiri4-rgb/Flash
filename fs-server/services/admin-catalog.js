@@ -45,7 +45,7 @@ const pageShape = { slug: v.opt(v.nullable(slug)), title: v.loc({ max: 200, requ
 const slotShape = { productId: v.uuid(), startsAt: v.date(), endsAt: v.date(), capacity: v.opt(v.int({ min: 0, max: 100000 }), 1) };
 
 const slugify = (title) => (normalizeSearch(title.en || Object.values(title)[0] || '').replace(/[^a-z0-9\u0600-\u06ff]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'item');
-async function freeSlug(c, table, wanted, title) {
+export async function freeSlug(c, table, wanted, title) {
   if (wanted) return wanted;
   const base = slugify(title);
   for (let i = 0; i < 50; i++) { const s = i ? `${base}-${i + 1}` : base; if (!(await c.query(`SELECT 1 FROM ${table} WHERE slug = $1`, [s])).rowCount) return s; }
@@ -54,7 +54,7 @@ async function freeSlug(c, table, wanted, title) {
 const like = (s) => `%${String(s).slice(0, 100).replace(/[\\%_]/g, '\\$&')}%`;
 
 /** Plain CRUD over one table. Column names come from the static maps below, never from the request. */
-function crud({ db, audit, table, entity, shape, cols, out, order, prepare = async (c, b) => b, search }) {
+export function crud({ db, audit, table, entity, shape, cols, out, order, prepare = async (c, b) => b, search }) {
   const write = (b) => Object.entries(cols).filter(([k]) => b[k] !== undefined).map(([k, col]) => [col, b[k]]);
   const one = async (c, rid, lock = '') => { const { rows: [r] } = await c.query(`SELECT * FROM ${table} WHERE id = $1 ${lock}`, [rid]); if (!r) throw notFound(); return r; };
   return {

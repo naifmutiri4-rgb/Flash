@@ -6,11 +6,12 @@ import { html, raw } from '../../fs-core/shared/html.js';
 import { parseMajor, toDecimalString } from '../../fs-core/shared/money.js';
 import { slot } from '../../fs-core/shared/slot.js';
 import { empty } from '../../fs-core/shared/ui.js';
+import { postArticle, postList } from '../../fs-custom/blog/post-card.js';
 import * as custom from '../../fs-custom/index.js';
 import { SORTS, TYPES } from '../../fs-custom/extensions/filters.js';
 import { safeRedirect } from '../client/urls.js';
 import { localised } from './store-view.js';
-import { itemListLd, organizationLd, plainText, productLd, websiteLd } from './seo.js';
+import { articleLd, itemListLd, organizationLd, plainText, productLd, websiteLd } from './seo.js';
 
 const PAGE_SIZE = 24;
 const items = (r) => (Array.isArray(r) ? r : r?.items ?? []);
@@ -20,8 +21,8 @@ const categoryName = (c) => c.title ?? c.name;
 const noscript = (ctx) => html`<noscript>${core.notification({ message: ctx.t('page.nojs'), type: 'warning' }, ctx)}</noscript>`;
 const wrap = (children, ctx, size) => core.container({ children, size }, ctx);
 /** Same product list markup as merchant sections, so a theme styles both at once. */
-const productGrid = (products, env, { level = 2, eager = 4, soon = eager } = {}) => html`<ul class="fs-section__grid fs-section__grid--cols-4">${products.map((product, i) => html`<li class="fs-section__item">${
-  custom.productCard({ product, level, eager: i < eager || (i < soon && 'soon'), wished: env.wishlistIds.has(String(product.id)) }, env.ctx)}</li>`)}</ul>`;
+const productGrid = (products, env, { level = 2, eager = 4, soon = eager, open = false } = {}) => html`<ul class="fs-section__grid fs-section__grid--cols-4">${products.map((product, i) => html`<li class="fs-section__item">${
+  custom.productCard({ product, level, open, eager: i < eager || (i < soon && 'soon'), wished: env.wishlistIds.has(String(product.id)) }, env.ctx)}</li>`)}</ul>`;
 const stack = (...parts) => html`<div class="fs-layout">${parts.filter((p) => String(p ?? '')).map((p) => html`<div class="fs-layout__main">${p}</div>`)}</div>`;
 
 function pager({ page, pageSize, total }, hrefFor, ctx) {
@@ -78,13 +79,13 @@ async function listing(env, { path, title, subtitle, lockedCategory, crumbs, des
   const { ctx, services, store, opts, query } = env;
   const { values, service } = readFilters(query, ctx.currency);
   if (lockedCategory) service.category = lockedCategory.slug;
-  const res = await services.catalog.listProducts(store.id, service, opts);
+  const res = await services.catalog.listProducts(store.id, { ...service, priceRange: true }, opts);
   const pages = Math.max(1, Math.ceil(res.total / res.pageSize));
   if (service.page > pages) return null;
   const filtered = Object.keys(values).some((k) => k !== 'sort' && k !== 'q');
   const empties = res.items.length ? null : emptyListing(ctx, { path, values, filtered, inCategory: Boolean(lockedCategory) });
-  const main = stack(before, custom.filters({ values, categories: env.categories, action: ctx.url(path), total: res.total, lockCategory: Boolean(lockedCategory) }, ctx),
-    res.items.length ? productGrid(res.items, env) : empty(empties, ctx), pager(res, listingHref(path, values, ctx), ctx));
+  const main = stack(before, custom.filters({ values, categories: env.categories, action: ctx.url(path), total: res.total, priceRange: res.priceRange, lockCategory: Boolean(lockedCategory) }, ctx),
+    res.items.length ? productGrid(res.items, env, { open: true }) : empty(empties, ctx), pager(res, listingHref(path, values, ctx), ctx));
   const plain = !filtered && !values.q && !values.sort;
   return {
     title: title + (service.page > 1 ? ` (${ctx.t('page.pages.status', { page: service.page, total: pages })})` : ''), description, crumbs,
@@ -298,6 +299,39 @@ async function page(env) {
   };
 }
 
+/** Articles, newest first. The page answers even when nothing is published, but then no menu, sitemap or search engine leads to it. */
+async function blog(env) {
+  const { ctx, services, store, opts, query, view } = env;
+  const asked = Number(query.get('page')), page = Number.isInteger(asked) && asked > 0 && asked <= 10000 ? asked : 1;
+  const res = await services.blog.list(store.id, { page }, opts);
+  const pages = Math.max(1, Math.ceil(res.total / res.pageSize));
+  if (page > pages) return null;
+  const name = ctx.t('page.blog.of', { store: view.name });
+  const after = res.items.length
+    ? html`${pager(res, listingHref('/blog', {}, ctx), ctx)}${custom.banner({ title: ctx.t('page.blog.shop'), action: { label: ctx.t('page.nav.all'), url: '/products' } }, ctx)}`
+    : empty({ title: ctx.t('page.blog.empty'), text: ctx.t('page.blog.empty_text'), action: { label: ctx.t('page.nav.all'), url: ctx.url('/products') } }, ctx);
+  return {
+    title: name + (page > 1 ? ` (${ctx.t('page.pages.status', { page, total: pages })})` : ''), fullTitle: page > 1 ? undefined : name, description: ctx.t('page.blog.description', { store: view.name }),
+    canonical: page > 1 ? `/blog?page=${page}` : '/blog', noindex: !res.items.length, crumbs: crumbsFor(ctx, { label: ctx.t('page.nav.blog') }),
+    main: postList({ posts: res.items, title: name, level: 1, eager: 3, children: after }, ctx),
+  };
+}
+
+async function article(env) {
+  const { ctx, services, store, opts, params, origin, view } = env;
+  const post = await services.blog.get(store.id, params.slug, opts);
+  if (!post) return null;
+  const more = await services.blog.list(store.id, { except: post.slug, pageSize: 3 }, opts).catch((error) => { env.onError(error, { part: 'blog' }); return null; });
+  const canonical = `/blog/${encodeURIComponent(post.slug)}`, crumbs = crumbsFor(ctx, { label: ctx.t('page.nav.blog'), url: ctx.url('/blog') }, { label: post.title });
+  // Article HTML is sanitised by the server when it is saved, like Product.description.
+  const main = postArticle({ post, body: post.body ? custom.typography({ children: raw(post.body) }, ctx) : '' }, ctx);
+  return {
+    title: post.title, description: post.summary || plainText(post.body, 160) || post.title, image: post.cover ?? undefined, type: 'article', canonical, crumbs,
+    main: html`${wrap(core.layout({ breadcrumbs: crumbs, main }, ctx), ctx, 'narrow')}${items(more).length ? postList({ posts: items(more), title: ctx.t('page.blog.more'), all: true }, ctx) : ''}`,
+    jsonLd: [articleLd(post, { origin, url: new URL(ctx.url(canonical), origin).href, store: view })],
+  };
+}
+
 const slug = '([^/]{1,200})';
 export const routes = [
   { name: 'home', re: /^\/$/, load: home, slots: ['home.main'] },
@@ -317,6 +351,8 @@ export const routes = [
   { name: 'wallet', re: /^\/wallet$/, load: wallet, slots: ['account.after'], login: true },
   { name: 'login', re: /^\/login$/, load: login, slots: [], private: true },
   { name: 'register', re: /^\/register$/, load: register, slots: [], private: true },
+  { name: 'blog', re: /^\/blog$/, load: blog, slots: [] },
+  { name: 'article', re: new RegExp(`^/blog/${slug}$`), keys: ['slug'], load: article, slots: [] },
   { name: 'page', re: new RegExp(`^/pages/${slug}$`), keys: ['slug'], load: page, slots: [] },
 ];
 

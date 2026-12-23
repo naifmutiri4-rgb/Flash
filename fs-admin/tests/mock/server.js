@@ -63,7 +63,10 @@ export async function createMock() {
     members: users.slice(1).map((u) => ({ id: id(), role: u.role, userId: u.id, email: u.email, name: u.name, createdAt: ago(60) })),
     domains: [{ id: id(), domain: 'shop.example.com', status: 'pending', verified: false, record: { type: 'TXT', name: '_fs-verify.shop.example.com', value: 'fs-verify=mock-token' } }],
     pages: [{ id: id(), slug: 'about', title: L('من نحن', 'About us'), body: L('<p>نص</p>', '<p>Text</p>'), published: true, seo: {}, updatedAt: ago(4) }],
+    articles: [{ id: id(), slug: 'fresh-beans', title: L('حفظ القهوة', 'Keeping coffee fresh'), summary: L('ملخص', 'Summary'), body: L('<p>نص</p>', '<p>Text</p>'), cover: null, author: 'سارة', status: 'published', publishedAt: ago(3), createdAt: ago(4), updatedAt: ago(3) }, { id: id(), slug: 'gifts', title: L('هدايا', 'Gifts'), summary: {}, body: {}, cover: null, author: '', status: 'draft', publishedAt: null, createdAt: ago(1), updatedAt: ago(1) }],
     reviews: [{ id: id(), productTitle: 'بن إثيوبي', author: 'سارة', rating: 5, body: 'ممتاز', status: 'pending', createdAt: ago(1) }, { id: id(), productTitle: 'بن إثيوبي', author: 'خالد', rating: 3, body: 'جيد', status: 'approved', createdAt: ago(5) }],
+    newsletter: ['noura@example.com', 'omar@example.com', 'left@example.com'].map((email, i) => ({ id: id(), email, status: i === 2 ? 'unsubscribed' : 'subscribed', locale: i === 1 ? 'en' : 'ar', consentVersion: '2026-12', subscribedAt: ago(i + 1), unsubscribedAt: i === 2 ? ago(1) : null, unsubscribeUrl: `http://demo.localhost/newsletter/unsubscribe?token=t${i}` })),
+    messages: [{ id: id(), name: 'نورة', email: 'noura@example.com', phone: null, topic: 'الطلبات', message: 'أين وصل طلبي؟\nرقمه 1004', locale: 'ar', read: false, readAt: null, createdAt: ago(0.1) }, { id: id(), name: 'Omar', email: null, phone: '+966500000009', topic: '', message: '<img src=x onerror=alert(1)> Do you deliver to Jeddah?', locale: 'en', read: true, readAt: ago(1), createdAt: ago(2) }],
     'booking-slots': [1, 2].map((d) => ({ id: id(), productId: products[3].id, startsAt: ago(-d), endsAt: ago(-d - 1 / 24), capacity: 6, booked: d - 1 })),
     'audit-log': [{ id: 1, actor: { id: users[1].id, name: 'Demo Merchant' }, action: 'product.update', entity: 'product', entityId: products[0].id, before: { price: 5900 }, after: { price: 6900 }, ip: '', at: ago(1) }]
   };
@@ -76,7 +79,7 @@ export async function createMock() {
   const manualMethods = [{ id: 'bank_transfer', label: L('تحويل بنكي', 'Bank transfer'), enabled: false, configured: false, config: { accounts: [], instructions: {}, expiryHours: 48 } }, { id: 'cod', label: L('الدفع عند الاستلام', 'Cash on delivery'), enabled: true, configured: true, config: { fee: 1500, countries: ['SA'], cities: [], instructions: {}, expiryHours: 336 } }];
   const guardLog = [{ id: 1, storeId: st.id, subject: 'desert-rose@1.0.0', ok: true, hash: versions[0].hash, errors: [], warnings: [], at: ago(3) }, { id: 2, storeId: st.id, subject: 'bad-theme.zip', ok: false, hash: null, errors: [{ code: 'PROTECTED_CLASS', file: 'styles.css', line: 12, message: '.fs-cart is protected' }], warnings: [], at: ago(1) }];
   const log = [];
-  const AREA = { designer: /^(themes|uploads|pages|products$|categories$|settings$)/, support: /^(orders|customers)/ };
+  const AREA = { designer: /^(themes|uploads|pages|articles|products$|categories$|settings$)/, support: /^(orders|customers|messages)/ };
 
   async function api(req, url, body, raw) {
     const u = sessions.get(/fs_admin=([\w-]+)/.exec(req.headers.cookie || '')?.[1]);
@@ -134,7 +137,7 @@ export async function createMock() {
     if (!rows) throw new Fail(404, 'NOT_FOUND');
     const find = () => rows.find((r) => r.id === key || r.number === key) || (() => { throw new Fail(404, 'NOT_FOUND'); })();
     if (!key) {
-      if (M === 'GET') return list(rows);
+      if (M === 'GET') return list(kind === 'messages' ? rows.map((r) => ({ ...r, status: r.read ? 'read' : 'unread' })) : rows);
       if (kind === 'products' && !(body.title?.ar || body.title?.en)) throw new Fail(400, 'VALIDATION', { title: 'required' });
       if (kind === 'coupons' && rows.some((r) => r.code === body.code)) throw new Fail(409, 'DUPLICATE');
       if (kind === 'members') {

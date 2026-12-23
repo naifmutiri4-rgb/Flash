@@ -9,6 +9,7 @@ export const customCss = {
     'fs-custom/categories/categories.css',
     'fs-custom/plans/plans.css',
     'fs-custom/marketing/marketing.css',
+    'fs-custom/marketing/pieces.css',
     'fs-custom/extensions/extensions.css',
   ],
 };

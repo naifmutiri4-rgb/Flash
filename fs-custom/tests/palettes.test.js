@@ -8,8 +8,8 @@ import { base, json, THEMES } from './helpers.js';
 
 const schemaOf = (id) => mergeSchema(base, json(`fs-themes/${id}/theme.schema.json`));
 
-test('twelve palettes, named in both languages', () => {
-  assert.equal(Object.keys(PALETTES).length, 12);
+test('Pulse and the twelve library palettes, named in both languages', () => {
+  assert.equal(Object.keys(PALETTES).length, 13);
   for (const p of Object.values(PALETTES)) assert.ok(p.label.ar && p.label.en);
 });
 for (const id of THEMES) {
@@ -24,10 +24,10 @@ for (const id of THEMES) {
     }
   });
 }
-test('the default theme opens on Lapis; a palette keeps the other settings; a changed colour is no palette', () => {
-  const schema = schemaOf('lapis');
+test('the default theme opens on Pulse; a palette keeps the other settings; a changed colour is no palette', () => {
+  const schema = schemaOf('pulse');
   const start = { ...defaults(schema), radius_sm: 3 };
-  assert.equal(activePalette(schema, start), 'lapis');
+  assert.equal(activePalette(schema, start), 'pulse');
   const next = applyPalette(schema, start, 'dusk');
   assert.equal(next.radius_sm, 3);
   assert.equal(next.color_primary, PALETTES.dusk.settings.color_primary);

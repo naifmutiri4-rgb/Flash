@@ -15,6 +15,7 @@ export function coupon(props = {}, ctx) {
         <p class="fs-coupon__label"><bdi class="fs-coupon__code">${applied.code}</bdi>${Math.abs(saved?.amount ?? 0) > 0 ? html`<span>${t('core.coupon.saved', { amount: ctx.formatMoney({ ...saved, amount: Math.abs(saved.amount) }) })}</span>` : applied.label && applied.label !== applied.code && html`<span>${applied.label}</span>`}</p>
         <button type="button" class="fs-app__icon-btn" data-fs-action="coupon.remove" aria-label="${t('core.coupon.remove')} ${applied.code}">${icon('close', { size: 20 })}</button></div>`
       : html`<form class="fs-coupon__form" data-fs-form="coupon.apply" method="post" novalidate>
+        <span class="fs-coupon__hint">${t('core.cart.coupon_one')}</span>
         <span class="fs-coupon__mark">${icon('tag', { size: 20 })}</span>
         ${field({ name: 'code', prefix: 'fs-coupon', label: t('core.coupon.label'), value: issue?.code ?? '', error: problem, required: true, attributes: { autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: 40, dir: 'auto' } })}
         ${button({ label: t('core.coupon.apply'), type: 'submit', variant: 'secondary' })}

@@ -80,3 +80,13 @@ test('reviews: the round picture holds the first letter of the name, hidden from
 test('product page: the buy block is pinned inside its own column', () => {
   assert.match(String(productLayout({ product: product() }, context())), /fs-product-layout__side"><div class="fs-product-layout__details">/);
 });
+
+test('product page: details and reviews are two tabs made of links, except in the themes with their own page', () => {
+  const item = product({ description: '<p>x</p>', rating: { average: 4, count: 7 } });
+  const page = (theme) => String(productLayout({ product: item, reviews: reviews({ items: [{ id: 'r', name: 'A', rating: 5, body: 'x' }] }, context()) }, { ...context(), theme: { id: theme } }));
+  const tabbed = page('pulse');
+  assert.match(tabbed, /<a class="fs-product-layout__tab" href="#fs-details">/);
+  assert.match(tabbed, /<a class="fs-product-layout__tab" href="#fs-reviews">[^<]+<bdi class="fs-product-layout__tab-count">7</);
+  assert.match(tabbed, /id="fs-details"[\s\S]*id="fs-reviews"/);
+  assert.doesNotMatch(page('oasis'), /fs-product-layout__tab/);
+});

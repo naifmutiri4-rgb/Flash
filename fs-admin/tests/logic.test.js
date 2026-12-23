@@ -222,3 +222,12 @@ test('home: the change compares with the days just before, and says nothing with
   assert.equal(change(days(100, 100, 150, 150), 2, 'sales'), 50); assert.equal(change(days(9, 200, 0, 50, 50), 2, 'sales'), -50); assert.equal(change([{ sales: { amount: 5 } }, { sales: { amount: 5 } }], 1, 'sales'), 0);
   for (const s of [undefined, days(1, 2, 3), days(0, 0, 5, 5)]) assert.equal(change(s, 2, 'sales'), null);
 });
+
+test('ready pages keep to the types the theme allows, get their own ids, touch one slot only, and stop at the limit', () => {
+  const [all] = ops.readyPages({}); const some = ops.readyPages({ sections: { allowed: ['hero', 'faq'] } });
+  assert.ok(all.sections.length > 2); assert.deepEqual(some.find((p) => p.id === all.id).sections.map((s) => s.type), ['hero', 'faq']); assert.deepEqual(ops.readyPages({ sections: { allowed: [] } }), []);
+  const here = [{ id: 'hero-1', type: 'hero', slot: all.slot, settings: {} }, { id: 'x', type: 'faq', slot: 'elsewhere', settings: {} }]; const before = structuredClone(here);
+  const more = ops.usePage(here, all); assert.deepEqual(more.slice(0, 2), before); assert.equal(more.length, 2 + all.sections.length); assert.equal(new Set(more.map((s) => s.id)).size, more.length);
+  const swap = ops.usePage(here, all, true); assert.ok(swap.some((s) => s.id === 'x')); assert.equal(ops.inSlot(swap, all.slot).length, all.sections.length); assert.deepEqual(here, before);
+  const full = Array.from({ length: ops.MAX_SECTIONS }, (_, i) => ({ id: `f${i}`, type: 'faq', slot: 'elsewhere', settings: {} })); assert.equal(ops.usePage(full, all), full);
+});

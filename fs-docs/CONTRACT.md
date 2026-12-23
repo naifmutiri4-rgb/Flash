@@ -49,7 +49,7 @@ Root: `<div class="fs-app" id="fs-app" data-fs-theme="<id>" lang dir>` holds eve
 `fs-tokens/core.css`: `--fs-core-*` on `.fs-app`; `fs-tokens/custom.css`: `--fs-custom-*` defaults on `.fs-app`.
 Core reads brand values only as e.g. `--fs-core-color-accent: var(--fs-custom-color-primary, <neutral>)`.
 Customisable tokens (exact names): `--fs-custom-color-{primary,on-primary,secondary,on-secondary,background,surface,text,muted,border,success,danger,warning}`,
-`--fs-custom-font-{body,heading}`, `--fs-custom-radius-{sm,md,lg}`, `--fs-custom-shadow-{sm,md}`, `--fs-custom-space-section`, `--fs-custom-container-width`, `--fs-custom-font-scale`. Optional: `--fs-custom-radius-button` (defaults to `--fs-custom-radius-sm`; `999px` is a pill) and `--fs-custom-color-light` (decorative glow; defaults to `--fs-custom-color-secondary`).
+`--fs-custom-font-{body,heading}`, `--fs-custom-radius-{sm,md,lg}`, `--fs-custom-shadow-{sm,md}`, `--fs-custom-space-section`, `--fs-custom-container-width`, `--fs-custom-font-scale`. Optional: `--fs-custom-radius-button` (defaults to `--fs-custom-radius-sm`; `999px` is a pill) and `--fs-custom-color-light` (decorative glow; defaults to `--fs-custom-color-secondary`), `--fs-custom-backdrop` (the coloured light behind a page).
 Structural/protected: `--fs-core-{space-1..8,z-header,z-overlay,z-modal,z-toast,touch-target(44px),focus-ring,...}`.
 `!important` forbidden everywhere except the reduced-motion block in core. Logical properties only. `:focus-visible` always visible.
 Targets >= 44x44px. Mobile-first; breakpoints 768px and 1280px. Keyframes: `fs-core-*`, `fs-custom-*`, `<theme-id>-*`, `fs-admin-*`.
@@ -88,6 +88,11 @@ Localised text values: `{ar,en}` objects. Fonts are a select over fonts shipped 
 `fs-custom/schema/engine.js` (pure, isomorphic): `mergeSchema(base,theme)`, `defaults(schema)`, `validateSettings(schema,values)=>{ok,values,errors}`,
 `validateSections(schema,sections)`, `settingsToCss(schema,values,themeId)` (strictly validated, injection-safe). `contrast.js`: `ratio(a,b)`, `checkContrast(schema,values)=>[{fg,bg,ratio,min,ok}]`.
 `fs-custom/sections.js` exports `sections = { hero: {label, component, schema:{fields}, data?: 'products'|'categories'|'reviews'|'plans', render(settings, data, ctx)} , ...}` importable by Node; section list also as `fs-custom/sections.schema.js` (no render, for admin).
+
+Section types also include `big-quote newsletter-band contact-form contact-bubble logo-marquee link-page cookie-note`. `contact-bubble` is limited to `home.main` and `category.before-grid`, `cookie-note` to `home.main`.
+Optional fields: `stats.items[].{before,now,points}`, `stats.more_{label,url}`, `steps.{label,url}`, `faq.{text,ask_title,ask_text,ask_label,ask_url}`, `shimmer` (light over the title), `trace` (light around the card).
+`fs-custom/schema/sections.js` exports `pageTemplates = [{ id, label, description, slot, sections:[{type,settings}] }]`: ready pages without sample content.
+
 
 Section instance: `{ id, type, slot:"home.main", hidden:false, settings:{} }`. Slots: `header.start header.end footer.before home.main
 product.after-details category.before-grid cart.before-items cart.after-summary checkout.before order-confirmation.after account.after`.
@@ -196,3 +201,16 @@ Seed (`fs-server/scripts/seed.js`): stores `demo` (ar/SAR, every product type, t
 - A customer has at most 5 open unpaid orders (`FS_MAX_OPEN_ORDERS`), else `TOO_MANY_OPEN_ORDERS`.
 - The server refuses to start in development on a public root domain, a public bind address or behind a trusted proxy.
 - Platform UI colours live in `fs-admin/styles/tokens.css` (light and dark, `data-fs-scheme`), shared by the dashboard and the public page `fs-storefront/platform/`. Stores never read them.
+
+## 21. Newsletter and store messages (added in 1.3.0)
+- Public pages `/newsletter`, `/newsletter/unsubscribe`, `/contact` (and `/en/…`); plain form posts work without JavaScript and answer 303 to `?done=1`. API: `POST /api/v1/newsletter {email, consentVersion?}`, `POST /api/v1/messages {name, email|phone, topic?, message}`; a valid post always gets `{ok:true}`. SDK: `fs.newsletter.subscribe()`, `fs.messages.send()`. Limits per network: 20 and 10 an hour.
+- `/newsletter` and `/contact` also take CSRF from the body. Unsubscribe uses the origin check and a signed token; a GET changes nothing.
+- Admin, under `/api/admin/v1/stores/:id`: `GET newsletter`, `DELETE newsletter/:id`, `GET messages`, `PATCH messages/:id {read}`, `DELETE messages/:id`. Permissions: `newsletter:read|write` merchant; `messages:read|write` merchant and support.
+- Kept until the store deletes them; we suggest deleting messages after 12 months. An unsubscribed address stays marked until deleted. The audit log holds ids only.
+- The platform sends no email: there is no confirmation email, so anyone can enter another person's address. New messages raise no notification.
+
+## 22. Blog (added in 1.3.0)
+- Table `articles` (migration 011): slug unique per store, title/summary/body `{ar,en}`, cover, author, status `draft|published`, `published_at` set on the first publish and kept. FORCE RLS.
+- Pages `/blog?page=` (9 per page; empty is 200 + noindex) and `/blog/:slug` (draft or unknown is 404). Menu, footer and sitemap links appear only once an article is published; theme previews show no blog.
+- Public API, published only: `GET /articles`, `GET /articles/:slug`. Admin: `/stores/:storeId/articles[/:id]` GET, POST, PATCH, DELETE; `blog:read|write` = merchant, designer; audited; body limit 1 MB.
+- `services.blog` = `{ any, list, get, addresses, admin }`.

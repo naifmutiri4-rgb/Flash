@@ -104,18 +104,45 @@ ui('sections: keyboard and drag reorder, disabled mark, undo, one confirmation a
 });
 
 ui('theme colours: a ready palette fills all colours in one step, is marked, can be undone, and a colour changed by hand clears the mark', async () => {
-  const p = await open(); await customizer(p); await p.getByRole('tab', { name: 'Colours and fonts' }).click();
+  const p = await open(); await customizer(p, 1); await p.getByRole('tab', { name: 'Colours and fonts' }).click();
   const chip = (id) => p.locator(`[data-palette="${id}"]`); if (!(await chip('lapis').isVisible())) await p.locator('details:has([data-palette]) > summary').click();
-  const before = structuredClone(server.copies[0].settings); assert.equal(await p.locator('[data-palette]').count(), Object.keys(PALETTES).length);
+  const before = structuredClone(server.copies[1].settings); assert.equal(await p.locator('[data-palette]').count(), Object.keys(PALETTES).length);
   const other = (await chip('lapis').getAttribute('aria-pressed')) === 'true' ? 'rose' : 'lapis';
   await chip(other).click(); assert.equal(await chip(other).getAttribute('aria-pressed'), 'true'); assert.equal(await p.locator('[data-palette][aria-pressed=true]').count(), 1);
   assert.equal(await p.evaluate(() => document.activeElement.dataset.palette), other); await saved(p); await p.waitForFunction((x) => document.querySelector(`[data-palette="${x}"]`), other);
-  const now = server.copies[0].settings; for (const [k, v] of Object.entries(PALETTES[other].settings)) if (k in before || k === 'color_primary') assert.equal(now[k], v, k);
+  const now = server.copies[1].settings; for (const [k, v] of Object.entries(PALETTES[other].settings)) if (k in before || k === 'color_primary') assert.equal(now[k], v, k);
   for (const k of Object.keys(before)) if (!(k in PALETTES[other].settings)) assert.deepEqual(now[k], before[k], k);
   const hex = p.locator('[data-field="color_primary"] input[type=text]'); await hex.fill('#123456'); await hex.blur(); assert.equal(await p.locator('[data-palette][aria-pressed=true]').count(), 0); assert.ok(await p.getByText('These are your own colours').isVisible());
   await p.click('button[aria-label="Undo"]'); assert.equal(await chip(other).getAttribute('aria-pressed'), 'true');
-  await p.click('button[aria-label="Undo"]'); assert.equal(await chip(other).getAttribute('aria-pressed'), 'false'); await saved(p); assert.equal(server.copies[0].settings.color_primary, before.color_primary);
+  await p.click('button[aria-label="Undo"]'); assert.equal(await chip(other).getAttribute('aria-pressed'), 'false'); await saved(p); assert.equal(server.copies[1].settings.color_primary, before.color_primary);
   assert.deepEqual(p.problems, []);
+});
+
+ui('ready pages: only what the theme allows, after or in place of the sections there, and undone in one step', async () => {
+  const p = await open(); await customizer(p, 1); const start = await ids(p); const other = server.copies[1].sections.filter((x) => x.slot !== 'home.main').map((x) => x.id);
+  const pick = async (answer) => { await p.getByRole('button', { name: 'Ready pages' }).click(); await p.locator('.fs-admin-modal [data-page="saas-landing"]').click(); await p.locator('[role=alertdialog]').getByRole('button', { name: answer }).click(); };
+  assert.ok(start.length > 0); await pick('Add at the end'); const added = await ids(p); assert.deepEqual(added.slice(0, start.length), start); const n = added.length - start.length; assert.ok(n > 0);
+  await p.click('button[aria-label="Undo"]'); assert.deepEqual(await ids(p), start);
+  await pick('Replace sections'); assert.equal((await ids(p)).length, n); await saved(p); assert.deepEqual(server.copies[1].sections.filter((x) => x.slot !== 'home.main').map((x) => x.id), other);
+  await p.click('button[aria-label="Undo"]'); assert.deepEqual(await ids(p), start); await saved(p); assert.deepEqual(p.problems, []);
+});
+
+ui('waiting: the home screen shows its outline, inner screens one ring, both said to a screen reader', async () => {
+  const p = await open(); await p.route('**/api/**', async (r) => { if (/\/orders|\/reports|\/products/.test(r.request().url())) await new Promise((ok) => { setTimeout(ok, 1500); }); await r.continue().catch(() => {}); });
+  await p.goto(p.store); await p.locator('.fs-admin-main__skeleton[role=status]').first().waitFor(); assert.equal(await p.locator('.fs-admin-main__loader').count(), 0);
+  await p.goto(`${p.store}/orders`); const wait = p.locator('.fs-admin-main__loader[role=status]'); await wait.waitFor(); assert.equal((await wait.innerText()).trim(), 'Loading…'); assert.equal(await p.locator('.fs-admin-main__skeleton').count(), 0);
+  await p.locator('.fs-admin-main__data[data-fs-state=ready]').waitFor(); await p.unrouteAll({ behavior: 'ignoreErrors' });
+});
+
+ui('tabs: the lamp sits under the open tab in both directions, also when the row scrolls', async () => {
+  for (const lang of ['ar', 'en']) {
+    const p = await open(undefined, { lang, width: 390 }); await p.goto(`${p.store}/settings`); await p.waitForSelector('[role=tab]');
+    for (const n of [0, 1]) {
+      await p.locator('[role=tab]').nth(n).click(); await p.waitForTimeout(500);
+      const off = await p.evaluate(() => { const list = document.querySelector('[role=tablist]'); const l = list.getBoundingClientRect(); const s = getComputedStyle(list, '::before'); const b = list.querySelector('[aria-selected=true]').getBoundingClientRect(); return Math.abs(l.left + parseFloat(s.left) - list.scrollLeft + parseFloat(s.width) / 2 - (b.left + b.width / 2)); });
+      assert.ok(off < 2, `${lang} tab ${n}: ${off}px off`);
+    }
+  }
 });
 
 ui('autosave conflict asks, and keeping mine wins with the new revision', async () => {
@@ -170,8 +197,8 @@ ui('a failed list shows the error and Retry loads it', async () => {
 
 ui('navigation follows the role and a direct address is refused', async () => {
   const nav = async (p) => { await p.waitForSelector('.fs-admin-sidebar__link'); return p.$$eval('.fs-admin-sidebar__link', (x) => x.map((e) => e.textContent.trim())); };
-  const d = await open('designer@demo.test'); assert.deepEqual(await nav(d), ['Store design', 'Pages']);
-  const s = await open('support@demo.test'); assert.deepEqual(await nav(s), ['Orders', 'Customers']);
+  const d = await open('designer@demo.test'); assert.deepEqual(await nav(d), ['Store design', 'Pages', 'Blog']);
+  const s = await open('support@demo.test'); assert.deepEqual(await nav(s), ['Orders', 'Customers', 'Messages']);
   const before = server.log.length;
   await s.goto(`${s.store}/payments`); await s.waitForSelector('text=No access');
   assert.ok(!server.log.slice(before).some((x) => /payments/.test(x.path)));
@@ -180,7 +207,7 @@ ui('navigation follows the role and a direct address is refused', async () => {
 ui('no page scrolls sideways at 390px, in Arabic or English', async () => {
   for (const lang of ['ar', 'en']) {
     const p = await open('merchant@demo.test', { lang, width: 390 });
-    for (const path of ['', '/orders', '/products', '/categories', '/customers', '/coupons', '/shipping', '/payments', '/reviews', '/pages', '/domains', '/members', '/automation', '/automation?tab=deliveries', '/automation?tab=notifications', '/settings', '/audit', '/themes', '/products/new?type=subscription', `/themes/${server.copies[0].id}`]) {
+    for (const path of ['', '/orders', '/products', '/categories', '/customers', '/subscribers', '/messages', '/coupons', '/shipping', '/payments', '/reviews', '/pages', '/blog', '/domains', '/members', '/automation', '/automation?tab=deliveries', '/automation?tab=notifications', '/settings', '/audit', '/themes', '/products/new?type=subscription', `/themes/${server.copies[0].id}`]) {
       await p.goto(p.store + path); await p.waitForSelector('[data-fs-state=ready], [data-fs-state=empty], .fs-admin-form');
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${lang} ${path}`);
     }
@@ -354,19 +381,45 @@ ui('a pending payment comes before the update form in the document, and after it
   assert.deepEqual(p.problems, []);
 });
 
+ui('blog: an article is written as a draft, published from the form, found by its state, and deleted', async () => {
+  const p = await open('designer@demo.test'); await p.goto(`${p.store}/blog`); const row = (name) => p.locator('tbody tr', { hasText: name });
+  await row('Keeping coffee fresh').getByText('Published', { exact: true }).waitFor(); await p.click('.fs-admin-main__head a:has-text("Add article")'); await p.waitForSelector('form.fs-admin-form');
+  await p.locator('input[type=text]').first().fill('A new one'); await p.click('button[type=submit]'); await row('A new one').getByText('Draft', { exact: true }).waitFor(); const { body } = last('POST', /articles/); assert.equal(body.status, 'draft'); assert.equal(Object.values(body.title).filter(Boolean)[0], 'A new one'); assert.ok(!('slug' in body));
+  await row('A new one').locator('th a').click(); await p.locator('select:has(option[value=published])').selectOption('published'); await p.click('button[type=submit]'); await row('A new one').getByText('Published', { exact: true }).waitFor(); assert.equal(last('PATCH', /articles/).body.status, 'published');
+  await p.locator('input[name=view-status][value=draft]').check(); await row('Gifts').waitFor(); await row('A new one').waitFor({ state: 'detached' }); assert.match(p.url(), /status=draft/);
+  await row('Gifts').locator('button[aria-label^="Delete"]').click(); await p.click('.fs-admin-modal button:has-text("Delete")'); await row('Gifts').waitFor({ state: 'detached' }); assert.ok(!server.db.articles.some((a) => a.slug === 'gifts'));
+  assert.deepEqual(p.problems, []);
+});
+ui('messages: opening one marks it read, its text is plain text, replies leave by mail or phone, and one can be deleted', async () => {
+  const p = await open(); await p.goto(`${p.store}/messages`); const row = (name) => p.locator('tbody tr', { hasText: name });
+  await row('نورة').getByText('Unread', { exact: true }).waitFor(); await row('نورة').locator('.fs-admin-table__link').click();
+  assert.match(await p.locator('.fs-admin-modal a').getAttribute('href'), /^mailto:noura%40example\.com\?subject=/); await row('نورة').getByText('Read', { exact: true }).waitFor(); assert.deepEqual(last('PATCH', /messages/).body, { read: true });
+  await p.click('.fs-admin-modal button:has-text("Keep unread")'); await row('نورة').getByText('Unread', { exact: true }).waitFor(); assert.deepEqual(last('PATCH', /messages/).body, { read: false });
+  await row('Omar').locator('.fs-admin-table__link').click(); assert.equal(await p.locator('.fs-admin-modal a').getAttribute('href'), 'tel:+966500000009'); assert.equal(await p.locator('main img, .fs-admin-modal img').count(), 0); await p.keyboard.press('Escape');
+  await row('Omar').locator('button[aria-label^="Delete"]').click(); await p.click('.fs-admin-modal button:has-text("Delete")'); await row('Omar').waitFor({ state: 'detached' }); assert.equal(server.db.messages.length, 1);
+  assert.deepEqual(p.problems, []);
+});
+ui('subscribers: only people who are still subscribed are copied, and the picked ones can be deleted together', async () => {
+  const p = await open(); await p.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base }); await p.goto(`${p.store}/subscribers`);
+  await p.locator('thead input[type=checkbox]').check(); await p.click('button:has-text("Copy subscribed emails")'); await p.waitForSelector('.fs-admin-app__toast');
+  assert.deepEqual((await p.evaluate(() => navigator.clipboard.readText())).split('\n'), ['noura@example.com', 'omar@example.com']);
+  await p.locator('.fs-admin-filters--picked button:has-text("Delete")').click(); await p.click('.fs-admin-modal button:has-text("Delete")'); await p.waitForSelector('text=No subscribers yet'); assert.equal(server.db.newsletter.length, 0);
+  assert.deepEqual(p.problems, []);
+});
+
 // Written out by hand on purpose: a table derived from permissions.js would agree with its mistakes.
 const M = 'merchant'; const D = 'designer'; const S = 'support'; const O = 'owner';
 const WHO = {
   '/': [M, D, S, O], '/stores': [M, D, S, O], '/stores/new': [O], '/platform/reviews': [O], '/platform/guard-log': [O],
   '/s/:sid': [M], '/s/:sid/products': [M], '/s/:sid/products/new': [M], '/s/:sid/products/:pid': [M], '/s/:sid/categories': [M],
-  '/s/:sid/orders': [M, S], '/s/:sid/orders/:number': [M, S], '/s/:sid/customers': [M, S], '/s/:sid/coupons': [M], '/s/:sid/shipping': [M], '/s/:sid/payments': [M], '/s/:sid/reviews': [M],
-  '/s/:sid/automation': [M], '/s/:sid/pages': [M, D], '/s/:sid/pages/:pid': [M, D], '/s/:sid/domains': [M], '/s/:sid/members': [M, O], '/s/:sid/audit': [M, O], '/s/:sid/settings': [M, O], '/s/:sid/themes': [M, D, O], '/s/:sid/themes/:cid': [M, D]
+  '/s/:sid/orders': [M, S], '/s/:sid/orders/:number': [M, S], '/s/:sid/customers': [M, S], '/s/:sid/subscribers': [M], '/s/:sid/messages': [M, S], '/s/:sid/coupons': [M], '/s/:sid/shipping': [M], '/s/:sid/payments': [M], '/s/:sid/reviews': [M],
+  '/s/:sid/automation': [M], '/s/:sid/pages': [M, D], '/s/:sid/pages/:pid': [M, D], '/s/:sid/blog': [M, D], '/s/:sid/blog/:aid': [M, D], '/s/:sid/domains': [M], '/s/:sid/members': [M, O], '/s/:sid/audit': [M, O], '/s/:sid/settings': [M, O], '/s/:sid/themes': [M, D, O], '/s/:sid/themes/:cid': [M, D]
 };
 ui('every route x every role: allowed screens open, all others show the no-permission view and ask the server for nothing', async () => {
   const guarded = routes.filter((r) => !r.public).map((r) => r.path);
   assert.deepEqual(guarded.toSorted(), Object.keys(WHO).toSorted(), 'every route is listed here with its roles');
   assert.deepEqual(routes.filter((r) => r.public).map((r) => r.path), ['/login', '/invite']);
-  const fill = { ':sid': server.store.id, '/products/:pid': `/products/${server.db.products[0].id}`, '/pages/:pid': `/pages/${server.db.pages[0].id}`, ':number': server.db.orders[0].number, ':cid': server.copies[0].id };
+  const fill = { ':sid': server.store.id, '/products/:pid': `/products/${server.db.products[0].id}`, '/pages/:pid': `/pages/${server.db.pages[0].id}`, ':aid': server.db.articles[0].id, ':number': server.db.orders[0].number, ':cid': server.copies[0].id };
   for (const [role, user] of [[M, 'merchant@demo.test'], [D, 'designer@demo.test'], [S, 'support@demo.test'], [O, 'owner@fs.test']]) {
     const p = await open(user);
     for (const path of guarded) {
@@ -403,7 +456,7 @@ const lowContrast = (p) => p.evaluate(() => {
 ui('every screen is readable in light and dark: rendered text reaches 4.5:1', async () => {
   for (const colorScheme of ['light', 'dark']) {
     const p = await open('merchant@demo.test', { colorScheme });
-    for (const path of ['', '/orders', `/orders/${server.db.orders[2].number}`, '/products', `/products/${server.db.products[0].id}`, '/categories', '/customers', '/coupons', '/shipping', '/payments', '/reviews', '/pages', '/domains', '/members', '/settings', '/audit', '/themes', `/themes/${server.copies[0].id}`]) {
+    for (const path of ['', '/orders', `/orders/${server.db.orders[2].number}`, '/products', `/products/${server.db.products[0].id}`, '/categories', '/customers', '/subscribers', '/messages', '/coupons', '/shipping', '/payments', '/reviews', '/pages', '/blog', '/domains', '/members', '/settings', '/audit', '/themes', `/themes/${server.copies[0].id}`]) {
       await p.goto(p.store + path); await p.waitForSelector('.fs-admin-main__data[data-fs-state=ready], .fs-admin-main__data[data-fs-state=empty], .fs-admin-form, [data-section]');
       assert.deepEqual(await lowContrast(p), [], `${colorScheme} ${path}`);
     }
@@ -414,7 +467,7 @@ ui('every screen is readable in light and dark: rendered text reaches 4.5:1', as
 });
 
 ui('colour scheme: chosen by keyboard, kept after a reload from the first paint, and back to the device', async () => {
-  const p = await open(undefined, { width: 390 }); const bg = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const p = await open(undefined, { width: 390 }); await p.waitForSelector('.fs-admin-topbar'); const bg = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const theme = () => p.$$eval('meta[name=theme-color]', (m) => m.filter((x) => matchMedia(x.media).matches).length);
   const light = await bg(); const pick = p.getByRole('combobox', { name: 'Colour scheme' });
   assert.equal(await pick.inputValue(), 'system'); const box = await pick.boundingBox(); assert.ok(box.width >= 44 && box.height >= 44);

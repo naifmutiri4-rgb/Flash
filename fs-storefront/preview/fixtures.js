@@ -163,11 +163,13 @@ export function createPreviewServices(themes, themeId = null) {
         if (q.type) list = list.filter((p) => p.type === q.type);
         if (q.q) list = list.filter((p) => `${p.title} ${p.description}`.toLowerCase().includes(String(q.q).toLowerCase()));
         if (q.featured) list = [...list].sort((a, b) => b.featured - a.featured);
+        const all = list.map((p) => p.price.amount);
+        const priceRange = q.priceRange && all.length ? { min: { ...list[0].price, amount: Math.min(...all) }, max: { ...list[0].price, amount: Math.max(...all) } } : null;
         if (q.minPrice) list = list.filter((p) => p.price.amount >= Number(q.minPrice));
         if (q.maxPrice) list = list.filter((p) => p.price.amount <= Number(q.maxPrice));
         const pageSize = Number(q.pageSize ?? q.limit ?? 24);
         const page = Math.max(1, Number(q.page) || 1);
-        return { items: list.slice((page - 1) * pageSize, page * pageSize), page, pageSize, total: list.length };
+        return { items: list.slice((page - 1) * pageSize, page * pageSize), page, pageSize, total: list.length, ...(q.priceRange ? { priceRange } : {}) };
       },
       // Sections of the real theme copy may link to real slugs: show a sample product rather than a dead end.
       async getProduct(_s, slug, opts) { return NOT_FOUND.has(slug) ? null : fx(opts).products.find((p) => p.slug === slug) ?? fx(opts).products[0]; },
@@ -181,6 +183,8 @@ export function createPreviewServices(themes, themeId = null) {
       async list(_s, _c, opts) { const items = fx(opts).orders; return { items, page: 1, pageSize: 20, total: items.length }; },
       async get(_s, _c, number, opts) { return NOT_FOUND.has(number) ? null : fx(opts).orders.find((o) => o.number === number) ?? fx(opts).orders.find((o) => o.number === 'FX-1003'); },
     },
+    // A preview shows no blog: articles are the merchant's own words, and sample ones would be mistaken for them.
+    blog: { any: async () => false, list: async () => ({ items: [], page: 1, pageSize: 9, total: 0 }), get: async () => null, addresses: async () => [] },
     payments: { async methods(_s, opts) { return fx(opts).paymentMethods; } },
     subscriptions: { async list(_s, _c, opts) { return fx(opts).subscriptions; } },
     engagement: {

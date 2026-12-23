@@ -26,7 +26,7 @@ function world({ sections = [], store = {}, override = {}, preview = null } = {}
 }
 const signedIn = { customer: CUSTOMER, csrf: 'csrf-token' };
 const PATHS = ['/', '/products', '/c/home', '/p/ceramic-mug', '/p/gift-card', '/p/home-setup', '/p/consultation', '/p/monthly-plan', '/plans', '/search', '/search?q=a', '/cart', '/checkout',
-  '/order/FX-1005', '/order/FX-1004', '/order/FX-1003', '/order/FX-1002', '/order/FX-1001', '/orders', '/account', '/account/addresses', '/subscriptions', '/wishlist', '/wallet', '/register', '/pages/about'];
+  '/order/FX-1005', '/order/FX-1004', '/order/FX-1003', '/order/FX-1002', '/order/FX-1001', '/orders', '/account', '/account/addresses', '/subscriptions', '/wishlist', '/wallet', '/register', '/pages/about', '/blog'];
 const everySection = Object.entries(sectionSchemas).flatMap(([type, def]) => def.slots.map((slot) => ({ id: `${type}-${slot.replace(/\W/g, '-')}`, type, slot, settings: {} })));
 
 function lint(body, where) {
@@ -55,6 +55,19 @@ test('every route renders in ar and en, signed in, with registered classes only'
     lint(res.body, url);
   }
   assert.deepEqual(errors, []);
+});
+
+test('blog: cards and article are clean markup, the menu follows, and a failure of the blog never takes the page down', async () => {
+  const at = new Date('2026-11-10T09:00:00Z');
+  const post = (n, more) => ({ slug: `post-${n}`, title: `Post ${n} <b>`, summary: 'S', cover: null, author: null, minutes: n, publishedAt: at, updatedAt: at, ...more });
+  const posts = [post(1, { cover: { url: '/uploads/s1/a.webp', width: 1200, height: 750 }, author: 'سارة العتيبي' }), post(2), post(3, { summary: '' })];
+  const blog = { any: async () => true, list: async (_s, q) => ({ items: posts.filter((p) => p.slug !== q.except), page: 1, pageSize: 9, total: 3 }), get: async (_s, slug) => (slug === 'post-1' ? { ...posts[0], body: '<h2>H</h2><p>B</p>' } : null), addresses: async () => [{ slug: 'post-1', updatedAt: at }] };
+  const { get, errors } = world({ override: { blog } });
+  for (const url of ['/blog', '/en/blog', '/blog/post-1', '/en/blog/post-1']) { const r = await get(url); assert.equal(r.status, 200, url); lint(r.body, url); assert.match(r.body, /href="(?:\/en)?\/blog" aria-current="page"/, url); assert.equal(r.body.match(/<h1[\s>]/g).length, 1, url); assert.ok(!r.body.includes('<b>"')); }
+  const ar = (await get('/blog')).body; assert.match(ar, /قراءة دقيقتين/); assert.match(ar, /قراءة 3 دقائق/); assert.match(ar, /aria-hidden="true">س ع</); assert.match(ar, /10 نوفمبر 2026/); assert.match(ar, /Post 1 &lt;b&gt;/);
+  assert.equal((await get('/blog/none')).status, 404); assert.match((await get('/')).body, /href="\/blog"/); assert.match((await get('/sitemap.xml')).body, /\/blog\/post-1<\/loc><lastmod>2026-11-10/); assert.deepEqual(errors, []);
+  const broken = world({ override: { blog: { any: async () => { throw new Error('down'); }, list: async () => { throw new Error('down'); } } } });
+  const home = await broken.get('/'); assert.equal(home.status, 200); assert.doesNotMatch(home.body, /href="\/blog"/); assert.equal((await broken.get('/blog')).status, 500);
 });
 
 test('every section type renders in every slot it supports', async () => {

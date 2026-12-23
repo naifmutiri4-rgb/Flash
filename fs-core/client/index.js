@@ -9,6 +9,7 @@ import { authBehaviour } from './auth.js';
 import { checkoutBehaviour } from './checkout.js';
 import { paymentBehaviour } from './payment.js';
 import { accountBehaviour } from './account.js';
+import { pageLoadingBehaviour } from './loading.js';
 
 const started = new WeakMap();
 const isControl = (element) => element.matches('select, input, textarea');
@@ -114,7 +115,7 @@ export function initCore({ fs, root = document.getElementById('fs-app'), compone
     try { await navigator.clipboard.writeText(trigger.dataset.fsValue); toast({ message: t('core.message.copied'), type: 'success' }); } catch { toast({ message: t('core.message.copy_failed'), type: 'error' }); }
   });
 
-  const cleanups = [cartBehaviour, authBehaviour, checkoutBehaviour, paymentBehaviour, accountBehaviour].map((behaviour) => behaviour(env));
+  const cleanups = [cartBehaviour, authBehaviour, checkoutBehaviour, paymentBehaviour, accountBehaviour, pageLoadingBehaviour].map((behaviour) => behaviour(env));
 
   // Handlers start synchronously so their busy lock is in place before a second click can arrive.
   function run(handler, element, event, onError) {

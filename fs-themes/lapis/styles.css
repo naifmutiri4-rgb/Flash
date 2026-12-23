@@ -1,4 +1,4 @@
-/* Lapis: the look a new store starts with. Shape, light and depth come from the base blocks and the tokens; this file only adds the opening picture. */
+/* Lapis: the glass look in lapis blue. Shape, light and depth come from the base blocks and the tokens; this file only adds the opening picture. */
 
 /* No picture chosen yet: a drawn product on the lit stage fills the second column, so the first screen is complete from day one. */
 [data-fs-theme="lapis"] .fs-hero--plain .fs-hero__inner::before, [data-fs-theme="lapis"] .fs-hero--plain .fs-hero__inner::after { content: ""; grid-column: 1; grid-row: 2; }

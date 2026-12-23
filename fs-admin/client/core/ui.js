@@ -1,4 +1,4 @@
-import { h, replace } from './dom.js';
+import { h, setVar, replace } from './dom.js';
 import { icon } from './icons.js';
 import { t, tOr, has, getLang } from './i18n.js';
 
@@ -55,6 +55,8 @@ export function skeleton(kind = 'table') {
     h('span', { class: 'fs-admin-app__sr' }, t('state.loading')),
     Array.from({ length: n }, () => h('div', { class: 'fs-admin-main__skeleton-row', 'aria-hidden': 'true' }, SHAPES[kind]?.map((part) => h('span', { class: `fs-admin-main__bone fs-admin-main__bone--${part}` })))));
 }
+/** Inner screens wait with one ring in a glass tile; only the home screen shows an outline of itself (`skeleton`). */
+export const loader = (kind = 'table') => h('div', { class: ['fs-admin-main__loader', `fs-admin-main__loader--${kind}`], role: 'status' }, h('span', { class: 'fs-admin-main__ring', 'aria-hidden': 'true' }), h('span', null, t('state.loading')));
 /** Two sheets of paper and a mark that says what this place holds. Decoration only. */
 const art = (mark) => h('span', { class: 'fs-admin-main__state-art', 'aria-hidden': 'true' }, h('svg', { viewBox: '0 0 160 124', focusable: 'false' },
   h('g', { class: 'fs-admin-main__state-back' }, h('rect', { class: 'fs-admin-main__state-sheet', x: 30, y: 16, width: 78, height: 96, rx: 10 }), h('path', { class: 'fs-admin-main__state-lines', d: 'M44 38h40M44 50h50M44 62h30' })),
@@ -69,7 +71,7 @@ export const errorState = (e, retry) => h('div', { class: 'fs-admin-main__state 
  * One data region with the four states. `render(data)` returns nodes; `empty(data)` returns a node or null.
  * A newer load always wins over an older one.
  */
-export function asyncView({ load, render, empty, kind = 'table', label }) {
+export function asyncView({ load, render, empty, kind = 'table', outline = false, label }) {
   const el = h('div', { class: 'fs-admin-main__data', role: label ? 'region' : null, 'aria-label': label });
   let run = 0;
   let ctrl;
@@ -78,7 +80,7 @@ export function asyncView({ load, render, empty, kind = 'table', label }) {
     ctrl?.abort();
     ctrl = new AbortController();
     el.setAttribute('aria-busy', 'true');
-    if (!quiet || el.dataset.fsState !== 'ready') { el.dataset.fsState = 'loading'; replace(el, skeleton(kind)); }
+    if (!quiet || el.dataset.fsState !== 'ready') { el.dataset.fsState = 'loading'; replace(el, (outline ? skeleton : loader)(kind)); }
     try {
       const data = await load(ctrl.signal);
       if (mine !== run) return;
@@ -144,7 +146,7 @@ export function tabs({ label, items, active, onChange }) {
   } } }, btns);
   let cur = null;
   // The lamp under the open tab slides to the next one; its place is measured again when the row changes size.
-  const lamp = () => { const b = btns.find((x) => x.tabIndex === 0); if (!b?.offsetWidth) return; setVar(list, '--fs-admin-lamp-at', `${getLang() === 'ar' ? list.scrollWidth - b.offsetLeft - b.offsetWidth : b.offsetLeft}px`); setVar(list, '--fs-admin-lamp-wide', `${b.offsetWidth}px`); };
+  const lamp = () => { const b = btns.find((x) => x.tabIndex === 0); if (!b?.offsetWidth) return; setVar(list, '--fs-admin-lamp-at', `${getLang() === 'ar' ? list.clientWidth - b.offsetLeft - b.offsetWidth : b.offsetLeft}px`); setVar(list, '--fs-admin-lamp-wide', `${b.offsetWidth}px`); };
   const watch = new ResizeObserver(lamp); [list, ...btns].forEach((x) => watch.observe(x));
   async function select(id, first = false) {
     const it = items.find((x) => x.id === id) || items[0];

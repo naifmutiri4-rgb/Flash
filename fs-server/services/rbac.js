@@ -11,6 +11,7 @@ export const PERMISSIONS = {
   'domains:read': ['merchant'], 'domains:write': ['merchant'],
   'customers:read': ['merchant', 'support'], 'customers:credit': ['merchant'],
   'pages:read': ['merchant', 'designer'], 'pages:write': ['merchant', 'designer'],
+  'blog:read': ['merchant', 'designer'], 'blog:write': ['merchant', 'designer'],
   'booking:read': ['merchant'], 'booking:write': ['merchant'],
   'reviews:read': ['merchant'], 'reviews:write': ['merchant'],
   'orders:read': ['merchant', 'support'], 'orders:write': ['merchant', 'support'], 'orders:refund': ['merchant'], 'orders:payment': ['merchant'],

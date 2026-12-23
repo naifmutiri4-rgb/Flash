@@ -253,3 +253,8 @@ select.fs-admin-field__input { appearance: none; padding-inline-end: 40px; text-
   select.fs-admin-field__input option:checked { background: color-mix(in srgb, var(--fs-admin-surface) 80%, transparent); box-shadow: inset 0 0 0 1px var(--fs-admin-edge), 0 1px 2px color-mix(in srgb, var(--fs-admin-ink) 10%, transparent); font-weight: 600; }
   select.fs-admin-field__input option::checkmark { order: 1; content: ""; inline-size: 6px; block-size: 11px; margin-inline: auto 4px; border: solid var(--fs-admin-accent); border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
 }
+/* While a picture is on its way, a segment slides along a thin bar at the foot of the zone. */
+.fs-admin-uploader__zone[aria-busy="true"] { overflow: hidden; }
+.fs-admin-uploader__zone[aria-busy="true"]::after { content: ""; position: absolute; inset-block-end: 16px; inset-inline: 24px; block-size: 4px; border-radius: 999px; background: linear-gradient(var(--fs-admin-accent), var(--fs-admin-accent)) 0 0 / 40% 100% no-repeat, color-mix(in srgb, var(--fs-admin-ink) 10%, transparent); animation: fs-admin-slide 1.3s cubic-bezier(.6, 0, .4, 1) infinite; }
+[dir="rtl"] .fs-admin-uploader__zone[aria-busy="true"]::after { animation-direction: reverse; }
+@keyframes fs-admin-slide { from { background-position: -70% 0, 0 0; } to { background-position: 170% 0, 0 0; } }

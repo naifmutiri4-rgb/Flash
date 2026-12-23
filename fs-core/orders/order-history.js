@@ -16,6 +16,18 @@ function status(order, ctx) {
   return html`<p class="fs-order-history__state fs-order-history__state--${tone}">${iconName ? icon(iconName, { size: 18 }) : html`<span class="fs-order-history__dot" aria-hidden="true"></span>`}<span>${text}</span></p>`;
 }
 
+const LIVE = ['pending_payment', 'paid', 'processing', 'shipped'];
+const DONE = ['delivered', 'completed'];
+const LABELS = { all: 'core.order.filter_all', live: 'core.order.filter_live', done: 'core.order.filter_done' };
+const group = ({ status: s }) => (LIVE.includes(s) ? 'live' : DONE.includes(s) ? 'done' : 'other');
+
+/** Hides rows with CSS alone, so it is shown only when every order is on this page and there is something to tell apart. */
+function filter(list, ctx) {
+  const counts = { all: list.length, live: list.filter((o) => group(o) === 'live').length, done: list.filter((o) => group(o) === 'done').length };
+  if (!counts.live || !counts.done) return '';
+  return html`<fieldset class="fs-order-history__filter"><legend class="fs-app__sr">${ctx.t('core.order.filter')}</legend>${Object.entries(counts).map(([id, count]) => html`<label class="fs-order-history__pick"><input class="fs-order-history__radio" type="radio" name="fs-order-filter" value="${id}"${id === 'all' ? html` checked` : ''}>${ctx.t(LABELS[id])} <bdi>${count}</bdi></label>`)}</fieldset>`;
+}
+
 export function orderHistory(props = {}, ctx) {
   const { orders = [], pageUrl = (n) => ctx.url(`/orders?page=${n}`) } = props;
   const { t } = ctx;
@@ -27,7 +39,7 @@ export function orderHistory(props = {}, ctx) {
     block: 'fs-order-history', state: resolveState(props, !list.length), props, ctx, skeleton: { variant: 'lines', count: 5 },
     attributes: { 'aria-label': t('core.order.all') },
     empty: { iconName: 'box', title: t('core.order.none'), text: t('core.order.none_text'), action: { url: ctx.url('/products'), label: t('core.cart.browse') } },
-    ready: () => html`<ul class="fs-order-history__list" role="list">${list.map((order, i) => html`<li class="fs-order-history__item">
+    ready: () => html`${pages <= 1 && filter(list, ctx)}<ul class="fs-order-history__list" role="list">${list.map((order, i) => html`<li class="fs-order-history__item" data-group="${group(order)}">
       <div class="fs-order-history__media" aria-hidden="true">${(order.items ?? []).slice(0, 3).map((item) => picture(typeof item.image === 'object' ? { ...item.image, alt: '' } : item.image, { className: 'fs-order-history__image', width: 56, height: 56, eager: i < 5 }))}</div>
       <div class="fs-order-history__info">
         <h2 class="fs-order-history__number"><a class="fs-order-history__link" href="${safeUrl(ctx.url(`/order/${encodeURIComponent(order.number)}`))}">${t('core.order.number')} <bdi dir="ltr">#${order.number}</bdi></a></h2>

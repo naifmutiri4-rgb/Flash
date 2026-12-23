@@ -1,7 +1,7 @@
 // Lets the merchant make a product picture without leaving the product: pick a design, two colours, words and a logo. The result is an ordinary product image.
 import { h, uid } from '../core/dom.js';
 import { t, loc, getLang, joined } from '../core/i18n.js';
-import { button, alertBox, skeleton } from '../core/ui.js';
+import { button, alertBox, loader } from '../core/ui.js';
 import { openModal, toastError } from '../core/overlay.js';
 import { app } from '../core/app.js';
 import { createField } from './fields.js';
@@ -24,14 +24,14 @@ async function readLogo(file) {
 
 /** Opens the designer. `use(file, words)` uploads the picture; the window closes when it succeeds. */
 export function openCardDesigner({ title = '', use }) {
-  const holder = h('div', { class: 'fs-admin-products__card' }, skeleton('form'));
+  const holder = h('div', { class: 'fs-admin-products__card' }, loader('form'));
   const save = button(t('card.use'), { kind: 'primary', disabled: true, onClick: () => finish() });
   const modal = openModal({ title: t('card.title'), size: 'lg', body: holder, footer: [button(t('action.cancel'), { onClick: () => { modal.close(); } }), save] });
   let finish = async () => {};
   start();
 
   async function start() {
-    try { build(await loadKit()); } catch { holder.replaceChildren(alertBox('danger', h('p', null, t('error.load'))), button(t('action.retry'), { icon: 'refresh', onClick: () => { holder.replaceChildren(skeleton('form')); start(); } })); }
+    try { build(await loadKit()); } catch { holder.replaceChildren(alertBox('danger', h('p', null, t('error.load'))), button(t('action.retry'), { icon: 'refresh', onClick: () => { holder.replaceChildren(loader('form')); start(); } })); }
   }
 
   function build(kit) {

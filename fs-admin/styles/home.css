@@ -85,8 +85,8 @@
 .fs-admin-stats__now strong { font-size: 32px; font-family: var(--fs-font-display); font-weight: var(--fs-font-weight); letter-spacing: var(--fs-track-display); line-height: 1.05; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .fs-admin-stats__now dd > span { color: var(--fs-admin-muted); font-size: 13px; }
 .fs-admin-stats__spark { display: block; align-self: end; direction: ltr; inline-size: calc(100% + 36px); block-size: auto; margin: 6px -18px 0; }
-.fs-admin-stats__spark-line { fill: none; stroke: color-mix(in srgb, var(--fs-admin-ink) 45%, transparent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: fs-admin-draw 1.2s cubic-bezier(.4, 0, .2, 1) both; }
-.fs-admin-stats__spark-area { fill: color-mix(in srgb, var(--fs-admin-ink) 5%, transparent); animation: fs-admin-fade 1.2s ease both; }
+.fs-admin-stats__spark-line { fill: none; stroke: color-mix(in srgb, var(--fs-admin-accent) 55%, var(--fs-admin-line)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: fs-admin-draw 1.2s cubic-bezier(.4, 0, .2, 1) both; }
+.fs-admin-stats__spark-area { fill: color-mix(in srgb, var(--fs-admin-accent) 6%, transparent); animation: fs-admin-fade 1.2s ease both; }
 .fs-admin-stats__now--lead .fs-admin-stats__spark-line { stroke: var(--fs-admin-accent); stroke-width: 2.5; }
 .fs-admin-stats__now--lead .fs-admin-stats__spark-area { fill: color-mix(in srgb, var(--fs-admin-accent) 12%, transparent); }
 @media (min-width: 768px) {

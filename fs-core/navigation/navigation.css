@@ -13,7 +13,7 @@
 .fs-header__brand, .fs-mobile-nav__brand { display: inline-flex; align-items: center; gap: 9px; min-block-size: var(--fs-core-touch-target); min-inline-size: var(--fs-core-touch-target); text-decoration: none; }
 .fs-header__brand { justify-content: center; }
 .fs-header__logo { inline-size: auto; block-size: 36px; max-inline-size: min(160px, 100%); object-fit: contain; object-position: center; }
-.fs-header__name { font-family: var(--fs-core-font-heading); font-size: calc(1.1875rem * var(--fs-core-font-scale)); font-weight: 650; letter-spacing: -0.025em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-header__name { font-family: var(--fs-core-font-heading); font-size: calc(1.1875rem * var(--fs-core-font-scale)); font-weight: 650; letter-spacing: var(--fs-core-heading-tracking); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fs-header__name:dir(rtl) { letter-spacing: 0; }
 .fs-header__tools { display: flex; align-items: center; justify-content: end; gap: 4px; }
 .fs-header__prefs, .fs-header__account { display: none; }
@@ -93,11 +93,11 @@
 .fs-sidebar__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px; }
 
 /* Footer: soft colour, wide first column, small quiet headings, a thin line and the ways to pay as chips. */
-.fs-footer { margin-block-start: var(--fs-core-space-7); background: var(--fs-core-backdrop); }
+.fs-footer { margin-block-start: var(--fs-core-space-7); background: var(--fs-core-light); }
 .fs-footer__inner, .fs-footer__base { max-inline-size: calc(var(--fs-core-container-width) + 2 * var(--fs-core-gutter)); margin-inline: auto; padding-inline: var(--fs-core-gutter); }
 .fs-footer__inner { display: grid; gap: 32px 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 40px 36px; }
 .fs-footer__about { grid-column: 1 / -1; display: grid; align-content: start; gap: 14px; }
-.fs-footer__name { font-family: var(--fs-core-font-heading); font-size: calc(1.25rem * var(--fs-core-font-scale)); font-weight: 650; letter-spacing: -0.025em; }
+.fs-footer__name { font-family: var(--fs-core-font-heading); font-size: calc(1.25rem * var(--fs-core-font-scale)); font-weight: 650; letter-spacing: var(--fs-core-heading-tracking); }
 .fs-footer__name:dir(rtl) { letter-spacing: 0; }
 .fs-footer__text { max-inline-size: 340px; color: var(--fs-core-color-muted); font-size: calc(0.90625rem * var(--fs-core-font-scale)); line-height: 1.6; }
 .fs-footer__contact { display: grid; justify-items: start; }
@@ -145,5 +145,16 @@
   .fs-header--wide .fs-header__bar { grid-template-columns: auto minmax(0, 1fr) auto; max-inline-size: calc(var(--fs-core-container-width) + 28px); }
   .fs-header--wide .fs-header__start { order: 1; justify-content: center; }
   .fs-header--wide .fs-header__tools { order: 2; }
-  .fs-header--wide .fs-navbar__list { flex-wrap: wrap; justify-content: center; }
+  .fs-header--wide .fs-navbar__list { flex-wrap: wrap; justify-content: center; padding: 1px 4px; border: 1px solid var(--fs-core-edge); border-radius: var(--fs-core-radius-button); background: color-mix(in srgb, var(--fs-core-color-surface) 40%, transparent); }
+  .fs-header--wide .fs-navbar__link[aria-current="page"] { background: var(--fs-core-color-surface); box-shadow: 0 1px 2px color-mix(in srgb, var(--fs-core-color-text) 10%, transparent); }
+  .fs-header--wide .fs-navbar__link[aria-current="page"]::after { inset-block: -2px auto; block-size: 3px; border-radius: 0 0 4px 4px; box-shadow: 0 0 12px 2px color-mix(in srgb, var(--fs-core-color-accent) 55%, transparent), 0 6px 14px 4px color-mix(in srgb, var(--fs-core-color-accent) 22%, transparent); }
 }
+/* A small dark hint under the icon buttons of the bar, for a pointer or the keyboard. The name itself is already on the button. */
+@media (min-width: 1280px) {
+  .fs-header__bar .fs-app__icon-btn[aria-label]::after {
+    content: attr(aria-label); content: attr(aria-label) / ""; position: absolute; inset-block-start: calc(100% + 12px); inset-inline-end: 0; z-index: 2; display: none; inline-size: max-content; max-inline-size: 220px; padding: 6px 10px; border-radius: 9px;
+    background: var(--fs-core-color-text); color: var(--fs-core-color-background); font-size: 0.8125rem; font-weight: 500; line-height: 1.2; pointer-events: none; animation: fs-core-hint 150ms ease-out;
+  }
+  .fs-header__bar .fs-app__icon-btn[aria-label]:is(:hover, :focus-visible)::after { display: block; }
+}
+@keyframes fs-core-hint { from { opacity: 0; transform: translateY(-4px); } }

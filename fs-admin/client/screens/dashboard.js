@@ -81,7 +81,7 @@ function setup() {
 /** `onKnown(isNew)` is called once it is clear whether the store has any orders. */
 function latestOrders(onKnown) {
   if (!can(app.store, 'orders')) { onKnown(false); return null; }
-  const view = asyncView({ load: async (signal) => { try { const { items } = asList(await app.api.get(sp('orders'), { pageSize: 5 }, { signal })); onKnown(!items.length); return items.slice(0, 5); } catch (e) { onKnown(false); throw e; } },
+  const view = asyncView({ outline: true, load: async (signal) => { try { const { items } = asList(await app.api.get(sp('orders'), { pageSize: 5 }, { signal })); onKnown(!items.length); return items.slice(0, 5); } catch (e) { onKnown(false); throw e; } },
     empty: (d) => (d.length ? null : h('p', { class: 'fs-admin-main__muted' }, t('orders.emptyText'))),
     render: (list) => h('ul', { class: 'fs-admin-stats__list' }, list.map((o) => h('li', null, h('a', { class: 'fs-admin-stats__order', href: storeUrl(`orders/${seg(o.number)}`) },
       h('strong', null, o.contact?.name || ltr(o.contact?.phone || `#${o.number}`)), h('span', { class: 'fs-admin-stats__amount' }, money(o.totals?.total ?? o.total, o.currency)),
@@ -103,7 +103,7 @@ export function dashboardScreen(params, query) {
   let metric = 'sales';
   const choice = (name, options, get, set) => h('fieldset', { class: 'fs-admin-toolbar__segment' }, h('legend', { class: 'fs-admin-app__sr' }, t(`dash.${name}`)), options.map(([v, label]) => h('label', { class: 'fs-admin-toolbar__option' }, h('input', { type: 'radio', name, value: v, checked: get() === v, on: { change: () => set(v) } }), h('span', null, label))));
   const start = setup(); const latest = latestOrders(start.decide); const low = lowStock();
-  const view = asyncView({ kind: 'tiles', load: async (signal) => {
+  const view = asyncView({ outline: true, kind: 'tiles', load: async (signal) => {
     const days = Number(range); const stats = (r) => app.api.get(sp('stats'), { range: r }, { signal });
     // The longer series and the count of reviews only add to the page, so it opens without them if they fail.
     const [d, longer, reviews] = await Promise.all([stats(range), days < 90 ? stats(days === 7 ? '30' : '90').catch(() => null) : null, can(app.store, 'reviews') ? app.api.get(sp('reviews'), { status: 'pending', pageSize: 1 }, { signal }).then((r) => asList(r).total).catch(() => 0) : 0, start.ready, low.ready]);

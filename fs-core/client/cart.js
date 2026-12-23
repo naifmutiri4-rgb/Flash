@@ -103,6 +103,16 @@ export function cartBehaviour(env) {
   };
   const added = () => toast({ message: t('core.cart.added'), type: 'success', action: { url: ctx.url('/cart'), label: t('core.cart.view') } });
 
+  /** A removed line can be put back only if nothing in it is lost: no booked time, and no answers typed on the product page. */
+  async function canPutBack(item) {
+    if (!item?.available || !item.variantId || item.booking || item.type === 'booking') return false;
+    try { return !(await fs.catalog.product(item.slug)).fields?.length; } catch { return false; }
+  }
+  async function putBack({ productId, variantId, quantity }) {
+    await fs.cart.add({ productId, variantId, quantity });
+    added();
+  }
+
   env.action('cart.add', (button) => whileBusy(button, async () => {
     const line = { productId: button.dataset.fsProductId, quantity: Number(button.dataset.fsQuantity) || 1 };
     if (button.dataset.fsVariantId) line.variantId = button.dataset.fsVariantId;
@@ -127,9 +137,12 @@ export function cartBehaviour(env) {
   env.action('cart.quantity', (input) => setQuantity(input, input.value));
   env.action('cart.remove', (button) => whileBusy(button, async () => {
     markBusy(true);
+    const item = fs.cart.current?.items.find((i) => i.id === button.dataset.fsId);
+    const undoable = canPutBack(item);
     try { await fs.cart.remove(button.dataset.fsId); } finally { markBusy(false); }
     wanted.delete(button.dataset.fsId);
-    toast({ message: t('core.cart.removed'), type: 'success' });
+    const action = await undoable && { label: t('core.action.undo'), run: () => { putBack(item).catch(fail); } };
+    toast({ message: item ? t('core.cart.removed_item', { title: item.title }) : t('core.cart.removed'), type: 'success', action: action || undefined });
   }));
   env.action('coupon.remove', (button) => whileBusy(button, async () => {
     await fs.cart.removeCoupon();

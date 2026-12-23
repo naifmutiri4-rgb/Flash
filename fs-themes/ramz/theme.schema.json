@@ -226,7 +226,14 @@
       "custom-section",
       "landing",
       "services",
-      "booking-cta"
+      "booking-cta",
+      "big-quote",
+      "newsletter-band",
+      "contact-form",
+      "contact-bubble",
+      "logo-marquee",
+      "link-page",
+      "cookie-note"
     ],
     "default": [
       {

@@ -180,7 +180,7 @@
         },
         {
           "id": "space_section",
-          "default": 4
+          "default": 5
         },
         {
           "id": "card_ratio",
@@ -211,7 +211,14 @@
       "custom-section",
       "landing",
       "services",
-      "booking-cta"
+      "booking-cta",
+      "big-quote",
+      "newsletter-band",
+      "contact-form",
+      "contact-bubble",
+      "logo-marquee",
+      "link-page",
+      "cookie-note"
     ],
     "default": [
       {
@@ -278,28 +285,27 @@
         }
       },
       {
-        "id": "steps-4",
-        "type": "steps",
+        "id": "features-4",
+        "type": "features",
         "settings": {
-          "title": {
-            "ar": "كيف تطلب",
-            "en": "How to order"
-          },
+          "columns": 4,
           "items": [
             {
+              "icon": "tag",
               "title": {
-                "ar": "اختر منتجك",
-                "en": "Pick a product"
+                "ar": "السعر واضح",
+                "en": "Clear prices"
               },
               "text": {
-                "ar": "شوف الخيارات والسعر في صفحته.",
-                "en": "See its options and price on its page."
+                "ar": "تشوف السعر والخيارات قبل الدفع.",
+                "en": "You see the price and options before you pay."
               }
             },
             {
+              "icon": "lock",
               "title": {
-                "ar": "ادفع",
-                "en": "Pay"
+                "ar": "دفع آمن",
+                "en": "Secure payment"
               },
               "text": {
                 "ar": "اختر طريقة الدفع المناسبة لك.",
@@ -307,6 +313,7 @@
               }
             },
             {
+              "icon": "box",
               "title": {
                 "ar": "تابع طلبك",
                 "en": "Follow your order"
@@ -314,6 +321,17 @@
               "text": {
                 "ar": "حالة الطلب في صفحة طلباتك.",
                 "en": "Its status is on your orders page."
+              }
+            },
+            {
+              "icon": "headset",
+              "title": {
+                "ar": "دعم من فريقنا",
+                "en": "Support from our team"
+              },
+              "text": {
+                "ar": "اكتب لنا إذا احتجت مساعدة.",
+                "en": "Write to us if you need help."
               }
             }
           ]
@@ -325,8 +343,8 @@
         "settings": {}
       },
       {
-        "id": "faq-6",
-        "type": "faq",
+        "id": "newsletter-band-6",
+        "type": "newsletter-band",
         "settings": {}
       },
       {
@@ -382,6 +400,12 @@
             }
           ]
         }
+      },
+      {
+        "id": "faq-8",
+        "type": "faq",
+        "slot": "product.after-details",
+        "settings": {}
       }
     ]
   }

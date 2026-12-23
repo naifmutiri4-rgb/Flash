@@ -101,5 +101,18 @@
 {"kind":"system","id":"ink","ar":"تحرير","en":"Editorial"},
 {"kind":"system","id":"souq","ar":"سوق","en":"Souq"},
 {"kind":"system","id":"pulse","ar":"نبض","en":"Pulse"},
-{"kind":"system","id":"cloud","ar":"غيمة","en":"Cloud"}
+{"kind":"system","id":"cloud","ar":"غيمة","en":"Cloud"},
+{"kind":"palette","id":"mono","ar":"حبر","en":"Ink"},
+{"kind":"palette","id":"lapis","ar":"لازورد","en":"Lapis"},
+{"kind":"palette","id":"dusk","ar":"غروب","en":"Dusk"},
+{"kind":"palette","id":"oasis","ar":"واحة","en":"Oasis"},
+{"kind":"palette","id":"rose","ar":"ورد الطائف","en":"Taif Rose"},
+{"kind":"palette","id":"plum","ar":"برقوق","en":"Plum"},
+{"kind":"palette","id":"saffron","ar":"زعفران","en":"Saffron"},
+{"kind":"palette","id":"glacier","ar":"جليد","en":"Glacier"},
+{"kind":"palette","id":"ember","ar":"جمر","en":"Ember"},
+{"kind":"palette","id":"lavender","ar":"خزامى","en":"Lavender"},
+{"kind":"palette","id":"sea","ar":"رمل وبحر","en":"Sand and Sea"},
+{"kind":"palette","id":"midnight","ar":"منتصف الليل","en":"Midnight"},
+{"kind":"palette","id":"mulberry","ar":"توتي ونعناعي","en":"Mulberry and mint"}
 ]

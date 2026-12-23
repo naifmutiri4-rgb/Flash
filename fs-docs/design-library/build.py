@@ -1,10 +1,10 @@
-"""Builds the design library from the owner's own "orism" repository, in the platform's colours.
+"""Builds the design library from the owner's own "orism" repository.
 
     git clone https://github.com/naifmutiri4-rgb/orism /some/where
     python3 fs-docs/design-library/build.py /some/where
 
 Writes pieces/<id>/{ar.html,en.html,style.css}, flows/<id>/…, pages/<id>.{ar,en}.html, systems.css and library.json beside this file.
-Only colours change: they come from tokens.css. Shapes, spacing and words are the library's.
+Shapes, spacing, words and colours are the library's. tokens.css holds the palette in use (Lapis); palettes.css the others.
 """
 import json, re, shutil, sys
 from pathlib import Path
@@ -95,6 +95,7 @@ for part in re.split(r'^## ', text, flags=re.M)[1:]:
 <meta name="viewport" content="width=device-width">
 <title>{title}</title>
 <link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../palettes.css">
 <link rel="stylesheet" href="../systems.css">
 <link rel="stylesheet" href="../base.css">
 {links}<script type="module" src="page.js"></script>
@@ -108,7 +109,7 @@ for part in re.split(r'^## ', text, flags=re.M)[1:]:
 write('pages/page.js', '''// A page opened from the library wears the scheme and the system picked there.
 import { start } from '../kit.js';
 const root = document.documentElement;
-const wear = (d) => { for (const k of ['fsScheme', 'oSystem']) if (d?.[k]) root.dataset[k] = d[k]; else delete root.dataset[k]; };
+const wear = (d) => { for (const k of ['fsScheme', 'oSystem', 'oPalette']) if (d?.[k]) root.dataset[k] = d[k]; else delete root.dataset[k]; };
 if (parent !== self) {
   addEventListener('message', (e) => { if (e.source === parent) wear(e.data); });
   parent.postMessage('ready', '*');
@@ -123,7 +124,7 @@ write('base.css', '/* Shared by every piece: wrap them in <div class="o-root">. 
 SHAPE = ('radius', 'font', 'head', 'shadow', 'glass', 'edge', 'blur', 'backdrop')
 def shape(css, only=SHAPE): return [l.strip() for l in css.split('\n') if re.match(r'\s*--o-(' + '|'.join(only) + r')', l)]
 def tint(line): return re.sub(r'rgb\((?!255 255 255|0 0 0)\d+ \d+ \d+ /', 'rgb(36 20 44 /', line)
-out = ['/* Six looks for the same pieces: <html data-o-system="glass|metal|ink|souq|pulse|cloud">. Corners, type, depth and light change; colours stay the platform\'s. */']
+out = ['/* Six looks for the same pieces: <html data-o-system="glass|metal|ink|souq|pulse|cloud">. Corners, type, depth and light change. */']
 for part in re.split(r'^## ', (REF / 'design-systems.md').read_text(encoding='utf-8'), flags=re.M)[1:]:
     en, ar, sid = re.match(r'(.+?) — (.+?) \(`([a-z-]+)`\)', part).groups()
     light, dark = re.search(r'```css\n(.*?)```', part, re.S)[1].split('@media')
@@ -135,6 +136,23 @@ for part in re.split(r'^## ', (REF / 'design-systems.md').read_text(encoding='ut
     out.append(f'@media screen {{ :root{at}[data-fs-scheme="dark"] {{ {night}; }} }}')
 write('systems.css', '\n'.join(out) + '\n')
 
+# Every palette of the library, and the platform's earlier colours as one more: <html data-o-palette="...">.
+COLOURS = ('page', 'surface', 'text', 'quiet', 'line', 'brand', 'on-brand', 'soft', 'accent', 'ok', 'warn', 'bad', 'ink', 'on-ink', 'glow')
+MULBERRY = ('faf9fb ffffff 211f26 65636d dbd8e0 4d1f59 ffffff cff3e3 207860 206c58 824f0d c92b30 351240 ffffff ffffff', '150d19 211628 f0eaf3 c0b3c8 443650 9ee5c7 10271d 3d2449 d3a9e2 b9d68b e4bf78 f1a69e 31223a f0eaf3 ffffff')
+library['palettes'] = []
+out = ['/* The colours of every palette; tokens.css has the one in use. */']
+def palette(pid, light, dark):
+    at = f'[data-o-palette="{pid}"]'
+    out.append(f':root{at} {{ {light} }}\n@media screen and (prefers-color-scheme: dark) {{ :root{at}:not([data-fs-scheme="light"]) {{ {dark} }} }}\n@media screen {{ :root{at}[data-fs-scheme="dark"] {{ {dark} }} }}')
+def picked(css): return ' '.join(f'--o-{k}: {re.search(rf"--o-{k}: ([^;]+);", css)[1].lower()};' for k in COLOURS)
+for part in re.split(r'^## ', (REF / 'palettes.md').read_text(encoding='utf-8'), flags=re.M)[1:]:
+    en, ar, pid = re.match(r'(.+?) — (.+?) \(`([a-z-]+)`\)', part).groups()
+    light, dark = re.search(r'```css\n(.*?)```', part, re.S)[1].split('@media')
+    library['palettes'].append({'id': pid, 'ar': ar, 'en': en}); palette(pid, picked(light).replace('#1a7f4e', '#177246').replace('#96590a', '#8c5309'), picked(dark))  # one shade deeper: status text sits on its own tint and must reach 4.5:1
+library['palettes'].append({'id': 'mulberry', 'ar': 'توتي ونعناعي', 'en': 'Mulberry and mint'})
+palette('mulberry', *(' '.join(f'--o-{k}: #{v};' for k, v in zip(COLOURS, row.split())) for row in MULBERRY))
+write('palettes.css', '\n'.join(out) + '\n')
+
 # One file for the gallery, one record per line.
 rows = []
 for p in library['pieces']: rows.append({'kind': 'piece', **p, 'html': {l: pieces[p['id']][l] for l in ('ar', 'en')}, 'css': pieces[p['id']]['css']})
@@ -142,6 +160,6 @@ for f in library['flows']:
     d = HERE / 'flows' / f['id']
     steps = [{**s, 'html': {l: (d / f'{n}.{l}.html').read_text(encoding='utf-8') for l in ('ar', 'en')}} for n, s in enumerate(f['steps'], 1)]
     rows.append({'kind': 'flow', **f, 'steps': steps, 'css': (d / 'style.css').read_text(encoding='utf-8')})
-rows += [{'kind': k, **r} for k in ('group', 'page', 'system') for r in library[k + 's']]
+rows += [{'kind': k, **r} for k in ('group', 'page', 'system', 'palette') for r in library[k + 's']]
 write('library.json', '[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in rows) + '\n]\n')
 print({k: len(v) for k, v in library.items()})

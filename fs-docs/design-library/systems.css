@@ -1,4 +1,4 @@
-/* Six looks for the same pieces: <html data-o-system="glass|metal|ink|souq|pulse|cloud">. Corners, type, depth and light change; colours stay the platform's. */
+/* Six looks for the same pieces: <html data-o-system="glass|metal|ink|souq|pulse|cloud">. Corners, type, depth and light change. */
 :root[data-o-system="glass"] {
   --o-radius-s: 12px;
   --o-radius-m: 18px;

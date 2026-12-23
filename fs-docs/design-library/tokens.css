@@ -1,4 +1,4 @@
-/* The library's variables in the platform's own colours ("mulberry and mint").
+/* The library's variables in its own "Lapis" colours, the platform's identity by the owner's choice. The other palettes are in palettes.css.
    Each colour reads the platform token first, so a change in fs-admin/styles/tokens.css reaches every piece; the hex is the same value, for a page without that file.
    Light is the default. Dark follows the device, or <html data-fs-scheme="light|dark">. The two dark blocks must stay identical. */
 @font-face { font-family: "Alyamama"; font-weight: 300 900; font-display: swap; src: url("fonts/alyamama-arabic-wght-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
@@ -8,20 +8,20 @@
 
 :root {
   color-scheme: light;
-  --o-page: var(--fs-admin-bg, #faf9fb);
+  --o-page: var(--fs-admin-bg, #f3f3fa);
   --o-surface: var(--fs-admin-surface, #ffffff);
-  --o-text: var(--fs-admin-ink, #211f26);
-  --o-quiet: var(--fs-admin-muted, #65636d);
-  --o-line: var(--fs-admin-line, #dbd8e0);
-  --o-brand: var(--fs-admin-accent, #4d1f59);
+  --o-text: var(--fs-admin-ink, #0e1025);
+  --o-quiet: var(--fs-admin-muted, #50536e);
+  --o-line: var(--fs-admin-line, #d7d8e7);
+  --o-brand: var(--fs-admin-accent, #2b3fe0);
   --o-on-brand: var(--fs-admin-on-accent, #ffffff);
-  --o-soft: var(--fs-admin-accent-soft, #cff3e3);
-  --o-accent: var(--fs-admin-good, #207860);
-  --o-ok: color-mix(in srgb, var(--fs-admin-good, #207860) 86%, var(--o-text)); /* a touch deeper: it is written on its own light tint */
-  --o-warn: color-mix(in srgb, var(--fs-admin-warn, #9d5d05) 78%, var(--o-text));
-  --o-bad: var(--fs-admin-bad, #c92b30);
-  --o-ink: var(--fs-admin-inverse, #351240);
-  --o-on-ink: var(--fs-admin-on-inverse, #ffffff);
+  --o-soft: var(--fs-admin-accent-soft, #e8eafc);
+  --o-accent: #7c4dff;
+  --o-ok: var(--fs-admin-good, #177246);
+  --o-warn: var(--fs-admin-warn, #8c5309);
+  --o-bad: var(--fs-admin-bad, #c2362b);
+  --o-ink: var(--fs-admin-inverse, #0e0e12);
+  --o-on-ink: var(--fs-admin-on-inverse, #f5f5f7);
   --o-glow: #ffffff;
   --o-radius-s: 10px;
   --o-radius-m: 14px;
@@ -32,7 +32,7 @@
   --o-head-weight: 650;
   --o-head-track: -0.025em;
   --o-head-lead: 1.1;
-  --o-shadow: 0 1px 2px rgb(36 20 44 / 0.06), 0 14px 34px -18px rgb(36 20 44 / 0.22);
+  --o-shadow: 0 1px 2px rgb(10 10 10 / 0.06), 0 14px 34px -18px rgb(10 10 10 / 0.22);
   --o-glass: color-mix(in srgb, var(--o-surface) 64%, transparent);
   --o-edge: color-mix(in srgb, var(--o-text) 12%, transparent);
   --o-blur: 18px;
@@ -41,40 +41,40 @@
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-fs-scheme="light"]) {
     color-scheme: dark;
-    --o-page: var(--fs-admin-bg, #150d19);
-    --o-surface: var(--fs-admin-surface, #211628);
-    --o-text: var(--fs-admin-ink, #f0eaf3);
-    --o-quiet: var(--fs-admin-muted, #c0b3c8);
-    --o-line: var(--fs-admin-line, #443650);
-    --o-brand: var(--fs-admin-accent, #9ee5c7);
-    --o-on-brand: var(--fs-admin-on-accent, #10271d);
-    --o-soft: var(--fs-admin-accent-soft, #3d2449);
-    --o-accent: #d3a9e2;
-    --o-ok: var(--fs-admin-good, #b9d68b);
-    --o-warn: var(--fs-admin-warn, #e4bf78);
-    --o-bad: var(--fs-admin-bad, #f1a69e);
-    --o-ink: var(--fs-admin-overlay, #31223a);
-    --o-on-ink: var(--fs-admin-ink, #f0eaf3);
+    --o-page: var(--fs-admin-bg, #0b0c19);
+    --o-surface: var(--fs-admin-surface, #141627);
+    --o-text: var(--fs-admin-ink, #ecedf6);
+    --o-quiet: var(--fs-admin-muted, #9699b2);
+    --o-line: var(--fs-admin-line, #272a43);
+    --o-brand: var(--fs-admin-accent, #8d9bff);
+    --o-on-brand: var(--fs-admin-on-accent, #0a0a0a);
+    --o-soft: var(--fs-admin-accent-soft, #252945);
+    --o-accent: #b39bff;
+    --o-ok: var(--fs-admin-good, #5ad69a);
+    --o-warn: var(--fs-admin-warn, #f0b458);
+    --o-bad: var(--fs-admin-bad, #ff8a7a);
+    --o-ink: #1a1a20;
+    --o-on-ink: #f5f5f7;
     --o-shadow: 0 0 0 1px rgb(255 255 255 / 0.04), 0 18px 40px -20px rgb(0 0 0 / 0.7);
   }
 }
 @media screen {
   :root[data-fs-scheme="dark"] {
     color-scheme: dark;
-    --o-page: var(--fs-admin-bg, #150d19);
-    --o-surface: var(--fs-admin-surface, #211628);
-    --o-text: var(--fs-admin-ink, #f0eaf3);
-    --o-quiet: var(--fs-admin-muted, #c0b3c8);
-    --o-line: var(--fs-admin-line, #443650);
-    --o-brand: var(--fs-admin-accent, #9ee5c7);
-    --o-on-brand: var(--fs-admin-on-accent, #10271d);
-    --o-soft: var(--fs-admin-accent-soft, #3d2449);
-    --o-accent: #d3a9e2;
-    --o-ok: var(--fs-admin-good, #b9d68b);
-    --o-warn: var(--fs-admin-warn, #e4bf78);
-    --o-bad: var(--fs-admin-bad, #f1a69e);
-    --o-ink: var(--fs-admin-overlay, #31223a);
-    --o-on-ink: var(--fs-admin-ink, #f0eaf3);
+    --o-page: var(--fs-admin-bg, #0b0c19);
+    --o-surface: var(--fs-admin-surface, #141627);
+    --o-text: var(--fs-admin-ink, #ecedf6);
+    --o-quiet: var(--fs-admin-muted, #9699b2);
+    --o-line: var(--fs-admin-line, #272a43);
+    --o-brand: var(--fs-admin-accent, #8d9bff);
+    --o-on-brand: var(--fs-admin-on-accent, #0a0a0a);
+    --o-soft: var(--fs-admin-accent-soft, #252945);
+    --o-accent: #b39bff;
+    --o-ok: var(--fs-admin-good, #5ad69a);
+    --o-warn: var(--fs-admin-warn, #f0b458);
+    --o-bad: var(--fs-admin-bad, #ff8a7a);
+    --o-ink: #1a1a20;
+    --o-on-ink: #f5f5f7;
     --o-shadow: 0 0 0 1px rgb(255 255 255 / 0.04), 0 18px 40px -20px rgb(0 0 0 / 0.7);
   }
 }

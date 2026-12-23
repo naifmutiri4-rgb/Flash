@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مكتبة تصميم المنصة</title>
-<meta name="claude:search" content="A bilingual design library in mulberry and mint: 81 interface pieces, 8 full pages and 5 step-by-step flows for stores and dashboards, in Arabic and English, light and dark, with six looks to switch between and code to copy. A UI kit or component gallery.">
+<meta name="claude:search" content="A bilingual design library in 12 colour palettes: 81 interface pieces, 8 full pages and 5 step-by-step flows for stores and dashboards, in Arabic and English, light and dark, with six looks to switch between and code to copy. A UI kit or component gallery.">
 <link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="palettes.css">
 <link rel="stylesheet" href="systems.css">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -32,7 +33,7 @@ h3{font-size:18px;margin-block:24px 4px}.why{margin-block-end:10px}
 <body>
 <header class="top"><div class="in"><h1 id="title">مكتبة تصميم المنصة</h1><p id="lead"></p></div></header>
 <nav class="bar"><div class="in">
-<select id="show"></select><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select><select id="scheme"></select><select id="system"></select>
+<select id="show"></select><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select><select id="scheme"></select><select id="palette"></select><select id="system"></select>
 </div></nav>
 <main><div class="in"><p class="note" id="note"></p><div id="list"><p>لحظة…</p></div></div></main>
 <script type="module">
@@ -40,8 +41,8 @@ import { start } from './kit.js';
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 const words = {
-  ar: { title: 'مكتبة تصميم المنصة', lead: '81 قطعة و8 صفحات و5 رحلات، كلها بالتوتي والنعناعي.', note: 'الأسماء والأرقام والآراء داخل القطع أمثلة فقط.', pages: 'صفحات كاملة', flows: 'رحلات', scheme: ['حسب الجهاز', 'فاتح', 'داكن'], base: 'الشكل الأساسي', copy: 'انسخ الكود', copied: 'انتسخ', failed: 'ما انتسخ', labels: ['القسم', 'اللغة', 'الوضع', 'الشكل'] },
-  en: { title: 'Platform design library', lead: '81 pieces, 8 pages and 5 flows, all in mulberry and mint.', note: 'Names, numbers and quotes inside the pieces are samples.', pages: 'Full pages', flows: 'Flows', scheme: ['Device setting', 'Light', 'Dark'], base: 'Base look', copy: 'Copy code', copied: 'Copied', failed: 'Could not copy', labels: ['Section', 'Language', 'Scheme', 'Look'] }
+  ar: { title: 'مكتبة تصميم المنصة', lead: '81 قطعة و8 صفحات و5 رحلات، بـ12 لوحة ألوان. الأساسية لازورد.', note: 'الأسماء والأرقام والآراء داخل القطع أمثلة فقط.', pages: 'صفحات كاملة', flows: 'رحلات', scheme: ['حسب الجهاز', 'فاتح', 'داكن'], base: 'الشكل الأساسي', copy: 'انسخ الكود', copied: 'انتسخ', failed: 'ما انتسخ', labels: ['القسم', 'اللغة', 'الوضع', 'الألوان', 'الشكل'] },
+  en: { title: 'Platform design library', lead: '81 pieces, 8 pages and 5 flows, in 12 palettes. The main one is Lapis.', note: 'Names, numbers and quotes inside the pieces are samples.', pages: 'Full pages', flows: 'Flows', scheme: ['Device setting', 'Light', 'Dark'], base: 'Base look', copy: 'Copy code', copied: 'Copied', failed: 'Could not copy', labels: ['Section', 'Language', 'Scheme', 'Colours', 'Look'] }
 };
 const [rows, base] = await Promise.all([fetch('library.json').then((r) => r.json()), fetch('base.css').then((r) => r.text())]);
 const of = (kind) => rows.filter((r) => r.kind === kind);
@@ -94,10 +95,11 @@ function draw() {
   const w = words[lang];
   root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.title = w.title;
   $('title').textContent = w.title; $('lead').textContent = w.lead; $('note').textContent = w.note;
-  ['show', 'lang', 'scheme', 'system'].forEach((id, i) => $(id).setAttribute('aria-label', w.labels[i]));
+  ['show', 'lang', 'scheme', 'palette', 'system'].forEach((id, i) => $(id).setAttribute('aria-label', w.labels[i]));
   const all = groups(); if (!all.some((g) => g.key === view)) view = 'store';
   fill($('show'), all.map((g) => [g.key, `${g.name} (${g.items.length})`]), view);
   fill($('scheme'), ['', 'light', 'dark'].map((v, i) => [v, w.scheme[i]]), root.dataset.fsScheme || '');
+  fill($('palette'), of('palette').map((s) => [s.id, s[lang]]), root.dataset.oPalette || 'lapis');
   fill($('system'), [['', w.base], ...of('system').map((s) => [s.id, s[lang]])], root.dataset.oSystem || '');
   $('list').replaceChildren(...all.find((g) => g.key === view).items.map(card));
 }
@@ -106,6 +108,7 @@ $('show').onchange = (e) => { location.hash = e.target.value; };
 addEventListener('hashchange', () => { view = location.hash.slice(1); draw(); scrollTo(0, 0); });
 $('lang').onchange = (e) => { lang = e.target.value; draw(); };
 $('scheme').onchange = (e) => wear('fsScheme', e.target.value);
+$('palette').onchange = (e) => wear('oPalette', e.target.value);
 $('system').onchange = (e) => wear('oSystem', e.target.value);
 draw();
 </script>

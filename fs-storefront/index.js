@@ -10,6 +10,7 @@ import { DICTIONARIES, createContext } from './client/context.js';
 import { localePath, safeRedirect, splitLocale } from './client/urls.js';
 import { document } from './lib/document.js';
 import { ROOT } from './lib/files.js';
+import { fontFiles } from './lib/fonts.js';
 import { errorPage, matchRoute, notFoundPage, policyList } from './lib/pages.js';
 import { storeScheme } from './lib/scheme.js';
 import { breadcrumbLd, robotsTxt, sitemapXml } from './lib/seo.js';
@@ -231,6 +232,7 @@ function render({ env, page, theme, look, build, matched, plans, infoLinks, toke
       jsonLd: [...(page.jsonLd ?? []), page.crumbs?.length > 1 && breadcrumbLd(page.crumbs, origin)],
       themeColor: look?.background, colorScheme: look?.scheme, favicon: view.favicon,
     },
+    fonts: fontFiles(theme?.settings, ctx.locale),
     cssUrls: [build.bundle.url, ...(theme ? [themeCssUrl(theme), storeCssUrl(theme)] : [])],
     data: {
       config: { apiBase: '/api/v1', csrf: ctx.csrf, locale: ctx.locale, currency: ctx.currency, preview: ctx.preview, storeId: String(store.id), assetBase: build.scriptBase },

@@ -21,6 +21,8 @@
 
 /* The title link covers the card; buttons sit above it, so there is one link per product. */
 .fs-product-card { position: relative; display: flex; flex-direction: column; min-inline-size: 0; color: var(--fs-custom-color-text); }
+/* While loading: a square for the picture above the block for name, price and button, so the page does not jump when the card arrives. */
+.fs-product-card[data-fs-state="loading"]::before { content: ""; aspect-ratio: 1; }
 .fs-product-card__media { position: relative; }
 .fs-product-card__badges { position: absolute; inset-block-start: 0.5rem; inset-inline-start: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.35rem; max-inline-size: calc(100% - 4rem); }
 @media (hover: hover) {

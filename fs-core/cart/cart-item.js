@@ -10,7 +10,7 @@ export function cartItem(props = {}, ctx) {
   const { t } = ctx;
   return view({
     block: 'fs-cart-item', tag: 'article', mods: [compact && 'compact', (readonly || compact) && 'readonly'],
-    state: resolveState(props, !item), props, ctx, skeleton: { variant: 'lines', count: 2 },
+    state: resolveState(props, !item), props, ctx, skeleton: { variant: 'lines', count: compact ? 2 : 4 },
     attributes: { 'data-fs-item': item?.id },
     ready: () => {
       const fixed = readonly || compact;

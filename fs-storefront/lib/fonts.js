@@ -1,0 +1,15 @@
+// The font files a page is sure to need. Asked for together with the styles, they are there for the first paint,
+// so the text does not change its width (and push the page around) a moment later.
+import { FONTS } from '../../fs-custom/schema/fonts.js';
+
+const ARABIC = new Set(['ar', 'ur', 'fa']);
+
+/** Published settings are complete, so the theme's schema is not read here: without a setting nothing is preloaded.
+ *  Prices and numbers are Latin in every language, so an Arabic page needs both alphabets. */
+export function fontFiles(settings, locale) {
+  const pick = (id) => (Object.hasOwn(FONTS, settings?.[id] ?? '') ? settings[id] : null);
+  const heading = pick('font_heading'); const body = pick('font_body');
+  const alphabets = ARABIC.has(locale) ? ['arabic', 'latin'] : ['latin'];
+  const files = [body && `${body}-*-400`, body && `${body}-*-700`, heading && `${heading}-*-700`].filter(Boolean);
+  return [...new Set(files.flatMap((f) => alphabets.map((a) => `/assets/fs-assets/custom/fonts/${f.replace('*', a)}.woff2`)))];
+}

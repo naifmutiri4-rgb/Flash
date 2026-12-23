@@ -10,7 +10,7 @@ export function cartSummary(props = {}, ctx) {
   const { cart, cta = true, coupon = true } = props;
   const { t } = ctx;
   return view({
-    block: 'fs-cart-summary', state: resolveState(props, !cart?.items?.length), props, ctx,
+    block: 'fs-cart-summary', state: resolveState(props, !cart?.items?.length), props, ctx, skeleton: { variant: 'lines', count: 12 },
     attributes: { 'aria-label': t('core.cart.summary') }, empty: { iconName: 'cart', title: t('core.cart.empty') },
     ready: () => html`<h2 class="fs-app__card-title">${t('core.cart.summary')}</h2>
     ${coupon && couponBox({ coupon: cart.coupon, issue: cart.couponIssue, saved: cart.totals.discount }, ctx)}

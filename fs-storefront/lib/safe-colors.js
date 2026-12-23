@@ -28,8 +28,10 @@ export function safeCoreColors(settings, schema) {
     out.text = text;
   }
   const grounds = [background, surface];
-  if (muted && !passes(muted, grounds)) {
-    out.muted = [suggestColor(muted, background, AA), suggestColor(muted, surface, AA)].find((c) => c && passes(c, grounds)) ?? text;
+  // Small grey text also sits on the tint of a chosen row (7% of the accent, --fs-core-color-selected).
+  const rows = accent ? [...grounds, mix(accent, surface, 0.07)] : grounds;
+  if (muted && !passes(muted, rows)) {
+    out.muted = [suggestColor(muted, background, AA), suggestColor(muted, surface, AA), suggestColor(muted, background, ROOM), suggestColor(muted, surface, ROOM)].find((c) => c && passes(c, rows)) ?? text;
   }
   if (accent && onAccent && ratio(onAccent, accent) < AA) out['on-accent'] = readableOn(accent);
   // Same shares as fs-tokens/core.css: status text is mixed with the text colour and sits on a tint of its own colour.

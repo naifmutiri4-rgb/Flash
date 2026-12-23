@@ -6,7 +6,7 @@ import { html, raw } from '../../fs-core/shared/html.js';
 import { parseMajor, toDecimalString } from '../../fs-core/shared/money.js';
 import { slot } from '../../fs-core/shared/slot.js';
 import { empty } from '../../fs-core/shared/ui.js';
-import { postArticle, postList } from '../../fs-custom/blog/post-card.js';
+import { postArticle, postClose, postList } from '../../fs-custom/blog/post-card.js';
 import * as custom from '../../fs-custom/index.js';
 import { SORTS, TYPES } from '../../fs-custom/extensions/filters.js';
 import { safeRedirect } from '../client/urls.js';
@@ -299,6 +299,8 @@ async function page(env) {
   };
 }
 
+const blogClose = (ctx) => postClose({ title: ctx.t('page.blog.shop'), label: ctx.t('page.nav.all'), to: '/products' }, ctx);
+
 /** Articles, newest first. The page answers even when nothing is published, but then no menu, sitemap or search engine leads to it. */
 async function blog(env) {
   const { ctx, services, store, opts, query, view } = env;
@@ -308,12 +310,12 @@ async function blog(env) {
   if (page > pages) return null;
   const name = ctx.t('page.blog.of', { store: view.name });
   const after = res.items.length
-    ? html`${pager(res, listingHref('/blog', {}, ctx), ctx)}${custom.banner({ title: ctx.t('page.blog.shop'), action: { label: ctx.t('page.nav.all'), url: '/products' } }, ctx)}`
+    ? html`${pager(res, listingHref('/blog', {}, ctx), ctx)}`
     : empty({ title: ctx.t('page.blog.empty'), text: ctx.t('page.blog.empty_text'), action: { label: ctx.t('page.nav.all'), url: ctx.url('/products') } }, ctx);
   return {
     title: name + (page > 1 ? ` (${ctx.t('page.pages.status', { page, total: pages })})` : ''), fullTitle: page > 1 ? undefined : name, description: ctx.t('page.blog.description', { store: view.name }),
     canonical: page > 1 ? `/blog?page=${page}` : '/blog', noindex: !res.items.length, crumbs: crumbsFor(ctx, { label: ctx.t('page.nav.blog') }),
-    main: postList({ posts: res.items, title: name, level: 1, eager: 3, children: after }, ctx),
+    main: html`${postList({ posts: res.items, title: name, level: 1, eager: 3, children: after }, ctx)}${res.items.length ? blogClose(ctx) : ''}`,
   };
 }
 
@@ -327,7 +329,7 @@ async function article(env) {
   const main = postArticle({ post, body: post.body ? custom.typography({ children: raw(post.body) }, ctx) : '' }, ctx);
   return {
     title: post.title, description: post.summary || plainText(post.body, 160) || post.title, image: post.cover ?? undefined, type: 'article', canonical, crumbs,
-    main: html`${wrap(core.layout({ breadcrumbs: crumbs, main }, ctx), ctx, 'narrow')}${items(more).length ? postList({ posts: items(more), title: ctx.t('page.blog.more'), all: true }, ctx) : ''}`,
+    main: html`${wrap(core.layout({ breadcrumbs: crumbs, main }, ctx), ctx, 'narrow')}${items(more).length ? postList({ posts: items(more), title: ctx.t('page.blog.more'), all: true }, ctx) : ''}${blogClose(ctx)}`,
     jsonLd: [articleLd(post, { origin, url: new URL(ctx.url(canonical), origin).href, store: view })],
   };
 }

@@ -10,6 +10,8 @@ const ROOT = path.resolve(process.env.FS_VISUAL_ROOT || path.join(HERE, '../../.
 const load = (file) => import(pathToFileURL(path.join(ROOT, file)));
 
 const core = await load('fs-core/index.js');
+const { pageLoading } = await load('fs-core/client/loading.js');
+const { notificationItem } = await load('fs-core/shared/notification.js');
 const { html, raw } = await load('fs-core/shared/html.js');
 const { createI18n } = await load('fs-core/shared/i18n.js');
 const { formatDate, formatMoney } = await load('fs-core/shared/money.js');
@@ -40,7 +42,7 @@ async function page(name, locale) {
   const dictionary = JSON.parse(await fs.readFile(path.join(ROOT, `fs-core/shared/i18n/${locale}.json`), 'utf8'));
   const customer = { id: 'c1', name: locale === 'ar' ? 'سارة أحمد' : 'Sara Ahmed', phone: '+966501234567', email: 'sara@example.com' };
   const ctx = context(locale, dictionary, screen.guest ? null : customer);
-  const app = screen.render({ core, ctx, html, customer, ar: locale === 'ar' });
+  const app = screen.render({ core: { ...core, pageLoading, notificationItem }, ctx, html, customer, ar: locale === 'ar' });
   const doc = html`<html lang="${locale}" dir="${ctx.dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css"></head><body data-fs-theme="fixture">${raw(app.toString())}</body></html>`;
   return `<!doctype html>${doc}`;
 }

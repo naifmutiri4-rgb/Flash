@@ -1,4 +1,5 @@
 // Visual regression. core.spec.js: core components with a neutral theme that only exists here, so theme work never moves those pictures. themes.spec.js: four pages of every built-in theme.
+//   node fs-tests/run-shards.js visual           everything here, in shards side by side
 //   npm run test:visual                          compare
 //   npm run test:visual -- --shard=1/4           a quarter; shards share nothing (own port, own report) and may run side by side
 //   npm run test:visual -- themes -g aurora      one theme

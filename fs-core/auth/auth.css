@@ -5,7 +5,7 @@
 .fs-auth__brand { display: inline-flex; align-items: center; justify-self: start; min-block-size: var(--fs-core-touch-target); min-inline-size: var(--fs-core-touch-target); margin-block-end: 2px; text-decoration: none; }
 .fs-auth__brand .fs-header__logo { block-size: 32px; }
 .fs-auth__brand .fs-header__name { font-size: calc(1.0625rem * var(--fs-core-font-scale)); }
-.fs-auth__icon { display: grid; place-items: center; inline-size: 56px; block-size: 56px; margin-block-end: 10px; border: 1px solid var(--fs-core-edge); border-radius: 50%; background: var(--fs-core-color-soft); color: var(--fs-core-color-on-soft); box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--fs-core-color-soft) 95%, transparent); }
+.fs-auth__icon { display: grid; place-items: center; inline-size: 56px; block-size: 56px; margin-block-end: 10px; border: 1px solid var(--fs-core-edge); border-radius: 50%; background: color-mix(in srgb, var(--fs-core-color-accent) 12%, var(--fs-core-color-surface)); color: var(--fs-core-color-accent); box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--fs-core-color-soft) 95%, transparent); }
 .fs-auth__title { font-size: calc(1.625rem * var(--fs-core-font-scale)); }
 .fs-auth__title:focus { outline: none; }
 .fs-auth__text { color: var(--fs-core-color-muted); font-size: calc(0.9375rem * var(--fs-core-font-scale)); }

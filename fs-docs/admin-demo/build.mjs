@@ -9,7 +9,7 @@ const OUT = process.argv[2];
 if (!OUT) throw new Error('usage: build.mjs <out> [store.html]');
 for (const dir of ['client', 'styles', 'i18n', 'data']) cpSync(join(ROOT, 'fs-admin', dir), join(OUT, 'fs-admin', dir), { recursive: true });
 for (const dir of ['fs-core/shared', 'fs-custom/schema', 'fs-custom/shared', 'fs-assets/custom/cards', 'fs-assets/custom/demo', 'fs-assets/custom/fonts']) cpSync(join(ROOT, dir), join(OUT, dir), { recursive: true });
-const THEMES = readdirSync(join(ROOT, 'fs-themes')).filter((t) => existsSync(join(ROOT, 'fs-themes', t, 'manifest.json')));
+const THEMES = readdirSync(join(ROOT, 'fs-themes')).filter((t) => existsSync(join(ROOT, 'fs-themes', t, 'manifest.json'))).sort((a, b) => (b === 'pulse') - (a === 'pulse'));
 for (const file of ['fs-server/services/rbac.js', 'fs-themes/theme.schema.json', ...THEMES.map((t) => `fs-themes/${t}/manifest.json`)]) {
   mkdirSync(join(OUT, dirname(file)), { recursive: true }); cpSync(join(ROOT, file), join(OUT, file));
 }

@@ -144,4 +144,3 @@
 .fs-admin-theme-customizer__preset[aria-pressed="true"] .fs-admin-theme-customizer__preset-name::after { content: ""; flex: none; inline-size: 6px; block-size: 11px; margin-inline-end: 4px; border: solid var(--fs-admin-accent); border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
 .fs-admin-theme-customizer__preset-colours { display: flex; block-size: 26px; overflow: hidden; border: 1px solid var(--fs-admin-edge); border-radius: 8px; }
 .fs-admin-theme-customizer__preset-colours > span { flex: 1; }
-.fs-admin-section-builder__add { display: flex; flex-wrap: wrap; gap: 8px; }

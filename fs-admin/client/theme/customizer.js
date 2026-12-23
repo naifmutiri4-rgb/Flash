@@ -156,7 +156,7 @@ function build({ base, cid, copy, schema }) {
     const listEl = h('ol', { class: 'fs-admin-section-builder__list', 'aria-label': t('sections.list') }, rows.map((x, i) => rowEl(x, i, rows)));
     replace(builder, h('label', { class: 'fs-admin-field__label', for: 'fs-admin-slot' }, t('sections.area')), pick,
       rows.length ? listEl : emptyState(t('sections.empty'), t('sections.emptyText'), null, 'plus'),
-      h('div', { class: 'fs-admin-section-builder__add' }, button(t('sections.add'), { icon: 'plus', onClick: () => { addDialog(); } }), pages.length > 0 && button(t('sections.pages'), { kind: 'quiet', icon: 'pages', onClick: () => { pagesDialog(); } })));
+      button(t('sections.add'), { icon: 'plus', onClick: () => { addDialog(); } }), pages.length > 0 && button(t('sections.pages'), { kind: 'quiet', icon: 'pages', onClick: () => { pagesDialog(); } }));
     showProblems();
     return undefined;
   }

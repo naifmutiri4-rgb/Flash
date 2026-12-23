@@ -2,7 +2,7 @@
 .fs-header { display: flow-root; pointer-events: none; padding-inline: max(12px, var(--fs-core-safe-inline)); }
 .fs-header > * { pointer-events: auto; }
 .fs-header--sticky { position: sticky; inset-block-start: 0; z-index: var(--fs-core-z-header); }
-.fs-header__announcement { display: flex; align-items: center; justify-content: center; min-block-size: 36px; margin-inline: calc(-1 * max(12px, var(--fs-core-safe-inline))); padding: 6px 16px; background: var(--fs-core-color-soft); color: var(--fs-core-color-on-soft); text-align: center; font-size: 0.8125rem; font-weight: 600; }
+.fs-header__announcement { display: flex; align-items: center; justify-content: center; min-block-size: 36px; margin-inline: calc(-1 * max(12px, var(--fs-core-safe-inline))); padding: 6px 16px; background: color-mix(in srgb, var(--fs-core-color-accent) 12%, var(--fs-core-color-surface)); color: var(--fs-core-color-text); text-align: center; font-size: 0.8125rem; font-weight: 600; }
 .fs-header__bar {
   position: relative; z-index: 0; display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(0, auto) minmax(min-content, 1fr); align-items: center; gap: 0 var(--fs-core-space-1);
   inline-size: 100%; max-inline-size: 1040px; margin: 14px auto 0; padding: 6px; min-block-size: 58px;

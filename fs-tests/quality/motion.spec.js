@@ -1,9 +1,9 @@
 // Sliders: with reduced motion they wait for the reader; without it they play and can be paused. "Nothing moves" is checked on every page in pages.spec.js.
-import { test, expect, storefront, storefrontStates, THEMES } from './lib/fixtures.js';
+import { test, expect, storefront, storefrontStates, FULL } from './lib/fixtures.js';
 
 const byId = (id) => [...storefront, ...storefrontStates].find((r) => r.id === id);
 const position = (page) => page.locator('.fs-slider [data-fs-viewport]').first().evaluate((v) => Math.round(v.scrollLeft));
-for (const theme of THEMES) {
+for (const theme of FULL) { // COMPACT themes use the same slider and buttons as pulse
   test(`slider does not start by itself with reduced motion: ${theme}`, async ({ open }) => {
     const page = await open(byId('home-every-section'), { theme, locale: 'ar', width: '1280' });
     await page.locator('.fs-slider').first().scrollIntoViewIfNeeded();

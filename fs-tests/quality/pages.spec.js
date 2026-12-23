@@ -1,7 +1,7 @@
 // Every storefront route and state (every theme, 2 languages, 390 and 1280), every admin screen and the platform page (2 languages, 2 widths, light and dark).
 // One page load answers several questions, each reported on its own:
 //   images and layout shift · reduced motion · axe WCAG 2.2 A + AA · contrast on pixels · at 390: touch targets, reflow at 320px · at 1280: structure, zoom 200% (640px)
-import { test, expect, matrix, storefront, storefrontStates, adminIds, LOCALES, SCHEMES, THEMES, WIDTHS, none, record, state, adminReady, ready } from './lib/fixtures.js';
+import { test, expect, matrix, storefront, storefrontStates, adminIds, LOCALES, SCHEMES, THEMES, covers, WIDTHS, none, record, state, adminReady, ready } from './lib/fixtures.js';
 import { origin } from './lib/env.js';
 import { audit } from './lib/axe.js';
 import { textContrast } from './lib/contrast.js';
@@ -46,7 +46,7 @@ async function check(page, name, { locale, width, acted = false }) {
 }
 
 for (const m of matrix) test.describe(m.id, () => {
-  for (const route of [...storefront, ...storefrontStates].filter((r) => !r.only || r.only === m.width)) {
+  for (const route of [...storefront, ...storefrontStates].filter((r) => (!r.only || r.only === m.width) && (r.themes ? r.themes.includes(m.theme) : covers(m.theme, r.id)))) {
     test(route.id, async ({ open }) => { await check(await open(route, { ...m, before: observed() }), `${m.id} ${route.id}`, { ...m, acted: Boolean(route.act) }); });
   }
 });
@@ -91,6 +91,12 @@ for (const scheme of SCHEMES) for (const locale of LOCALES) for (const width of 
     await page.locator('.fs-admin-modal .fs-admin-app__button--primary').click();
     await expect(page.locator('.fs-admin-modal [aria-invalid="true"]').first()).toBeVisible();
     await check(page, name('dialog'), acted);
+  });
+  test('message open', async ({ openAdmin }) => {
+    const page = await openAdmin('messages', m);
+    await page.locator('.fs-admin-main .fs-admin-table__link').first().click();
+    await expect(page.locator('.fs-admin-modal')).toBeVisible();
+    await check(page, name('message'), acted);
   });
   test('customizer design tab', async ({ openAdmin }) => {
     const page = await openAdmin('customizer', m);

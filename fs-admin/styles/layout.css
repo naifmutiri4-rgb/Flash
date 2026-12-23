@@ -107,7 +107,7 @@
 
 .fs-admin-sidebar__store > .fs-admin-app__icon { color: var(--fs-admin-muted); }
 .fs-admin-sidebar__link[aria-current="page"]::before { content: ""; position: absolute; inset-block: 9px; inset-inline-start: -12px; inline-size: 3px; border-start-end-radius: 3px; border-end-end-radius: 3px; background: var(--fs-admin-accent); box-shadow: 0 0 10px 1px color-mix(in srgb, var(--fs-admin-accent) 60%, transparent), 0 0 22px 4px color-mix(in srgb, var(--fs-admin-accent) 22%, transparent); }
-.fs-admin-sidebar__me { position: sticky; inset-block-end: -12px; z-index: 1; background: color-mix(in srgb, var(--fs-admin-surface) 96%, transparent); display: flex; align-items: center; gap: 10px; margin-block-start: auto; padding: 12px 6px 4px; border-block-start: 1px solid var(--fs-admin-line); font-size: 13.5px; }
+.fs-admin-sidebar__me { position: sticky; inset-block-end: -12px; z-index: 1; background: var(--fs-admin-surface); display: flex; align-items: center; gap: 10px; margin-block-start: auto; margin-inline: -12px; padding: 12px 18px 14px; border-block-start: 1px solid var(--fs-admin-line); font-size: 13.5px; }
 .fs-admin-sidebar__me .fs-admin-topbar__face { flex: none; }
 
 /* A question before something happens: a round mark, the words, then two answers of the same size. */

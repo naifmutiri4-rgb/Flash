@@ -5,9 +5,9 @@ import { sql } from './support/api.js';
 import * as s from './support/shop.js';
 
 const PUBLIC = {
-  demo: ['/', '/products', '/products?type=physical&sort=price-asc', '/c/home', '/search', '/search?q=mug', '/search?q=%D9%83%D9%88%D8%A8', '/search?q=zzzz', '/plans', '/cart', '/checkout', '/login', '/register',
+  demo: ['/', '/products', '/products?type=physical&sort=price-asc', '/c/home', '/search', '/search?q=mug', '/search?q=%D9%83%D9%88%D8%A8', '/search?q=zzzz', '/plans', '/cart', '/checkout', '/login', '/register', '/blog', '/blog/store-coffee-beans', '/newsletter', '/contact',
     ...['linen-shirt', 'ceramic-mug', 'gift-card', 'home-organising-guide', 'logo-design', 'home-cleaning', 'consultation', 'photo-workshop', 'coffee-box', 'fitness-plan'].map((p) => `/p/${p}`)],
-  atlas: ['/', '/products', '/search?q=bottle', '/plans', '/cart', '/checkout', '/login', '/register', ...['day-pack', 'steel-bottle', 'field-notes-ebook', 'member-club'].map((p) => `/p/${p}`)],
+  atlas: ['/', '/products', '/search?q=bottle', '/plans', '/cart', '/checkout', '/login', '/register', '/blog', '/newsletter', '/contact', ...['day-pack', 'steel-bottle', 'field-notes-ebook', 'member-club'].map((p) => `/p/${p}`)],
 };
 const PRIVATE = ['/account', '/orders', '/subscriptions', '/wishlist', '/wallet'];
 const VIEWS = { ar: [SHOPS.ar, 'demo'], 'demo-en': [SHOPS.demoEn, 'demo'], en: [SHOPS.en, 'atlas'], 'atlas-ar': [{ ...SHOPS.en, prefix: '/ar', locale: 'ar', dir: 'rtl' }, 'atlas'] };
@@ -31,8 +31,8 @@ for (const [name, [view, store]] of Object.entries(VIEWS)) {
       expect(r.status(), path).toBe(200);
       await check(page, view);
     });
-    watch.allow('GET', /\/(p\/)?no-such-page$/, 404);
-    for (const path of ['/no-such-page', '/p/no-such-page']) {
+    watch.allow('GET', /\/((p|blog)\/)?no-such-page$/, 404);
+    for (const path of ['/no-such-page', '/p/no-such-page', '/blog/no-such-page']) {
       expect((await page.goto(view.origin + view.prefix + path)).status()).toBe(404);
       await check(page, view);
     }
@@ -57,7 +57,8 @@ for (const lang of ['ar', 'en']) {
     const [{ id: pid }] = await sql('SELECT id FROM products WHERE store_id = $1 ORDER BY id LIMIT 1', [sid]);
     const [{ number }] = await sql('SELECT number FROM orders WHERE store_id = $1 ORDER BY number LIMIT 1', [sid]);
     const [{ id: cid }] = await sql('SELECT id FROM theme_copies WHERE store_id = $1 ORDER BY id LIMIT 1', [sid]);
-    for (const area of ['', 'orders', `orders/${number}`, 'products', 'products/new', 'products/new?type=booking', `products/${pid}`, 'categories', 'customers', 'reviews', 'coupons', 'themes', 'themes?tab=market', 'themes?tab=history', 'themes?tab=packages', `themes/${cid}`, 'pages', 'shipping', 'payments', 'domains', 'members', 'settings', 'audit']) await test.step(area || 'overview', async () => {
+    const [{ id: aid }] = await sql('SELECT id FROM articles WHERE store_id = $1 ORDER BY id LIMIT 1', [sid]);
+    for (const area of ['', 'orders', `orders/${number}`, 'products', 'products/new', 'products/new?type=booking', `products/${pid}`, 'categories', 'customers', 'reviews', 'coupons', 'themes', 'themes?tab=market', 'themes?tab=history', 'themes?tab=packages', `themes/${cid}`, 'pages', 'shipping', 'payments', 'domains', 'members', 'settings', 'audit', 'subscribers', 'messages', 'blog', 'blog/new', `blog/${aid}`]) await test.step(area || 'overview', async () => {
       await page.goto(`${ADMIN}/s/${sid}${area && `/${area}`}`);
       await expect(page.locator('.fs-admin-main__title').first()).toBeVisible();
       await expect(page.locator('.fs-admin-main__data[data-fs-state="loading"]')).toHaveCount(0);

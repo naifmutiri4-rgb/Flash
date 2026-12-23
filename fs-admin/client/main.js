@@ -95,6 +95,8 @@ function drawNav(area, path) {
     button(other === 'ar' ? 'العربية' : 'English', { kind: 'quiet', lang: other, onClick: () => switchLang(other) }), schemeSwitch(),
     h('span', { class: 'fs-admin-topbar__user' }, h('span', { class: 'fs-admin-topbar__face', 'aria-hidden': 'true' }, initial), h('span', { class: 'fs-admin-topbar__name' }, who), h('span', { class: 'fs-admin-topbar__role' }, role)),
     button(t('auth.logout'), { icon: 'logout', iconOnly: true, kind: 'quiet', onClick: () => logout() })));
+  // A long menu scrolls inside itself; the open screen's link is never left under the name at its foot.
+  requestAnimationFrame(() => { const on = sidebar?.querySelector('[aria-current]'); if (on) sidebar.scrollTop = Math.max(sidebar.scrollTop, on.offsetTop + on.offsetHeight + 84 - sidebar.clientHeight); });
 }
 /** admin.<root>:port -> <slug>.<root>:port, keeping scheme and port. */
 export function storefrontUrl(path = '/') { return `${location.protocol}//${app.store.slug}.${location.host.replace(/^admin\./, '')}${path}`; }

@@ -5,12 +5,19 @@ import { test, expect, storefront, storefrontStates, LOCALES, none, ready } from
 
 const byId = (id) => [...storefront, ...storefrontStates].find((r) => r.id === id);
 /** Rules outside WCAG that still help people: reported apart from the WCAG scan. */
-for (const id of ['home', 'product-options', 'cart-guest', 'checkout-customer', 'order-paid', 'account']) test(`best practice ${id}`, async ({ open }) => {
+for (const id of ['home', 'product-options', 'cart-guest', 'checkout-customer', 'order-paid', 'account', 'home-every-section', 'blog', 'article', 'contact-form']) test(`best practice ${id}`, async ({ open }) => {
   const page = await open(byId(id), { theme: 'aurora', locale: 'ar', width: '1280' });
   const r = await new AxeBuilder({ page }).withTags(['best-practice']).analyze();
   none(r.violations.flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target.join(' ')}`)), `best practice on ${id}`);
 });
 
+test('the storefront forms tie each error to its field', async ({ open }) => {
+  for (const [id, names] of [['newsletter-error', ['email']], ['contact-error', ['name', 'email', 'message']]]) {
+    const bad = await fieldState(await open(byId(id), { theme: 'pulse', locale: 'en', width: '390' }), 'form.fs-register');
+    expect(bad.map((f) => f.name), id).toEqual(names);
+    for (const f of bad) { expect(f.label).toBe(true); expect(f.text.length, `error text of ${f.name}`).toBeGreaterThan(3); }
+  }
+});
 const fieldState = (page, form) => page.locator(`${form} [aria-invalid="true"]`).evaluateAll((list) => list.map((e) => ({ name: e.name || e.id, label: Boolean(e.labels?.length || e.getAttribute('aria-label')), text: (e.getAttribute('aria-describedby') ?? '').split(/\s+/).map((id) => document.getElementById(id)).filter((n) => n && !n.hidden && n.getClientRects().length).map((n) => n.innerText.trim()).join(' ') })));
 for (const locale of LOCALES) {
   test(`login error is tied to its field and focused (${locale})`, async ({ open }) => {

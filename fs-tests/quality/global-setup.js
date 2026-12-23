@@ -8,6 +8,7 @@ import path from 'node:path';
 import { DATA_DIR, REPORT_DIR, ROOT, STATE_FILE } from './lib/env.js';
 import { THEMES } from './lib/themes.js';
 import { Client, download } from './lib/http.js';
+import { NEWSLETTER_CONSENT_VERSION } from '../../fs-core/fs-sdk.js';
 import { sectionSchemas, sectionTypes } from '../../fs-custom/sections.schema.js';
 
 const MERCHANT = 'merchant@demo.test';
@@ -68,6 +69,7 @@ async function cloneStore(owner, c, source, { slug, name }) {
   }
   for (const x of await all(c, `${from}/shipping-methods`)) await c.post(`${to}/shipping-methods`, pick(x, ['name', 'description', 'price', 'freeOver', 'countries', 'cities', 'minDays', 'maxDays', 'sort']));
   for (const x of await all(c, `${from}/pages`)) await c.post(`${to}/pages`, pick(x, ['slug', 'title', 'body']));
+  for (const x of (await all(c, `${from}/articles`)).reverse()) { const full = await c.get(`${from}/articles/${x.id}`); await c.post(`${to}/articles`, { ...pick(full, ['slug', 'title', 'summary', 'body', 'author', 'status']), cover: await copyFile(full.cover) }); }
   return store;
 }
 
@@ -95,6 +97,16 @@ function everySection(image) {
     'custom-section': { title: T('قصتنا', 'Our story'), body: T('<p>نص غني مع <a href="/products">رابط</a>.</p>', '<p>Rich text with <a href="/products">a link</a>.</p>'), image, label: T('المزيد', 'More'), url: '/pages/about' },
     landing: { title: T('صفحة هبوط', 'Landing'), text: T('نص', 'Text'), image, label: T('اطلب', 'Order'), url: '/products' },
     'booking-cta': { title: T('احجز', 'Book'), text: T('مواعيد متاحة', 'Open times'), image, label: T('احجز الآن', 'Book now'), url: '/products', hours: T('٩ - ٥', '9 - 5'), phone: '+966500000000' },
+    testimonials: { title: T('آراء العملاء', 'What customers say'), source: 'manual', items: [1, 2, 3].map((n) => ({ quote: T(`وصل الطلب في موعده، والتغليف مرتب ${n}.`, `The order came on time and well packed ${n}.`), name: T('سارة', 'Sara'), role: T('عميلة', 'Customer') })) },
+    faq: { title: T('أسئلة', 'Questions'), items: [1, 2].map((n) => ({ question: T(`سؤال ${n}؟`, `Question ${n}?`), answer: T('<p>جواب قصير.</p>', '<p>A short answer.</p>') })), ask_title: T('لم تجد جوابك؟', 'Still wondering?'), ask_text: T('اكتب لنا.', 'Write to us.'), ask_label: T('تواصل معنا', 'Contact us'), ask_url: '/contact' },
+    stats: { title: T('أرقامنا', 'In numbers'), items: [{ value: '1,240', label: T('طلب هذا العام', 'orders this year'), before: T('620', '620'), now: T('1240', '1240') }, { value: '4.9', label: T('متوسط التقييم', 'average rating'), points: '3,4,4.5,4.9' }, { value: '48h', label: T('مدة التوصيل', 'delivery time') }], more_label: T('التفاصيل', 'Details'), more_url: '/pages/about' },
+    'big-quote': { quote: T('وصل الطلب في موعده والقهوة طازجة فعلًا.', 'The order came on time and the coffee is really fresh.'), phrase: T('طازجة فعلًا', 'really fresh'), name: T('نورة', 'Noura'), role: T('عميلة', 'Customer'), photo: image, facts: [{ value: T('3', '3'), label: T('طلبات', 'orders') }, { value: T('5', '5'), label: T('نجوم', 'stars') }] },
+    'newsletter-band': { text: T('رسالة واحدة في الشهر.', 'One message a month.'), code: 'WELCOME10', shimmer: true, trace: true },
+    'contact-form': { eyebrow: T('الدعم', 'Support'), text: T('نقرأ كل رسالة.', 'We read every message.'), reply: T('نرد خلال يوم', 'We reply within a day'), address: T('الرياض', 'Riyadh'), hours: T('٩ - ٥', '9 - 5'), ask_phone: true, topic_label: T('الموضوع', 'Topic'), topics: [{ text: T('طلب', 'An order') }, { text: T('منتج', 'A product') }] },
+    'contact-bubble': { reply: T('نرد خلال يوم', 'We reply within a day'), links: [{ label: T('تتبع طلب', 'Track an order'), url: '/orders' }] },
+    'logo-marquee': { title: T('علامات نبيعها', 'Brands we sell'), items: ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta'].map((x, i) => ({ name: T(x, x), note: T(i ? '' : 'جديد', i ? '' : 'New') })) },
+    'link-page': { handle: '@sample', text: T('كل روابطنا', 'All our links'), contacts: true, items: [{ icon: 'gift', label: T('الهدايا', 'Gifts'), url: '/products' }, { icon: 'chat', label: T('راسلنا', 'Write to us'), url: '/contact' }] },
+    'cookie-note': { label: T('السياسة', 'Policy'), url: '/pages/shipping' },
   };
   return sectionTypes.filter((t) => sectionSchemas[t].slots.includes('home.main')).map((type, i) => ({ id: `qa-${type}-${i}`, type, slot: 'home.main', hidden: false, settings: extra[type] ?? {} }));
 }
@@ -107,6 +119,13 @@ async function signIn(host, national) {
   const r = await c.post('/api/v1/auth/otp/verify', { challengeId: challenge.challengeId, code: challenge.devCode });
   c.csrf = r.csrf;
   return c;
+}
+/** The link that a merchant copies into a newsletter. */
+async function unsubscribeLink(by, host, id) {
+  const visitor = new Client(host);
+  visitor.csrf = (await visitor.get('/api/v1/session')).csrf;
+  await visitor.post('/api/v1/newsletter', { email: 'reader@example.com', consentVersion: NEWSLETTER_CONSENT_VERSION });
+  return new URL((await all(by, `/api/admin/v1/stores/${id}/newsletter`))[0].unsubscribeUrl).searchParams.get('token');
 }
 async function shoppers(host, products) {
   const bySlug = Object.fromEntries(products.map((p) => [p.slug, p]));
@@ -176,12 +195,15 @@ export default async function setup() {
   for (const [theme, host, id] of [...THEMES, 'poor'].map((t) => [t, SEEDED[t] ?? `${t}-qa`, stores[SEEDED[t] ?? t]])) {
     const by = theme === 'mono' ? atlasMerchant : m;
     const products = (await all(by, `/api/admin/v1/stores/${id}/products`)).sort((a, b) => a.sort - b.sort);
-    shops[theme] = { host, id, defaultLocale: host === 'atlas' ? 'en' : 'ar', category: (await all(by, `/api/admin/v1/stores/${id}/categories`))[0].slug, ...await shoppers(host, products) };
+    shops[theme] = { host, id, defaultLocale: host === 'atlas' ? 'en' : 'ar', category: (await all(by, `/api/admin/v1/stores/${id}/categories`))[0].slug, article: (await all(by, `/api/admin/v1/stores/${id}/articles`)).find((x) => x.status === 'published')?.slug, unsubscribe: await unsubscribeLink(by, host, id), ...await shoppers(host, products) };
   }
+  const writer = new Client('demo');
+  writer.csrf = (await writer.get('/api/v1/session')).csrf;
+  for (const n of [1, 2]) await writer.post('/api/v1/messages', { name: 'نورة الشمري', email: 'noura@example.com', topic: 'طلب', message: `متى يصل طلبي رقم ${n}؟\nشكرًا لكم.` });
   const demo = `/api/admin/v1/stores/${stores.demo}`;
   const admin = {
     owner: owner.storageState(), merchant: m.storageState(), sid: stores.demo, poorSid: stores.poor, poorCopy: poorCopy.id, bareSid: stores.bare, sinkCopies,
-    product: (await all(m, `${demo}/products`)).find((p) => p.slug === 'linen-shirt').id, order: shops.aurora.paid, page: (await all(m, `${demo}/pages`))[0].id,
+    product: (await all(m, `${demo}/products`)).find((p) => p.slug === 'linen-shirt').id, order: shops.aurora.paid, page: (await all(m, `${demo}/pages`))[0].id, article: (await all(m, `${demo}/articles`)).find((x) => x.status === 'published').id,
     copy: (await m.get(`${demo}/themes/copies`)).items.find((c) => !/^Every/.test(c.name)).id,
   };
   fs.writeFileSync(STATE_FILE, JSON.stringify({ shops, admin, sink, bareHost: 'bare-qa' }, null, 1));

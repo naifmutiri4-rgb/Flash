@@ -30,6 +30,11 @@ export function postList({ posts, title, level = 2, all = false, eager = 0, chil
 ${posts.length ? html`<ul class="fs-section__posts" role="list">${posts.map((post, i) => html`<li>${postCard({ post, level: level + 1, eager: i < eager && (i === 0 || 'soon') }, ctx)}</li>`)}</ul>` : ''}${children}</div></section>`;
 }
 
+/** postClose({ title, label, to }) — the library's closing-band: one line and one button on the store's main colour. */
+export function postClose({ title, label, to }, ctx) {
+  return html`<section class="fs-section fs-section--blog-close" data-fs-state="ready"><div class="fs-section__close">${heading(2, 'fs-section__close-title', title)}<a class="fs-section__close-go" href="${href(to, ctx)}">${label}</a></div></section>`;
+}
+
 /** postArticle({ post, body (SafeHtml) }) — the article itself, on one readable column. */
 export function postArticle({ post, body }, ctx) {
   return html`<article class="fs-section__article">

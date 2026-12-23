@@ -3,16 +3,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test as base, expect } from '@playwright/test';
 import { REPORT_DIR, STATE_FILE, origin } from './env.js';
-import { THEMES } from './themes.js';
+import { FULL, THEMES, covers } from './themes.js';
 
 let cache;
 export const state = () => (cache ??= JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')));
 
-export { THEMES };
+export { FULL, THEMES, covers };
 export const SCHEMES = ['light', 'dark'];
 export const LOCALES = ['ar', 'en'];
 export const WIDTHS = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 900 } };
-export const matrix = THEMES.flatMap((theme) => LOCALES.flatMap((locale) => Object.keys(WIDTHS).map((width) => ({ theme, locale, width, id: `${theme}-${locale}-${width}` }))));
+export const matrix = THEMES.flatMap((theme) => LOCALES.flatMap((locale) => Object.keys(WIDTHS).map((width) => ({ theme, locale, width, id: `${theme}-${locale}-${width}` }))))
+  .filter((m) => FULL.includes(m.theme) || (m.locale === 'ar') === (m.width === '390'));
 
 const add = async (page) => {
   await page.locator('form[data-fs-form="cart.add"] [data-fs-submit], form[data-fs-form="cart.add"] [type="submit"]').first().click();
@@ -22,7 +23,9 @@ const add = async (page) => {
 const press = (page, box, action) => page.locator(box).first().evaluate((el, name) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'QA'; b.dataset.fsAction = name; b.dataset.fsId = '00000000-0000-4000-8000-000000000000'; b.dataset.qaOpener = ''; el.append(b); b.focus(); b.click(); }, action);
 const login = async (page, phone) => { await page.locator('.fs-login input[name="phone"]').fill(phone); await page.locator('.fs-login [type="submit"]').click(); };
 
-/** Storefront pages and states. `as`: none | guest (filled cart) | full (customer with data) | fresh (customer without data). */
+/** Pages of the core, without a theme's sections: one older theme and the default one show whether they hold up. */
+const SAMPLE = ['aurora', 'pulse'];
+/** Storefront pages and states. `themes`: only these. `as`: none | guest (filled cart) | full (customer with data) | fresh (customer without data). */
 export const storefront = [
   { id: 'home', path: () => '/' },
   { id: 'home-every-section', path: () => '/', sink: true },
@@ -40,6 +43,11 @@ export const storefront = [
   { id: 'products-none', path: () => '/products?minPrice=900000' },
   { id: 'page-about', path: () => '/pages/about' },
   { id: 'page-policy', path: () => '/pages/shipping' },
+  { id: 'blog', path: () => '/blog' }, // mono sells in a store without articles: its empty state
+  { id: 'article', path: (s) => s.article && `/blog/${s.article}` },
+  { id: 'newsletter-form', themes: SAMPLE, path: () => '/newsletter' },
+  { id: 'contact-form', themes: SAMPLE, path: () => '/contact' },
+  { id: 'unsubscribe', themes: SAMPLE, path: (s) => `/newsletter/unsubscribe?token=${encodeURIComponent(s.unsubscribe)}` },
   { id: 'not-found', path: () => '/nothing-here' },
   { id: 'login', path: () => '/login' },
   { id: 'register', path: () => '/register' },
@@ -64,11 +72,21 @@ export const storefront = [
   { id: 'wishlist-empty', path: () => '/wishlist', as: 'fresh' },
   { id: 'register-profile', path: () => '/register', as: 'fresh' },
 ];
+/** Sends an empty form past the browser's own check, so that the server answers with its messages. */
+const sendEmpty = async (page) => { await page.locator('form.fs-register').evaluate((f) => { f.noValidate = true; }); await Promise.all([page.waitForNavigation(), page.locator('form.fs-register [type="submit"]').click()]); await ready(page); await expect(page.locator('form.fs-register [aria-invalid="true"]').first()).toBeVisible(); };
 /** States reached by using the page. */
 export const storefrontStates = [
   { id: 'drawer-open', path: () => '/', only: '390', act: async (page) => { await page.locator('[data-fs-action="nav.open"]').first().click(); await expect(page.locator('#fs-mobile-nav')).toBeVisible(); } },
   { id: 'login-error', path: () => '/login', act: async (page) => { await login(page, '1'); await expect(page.locator('.fs-login [aria-invalid="true"], .fs-login [data-fs-form-error]:not([hidden])').first()).toBeVisible(); } },
   { id: 'otp-step', path: () => '/login', act: async (page) => { await login(page, `55500${String(Math.floor(Math.random() * 1e4)).padStart(4, '0')}`); await expect(page.locator('.fs-otp')).toBeVisible(); } },
+  { id: 'newsletter-error', themes: SAMPLE, path: () => '/newsletter', act: sendEmpty },
+  { id: 'contact-error', themes: SAMPLE, path: () => '/contact', act: sendEmpty },
+  { id: 'toast-undo', themes: SAMPLE, path: () => '/cart', act: async (page, s) => {
+    // A visitor with a cart of their own: no other test sees this line.
+    await page.evaluate(async (slug) => { const { config } = JSON.parse(document.querySelector('#fs-data').textContent); const p = await (await fetch(`/api/v1/products/${slug}`)).json(); const r = await fetch('/api/v1/cart/items', { method: 'POST', headers: { 'content-type': 'application/json', 'x-fs-csrf': config.csrf }, body: JSON.stringify({ productId: p.id, quantity: 1 }) }); if (!r.ok) throw new Error(`cart ${r.status}`); }, s.products.simpleSlug);
+    await page.reload(); await ready(page);
+    await page.locator('[data-fs-action="cart.remove"]').first().click(); await expect(page.locator('[data-fs-toast-action]')).toBeVisible();
+  } },
   { id: 'toast-added', path: (s) => `/p/${s.products.simpleSlug}`, act: add },
   { id: 'checkout-invalid', path: () => '/checkout', as: 'full', act: async (page) => { await page.locator('#fs-checkout-form [name="contact.name"]').fill(''); await page.locator('#fs-checkout-form [name="contact.phone"]').fill(''); await page.locator('button[form="fs-checkout-form"], #fs-checkout-form [type="submit"]').locator('visible=true').first().click(); await expect(page.locator('#fs-checkout-form [aria-invalid="true"]').first()).toBeVisible(); } },
   { id: 'address-new', path: () => '/checkout', as: 'full', act: async (page) => { await page.locator('#fs-checkout-form [name="addressId"][value="new"]').check({ force: true }); await expect(page.locator('[data-fs-new-address]')).toBeVisible(); } },
@@ -82,11 +100,12 @@ export const admin = (a) => [
   { id: 'login', path: '/login', as: null }, { id: 'invite', path: '/invite#token', as: null },
   { id: 'stores', path: '/stores', as: 'owner' }, { id: 'store-new', path: '/stores/new', as: 'owner' },
   { id: 'theme-reviews', path: '/platform/reviews', as: 'owner' }, { id: 'guard-log', path: '/platform/guard-log', as: 'owner' },
-  ...['', 'products', 'products/new', 'categories', 'orders', 'customers', 'coupons', 'shipping', 'payments', 'reviews', 'pages', 'domains', 'members', 'automation', 'audit', 'settings', 'themes'].map((p) => ({ id: p.replace('/', '-') || 'dashboard', path: `/s/${a.sid}${p && `/${p}`}`, as: 'merchant' })),
+  ...['', 'products', 'products/new', 'categories', 'orders', 'customers', 'coupons', 'shipping', 'payments', 'reviews', 'pages', 'domains', 'members', 'automation', 'audit', 'settings', 'themes', 'subscribers', 'messages', 'blog', 'blog/new'].map((p) => ({ id: p.replace('/', '-') || 'dashboard', path: `/s/${a.sid}${p && `/${p}`}`, as: 'merchant' })),
   { id: 'product-edit', path: `/s/${a.sid}/products/${a.product}`, as: 'merchant' }, { id: 'order', path: `/s/${a.sid}/orders/${a.order}`, as: 'merchant' },
-  { id: 'page-edit', path: `/s/${a.sid}/pages/${a.page}`, as: 'merchant' }, { id: 'customizer', path: `/s/${a.sid}/themes/${a.copy}`, as: 'merchant' },
+  { id: 'page-edit', path: `/s/${a.sid}/pages/${a.page}`, as: 'merchant' }, { id: 'article-edit', path: `/s/${a.sid}/blog/${a.article}`, as: 'merchant' }, { id: 'customizer', path: `/s/${a.sid}/themes/${a.copy}`, as: 'merchant' },
   { id: 'not-found', path: `/s/${a.sid}/nothing`, as: 'merchant' },
   { id: 'empty-dashboard', path: `/s/${a.bareSid}`, as: 'merchant' }, { id: 'empty-products', path: `/s/${a.bareSid}/products`, as: 'merchant' }, { id: 'empty-orders', path: `/s/${a.bareSid}/orders`, as: 'merchant' }, { id: 'empty-coupons', path: `/s/${a.bareSid}/coupons`, as: 'merchant' },
+   ...['subscribers', 'messages', 'blog'].map((p) => ({ id: `empty-${p}`, path: `/s/${a.bareSid}/${p}`, as: 'merchant' })),
 ];
 // The ids are needed when tests are declared, before the fixtures exist.
 export const adminIds = admin({}).map((x) => x.id);

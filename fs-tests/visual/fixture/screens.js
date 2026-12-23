@@ -75,5 +75,8 @@ export const SCREENS = {
   'modal-alert': { viewport: true, render: (e) => e.core.app({ page: 'fixture', main: '', after: e.core.modal({ id: 'fs-x', size: 'sm', alert: true, title: e.ctx.t('core.subscription.cancel_title'), body: e.html`<p>${e.ctx.t('core.subscription.cancel_text')}</p>`, footer: actions(e), open: true }, e.ctx) }, e.ctx) },
   notifications: only((e) => e.html`${['success', 'error', 'warning', 'info'].map((type) => e.core.notification({ type, message: words(e) }, e.ctx))}`),
   error: only((e) => e.html`${e.core.error({ code: 'E-1024', action: { label: e.ctx.t('core.cart.continue'), url: '/products' } }, e.ctx)}${e.core.error({ compact: true }, e.ctx)}`),
+  'toast-undo': only((e) => e.core.notificationItem({ type: 'success', message: e.ctx.t('core.cart.removed_item', { title: e.ar ? 'كوب سيراميك' : 'Ceramic mug' }), action: { label: e.ctx.t('core.action.undo'), run: () => {} } }, e.ctx)),
+  'waiting-home': { viewport: true, render: (e) => e.core.app({ page: 'fixture', ...chrome(e), main: '', after: e.core.pageLoading(true, e.ctx) }, e.ctx) },
+  'waiting-page': { viewport: true, render: (e) => e.core.app({ page: 'fixture', ...chrome(e), main: '', after: e.core.pageLoading(false, e.ctx) }, e.ctx) },
   loading: only((e) => e.html`${['spinner', 'lines', 'cards'].map((variant) => e.core.loading({ variant }, e.ctx))}`),
 };

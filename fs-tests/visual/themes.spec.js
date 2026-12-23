@@ -6,7 +6,7 @@ const ROOT = path.resolve(process.env.FS_VISUAL_ROOT || path.join(import.meta.di
 const THEMES = readdirSync(path.join(ROOT, 'fs-themes'), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== 'tests').map((d) => d.name).sort();
 const PAGES = { home: '/', product: '/p/ceramic-mug', cart: '/cart', checkout: '/checkout' };
 
-test('all eight themes are pictured', () => { expect(THEMES).toEqual(['aurora', 'dukhoon', 'fihris', 'mono', 'oasis', 'ramz', 'sofra', 'tayya']); });
+test('all fourteen themes are pictured', () => { expect(THEMES).toEqual(['aurora', 'cloud', 'dukhoon', 'fihris', 'ink', 'lapis', 'metal', 'mono', 'oasis', 'pulse', 'ramz', 'sofra', 'souq', 'tayya']); });
 
 for (const theme of THEMES) for (const locale of ['ar', 'en']) for (const [name, at] of Object.entries(PAGES)) {
   test(`${theme} ${name} ${locale}`, async ({ page, baseURL }) => {
@@ -34,14 +34,24 @@ for (const theme of THEMES) for (const locale of ['ar', 'en']) for (const [name,
     expect(await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'error' || f.status === 'loading').map((f) => f.family)), 'fonts not loaded').toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'horizontal overflow').toBe(0);
     // Checked by name, not only by picture: a baseline taken with the fault in it would keep the fault.
+    // Title and price never touch the photo. The buttons may lie on it (the card's design), but then they are painted over it and leave the title, price and badges free.
     expect(await page.evaluate(() => [...document.querySelectorAll('.fs-product-card')].flatMap((card) => {
-      const photo = card.querySelector('.fs-product-image')?.getBoundingClientRect();
+      const image = card.querySelector('.fs-product-image');
+      const photo = image?.getBoundingClientRect();
       if (!photo?.width) return [];
-      return [...card.querySelectorAll('.fs-product-card__title, .fs-product-card__price, .fs-product-card__actions')].filter((n) => {
+      const shared = (p, q) => ({ left: Math.max(p.left, q.left), right: Math.min(p.right, q.right), top: Math.max(p.top, q.top), bottom: Math.min(p.bottom, q.bottom) });
+      const meet = (r) => r.right - r.left > 1 && r.bottom - r.top > 1;
+      const said = (n) => `${n.className}: ${n.textContent.trim().slice(0, 40)}`;
+      const words = [...card.querySelectorAll('.fs-product-card__title, .fs-product-card__price')].filter((n) => meet(shared(n.getBoundingClientRect(), photo))).map((n) => `on the photo: ${said(n)}`);
+      const buttons = [...card.querySelectorAll('.fs-product-card__actions')].flatMap((n) => {
         const r = n.getBoundingClientRect();
-        return Math.min(r.right, photo.right) - Math.max(r.left, photo.left) > 1 && Math.min(r.bottom, photo.bottom) - Math.max(r.top, photo.top) > 1;
-      }).map((n) => `${n.className}: ${n.textContent.trim().slice(0, 40)}`);
-    })), 'title, price or buttons under the photo').toEqual([]);
+        const on = shared(r, photo);
+        const hidden = meet(on) && [0.1, 0.5, 0.9].some((x) => { const top = document.elementFromPoint(on.left + (on.right - on.left) * x, (on.top + on.bottom) / 2); return top && image.contains(top) && [...n.children].some((c) => meet(shared(c.getBoundingClientRect(), { left: on.left + (on.right - on.left) * x - 1, right: on.left + (on.right - on.left) * x + 1, top: on.top, bottom: on.bottom }))); });
+        const covers = [...card.querySelectorAll('.fs-product-card__title, .fs-product-card__price, .fs-badge')].filter((o) => !n.contains(o) && o.getClientRects().length && meet(shared(o.getBoundingClientRect(), r)));
+        return [...(hidden ? [`under the photo: ${said(n)}`] : []), ...covers.map((o) => `${said(n)} covers ${said(o)}`)];
+      });
+      return [...words, ...buttons];
+    })), 'title and price clear of the photo, buttons on top of it').toEqual([]);
     expect(problems).toEqual([]);
     // ramz stacks scaled, rounded sheets behind its cards: the browser draws up to 6 pixels, always at the same corners, differently from run to run (measured over 60 pictures). Everything else must match exactly.
     await expect(page).toHaveScreenshot(['themes', `${theme}-${name}-${locale}.png`], { fullPage: true, maxDiffPixels: theme === 'ramz' && name === 'home' ? 8 : 0 });

@@ -1,14 +1,14 @@
 // Transfer budgets per theme and page type, first visit, empty cache, normal motion (a reader with reduced motion may be spared the heavy files).
 // Numbers are what the network delivered (compressed). The page is scrolled to its end, so files loaded late count too. See budgets.json and README.md.
 import fs from 'node:fs';
-import { test, expect, storefront, SCHEMES, THEMES, WIDTHS, none, record, adminReady } from './lib/fixtures.js';
+import { test, expect, storefront, SCHEMES, THEMES, FULL, WIDTHS, none, record, adminReady } from './lib/fixtures.js';
 import { read, watch } from './lib/vitals.js';
 
 const budgets = JSON.parse(fs.readFileSync(new URL('./budgets.json', import.meta.url), 'utf8'));
 const byId = (id) => storefront.find((r) => r.id === id);
 const KINDS = ['html', 'css', 'js', 'font', 'image', 'other', 'requests'];
-const PAGES = ['home', 'products', 'product-options', 'plans', 'login', 'cart-customer', 'checkout-customer', 'order-paid', 'account'];
-const SCREENS = ['login', 'dashboard', 'products', 'product-edit', 'customizer'];
+const PAGES = ['home', 'products', 'product-options', 'plans', 'login', 'cart-customer', 'checkout-customer', 'order-paid', 'account', 'blog', 'article'];
+const SCREENS = ['login', 'dashboard', 'products', 'product-edit', 'customizer', 'messages', 'subscribers', 'blog'];
 const ONE_PACKET = 1400; // smaller files travel in one packet with or without compression
 const SLOW_4G = { offline: false, latency: 562.5, downloadThroughput: (1474.56 * 1024) / 8, uploadThroughput: (675 * 1024) / 8 };
 
@@ -50,7 +50,7 @@ function underCeiling(name, used, ceiling) {
 
 test('the budgets are final', () => { expect(budgets.status, `measured at ${budgets.commit}; measure again on the frozen design, see README.md`).toBe('final'); });
 
-for (const theme of THEMES) for (const id of PAGES) test(`budget ${theme} ${id}`, async ({ open }) => {
+for (const theme of THEMES) for (const id of PAGES.filter((p) => !(theme === 'mono' && p === 'article'))) test(`budget ${theme} ${id}`, async ({ open }) => {
   let m;
   const page = await open(byId(id), { theme, locale: 'ar', width: '390', reducedMotion: 'no-preference', before: async (p) => { m = await meter(p); } });
   await readThrough(page);
@@ -97,7 +97,7 @@ for (const theme of THEMES) test(`theme CSS of ${theme} is at most 60 KB raw`, a
 // Lab numbers: one machine, simulated phone (slow 4G as Lighthouse applies it, processor 4 times slower). Reported, not judged: they depend on the machine.
 test.describe('lab', () => {
   test.describe.configure({ mode: 'serial' });
-  for (const theme of THEMES) for (const id of ['home', 'product-options', 'checkout-customer']) test(`lab ${theme} ${id}`, async ({ open }) => {
+  for (const theme of FULL) for (const id of ['home', 'product-options', 'checkout-customer']) test(`lab ${theme} ${id}`, async ({ open }) => {
     const runs = [];
     for (let i = 0; i < 3; i += 1) {
       const page = await open(byId(id), { theme, locale: 'ar', width: '390', before: async (p) => {

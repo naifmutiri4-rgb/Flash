@@ -1,12 +1,12 @@
 // Keyboard: visible focus, order, no traps, skip link, focus never under a sticky bar, dialogs keep and return focus.
-import { test, expect, storefront, storefrontStates, SCHEMES, THEMES, WIDTHS, none, record } from './lib/fixtures.js';
+import { test, expect, storefront, storefrontStates, SCHEMES, THEMES, WIDTHS, covers, none, record } from './lib/fixtures.js';
 import { walk } from './lib/focus.js';
 
 const byId = (id) => [...storefront, ...storefrontStates].find((r) => r.id === id);
-const PAGES = ['home', 'home-every-section', 'products', 'product-options', 'product-booking', 'plans', 'login', 'otp-step', 'cart-guest', 'checkout-customer', 'order-paid', 'account', 'addresses', 'subscriptions', 'wishlist', 'not-found'];
+const PAGES = ['home', 'home-every-section', 'products', 'product-options', 'product-booking', 'plans', 'login', 'otp-step', 'cart-guest', 'checkout-customer', 'order-paid', 'account', 'addresses', 'subscriptions', 'wishlist', 'not-found', 'blog', 'article', 'contact-form'];
 
 test.describe.configure({ timeout: 150_000 });
-for (const theme of THEMES) for (const width of Object.keys(WIDTHS)) for (const id of PAGES) {
+for (const theme of THEMES) for (const width of Object.keys(WIDTHS)) for (const id of PAGES.filter((x) => covers(theme, x, ['home-every-section', 'product-options', 'checkout-customer']))) {
   test(`tab through ${theme} ${width} ${id}`, async ({ open }) => {
     const page = await open(byId(id), { theme, width, locale: theme === 'mono' ? 'en' : 'ar' });
     const r = await walk(page);
@@ -38,7 +38,7 @@ const dialog = async (page, box, opener) => {
 test('drawer keeps focus and returns it', async ({ open }) => { await dialog(await open(byId('drawer-open'), { theme: 'aurora', width: '390', locale: 'ar' }), '#fs-mobile-nav', '[data-fs-action="nav.open"]'); });
 test('confirmation keeps focus and returns it', async ({ open }) => { await dialog(await open(byId('confirm-dialog'), { theme: 'aurora', width: '1280', locale: 'ar' }), '.fs-modal', '[data-qa-opener]'); });
 
-for (const id of ['login', 'stores', 'dashboard', 'products', 'product-edit', 'orders', 'order', 'settings', 'themes', 'shipping', 'members']) for (const width of Object.keys(WIDTHS)) for (const scheme of SCHEMES) {
+for (const id of ['login', 'stores', 'dashboard', 'products', 'product-edit', 'orders', 'order', 'settings', 'themes', 'shipping', 'members', 'messages', 'subscribers', 'blog', 'article-edit']) for (const width of Object.keys(WIDTHS)) for (const scheme of SCHEMES) {
   test(`tab through admin ${id} ${width} ${scheme}`, async ({ openAdmin }) => {
     const page = await openAdmin(id, { locale: 'ar', width, scheme });
     const r = await walk(page);

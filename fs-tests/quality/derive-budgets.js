@@ -2,6 +2,7 @@
 // How to measure: README.md, "Budgets". Limit = smallest of the repeated measurements + 10%, so a file that is only sometimes loaded is not built in.
 import fs from 'node:fs';
 import path from 'node:path';
+import { THEMES } from './lib/themes.js';
 
 const KINDS = ['html', 'css', 'js', 'font', 'image', 'other', 'requests'];
 const [commit, status, ...reports] = process.argv.slice(2);
@@ -23,8 +24,10 @@ const usual = (name) => {
 const limit = (...values) => Object.fromEntries(KINDS.map((k) => [k, Math.ceil(Math.max(...values.map((v) => v[k])) * 1.1 - 1e-6)]));
 
 const next = { commit, status, themeCssRaw: old.themeCssRaw, ceilings: old.ceilings, storefront: {}, admin: {}, platform: {} };
-for (const theme of Object.keys(old.storefront)) next.storefront[theme] = Object.fromEntries(Object.keys(old.storefront[theme]).map((id) => [id, limit(usual(`${theme} ${id}`))]));
-for (const id of Object.keys(old.admin)) next.admin[id] = limit(usual(`admin ${id}`));
+// Pages that already have a limit must be measured again; new pages and themes come in with the measurement.
+const pages = (group, before) => [...new Set([...Object.keys(before ?? {}), ...Object.keys(seen).filter((n) => n.startsWith(`${group} `)).map((n) => n.slice(group.length + 1))])];
+for (const theme of THEMES) { const ids = pages(theme, old.storefront[theme]); if (!ids.length) throw new Error(`not measured: ${theme}`); next.storefront[theme] = Object.fromEntries(ids.map((id) => [id, limit(usual(`${theme} ${id}`))])); }
+for (const id of pages('admin', old.admin)) next.admin[id] = limit(usual(`admin ${id}`));
 for (const width of Object.keys(old.platform)) next.platform[width] = {
   beforePaint: limit(usual(`platform-${width} beforePaint light`), usual(`platform-${width} beforePaint dark`)),
   afterPaint: old.platform[width].afterPaint, // an allowance decided by people, not a measurement

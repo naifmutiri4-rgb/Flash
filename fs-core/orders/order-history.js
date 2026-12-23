@@ -1,7 +1,7 @@
 import { html, safeUrl } from '../shared/html.js';
 import { icon } from '../shared/icons.js';
 import { view, resolveState } from '../shared/state.js';
-import { picture } from '../shared/ui.js';
+import { pagination, picture } from '../shared/ui.js';
 import { amount } from '../cart/amount.js';
 import { orderState } from './order-parts.js';
 
@@ -49,10 +49,6 @@ export function orderHistory(props = {}, ctx) {
       <p class="fs-order-history__total">${order.status === 'refunded' ? html`<del>${amount(order.totals?.total, ctx, 'fs-order-history')}</del>` : amount(order.totals?.total, ctx, 'fs-order-history')}</p>
       <a class="fs-order-history__go${order.status === 'shipped' ? ' fs-order-history__go--main' : ''}" href="${safeUrl(ctx.url(`/order/${encodeURIComponent(order.number)}`))}" aria-label="${t(order.status === 'shipped' ? 'core.order.track' : 'core.order.view')} #${order.number}">${t(order.status === 'shipped' ? 'core.order.track' : 'core.order.view')}</a>
     </li>`)}</ul>
-    ${pages > 1 && html`<nav class="fs-order-history__pages" aria-label="${t('core.pagination.label')}">
-      ${page > 1 && html`<a class="fs-app__btn fs-app__btn--secondary" rel="prev" href="${safeUrl(pageUrl(page - 1))}">${t('core.pagination.previous')}</a>`}
-      <span>${t('core.pagination.page', { page, pages })}</span>
-      ${page < pages && html`<a class="fs-app__btn fs-app__btn--secondary" rel="next" href="${safeUrl(pageUrl(page + 1))}">${t('core.pagination.next')}</a>`}
-    </nav>`}`,
+    ${pagination({ page, pages, href: pageUrl }, ctx)}`,
   });
 }

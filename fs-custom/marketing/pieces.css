@@ -201,6 +201,31 @@ textarea.fs-section__input { resize: vertical; line-height: 1.55; }
   .fs-section__cookies { inset-inline: 24px auto; inset-block-end: 24px; inline-size: 344px; }
 }
 
+/* Room at the end of the page for the floating pieces: a control reached with Tab stops above them, down to the last link of the footer. */
+.fs-app:has(.fs-section__chat) :is(a, button, input, select, textarea, summary) { scroll-margin-block-end: 84px; }
+.fs-app:has([data-fs-cookie-note]:not([hidden])) :is(a, button, input, select, textarea, summary) { scroll-margin-block-end: calc(var(--fs-custom-note, 13rem) + 28px); }
+.fs-app:has([data-fs-cookie-note]:not([hidden])) { padding-block-end: calc(var(--fs-custom-note, 13rem) + 28px); }
+@media (max-width: 767px) { .fs-app:has([data-fs-cookie-note]:not([hidden])) .fs-section__chat { display: none; } }
+
+/* Promo strip with more messages: they take turns in one place that is as high as the longest of them. */
+.fs-promo-banner--turns { padding-inline: 3rem; }
+.fs-promo-banner--turns-2 { --fs-custom-count: 2; --fs-custom-show: fs-custom-turns-2; }
+.fs-promo-banner--turns-3 { --fs-custom-count: 3; --fs-custom-show: fs-custom-turns-3; }
+.fs-promo-banner--turns-4 { --fs-custom-count: 4; --fs-custom-show: fs-custom-turns-4; }
+.fs-promo-banner__list { display: grid; align-items: center; min-inline-size: 0; margin: 0; padding: 0; list-style: none; }
+.fs-promo-banner__list > .fs-promo-banner__text { grid-area: 1 / 1; animation: var(--fs-custom-show) calc(var(--fs-custom-count) * 4s) calc((var(--fs-custom-nth, 0) - var(--fs-custom-count)) * 4s - 0.6s) ease-in-out infinite; }
+.fs-promo-banner__list > :nth-child(2) { --fs-custom-nth: 1; }
+.fs-promo-banner__list > :nth-child(3) { --fs-custom-nth: 2; }
+.fs-promo-banner__list > :nth-child(4) { --fs-custom-nth: 3; }
+.fs-promo-banner--turns:is(:hover, :focus-within, :has(.fs-promo-banner__pause :checked)) :is(.fs-promo-banner__list > *), .fs-promo-banner--turns:has(.fs-promo-banner__pause :checked)::after { animation-play-state: paused; }
+@keyframes fs-custom-turns-2 { 0% { opacity: 0; transform: translateY(60%); } 6%, 50% { opacity: 1; transform: none; } 56%, 100% { opacity: 0; transform: translateY(-60%); } }
+@keyframes fs-custom-turns-3 { 0% { opacity: 0; transform: translateY(60%); } 4%, 33.3% { opacity: 1; transform: none; } 37.3%, 100% { opacity: 0; transform: translateY(-60%); } }
+@keyframes fs-custom-turns-4 { 0% { opacity: 0; transform: translateY(60%); } 3%, 25% { opacity: 1; transform: none; } 28%, 100% { opacity: 0; transform: translateY(-60%); } }
+.fs-promo-banner__pause { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: grid; place-items: center; inline-size: 44px; block-size: 44px; cursor: pointer; }
+.fs-promo-banner__pause input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fs-promo-banner__pause:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: -6px; border-radius: var(--fs-custom-radius-md); }
+.fs-promo-banner__pause:not(:has(:checked)) .fs-promo-banner__sign-play, .fs-promo-banner__pause:has(:checked) .fs-promo-banner__sign-pause { display: none; }
+
 /* Title light: one pass, then the words rest. Titles further down pass their light as they scroll into view, where the browser can do that. */
 .fs-section-title__shine { --fs-custom-pass: 100deg; --fs-custom-lean: 90deg; padding-block-end: 0.08em; background-image: linear-gradient(var(--fs-custom-pass), transparent 38%, color-mix(in srgb, var(--fs-core-glow) 55%, transparent) 50%, transparent 62%), linear-gradient(var(--fs-custom-lean), color-mix(in srgb, var(--fs-custom-color-text) 82%, var(--fs-custom-light)), color-mix(in srgb, var(--fs-custom-color-text) 55%, var(--fs-custom-light))); background-repeat: no-repeat; background-size: 300% 100%, 100% 100%; background-position: 0 0, 0 0; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fs-custom-shine 1.6s 0.3s ease-in-out backwards; }
 .fs-section-title__shine:dir(rtl) { --fs-custom-pass: 260deg; --fs-custom-lean: 270deg; background-position: 100% 0, 0 0; animation-name: fs-custom-shine-rtl; }
@@ -264,6 +289,11 @@ textarea.fs-section__input { resize: vertical; line-height: 1.55; }
   .fs-section__send, .fs-section__send--metal, .fs-section__bio-link, .fs-section__bio-link.fs-section__bio-link--main, .fs-section__bio-way, .fs-section__chat-open, .fs-section__chat-open .fs-section__glyph, .fs-section__chat-links a, .fs-section__glyph--forward, .fs-section__input, .fs-section__join, .fs-section__topic { animation: none; transition: none; }
   .fs-section-title__shine, .fs-section-title__shine:dir(rtl), .fs-section .fs-section-title__shine { animation: none; }
   .fs-section--trace :is(.fs-features__item:first-child, .fs-custom-section, .fs-section__panel)::after, .fs-section--trace :is(.fs-features__item:first-child, .fs-custom-section, .fs-section__panel):hover::after { animation: none; }
+  /* Nothing takes turns: all messages stand side by side. */
+  .fs-promo-banner__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; }
+  .fs-promo-banner__list > .fs-promo-banner__text { padding-block: 0.25rem; animation: none; }
+  .fs-promo-banner--turns { padding-inline: 1rem; }
+  .fs-promo-banner__pause { display: none; }
   /* Nothing moves, so every name is simply shown once. */
   .fs-section__track, .fs-section__track:dir(rtl) { flex: 1 1 auto; flex-wrap: wrap; justify-content: center; padding-inline: 1rem; animation: none; }
   .fs-section__run { -webkit-mask-image: none; mask-image: none; }

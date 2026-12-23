@@ -53,4 +53,4 @@ fs-reset → fs-tokens → fs-custom → fs-theme → fs-store → fs-core
 
 صفحة المنصة العامة (`fs-storefront/platform/`) كانت تستخدم GSAP، وأزيل في 23 ديسمبر 2026: حركتها كلها CSS الحين، فخفّ التحميل وانتهى قيد رخصته.
 - **الصور الواقعية** في صفحة المنصة مرسومة بمشاهدنا الخاصة عبر Blender (`fs-storefront/platform/tools/photos/`)، ولا تدخل أداة الرسم في المشروع ولا المتصفح.
-- **الخطوط والمسافات** المشتركة في `fs-admin/styles/scale.css`: Alyamama للعربي وGeist للإنجليزي.
+- **الخطوط والمسافات** المشتركة في `fs-admin/styles/scale.css`: Alyamama للعربي وGeist للإنجليزي. ملفاتها مع Instrument Sans في `fs-assets/custom/fonts/` ورخصها (OFL) في `licenses/`. لا يُحمَّل خط من موقع خارجي.

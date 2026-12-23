@@ -1,4 +1,4 @@
-# FS Platform — Shared Engineering Contract v1.2.0
+# FS Platform — Shared Engineering Contract v1.3.0
 
 Binding for every agent. Owner: Agent-01. If something here is wrong or missing, tell Agent-01 in your
 report; do not silently diverge. Existing files (`index.html`, `category.html`, `product.html`, `style.css`,

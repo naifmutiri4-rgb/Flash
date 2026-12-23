@@ -10,7 +10,7 @@ import { GuardError, hashFiles, readThemeDir, readThemeZip, safePath } from './t
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const LIMITS = read('./budgets.json').theme;
 const { types: SECTION_TYPES, slots: SLOTS } = read('./section-types.json');
-export const CONTRACT_VERSION = '1.2.0';
+export const CONTRACT_VERSION = '1.3.0';
 
 const ID = /^[a-z][a-z0-9-]{2,31}$/;
 const SEMVER = /^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;

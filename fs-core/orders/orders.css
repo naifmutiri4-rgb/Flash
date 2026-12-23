@@ -60,7 +60,6 @@
 .fs-order-history__go--main { border-color: transparent; background: var(--fs-core-color-accent); color: var(--fs-core-color-on-accent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fs-core-color-on-accent) 28%, transparent), 0 8px 18px -8px color-mix(in srgb, var(--fs-core-color-accent) 70%, transparent); }
 .fs-app .fs-order-history__go--main { color: var(--fs-core-color-on-accent); }
 .fs-order-history__go:active { transform: translateY(1px); }
-.fs-order-history__pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--fs-core-space-3); }
 @media (hover: hover) {
   .fs-order-history__item:hover { background: color-mix(in srgb, var(--fs-core-color-surface) 60%, transparent); }
   .fs-order-history__go:hover { border-color: color-mix(in srgb, var(--fs-core-color-text) 45%, var(--fs-core-color-border)); }

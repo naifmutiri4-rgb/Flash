@@ -5,140 +5,168 @@
  "platform": {
   "needs_opus": false,
   "name": {
-   "ar": "توتي ونعناعي",
-   "en": "Mulberry and mint"
+   "ar": "نبض",
+   "en": "Pulse"
   },
-  "rationale": "Chosen by the owner from six palettes: mulberry for actions, mint for quiet areas. In dark mode the roles swap: mint buttons, mulberry areas.",
+  "rationale": "Chosen by the owner on 2026-12-23 from the Orism library: crisp white, one electric violet for the action, a lime glint for growth. The same roles in dark mode, one step lighter.",
   "scope": "Public platform site + merchant dashboard. Never leaks into a store.",
   "rules": [
    "Colour = action or status only; layout is neutrals. About 90% neutral, 8% accent, 2% status.",
    "One primary button per view; the rest are outline or link.",
    "Status always has text or icon, never colour alone.",
-   "info is petrol-grey so it is not read as a link (accent).",
+   "info is blue-teal so it is not read as a link (accent).",
    "Dark: bg < sunken < surface < raised < overlay < hover, each step lighter. Shadow is secondary there.",
-   "No gradients, glows or glass. line is decorative and exempt from 3:1; every operable border uses control."
+   "The look follows fs-docs/design-library (glass, back light, ring on the main button). line is decorative and exempt from 3:1; every operable border uses control. Lime (second) is never text on white."
   ],
   "tokens_format": "--fs-admin-<name>: [light, dark]",
   "tokens": {
    "ink": [
-    "#211f26",
-    "#f0eaf3"
+    "#0b0b12",
+    "#f2f2f7"
    ],
    "muted": [
-    "#65636d",
-    "#c0b3c8"
+    "#585a68",
+    "#9c9dad"
    ],
    "line": [
-    "#dbd8e0",
-    "#443650"
+    "#e6e6ec",
+    "#24242e"
    ],
    "control": [
-    "#84828e",
-    "#9c8ba8"
+    "#828393",
+    "#747585"
    ],
    "bg": [
-    "#faf9fb",
-    "#150d19"
+    "#fafafb",
+    "#09090d"
+   ],
+   "sunken": [
+    "#fcfcfd",
+    "#0d0d12"
    ],
    "surface": [
     "#ffffff",
-    "#211628"
-   ],
-   "sunken": [
-    "#fdfcfd",
-    "#1a1120"
-   ],
-   "hover": [
-    "#f2eff3",
-    "#3a2a44"
-   ],
-   "accent": [
-    "#4d1f59",
-    "#9ee5c7"
-   ],
-   "accent-strong": [
-    "#351240",
-    "#c4f3de"
-   ],
-   "accent-soft": [
-    "#cff3e3",
-    "#3d2449"
-   ],
-   "on-accent": [
-    "#ffffff",
-    "#10271d"
-   ],
-   "good": [
-    "#207860",
-    "#b9d68b"
-   ],
-   "good-soft": [
-    "#e6f7ed",
-    "#2b351a"
-   ],
-   "warn": [
-    "#9d5d05",
-    "#e4bf78"
-   ],
-   "warn-soft": [
-    "#fff7c2",
-    "#382d17"
-   ],
-   "bad": [
-    "#c92b30",
-    "#f1a69e"
-   ],
-   "bad-soft": [
-    "#feebec",
-    "#412220"
-   ],
-   "info": [
-    "#10738c",
-    "#8fc8da"
-   ],
-   "info-soft": [
-    "#def7f9",
-    "#18333d"
+    "#121218"
    ],
    "raised": [
     "#ffffff",
-    "#291c31"
+    "#181820"
    ],
    "overlay": [
     "#ffffff",
-    "#31223a"
+    "#1c1c25"
    ],
-   "inverse": [
-    "#351240",
-    "#f0eaf3"
+   "hover": [
+    "#f0f0f5",
+    "#22222c"
    ],
-   "on-inverse": [
+   "accent": [
+    "#5b2ee8",
+    "#a98bff"
+   ],
+   "accent-strong": [
+    "#4720bf",
+    "#c4afff"
+   ],
+   "accent-soft": [
+    "#eee8fd",
+    "#231b44"
+   ],
+   "on-accent": [
     "#ffffff",
-    "#24142c"
+    "#09090d"
+   ],
+   "good": [
+    "#177246",
+    "#5ad69a"
+   ],
+   "good-soft": [
+    "#e3f5ec",
+    "#123324"
+   ],
+   "warn": [
+    "#8c5309",
+    "#f0b458"
+   ],
+   "warn-soft": [
+    "#fdf0d9",
+    "#352813"
+   ],
+   "bad": [
+    "#c2362b",
+    "#ff8a7a"
+   ],
+   "bad-soft": [
+    "#fdebe9",
+    "#3d1f1f"
    ],
    "on-bad": [
     "#ffffff",
-    "#2b1210"
+    "#2b0d09"
+   ],
+   "info": [
+    "#0b6a8f",
+    "#7cc4ea"
+   ],
+   "info-soft": [
+    "#e0f2fa",
+    "#14303f"
+   ],
+   "inverse": [
+    "#0e0e12",
+    "#1a1a20"
+   ],
+   "on-inverse": [
+    "#f5f5f7",
+    "#f5f5f7"
    ],
    "knob": [
     "#ffffff",
-    "#150d19"
+    "#09090d"
    ],
    "brass": [
-    "#7d5e54",
-    "#d3b475"
+    "#5b2ee8",
+    "#a98bff"
    ],
    "brass-soft": [
-    "#f6edea",
-    "#352c1c"
+    "#eee8fd",
+    "#231b44"
    ],
    "scrim": [
-    "rgb(36 20 44 / 45%)",
+    "rgb(11 11 18 / 45%)",
     "rgb(5 7 10 / 65%)"
    ],
    "shadow": [
-    "0 12px 32px rgb(36 20 44 / 16%)",
+    "0 12px 32px rgb(11 11 18 / 16%)",
     "0 12px 32px rgb(0 0 0 / 50%)"
+   ],
+   "second": [
+    "#84cc16",
+    "#bef264"
+   ],
+   "good-deep": [
+    "#177246",
+    "#5ad69a"
+   ],
+   "warn-deep": [
+    "#8c5309",
+    "#f0b458"
+   ],
+   "tip": [
+    "#0e0e12",
+    "#1a1a20"
+   ],
+   "on-tip": [
+    "#f5f5f7",
+    "#f5f5f7"
+   ],
+   "glow": [
+    "#ffffff",
+    "#ffffff"
+   ],
+   "lift": [
+    "0 1px 2px rgb(11 11 18 / 6%), 0 12px 30px -16px rgb(60 30 160 / 25%)",
+    "0 0 0 1px rgb(255 255 255 / 5%), 0 18px 40px -20px rgb(0 0 0 / 80%)"
    ],
    "focus": [
     "0 0 0 2px var(--fs-admin-surface), 0 0 0 4px var(--fs-admin-accent)",
@@ -153,36 +181,10 @@
   "implementation": [
    {
     "needs_opus": false,
-    "part": "Light values: replace lines 8-15 of fs-admin/styles/base.css and add the new names"
-   },
-   {
-    "needs_opus": true,
-    "why": "Hard-coded #fff on ink becomes white on near-white in dark; every use must be found and checked in both modes",
-    "part": "Dark mode migration",
-    "do": [
-     "Replace #fff on ink backgrounds with inverse/on-inverse: base.css app__skip, app__toast and its button; data.css chart__tip; layout.css sidebar__mark",
-     "base.css app__toast--danger text -> on-bad; forms.css switch knob #fff -> knob",
-     "modal__box -> overlay; dragged builder row -> raised",
-     "Keep studio.css preview frame background #fff: it shows a store page",
-     ".fs-admin-chart__area opacity .1 may need .16 in dark"
-    ]
-   },
-   {
-    "needs_opus": false,
-    "part": "Mode switch",
-    "do": "Tokens under :root, dark under @media (prefers-color-scheme: dark) for :root:not([data-fs-scheme=light]) and again for [data-fs-scheme=dark]. Set color-scheme to match and theme-color to bg. Choices: system, light, dark. No inline script (CSP): server renders the saved choice on html."
-   },
-   {
-    "needs_opus": false,
-    "part": "Site",
-    "do": "Same tokens; brass for the wordmark detail and thin rules. Font stays IBM Plex Sans Arabic."
+    "part": "Values live in fs-admin/styles/tokens.css"
    }
   ],
-  "contrast": {
-   "method": "ratio() in fs-custom/schema/contrast.js over every listed pair, both schemes; enforced by fs-admin/tests/contrast.test.js",
-   "minimum_text": 4.6,
-   "minimum_controls": 3.15
-  }
+  "contrast": "Every pair in use is computed in fs-admin/tests/contrast.test.js: text 4.5, controls 3."
  },
  "theme_rules": {
   "needs_opus": false,

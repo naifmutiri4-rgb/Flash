@@ -311,13 +311,6 @@
 .fs-product-options__status { margin: 0; color: var(--fs-custom-color-danger); font-weight: 700; }
 .fs-product-options__status:empty { display: none; }
 
-/* Page to page: a short fade, and the tapped photo grows into the product page (client/transition.js names it). */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  .fs-product-layout .fs-product-gallery__item:first-child .fs-product-image { view-transition-name: fs-product-photo; }
-  ::view-transition-group(fs-product-photo) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
-}
 /* A designed card keeps its square on every screen: cropping it would cut its words. */
 .fs-product-layout .fs-product-gallery__item .fs-product-image--art { inline-size: min(100%, 38rem); margin-inline: auto; aspect-ratio: 1; }
 

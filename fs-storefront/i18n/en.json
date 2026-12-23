@@ -68,8 +68,6 @@
   "page.blog.empty": "No articles yet",
   "page.blog.empty_text": "When the store publishes an article, you will find it here.",
   "page.related.title": "You may also like",
-  "page.pages.prev": "Previous",
-  "page.pages.next": "Next",
   "page.pages.status": "Page {page} of {total}",
   "page.pages.label": "Pages",
   "page.notfound.title": "We couldn't find that page",

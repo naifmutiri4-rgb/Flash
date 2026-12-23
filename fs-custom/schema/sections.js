@@ -82,6 +82,7 @@ const list = [
   ]),
   section('promo-banner', L('شريط عرض', 'Promo strip'), L('سطر واحد لعرض أو كوبون', 'One line for an offer or a coupon'), ['header.start', 'header.end', ...CART], [
     text('text', 'النص', 'Text', { required: true, maxLength: 140, default: L('وصلنا الجديد', 'New arrivals are in') }),
+    field('more', 'items', 'رسائل إضافية تظهر بالتناوب', 'More messages, shown in turn', { max: 3, default: [], fields: [text('text', 'النص', 'Text', { required: true, maxLength: 90 })] }),
     text('code', 'رمز الكوبون', 'Coupon code', { localized: false, maxLength: 32 }), ...link('', 'الرابط', 'Link'),
     select('tone', 'اللون', 'Colour', [['ink', 'داكن', 'Ink'], ['primary', 'الأساسي', 'Primary'], ['secondary', 'الثانوي', 'Secondary'], ['surface', 'هادئ', 'Quiet']]),
   ]),

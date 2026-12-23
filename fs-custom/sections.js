@@ -94,7 +94,7 @@ const renderers = {
   }, ctx)],
   banner: [banner, (s, _d, ctx) => (loc(s.title, ctx) || s.image?.url || ctx.preview
     ? frame({ tone: 'plain' }, ctx, banner({ eyebrow: loc(s.eyebrow, ctx), title: loc(s.title, ctx), text: loc(s.text, ctx), code: s.code, image: picture(s.image, ctx), action: action(s, ctx), size: s.size, level: isLead(ctx) ? 1 : 2 }, ctx)) : html``)],
-  'promo-banner': [promoBanner, (s, _d, ctx) => promoBanner({ text: loc(s.text, ctx), code: s.code, action: action(s, ctx), tone: s.tone }, ctx)],
+  'promo-banner': [promoBanner, (s, _d, ctx) => promoBanner({ text: loc(s.text, ctx), more: (s.more ?? []).map((m) => loc(m.text, ctx)), code: s.code, action: action(s, ctx), tone: s.tone }, ctx)],
   'category-grid': [categoryGrid, (s, data, ctx) => withRows(rows(data, 'categories'), ctx, s,
     (list) => categoryGrid({ categories: list.slice(0, s.limit), columns: s.columns, layout: s.layout, level: cardLevel(s, ctx) }, ctx), () => categoryGrid({ categories: [] }, ctx))],
   'product-grid': [productCard, (s, data, ctx) => withRows(rows(data, 'products'), ctx, s, (list) => productGrid(list, s, ctx), emptyProducts(ctx))],

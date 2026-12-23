@@ -74,8 +74,6 @@
   "page.blog.empty": "لا توجد مقالات بعد",
   "page.blog.empty_text": "عندما ينشر المتجر مقالًا ستجده هنا.",
   "page.related.title": "قد يعجبك أيضًا",
-  "page.pages.prev": "السابق",
-  "page.pages.next": "التالي",
   "page.pages.status": "صفحة {page} من {total}",
   "page.pages.label": "الصفحات",
   "page.notfound.title": "لم نجد هذه الصفحة",

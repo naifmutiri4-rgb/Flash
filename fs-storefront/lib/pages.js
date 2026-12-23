@@ -5,7 +5,7 @@ import * as core from '../../fs-core/index.js';
 import { html, raw } from '../../fs-core/shared/html.js';
 import { parseMajor, toDecimalString } from '../../fs-core/shared/money.js';
 import { slot } from '../../fs-core/shared/slot.js';
-import { empty } from '../../fs-core/shared/ui.js';
+import { empty, pagination } from '../../fs-core/shared/ui.js';
 import { postArticle, postClose, postList } from '../../fs-custom/blog/post-card.js';
 import * as custom from '../../fs-custom/index.js';
 import { SORTS, TYPES } from '../../fs-custom/extensions/filters.js';
@@ -26,11 +26,7 @@ const productGrid = (products, env, { level = 2, eager = 4, soon = eager, open =
 const stack = (...parts) => html`<div class="fs-layout">${parts.filter((p) => String(p ?? '')).map((p) => html`<div class="fs-layout__main">${p}</div>`)}</div>`;
 
 function pager({ page, pageSize, total }, hrefFor, ctx) {
-  const pages = Math.max(1, Math.ceil(total / pageSize));
-  if (pages < 2) return '';
-  const step = (n, rel, label) => html`<a class="fs-app__btn fs-app__btn--secondary" rel="${rel}" href="${hrefFor(n)}">${label}</a>`;
-  return html`<nav class="fs-order-history__pages" aria-label="${ctx.t('page.pages.label')}">${page > 1 ? step(page - 1, 'prev', ctx.t('page.pages.prev')) : ''}
-<span>${ctx.t('page.pages.status', { page, total: pages })}</span>${page < pages ? step(page + 1, 'next', ctx.t('page.pages.next')) : ''}</nav>`;
+  return pagination({ page, pages: Math.max(1, Math.ceil(total / pageSize)), href: hrefFor, label: ctx.t('page.pages.label') }, ctx);
 }
 
 /** Query string -> validated listing filters. Prices are typed in major units and converted without floats. */

@@ -126,3 +126,16 @@ test('additions keep saved content as it was: promo tone, steps button, question
   assert.match(say(true), /Verified buyer/);
   for (const v of [false, undefined, 'yes']) assert.doesNotMatch(say(v), /Verified buyer/);
 });
+
+test('promo strip: one message stays a plain line; more take turns, can be stopped and stand still with reduced motion', () => {
+  const one = draw('promo-banner');
+  assert.doesNotMatch(one, /--turns|__pause|__list/);
+  const s = draw('promo-banner', { text: L('A'), more: [{ text: L('B') }, { text: L('<b>C</b>') }] });
+  assert.match(s, /--turns-3/);
+  assert.equal(s.match(/<li class="fs-promo-banner__text">/g).length, 3);
+  assert.match(s, /<input type="checkbox" aria-label="Pause movement">/);
+  assert.doesNotMatch(s, /<b>C/);
+  assert.ok(validateSections(null, [{ type: 'promo-banner', settings: { more: Array(4).fill({ text: L('x') }) } }]).errors.length, 'at most three more');
+  const reduced = read('fs-custom/marketing/pieces.css').split('@media (prefers-reduced-motion: reduce)')[1];
+  assert.match(reduced, /promo-banner__list > \.fs-promo-banner__text \{[^}]*animation: none/);
+});

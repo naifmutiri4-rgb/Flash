@@ -58,8 +58,8 @@
 .fs-search__form { position: relative; display: flex; gap: 0.5rem; }
 .fs-search__icon { position: absolute; inset-block-start: 50%; z-index: 1; inset-inline-start: 16px; transform: translateY(-50%); color: var(--fs-custom-color-muted); pointer-events: none; line-height: 0; }
 .fs-search__input { flex: 1; min-inline-size: 0; min-block-size: 52px; padding: 0 16px; padding-inline-start: 46px; border: 1px solid var(--fs-custom-color-muted); border-radius: var(--fs-custom-radius-md); background: var(--fs-core-glass); -webkit-backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); color: var(--fs-custom-color-text); font: inherit; font-weight: 500; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
-.fs-search__input:focus { border-color: var(--fs-custom-color-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fs-custom-color-primary) 12%, transparent), 0 10px 30px -10px color-mix(in srgb, var(--fs-custom-color-light, var(--fs-custom-color-secondary)) 70%, transparent); }
 .fs-search__input:hover { border-color: var(--fs-custom-color-text); }
+.fs-search__input:focus { border-color: var(--fs-custom-color-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fs-custom-color-primary) 12%, transparent), 0 10px 30px -10px color-mix(in srgb, var(--fs-custom-color-light, var(--fs-custom-color-secondary)) 70%, transparent); }
 .fs-search--compact .fs-search__input { min-block-size: 48px; }
 .fs-search__input::placeholder { color: var(--fs-custom-color-muted); opacity: 1; }
 .fs-search__results { position: absolute; z-index: 5; inset-block-start: calc(100% + 8px); inset-inline: 0; padding: 10px; border: 1px solid var(--fs-core-edge); border-radius: var(--fs-custom-radius-lg); background: color-mix(in srgb, var(--fs-custom-color-surface) 78%, transparent); -webkit-backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fs-custom-color-surface) 70%, transparent), var(--fs-custom-shadow-md); color: var(--fs-custom-color-text); }
@@ -142,7 +142,9 @@
 .fs-filters__rail::after { inset-inline-start: calc(22px + (100% - 44px) * var(--fs-filters-low)); inline-size: calc((100% - 44px) * (var(--fs-filters-high) - var(--fs-filters-low))); background: linear-gradient(90deg, var(--fs-custom-color-primary), var(--fs-custom-color-light, var(--fs-custom-color-secondary))); box-shadow: 0 0 14px -2px color-mix(in srgb, var(--fs-custom-color-light, var(--fs-custom-color-secondary)) 55%, transparent); }
 [dir="rtl"] .fs-filters__rail::after { background: linear-gradient(270deg, var(--fs-custom-color-primary), var(--fs-custom-color-light, var(--fs-custom-color-secondary))); }
 .fs-filters__handle { appearance: none; position: absolute; z-index: 1; inset: 0; inline-size: 100%; block-size: 44px; margin: 0; background: none; pointer-events: none; }
-.fs-filters__handle:focus-visible { outline: 2px solid transparent; }
+/* The focused handle draws its own ring; the clip keeps the page's ring from boxing in the whole rail. */
+.fs-filters__handle { clip-path: inset(0); }
+@media (forced-colors: active) { .fs-filters__handle { clip-path: none; } }
 .fs-filters__handle::-webkit-slider-runnable-track { block-size: 44px; background: none; }
 .fs-filters__handle::-moz-range-track { block-size: 44px; background: none; }
 .fs-filters__handle::-webkit-slider-thumb { appearance: none; box-sizing: border-box; inline-size: 44px; block-size: 44px; border: 0; background: radial-gradient(circle, var(--fs-custom-color-primary) 0 4px, var(--fs-custom-color-surface) 4.5px 12px, color-mix(in srgb, var(--fs-custom-color-text) 26%, var(--fs-custom-color-surface)) 12.5px 13px, color-mix(in srgb, var(--fs-custom-color-primary) 14%, transparent) 13.5px 17.5px, transparent 18px); cursor: grab; pointer-events: auto; transition: scale 0.15s ease; }

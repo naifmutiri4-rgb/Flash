@@ -8,7 +8,6 @@ import { initPriceSlider } from './price-slider.js';
 import { initSearch } from './search.js';
 import { initWishlist } from './wishlist.js';
 import { initAnimation } from './animation.js';
-import { initPageTransition } from './transition.js';
 
 const BEHAVIOURS = [
   ['[data-fs-slider]', initSlider], ['[data-fs-carousel]', initCarousel], ['[data-fs-gallery]', initGallery], ['[data-fs-options][data-fs-variants]', initOptions],
@@ -38,7 +37,6 @@ export function initCustom({ fs, root, ctx }) {
   start(root);
   let stopWishlist;
   try { stopWishlist = initWishlist(root, { fs, ctx }); } catch (error) { report(error, 'wishlist'); }
-  const stopTransition = initPageTransition(root);
   const observer = new MutationObserver((records) => {
     let removed = false;
     for (const r of records) { r.addedNodes.forEach(start); removed ||= r.removedNodes.length > 0; }
@@ -47,6 +45,6 @@ export function initCustom({ fs, root, ctx }) {
   observer.observe(root, { childList: true, subtree: true });
   return {
     refresh: () => { start(root); sweep(); },
-    destroy: () => { observer.disconnect(); stopTransition(); stopWishlist?.(); for (const stop of live.values()) stop(); live.clear(); },
+    destroy: () => { observer.disconnect(); stopWishlist?.(); for (const stop of live.values()) stop(); live.clear(); },
   };
 }

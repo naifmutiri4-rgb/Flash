@@ -46,9 +46,21 @@ export function initCookieNote(note, { ctx }) {
   let closed = false;
   try { closed = localStorage.getItem(NOTE) === '1'; } catch { /* storage is blocked: show the note */ }
   if (closed) return undefined;
-  const close = () => { note.hidden = true; try { localStorage.setItem(NOTE, '1'); } catch { /* closed for this page only */ } };
+  // The page keeps as much free room at its end as the note really takes, so a focused control never ends up behind it.
+  const root = globalThis.document?.documentElement;
+  const size = root && globalThis.ResizeObserver ? new ResizeObserver(() => { if (note.offsetHeight) root.style.setProperty('--fs-custom-note', `${note.offsetHeight}px`); }) : null;
+  const close = () => { note.hidden = true; size?.disconnect(); try { localStorage.setItem(NOTE, '1'); } catch { /* closed for this page only */ } };
   const button = note.querySelector('[data-fs-cookie-close]');
   button?.addEventListener('click', close);
+  // Browsers bring a multi-line field into view by its caret and leave the field itself behind the note: lift it clear.
+  const lift = (event) => requestAnimationFrame(() => {
+    const field = event.target;
+    if (note.hidden || note.contains(field) || !field.matches?.('textarea:focus-visible')) return;
+    const box = field.getBoundingClientRect(); const top = note.getBoundingClientRect();
+    if (box.bottom > top.top && box.right > top.left && box.left < top.right) scrollBy(0, Math.min(box.bottom - top.top + 12, Math.max(0, box.top - 96)));
+  });
+  root?.addEventListener('focusin', lift);
   note.hidden = false;
-  return () => button?.removeEventListener('click', close);
+  size?.observe(note);
+  return () => { size?.disconnect(); root?.removeEventListener('focusin', lift); button?.removeEventListener('click', close); };
 }

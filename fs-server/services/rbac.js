@@ -17,6 +17,8 @@ export const PERMISSIONS = {
   'payments:read': ['merchant'], 'payments:write': ['merchant'],
   'stats:read': ['merchant'], 'audit:read': ['merchant', 'platform_owner'],
   'automation:read': ['merchant'], 'automation:write': ['merchant'],
+  'newsletter:read': ['merchant'], 'newsletter:write': ['merchant'],
+  'messages:read': ['merchant', 'support'], 'messages:write': ['merchant', 'support'],
   'uploads:write': ['merchant', 'designer'], 'uploads:read': ['merchant', 'designer'],
   'themes:read': ['merchant', 'designer', 'platform_owner'], 'themes:write': ['merchant', 'designer'], 'themes:publish': ['merchant', 'designer'], 'themes:upload': ['merchant', 'designer'],
   // platform permissions

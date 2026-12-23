@@ -1,7 +1,11 @@
 import { icon } from '../components/icon.js';
 import { html, attrs, dateTime, resolveState, view } from '../shared/kit.js';
 
-const swatch = (color) => (/^#[0-9a-f]{3,6}$/i.test(color ?? '')
+const HEX = /^#[0-9a-f]{3,6}$/i;
+/** An option of colours only: round swatches, with the chosen name in the heading. More than eight keep their names in sight. */
+export const isColours = (option) => option.values.length > 0 && option.values.length <= 8 && option.values.every((v) => HEX.test(v.swatch ?? ''));
+
+const swatch = (color) => (HEX.test(color ?? '')
   ? html`<svg class="fs-product-options__swatch" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="${color}" stroke="currentColor" stroke-opacity=".35"/></svg>` : '');
 
 const INPUT = { email: 'email', phone: 'tel', tel: 'tel', number: 'number', date: 'date', url: 'url' };
@@ -42,10 +46,10 @@ export function productOptions(props = {}, ctx) {
     attributes: { 'data-fs-options': product?.id, 'data-fs-variants': variants.length ? JSON.stringify(variants) : null },
     ready: () => html`${picked ? html`<input type="hidden" name="variantId" value="${picked.id}">` : ''}
 ${(product.options ?? []).map((option) => html`<fieldset class="fs-product-options__group">
-  <legend class="fs-product-options__legend">${option.name}</legend>
-  <div class="fs-product-options__values">${option.values.map((value) => html`<label class="fs-product-options__value">
+  <legend class="fs-product-options__legend">${option.name}${isColours(option) ? html`<span aria-hidden="true">: ${option.values.map((value) => html`<b class="fs-product-options__chosen">${value.label}</b>`)}</span>` : ''}</legend>
+  <div class="fs-product-options__values${isColours(option) ? ' fs-product-options__values--colours' : ''}">${option.values.map((value) => html`<label class="fs-product-options__value">
     <input${attrs({ class: 'fs-product-options__input', type: 'radio', name: `option.${option.id}`, value: value.id, checked: Boolean(picked?.optionValueIds?.includes(value.id)), required: true })}>
-    <span class="fs-product-options__face">${swatch(value.swatch)}<span>${value.label}</span></span></label>`)}</div>
+    <span class="fs-product-options__face">${swatch(value.swatch)}<span${isColours(option) ? html` class="fs-app__sr"` : ''}>${value.label}</span></span></label>`)}</div>
 </fieldset>`)}
 ${booking || slots.length ? html`<fieldset class="fs-product-options__group">
   <legend class="fs-product-options__legend">${ctx.t('custom.options.time')}</legend>

@@ -3,7 +3,8 @@ import { toElement } from './dom.js';
 
 const LIMIT = 3;
 
-/** toast({ message, type, action }) in the page's aria-live regions. Stays while hovered or focused. */
+/** toast({ message, type, action }) in the page's aria-live regions. Stays while hovered or focused.
+    action: { url, label } or, to undo what was just done, { label, run }: run() is called once and the message leaves. */
 export function createToasts(root, ctx) {
   return function toast({ message, type = 'info', action, duration = type === 'error' ? 10000 : 6000 }) {
     const list = root.querySelector(`[data-fs-live="${type === 'error' ? 'assertive' : 'polite'}"]`);
@@ -15,6 +16,7 @@ export function createToasts(root, ctx) {
     let timer;
     const start = () => { clearTimeout(timer); timer = setTimeout(() => { if (item.matches(':hover, :focus-within')) start(); else item.remove(); }, duration); };
     for (const name of ['pointerleave', 'focusout']) item.addEventListener(name, start);
+    item.querySelector('[data-fs-toast-action]')?.addEventListener('click', () => { clearTimeout(timer); item.remove(); action.run?.(); }, { once: true });
     list.append(item);
     start();
     return item;

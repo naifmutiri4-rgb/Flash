@@ -17,6 +17,8 @@ import { createEngagementService } from './engagement.js';
 import { createThemesService } from './themes.js';
 import { createAdminCatalog } from './admin-catalog.js';
 import { createAutomationService } from './automation.js';
+import { createNewsletterService } from './newsletter.js';
+import { createMessagesService } from './messages.js';
 import { createWebhookClient } from '../lib/egress.js';
 
 /** @returns contract section 14 services plus the admin-only ones. Everything external is injectable for tests. */
@@ -32,7 +34,7 @@ export function createServices(pool, { config = loadConfig(), log = createLogger
     db, config, log, vault, limit: deps.limit,
     store: createStoreService(deps), catalog: createCatalogService(deps), cart: createCartService(deps), orders: deps.orders, payments: deps.payments,
     subscriptions: createSubscriptionsService(deps), auth: createAuthService(deps), engagement: createEngagementService(deps), themes,
-    admin: createAdminCatalog(deps), automation: createAutomationService(deps), audit: { list: (storeId, query) => listAudit(db, storeId, query) },
+    admin: createAdminCatalog(deps), automation: createAutomationService(deps), newsletter: createNewsletterService(deps), messages: createMessagesService(deps), audit: { list: (storeId, query) => listAudit(db, storeId, query) },
   };
   // Fixture-only services for previews; no tenant data can be reached through them.
   let preview;

@@ -1,5 +1,6 @@
 import { h, uid, replace } from './dom.js';
 import { t } from './i18n.js';
+import { icon } from './icons.js';
 import { button, errorText, alertBox } from './ui.js';
 import { takeAway } from './motion.js';
 
@@ -11,12 +12,12 @@ const stack = [];
  * Modal with focus trap, Escape, scroll lock and focus return.
  * `beforeClose` may veto (unsaved changes). Returns {el, body, close}.
  */
-export function openModal({ title, body, footer, size = 'md', role = 'dialog', onClose, beforeClose, initialFocus }) {
+export function openModal({ title, body, footer, size = 'md', role = 'dialog', mark, tone = '', onClose, beforeClose, initialFocus }) {
   const opener = document.activeElement;
   const id = uid('modal');
   const bodyEl = h('div', { class: 'fs-admin-modal__body' });
   const box = h('div', { class: ['fs-admin-modal__box', `fs-admin-modal__box--${size}`], role, 'aria-modal': 'true', 'aria-labelledby': id, tabindex: '-1' },
-    h('header', { class: 'fs-admin-modal__head' }, h('h2', { class: 'fs-admin-modal__title', id }, title), button(t('action.close'), { kind: 'quiet', icon: 'close', iconOnly: true, onClick: () => { close(); } })),
+    h('header', { class: ['fs-admin-modal__head', mark && 'fs-admin-modal__head--mark'] }, mark && h('span', { class: ['fs-admin-modal__mark', tone && `fs-admin-modal__mark--${tone}`], 'aria-hidden': 'true' }, icon(mark)), h('h2', { class: 'fs-admin-modal__title', id }, title), button(t('action.close'), { kind: 'quiet', icon: 'close', iconOnly: true, onClick: () => { close(); } })),
     bodyEl, footer && h('footer', { class: 'fs-admin-modal__foot' }, footer));
   const el = h('div', { class: 'fs-admin-modal', on: { mousedown: (e) => { if (e.target === el) close(); } } }, box);
   let open = true;
@@ -61,7 +62,7 @@ export function closeAllModals() { for (const m of [...stack]) m.close(undefined
  * Confirmation. With `action`, runs it while the dialog stays open and shows its error in place; `false` from it keeps the dialog open.
  * Resolves true only when confirmed (and the action succeeded).
  */
-export function confirmDialog({ title, text, confirm, danger = false, cancel, action, body }) {
+export function confirmDialog({ title, text, confirm, danger = false, cancel, action, body, mark = danger ? 'bang' : 'check' }) {
   return new Promise((resolve) => {
     let ok = false;
     const slot = h('div');
@@ -70,7 +71,7 @@ export function confirmDialog({ title, text, confirm, danger = false, cancel, ac
       if (action) { try { if ((await action()) === false) return; } catch (e) { replace(slot, alertBox('danger', errorText(e))); return; } }
       ok = true; m.close();
     } });
-    const m = openModal({ title, role: 'alertdialog', size: 'sm', body: [h('p', { class: 'fs-admin-modal__text' }, text), body, slot], footer: [cancelBtn, go], onClose: () => resolve(ok) });
+    const m = openModal({ title, role: 'alertdialog', size: 'sm', mark, tone: danger ? 'danger' : '', body: [h('p', { class: 'fs-admin-modal__text' }, text), body, slot], footer: [cancelBtn, go], onClose: () => resolve(ok) });
     if (!body) cancelBtn.focus(); // the safe choice has focus
   });
 }
@@ -83,7 +84,7 @@ function region() {
 }
 /** `undo` adds a button that takes the change back; such a notice stays longer. */
 export function toast(text, kind = 'success', undo = null) {
-  const el = h('div', { class: ['fs-admin-app__toast', `fs-admin-app__toast--${kind}`] }, h('span', null, text), undo && button(t('action.undo'), { icon: 'undo', kind: 'quiet', onClick: async () => { el.remove(); try { await undo(); toast(t('state.undone')); } catch (e) { toastError(e); } } }), button(t('action.dismiss'), { kind: 'quiet', icon: 'close', iconOnly: true, onClick: () => { el.remove(); } }));
+  const el = h('div', { class: ['fs-admin-app__toast', `fs-admin-app__toast--${kind}`] }, h('span', { class: 'fs-admin-app__toast-icon', 'aria-hidden': 'true' }, icon(kind === 'danger' ? 'bang' : 'check')), h('span', { class: 'fs-admin-app__toast-text' }, text), undo && button(t('action.undo'), { icon: 'undo', onClick: async () => { el.remove(); try { await undo(); toast(t('state.undone')); } catch (e) { toastError(e); } } }), button(t('action.dismiss'), { kind: 'quiet', icon: 'close', iconOnly: true, onClick: () => { el.remove(); } }));
   // One confirmation at a time: a pile of them would cover the controls below.
   if (kind !== 'danger') for (const x of region().querySelectorAll('.fs-admin-app__toast:not(.fs-admin-app__toast--danger)')) x.remove();
   region().append(el);

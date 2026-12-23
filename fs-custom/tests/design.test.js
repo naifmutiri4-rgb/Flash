@@ -2,11 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { context, product } from './helpers.js';
+import { category, context, product } from './helpers.js';
 import { productCard } from '../products/product-card.js';
 import { productOptions } from '../products/product-options.js';
 import { testimonials } from '../marketing/testimonials.js';
 import { rating } from '../extensions/rating.js';
+import { filters } from '../extensions/filters.js';
+import { reviews } from '../extensions/reviews.js';
+import { productLayout } from '../products/product-layout.js';
 
 const css = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
@@ -53,4 +56,27 @@ test('entrances only move things: nothing readable starts transparent, and reduc
   assert.match(home, /@keyframes fs-custom-settle \{ from \{ transform: [^}]+\} \}/);
   const outside = home.slice(0, home.indexOf('@media (prefers-reduced-motion: no-preference)'));
   assert.doesNotMatch(outside, /animation: fs-custom-settle/);
+});
+
+test('filters: type and section are radios under the old field names, and the chosen value is marked', () => {
+  const at = (values) => String(filters({ values, categories: [category], action: '/products' }, context()));
+  const radios = (out, name) => [...out.matchAll(/<input[^>]*>/g)].map((m) => m[0]).filter((x) => x.includes('type="radio"') && x.includes(`name="${name}"`));
+  const plain = at({});
+  assert.equal(radios(plain, 'type').length, 6);
+  assert.equal(radios(plain, 'category').length, 2);
+  for (const name of ['type', 'category']) assert.equal(radios(plain, name).filter((x) => / checked/.test(x)).length, 1);
+  const picked = radios(at({ type: 'digital', category: category.slug }), 'type').filter((x) => / checked/.test(x));
+  assert.equal(picked.length, 1);
+  assert.match(picked[0], /value="digital"/);
+  assert.equal(radios(String(filters({ values: {}, categories: [category], lockCategory: true }, context())), 'category').length, 0);
+});
+
+test('reviews: the round picture holds the first letter of the name, hidden from screen readers, or an icon without a name', () => {
+  const out = (review) => String(reviews({ items: [{ id: 'r', rating: 5, body: 'x', ...review }] }, context()));
+  assert.match(out({ name: 'نورة' }), /fs-reviews__avatar" aria-hidden="true">ن</);
+  assert.match(out({}), /fs-reviews__avatar" aria-hidden="true"><span [^>]*class="fs-icon/);
+});
+
+test('product page: the buy block is pinned inside its own column', () => {
+  assert.match(String(productLayout({ product: product() }, context())), /fs-product-layout__side"><div class="fs-product-layout__details">/);
 });

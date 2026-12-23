@@ -38,7 +38,7 @@ export function couponsScreen(params, query) {
     }
   });
   const list = listing({ query, caption: t('nav.coupons'), fetchPage: (s, signal) => app.api.get(sp('coupons'), { page: s.page }, { signal }),
-    empty: () => emptyState(t('coupons.empty'), t('coupons.emptyText'), button(t('coupons.add'), { kind: 'primary', onClick: () => { edit(null); } })),
+    empty: () => emptyState(t('coupons.empty'), t('coupons.emptyText'), button(t('coupons.add'), { kind: 'primary', icon: 'plus', onClick: () => { edit(null); } }), 'coupons'),
     columns: [{ id: 'code', label: t('coupons.code'), primary: true, render: (r) => h('button', { type: 'button', class: 'fs-admin-table__link fs-admin-coupons__code', dir: 'ltr', on: { click: () => edit(r) } }, r.code) },
       { id: 'value', label: t('coupons.value'), render: (r) => (r.type === 'percent' ? ltr(`${toPercent(r.value)}%`) : r.type === 'fixed' ? money(r.value) : t('coupons.type.free_shipping')) },
       { id: 'used', label: t('coupons.used'), num: true, render: (r) => ltr(r.usageLimit != null ? `${fmtNumber(r.usedCount)} / ${fmtNumber(r.usageLimit)}` : fmtNumber(r.usedCount)) },

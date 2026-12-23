@@ -4,6 +4,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import * as core from '../index.js';
 import { SafeHtml, html } from '../shared/html.js';
 import { cssFiles, layerOrder } from '../css.js';
+import * as ui from '../shared/ui.js';
+import { notificationItem } from '../shared/notification.js';
+import { initials } from '../account/account.js';
+import { createToasts } from '../client/toast.js';
 import { customer, dictionary, makeCart, makeCtx, order, propsFor, sar } from './fixtures.js';
 
 const root = new URL('../../', import.meta.url);
@@ -323,8 +327,68 @@ test('login: short country label on the control, full names in its options', () 
 });
 
 test('scroll padding on html matches the bar heights', () => {
-  const tokens = read('fs-tokens/core.css');
-  const height = (name) => Math.max(...[...tokens.matchAll(new RegExp(`--fs-core-${name}-height:\\s*(\\d+)px`, 'g'))].map((m) => Number(m[1])));
-  const [, top, bottom] = /html:has\(\.fs-app\) \{ scroll-padding-block: (\d+)px calc\((\d+)px/.exec(read('fs-core/shared/shared.css'));
+  // The floating bars set their own heights on .fs-app; html cannot read them, so the numbers repeat there.
+  const css = read('fs-core/shared/shared.css');
+  const height = (name) => Number(new RegExp(`--fs-core-${name}-height:\\s*(\\d+)px`).exec(css)[1]);
+  const [, top, bottom] = /html:has\(\.fs-app\) \{ scroll-padding-block: (\d+)px calc\((\d+)px/.exec(css);
   assert.deepEqual([Number(top), Number(bottom)], [height('header') + 12, height('tabbar') + 12]);
+});
+
+test('code step: one real field over one drawn box per digit', () => {
+  for (const [length, boxes] of [[undefined, 6], [4, 4], [8, 8], [40, 8]]) {
+    const page = core.otp({ phone: '+966500000001', length }, makeCtx('ar')).toString();
+    assert.equal(page.match(/class="fs-otp__box"/g).length, boxes);
+    assert.equal(page.match(/ data-fs-next/g).length, 1);
+    assert.equal(page.match(/<input[^>]*name="code"/g).length, 1);
+    assert.match(page, /class="fs-otp__boxes" aria-hidden="true"/);
+    assert.match(page, /autocomplete="one-time-code"/);
+  }
+});
+
+test('floating label keeps a real label tied to its field; selects never float', () => {
+  const box = ui.field({ name: 'name', label: 'Name', floating: true }).toString();
+  const [, id] = /<label[^>]* for="([^"]+)"/.exec(box);
+  assert.match(box, new RegExp(`<input[^>]* id="${id}"`));
+  assert.match(box, /fs-app__field--float/);
+  assert.doesNotMatch(ui.field({ name: 'c', label: 'C', type: 'select', options: [{ value: 'a', label: 'A' }], floating: true }).toString(), /--float/);
+});
+
+test('initials: first and last name, one letter for one name, nothing for other text', () => {
+  assert.equal(initials('Sara Bint Ali', 'en'), 'S A');
+  assert.equal(initials('سارة العتيبي', 'ar'), 'س ا');
+  assert.equal(initials('Sara', 'en'), 'S');
+  for (const none of ['', null, '  ', '123', '<b>']) assert.equal(initials(none, 'en'), '');
+});
+
+test('header: added strips stay outside the bar; many links give the name the start of the bar', () => {
+  const ctx = makeCtx('en', { slots: { 'header.start': [html`<i>strip</i>`] } });
+  const page = core.header({ links: [{ url: '/a', label: 'One' }] }, ctx).toString();
+  assert.ok(page.indexOf('<i>strip</i>') < page.indexOf('fs-header__bar'));
+  assert.doesNotMatch(page, /fs-header--wide/);
+  assert.match(core.header({ links: Array.from({ length: 9 }, (_, i) => ({ url: `/c${i}`, label: 'A long section' })) }, makeCtx('en')).toString(), /fs-header--wide/);
+});
+
+test('long path: the steps in between also exist as one named step for phones', () => {
+  const crumbs = ['Home', 'Shop', 'Audio', 'Headphones'].map((label, i) => ({ label, url: `/${i}` }));
+  const page = core.layout({ breadcrumbs: crumbs }, makeCtx('en')).toString();
+  assert.equal(page.match(/fs-layout__crumb--more/g).length, 1);
+  assert.match(page, /--more"><a[^>]*href="\/2"[^>]*aria-label="Audio"|--more"><a[^>]*aria-label="Audio"[^>]*href="\/2"/);
+  assert.match(page, /fs-app__sr">Home</);
+  assert.doesNotMatch(core.layout({ breadcrumbs: crumbs.slice(0, 3) }, makeCtx('en')).toString(), /--more/);
+});
+
+test('undo: the action of a message runs once and takes the message away', () => {
+  const page = notificationItem({ message: 'Removed', action: { label: 'Undo', run() {} } }, makeCtx('en')).toString();
+  assert.match(page, /<button type="button" class="fs-notification__action" data-fs-toast-action>Undo<\/button>/);
+  let click, ran = 0, removed = 0;
+  const actionButton = { addEventListener: (name, fn, options) => { assert.deepEqual([name, options], ['click', { once: true }]); click = fn; } };
+  const item = { dataset: {}, addEventListener() {}, matches: () => false, remove: () => { removed++; }, querySelector: () => actionButton };
+  const list = { children: [], append() {} };
+  const had = globalThis.document;
+  globalThis.document = { createElement: () => ({ content: { firstElementChild: item } }) };
+  try {
+    createToasts({ querySelector: () => list }, makeCtx('en'))({ message: 'Removed', action: { label: 'Undo', run: () => { ran++; } } });
+    click();
+  } finally { globalThis.document = had; }
+  assert.deepEqual([ran, removed], [1, 1]);
 });

@@ -4,7 +4,7 @@ import { app, seg } from '../core/app.js';
 import { button, linkButton, alertBox, errorState } from '../core/ui.js';
 import { toast, toastError } from '../core/overlay.js';
 import { createForm } from '../components/form.js';
-import { prefs } from './login.js';
+import { brand, prefs } from './login.js';
 
 /** The token stays in the fragment, also while signing in, so no server log or Referer header ever holds it. */
 export const inviteToken = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
@@ -50,5 +50,5 @@ export function inviteScreen(query) {
     box.removeAttribute('aria-busy'); focus();
   }
   if (token) check(); else { box.removeAttribute('aria-busy'); replace(box, bad()); }
-  return h('div', { class: 'fs-admin-app__login-box' }, h('h1', { class: 'fs-admin-main__title' }, t('invite.title')), box, prefs());
+  return h('div', { class: 'fs-admin-app__login-box' }, brand(), h('h1', { class: 'fs-admin-main__title' }, t('invite.title')), box, prefs());
 }

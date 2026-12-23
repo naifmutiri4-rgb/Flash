@@ -3,11 +3,30 @@
 .fs-container--wide { max-inline-size: calc(var(--fs-core-container-width) + 240px); }
 
 .fs-layout { display: grid; gap: var(--fs-core-space-4); }
-.fs-layout__crumb-list { display: flex; flex-wrap: wrap; font-size: var(--fs-core-text-sm); color: var(--fs-core-color-muted); }
-.fs-layout__crumb { display: inline-flex; align-items: center; gap: var(--fs-core-space-1); min-block-size: var(--fs-core-touch-target); padding-inline-end: var(--fs-core-space-1); }
-.fs-layout__crumb-link { display: inline-flex; align-items: center; justify-content: center; min-block-size: var(--fs-core-touch-target); min-inline-size: var(--fs-core-touch-target); text-underline-offset: 4px; }
+/* The path: a glass pill, the home as an icon, the open page as a small plate cut with an ellipsis (the title below has it in full). */
+.fs-layout__crumbs { display: flex; min-inline-size: 0; }
+.fs-layout__crumb-list { display: flex; align-items: center; min-inline-size: 0; max-inline-size: 100%; padding: 5px; border-radius: min(var(--fs-core-radius-button), 28px); font-size: var(--fs-core-text-sm); color: var(--fs-core-color-muted); }
+.fs-layout__crumb { flex: 0 1 auto; display: flex; align-items: center; min-inline-size: 0; }
+.fs-layout__crumb:has(> .fs-layout__crumb-link--home), .fs-layout__crumb--more { flex-shrink: 0; }
+.fs-layout__crumb--more { display: none; }
+.fs-layout__crumb > .fs-app__icon { margin-inline: 2px; opacity: 0.7; }
+.fs-layout__crumb-link, .fs-layout__crumb > span { min-block-size: 44px; padding-inline: 12px; border-radius: var(--fs-core-radius-button); white-space: nowrap; }
+.fs-layout__crumb-link { display: flex; align-items: center; justify-content: center; min-inline-size: var(--fs-core-touch-target); font-weight: 500; text-decoration: none; transition: background-color 200ms ease, color 200ms ease; }
+.fs-layout__crumb-link > span { overflow: hidden; text-overflow: ellipsis; }
+.fs-layout__crumb-link--home { padding: 0; }
+.fs-layout__crumb > span { overflow: hidden; line-height: 44px; text-overflow: ellipsis; }
+.fs-layout__crumb > span[aria-current] { padding-inline: 14px; background: var(--fs-core-color-surface); color: var(--fs-core-color-text); font-weight: 600; box-shadow: 0 1px 2px color-mix(in srgb, var(--fs-core-color-text) 10%, transparent), inset 0 0 0 1px var(--fs-core-edge); }
+@media (hover: hover) { .fs-layout__crumb-link:hover { background: color-mix(in srgb, var(--fs-core-color-text) 7%, transparent); color: var(--fs-core-color-text); } }
+@media (max-width: 767.98px) {
+  .fs-layout__crumb--mid { display: none; }
+  .fs-layout__crumb--more { display: flex; }
+}
+@media (min-width: 1280px) {
+  .fs-layout__crumb-link, .fs-layout__crumb > span { min-block-size: 34px; line-height: 34px; }
+  .fs-layout__crumb-link--home { min-inline-size: 34px; }
+}
 .fs-layout__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--fs-core-space-3); }
-.fs-layout__title { font-size: var(--fs-core-text-2xl); font-weight: 700; }
+.fs-layout__title { font-size: var(--fs-core-text-2xl); }
 .fs-layout__subtitle { color: var(--fs-core-color-muted); }
 .fs-layout__columns { display: grid; gap: var(--fs-core-space-5); }
 .fs-layout__main, .fs-layout__aside { min-inline-size: 0; }
@@ -32,7 +51,7 @@
   .fs-responsive--from-tablet { display: none; }
 }
 /* The path is one quiet line close to the header, so the title and the first products come up. */
-.fs-layout:has(> .fs-layout__crumbs) { gap: var(--fs-core-space-2); margin-block-start: calc(-1 * var(--fs-core-space-4)); }
+.fs-layout:has(> .fs-layout__crumbs) { gap: 14px; margin-block-start: calc(-1 * var(--fs-core-space-4)); }
 @media (max-width: 1279.98px) { .fs-responsive--from-desktop { display: none; } }
 @media (min-width: 768px) {
   .fs-responsive--until-tablet { display: none; }

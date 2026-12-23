@@ -1,0 +1,30 @@
+/* Defaults of this theme. Must equal the merged schema defaults (checked in fs-custom/tests/themes.test.js). */
+[data-fs-theme="cloud"] {
+  --fs-custom-color-primary: #5b4bd6;
+  --fs-custom-color-on-primary: #ffffff;
+  --fs-custom-color-secondary: #ece9fc;
+  --fs-custom-color-on-secondary: #5b4bd6;
+  --fs-custom-color-background: #f6f5fd;
+  --fs-custom-color-surface: #ffffff;
+  --fs-custom-color-text: #1b1838;
+  --fs-custom-color-muted: #5c5880;
+  --fs-custom-color-border: #e4e1f5;
+  --fs-custom-color-success: #177246;
+  --fs-custom-color-danger: #c2362b;
+  --fs-custom-color-warning: #8c5309;
+  --fs-custom-color-light: #34d399;
+  --fs-custom-font-heading: "Instrument Sans", "Alyamama", system-ui, sans-serif;
+  --fs-custom-font-body: "Geist", "Alyamama", system-ui, sans-serif;
+  --fs-custom-heading-weight: 700;
+  --fs-custom-heading-track: -0.02em;
+  --fs-custom-font-scale: 1;
+  --fs-custom-radius-sm: 14px;
+  --fs-custom-radius-md: 22px;
+  --fs-custom-radius-lg: 32px;
+  --fs-custom-radius-button: 999px;
+  --fs-custom-shadow-sm: 0 2px 4px #3c32a00d, 0 24px 48px -28px #3c32a059;
+  --fs-custom-shadow-md: 0 2px 4px #3c32a00d, 0 24px 48px -28px #3c32a059;
+  --fs-custom-container-width: 1200px;
+  --fs-custom-space-section: 4rem;
+  --fs-custom-card-ratio: 1 / 1;
+}

@@ -1,30 +1,52 @@
 .fs-account { display: grid; gap: var(--fs-core-space-4); align-items: start; }
-.fs-account__side, .fs-account__main { min-inline-size: 0; display: grid; gap: var(--fs-core-space-3); }
-.fs-account__card { display: flex; align-items: center; gap: var(--fs-core-space-3); }
-.fs-account__avatar { flex: none; display: grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: 50%; background: var(--fs-core-color-hover); }
+.fs-account__main { min-inline-size: 0; display: grid; gap: var(--fs-core-space-3); }
+/* One glass card: the person, the sections as rows with an icon tile, and signing out apart in the problem colour. */
+.fs-account__side { min-inline-size: 0; display: grid; padding: 8px; border: 1px solid var(--fs-core-edge); border-radius: var(--fs-core-radius-lg); background: var(--fs-core-glass); -webkit-backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); box-shadow: var(--fs-core-lit), var(--fs-core-lift); }
+.fs-account__card { display: flex; align-items: center; gap: 12px; min-inline-size: 0; padding: 14px 12px 16px; }
+.fs-account__avatar { flex: none; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border: 1px solid var(--fs-core-edge); border-radius: 50%; background: var(--fs-core-color-soft); color: var(--fs-core-color-on-soft); font-size: 0.9375rem; font-weight: 700; box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--fs-core-color-soft) 95%, transparent); }
 .fs-account__id { min-inline-size: 0; }
-.fs-account__name { font-weight: 600; font-size: var(--fs-core-text-lg); overflow-wrap: anywhere; }
-.fs-account__phone { color: var(--fs-core-color-muted); font-size: var(--fs-core-text-sm); }
-.fs-account__form { display: grid; gap: var(--fs-core-space-4); max-inline-size: 560px; }
-.fs-account__form > .fs-app__btn { justify-self: start; }
-/* Sign-out lines up with the menu links above it. */
-.fs-account__side > .fs-app__btn { justify-content: start; gap: var(--fs-core-space-2); padding-inline: var(--fs-core-space-3); border-inline-width: 0; font-weight: 500; text-align: start; }
-.fs-account__side > .fs-app__btn .fs-app__icon { inline-size: 22px; block-size: 22px; }
-/* Phones: the sections are one line to swipe, sign-out sits beside the name, and the page itself starts high. */
+.fs-account__name { font-size: calc(1rem * var(--fs-core-font-scale)); font-weight: 600; overflow-wrap: anywhere; }
+.fs-account__phone { color: var(--fs-core-color-muted); font-size: 0.84375rem; }
+.fs-account__form { display: grid; gap: 16px; max-inline-size: 440px; }
+.fs-account__form > .fs-app__btn { min-block-size: 48px; margin-block-start: 6px; }
+.fs-account__side .fs-sidebar__list { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 4px; border: 1px solid var(--fs-core-edge); border-radius: var(--fs-core-radius-md); background: color-mix(in srgb, var(--fs-core-color-surface) 70%, transparent); }
+.fs-account__side .fs-sidebar__list > li { position: relative; }
+.fs-account__side .fs-sidebar__list > li + li::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 56px 10px; block-size: 1px; background: var(--fs-core-color-border); }
+.fs-account__side .fs-sidebar__link, .fs-account__side > .fs-app__btn { gap: 12px; min-block-size: 56px; padding: 8px 10px; border-radius: max(0px, calc(var(--fs-core-radius-md) - 4px)); color: var(--fs-core-color-text); font-size: calc(0.9375rem * var(--fs-core-font-scale)); font-weight: 500; transition: background-color 150ms ease, transform 150ms ease; }
+.fs-account__side .fs-sidebar__link > span { flex: 1; }
+.fs-account__side .fs-sidebar__link:active { transform: scale(0.99); }
+.fs-account__side .fs-sidebar__link:focus-visible { outline-offset: -2px; }
+.fs-account__side .fs-sidebar__link[aria-current="page"] { background: color-mix(in srgb, var(--fs-core-color-text) 6%, transparent); font-weight: 600; box-shadow: none; }
+.fs-account__side .fs-sidebar__link[aria-current="page"]::before { content: none; }
+.fs-account__side :is(.fs-sidebar__link > .fs-app__icon:first-child, .fs-app__btn > .fs-app__icon) { inline-size: 34px; block-size: 34px; padding: 8px; border-radius: var(--fs-core-radius-sm); background: color-mix(in srgb, var(--fs-core-color-text) 7%, transparent); }
+.fs-account__side .fs-sidebar__link[aria-current="page"] > .fs-app__icon:first-child { background: var(--fs-core-color-soft); color: var(--fs-core-color-on-soft); }
+.fs-account__side .fs-sidebar__link > .fs-app__icon:last-child { color: var(--fs-core-color-muted); transition: translate 200ms ease; }
+.fs-account__side > .fs-app__btn { justify-content: start; margin-block-start: 12px; color: var(--fs-core-color-danger-text); text-align: start; }
+.fs-account__side > .fs-app__btn > .fs-app__icon { background: color-mix(in srgb, var(--fs-core-color-danger) 12%, transparent); }
+@media (hover: hover) {
+  .fs-account__side > .fs-app__btn:hover { background: color-mix(in srgb, var(--fs-core-color-danger) 8%, transparent); }
+  .fs-account__side .fs-sidebar__link:hover > .fs-app__icon:last-child { translate: 2px 0; }
+  .fs-account__side .fs-sidebar__link:dir(rtl):hover > .fs-app__icon:last-child { translate: -2px 0; }
+}
+/* Phones, inside a section: the sections are one line to swipe and sign-out sits beside the name, so the content starts high. */
 @media (max-width: 767.98px) {
-  .fs-account__side { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-  .fs-account__side > .fs-sidebar { grid-area: 2 / 1 / auto / -1; margin-inline: calc(-1 * var(--fs-core-gutter)); }
-  .fs-account__side > .fs-app__btn { grid-area: 1 / 2; inline-size: auto; padding-inline: var(--fs-core-space-2); color: var(--fs-core-color-muted); font-size: var(--fs-core-text-sm); }
-  .fs-account__side .fs-sidebar__nav { scroll-padding-inline: var(--fs-core-gutter); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-  .fs-account__side .fs-sidebar__nav::-webkit-scrollbar { display: none; }
-  .fs-account__side .fs-sidebar__list { display: flex; gap: var(--fs-core-space-2); inline-size: max-content; padding: 4px var(--fs-core-gutter); }
-  .fs-account__side .fs-sidebar__link { padding-inline: var(--fs-core-space-3) var(--fs-core-space-4); border: 1px solid var(--fs-core-color-border); border-radius: 999px; white-space: nowrap; }
-  .fs-account__side .fs-sidebar__link[aria-current="page"] { border-color: transparent; }
+  .fs-account:not(.fs-account--home) .fs-account__side { grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: var(--fs-core-space-3); padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .fs-account:not(.fs-account--home) .fs-account__card { padding: 0; }
+  .fs-account:not(.fs-account--home) .fs-account__side > .fs-sidebar { grid-area: 2 / 1 / auto / -1; margin-inline: calc(-1 * var(--fs-core-gutter)); }
+  .fs-account:not(.fs-account--home) .fs-account__side > .fs-app__btn { grid-area: 1 / 2; inline-size: auto; min-block-size: 44px; margin: 0; gap: 6px; font-size: var(--fs-core-text-sm); }
+  .fs-account:not(.fs-account--home) .fs-sidebar__nav { scroll-padding-inline: var(--fs-core-gutter); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .fs-account:not(.fs-account--home) .fs-sidebar__nav::-webkit-scrollbar { display: none; }
+  .fs-account:not(.fs-account--home) .fs-sidebar__list { display: flex; gap: var(--fs-core-space-2); inline-size: max-content; padding: 4px var(--fs-core-gutter); border: 0; background: none; }
+  .fs-account:not(.fs-account--home) .fs-sidebar__list > li + li::before { content: none; }
+  .fs-account:not(.fs-account--home) .fs-sidebar__link { gap: 8px; min-block-size: 44px; padding-inline: 12px 16px; border: 1px solid var(--fs-core-edge); border-radius: var(--fs-core-radius-button); background: color-mix(in srgb, var(--fs-core-color-surface) 70%, transparent); white-space: nowrap; }
+  .fs-account:not(.fs-account--home) .fs-sidebar__link[aria-current="page"] { border-color: transparent; background: var(--fs-core-color-accent); color: var(--fs-core-color-on-accent); }
+  .fs-account:not(.fs-account--home) .fs-account__side :is(.fs-sidebar__link > .fs-app__icon:first-child, .fs-app__btn > .fs-app__icon) { inline-size: 20px; block-size: 20px; padding: 0; background: none; color: inherit; }
+  .fs-account:not(.fs-account--home) .fs-sidebar__link > .fs-app__icon:last-child { display: none; }
 }
 /* Balance and points are read together. */
 @media (min-width: 1280px) {
   .fs-account__main:has(> .fs-wallet):has(> .fs-loyalty) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--fs-core-space-6); align-items: start; }
 }
 @media (min-width: 768px) {
-  .fs-account:not([data-fs-state="empty"], [data-fs-state="error"], [data-fs-state="loading"]) { grid-template-columns: 240px minmax(0, 1fr); gap: var(--fs-core-space-6); }
+  .fs-account:not([data-fs-state="empty"], [data-fs-state="error"], [data-fs-state="loading"]) { grid-template-columns: 280px minmax(0, 1fr); gap: var(--fs-core-space-6); }
 }

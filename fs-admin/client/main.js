@@ -8,6 +8,7 @@ import { button, errorState, linkButton, page } from './core/ui.js';
 import { can, homeFor, isPlatform, mayOpen } from './core/permissions.js';
 import { schemeSwitch } from './components/scheme-switch.js';
 import { closeAllModals, confirmLeave } from './core/overlay.js';
+import { hints } from './core/hint.js';
 import { routes } from './routes.js';
 
 const NAV = [
@@ -76,20 +77,23 @@ document.addEventListener('click', (e) => { if (sidebar?.dataset.open === 'true'
 function drawNav(area, path) {
   const link = (href, label, ic, on) => h('a', { class: 'fs-admin-sidebar__link', href, 'aria-current': on ? 'page' : null }, icon(ic), h('span', null, label));
   const inStore = Boolean(app.store) && path.startsWith('/s/');
+  const who = app.session.user.name || app.session.user.email || ''; const initial = who.trim().slice(0, 1).toUpperCase(); const role = tOr(`role.${inStore ? app.store.role : app.session.user.platformRole}`, '');
   replace(sidebar,
     h('a', { class: 'fs-admin-sidebar__store', href: '/stores', title: t('stores.switch') }, h('span', { class: 'fs-admin-sidebar__mark', 'aria-hidden': 'true' }, (inStore ? app.store.name : 'FS').slice(0, 1).toUpperCase()),
-      h('span', { class: 'fs-admin-sidebar__store-text' }, h('strong', null, inStore ? app.store.name : t('app.name')), h('span', null, t('stores.switch')))),
+      h('span', { class: 'fs-admin-sidebar__store-text' }, h('strong', null, inStore ? app.store.name : t('app.name')), h('span', null, t('stores.switch'))), icon('swap')),
     inStore && NAV.map(([group, areas]) => {
       const show = areas.filter((a) => can(app.store, a));
       return show.length > 0 && h('div', { class: 'fs-admin-sidebar__group' }, group && h('p', { class: 'fs-admin-sidebar__title' }, t(`nav.${group}`)), show.map((a) => link(storeUrl(a === 'dashboard' ? '' : a), t(`nav.${a}`), a, a === area)));
     }),
     isPlatform(app.session) && h('div', { class: 'fs-admin-sidebar__group' }, h('p', { class: 'fs-admin-sidebar__title' }, t('nav.platform')),
-      link('/stores', t('nav.stores'), 'store', path === '/stores'), link('/platform/reviews', t('nav.themeReviews'), 'review', path === '/platform/reviews'), link('/platform/guard-log', t('nav.guardLog'), 'guard', path === '/platform/guard-log')));
+      link('/stores', t('nav.stores'), 'store', path === '/stores'), link('/platform/reviews', t('nav.themeReviews'), 'review', path === '/platform/reviews'), link('/platform/guard-log', t('nav.guardLog'), 'guard', path === '/platform/guard-log')),
+    // The top bar has no room for the name on a phone, so the menu carries it there.
+    h('p', { class: 'fs-admin-sidebar__me' }, h('span', { class: 'fs-admin-topbar__face', 'aria-hidden': 'true' }, initial), h('span', { class: 'fs-admin-sidebar__store-text' }, h('strong', null, who), h('span', null, role))));
   const other = getLang() === 'ar' ? 'en' : 'ar';
   const shop = inStore && app.store.slug && h('a', { class: 'fs-admin-app__button fs-admin-app__button--quiet fs-admin-topbar__shop', href: storefrontUrl(), target: '_blank', rel: 'noopener' }, icon('external'), h('span', null, t('nav.viewStore')));
   replace(topbar, menuBtn, h('span', { class: 'fs-admin-topbar__where' }, inStore ? app.store.name : t('app.name')), h('div', { class: 'fs-admin-topbar__actions' }, shop,
     button(other === 'ar' ? 'العربية' : 'English', { kind: 'quiet', lang: other, onClick: () => switchLang(other) }), schemeSwitch(),
-    h('span', { class: 'fs-admin-topbar__user' }, h('span', { class: 'fs-admin-topbar__face', 'aria-hidden': 'true' }, (app.session.user.name || app.session.user.email || '').trim().slice(0, 1).toUpperCase()), h('span', { class: 'fs-admin-topbar__name' }, app.session.user.name || app.session.user.email), h('span', { class: 'fs-admin-topbar__role' }, tOr(`role.${inStore ? app.store.role : app.session.user.platformRole}`, ''))),
+    h('span', { class: 'fs-admin-topbar__user' }, h('span', { class: 'fs-admin-topbar__face', 'aria-hidden': 'true' }, initial), h('span', { class: 'fs-admin-topbar__name' }, who), h('span', { class: 'fs-admin-topbar__role' }, role)),
     button(t('auth.logout'), { icon: 'logout', iconOnly: true, kind: 'quiet', onClick: () => logout() })));
 }
 /** admin.<root>:port -> <slug>.<root>:port, keeping scheme and port. */
@@ -174,6 +178,7 @@ async function start() {
   app.api = createApi({ onUnauthorized: () => { if (!app.session) return; app.session = null; sidebar = null; app.router.setGuard(null); app.router.go(`/login?next=${encodeURIComponent(location.pathname + location.search)}&expired=1`); } });
   app.router = createRouter({ routes, onRoute });
   await loadSession();
+  hints(root);
   app.router.start();
 }
 start().catch((e) => {

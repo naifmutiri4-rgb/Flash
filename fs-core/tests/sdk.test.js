@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { apiPath, apiRoot, createEvents, createFs, createIdempotency } from '../fs-sdk.js';
+import { NEWSLETTER_CONSENT_VERSION, apiPath, apiRoot, createEvents, createFs, createIdempotency } from '../fs-sdk.js';
 import { loadTheme, satisfies } from '../fs-theme-loader.js';
 
 const tick = () => new Promise((resolve) => { setTimeout(resolve, 0); });
@@ -196,4 +196,17 @@ test('theme loader checks the contract range', () => {
   assert.equal(loadTheme({ fs, root, data: { theme: { id: 'aurora', version: '9.0.0', contract: '^9.0.0' } } }).compatible, false);
   assert.equal(root.attributes['data-fs-theme'], undefined);
   assert.deepEqual(errors, ['theme']);
+});
+test('newsletter: sends the address with the consent version, and passes field errors on', async () => {
+  const { fs, calls } = server((c) => (c.body.email === 'x' ? { status: 400, body: { error: { code: 'VALIDATION', message: 'no', fields: { email: 'bad' } } } } : { body: { ok: true } }));
+  assert.deepEqual(await fs.newsletter.subscribe({ email: 'a@b.co' }), { ok: true });
+  assert.deepEqual([calls[0].method, calls[0].url, calls[0].body], ['POST', '/api/v1/newsletter', { email: 'a@b.co', consentVersion: NEWSLETTER_CONSENT_VERSION }]);
+  assert.equal(calls[0].headers['X-FS-CSRF'], 't1');
+  await assert.rejects(fs.newsletter.subscribe({ email: 'x' }), (e) => e.code === 'VALIDATION' && e.fields.email === 'bad');
+});
+test('messages: sends the contact form as it is', async () => {
+  const { fs, calls } = server(() => ({ body: { ok: true } }));
+  const values = { name: 'N', email: 'a@b.co', message: 'Hi', subject_ref: '' };
+  assert.deepEqual(await fs.messages.send(values), { ok: true });
+  assert.deepEqual([calls[0].method, calls[0].url, calls[0].body], ['POST', '/api/v1/messages', values]);
 });

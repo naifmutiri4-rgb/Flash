@@ -12,6 +12,8 @@ export function loading(props = {}, ctx) {
 
 export function skeleton(variant = 'lines', count = 3) {
   if (variant === 'spinner') return html`<span class="fs-loading__spinner" aria-hidden="true"></span>`;
-  const piece = variant === 'cards' ? 'fs-loading__card' : 'fs-loading__line';
-  return Array.from({ length: Math.min(Number(count) || 1, 24) }, () => html`<span class="${piece}" aria-hidden="true"></span>`);
+  const piece = variant === 'cards'
+    ? html`<span class="fs-loading__card" aria-hidden="true"><span class="fs-loading__bar"></span><span class="fs-loading__bar"></span><span class="fs-loading__bar"></span></span>`
+    : html`<span class="fs-loading__line" aria-hidden="true"></span>`;
+  return Array.from({ length: Math.min(Number(count) || 1, 24) }, () => piece);
 }

@@ -23,7 +23,7 @@ export function productsScreen(params, query) {
   const list = listing({ query, search: t('product.search'), caption: t('nav.products'),
     filters: [{ id: 'type', label: t('product.type'), options: TYPES.map((v) => ({ value: v, label: t(`type.${v}`) })) }, { id: 'status', label: t('field.status'), options: ['active', 'draft', 'archived'].map((v) => ({ value: v, label: t(`status.${v}`) })) }],
     fetchPage: (s, signal) => app.api.get(sp('products'), { q: s.q, type: s.type, status: s.status, page: s.page }, { signal }),
-    empty: () => emptyState(t('product.empty'), t('product.emptyText'), add()),
+    empty: () => emptyState(t('product.empty'), t('product.emptyText'), add('plus'), 'products'),
     columns: [
       { id: 'title', label: t('product.title'), primary: true, render: (r, i) => { const src = r.images?.[0]?.url; return h('span', { class: 'fs-admin-products__cell' }, src ? h('img', { class: 'fs-admin-products__thumb', src, alt: '', loading: i < 5 ? null : 'lazy', width: 44, height: 44 }) : h('span', { class: 'fs-admin-products__thumb', 'aria-hidden': 'true' }), h('a', { class: 'fs-admin-products__link', href: href(r) }, h('span', { class: 'fs-admin-products__name' }, loc(r.title) || r.slug), h('span', { class: 'fs-admin-products__type' }, t(`type.${r.type}`)))); } },
       { id: 'price', label: t('product.price'), num: true, plain: true, render: (r) => h('button', { type: 'button', class: 'fs-admin-products__quick', 'aria-label': t('product.quickOf', { name: loc(r.title), price: formatMoney(r.price, app.currency, getLang()) }), on: { click: () => quick(r) } }, formatMoney(r.price, app.currency, getLang()), icon('edit')) },

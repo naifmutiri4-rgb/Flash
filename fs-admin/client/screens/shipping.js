@@ -31,7 +31,7 @@ export function shippingScreen(params, query) {
     }
   });
   const list = listing({ query, caption: t('nav.shipping'), fetchPage: (s, signal) => app.api.get(sp('shipping-methods'), { page: s.page }, { signal }),
-    empty: () => emptyState(t('shipping.empty'), t('shipping.emptyText'), button(t('shipping.add'), { kind: 'primary', onClick: () => { edit(null); } })),
+    empty: () => emptyState(t('shipping.empty'), t('shipping.emptyText'), button(t('shipping.add'), { kind: 'primary', icon: 'plus', onClick: () => { edit(null); } }), 'shipping'),
     columns: [{ id: 'name', label: t('shipping.name'), primary: true, render: (r) => h('button', { type: 'button', class: 'fs-admin-table__link', on: { click: () => edit(r) } }, loc(r.name)) },
       { id: 'where', label: t('shipping.where'), render: (r) => (r.countries?.length ? joined(r.countries.map(country)) : t('shipping.everywhere')) }, { id: 'days', label: t('shipping.days'), render: (r) => (r.minDays == null && r.maxDays == null ? '—' : ltr([...new Set([r.minDays, r.maxDays].filter((x) => x != null))].join('–'))) },
       { id: 'price', label: t('shipping.price'), num: true, render: (r) => money(r.price) }, { id: 'free', label: t('shipping.freeOver'), num: true, render: (r) => money(r.freeOver) }, { id: 'status', label: t('field.status'), render: (r) => badge(r.active === false ? 'inactive' : 'active') },

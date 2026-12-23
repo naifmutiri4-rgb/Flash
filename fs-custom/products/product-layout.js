@@ -31,7 +31,7 @@ export function productLayout(props = {}, ctx) {
       const noTimes = product.type === 'booking' && !(product.bookingSlots ?? []).some((s) => s.remaining > 0);
       return html`${breadcrumbs ?? ''}<div class="fs-product-layout__main">
   <div class="fs-product-layout__media">${props.gallery ?? productGallery({ images: product.images, type: product.type, title: product.title }, ctx)}</div>
-  <div class="fs-product-layout__details">
+  <div class="fs-product-layout__side"><div class="fs-product-layout__details">
     <p class="fs-product-layout__type">${ctx.t(`custom.type.${product.type}`)}${product.badge ? badge({ label: product.badge }, ctx) : ''}</p>
     ${heading(level, 'fs-product-layout__title', product.title)}
     ${product.rating?.count > 0 ? html`<a class="fs-product-layout__rating" href="#fs-reviews">${rating({ ...product.rating }, ctx)}</a>` : ''}
@@ -45,7 +45,7 @@ export function productLayout(props = {}, ctx) {
         ${wishlist({ mode: 'toggle', productId: product.id, title: product.title, active: wished }, ctx)}</div>`}
     </form>
     <p class="fs-product-layout__delivery">${icon({ name: DELIVERY[product.type] ?? 'box' }, ctx)}<span data-fs-delivery${product.variants?.length > 1 ? html` aria-live="polite"` : ''}>${deliveryText(product, picked, ctx)}</span></p>
-  </div>
+  </div></div>
 </div>
 ${props.description ?? (product.description ? productDescription({ html: product.description }, ctx) : '')}
 ${afterDetails ?? ''}${reviews ?? ''}`;

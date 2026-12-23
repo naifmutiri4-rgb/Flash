@@ -49,7 +49,7 @@ Root: `<div class="fs-app" id="fs-app" data-fs-theme="<id>" lang dir>` holds eve
 `fs-tokens/core.css`: `--fs-core-*` on `.fs-app`; `fs-tokens/custom.css`: `--fs-custom-*` defaults on `.fs-app`.
 Core reads brand values only as e.g. `--fs-core-color-accent: var(--fs-custom-color-primary, <neutral>)`.
 Customisable tokens (exact names): `--fs-custom-color-{primary,on-primary,secondary,on-secondary,background,surface,text,muted,border,success,danger,warning}`,
-`--fs-custom-font-{body,heading}`, `--fs-custom-radius-{sm,md,lg}`, `--fs-custom-shadow-{sm,md}`, `--fs-custom-space-section`, `--fs-custom-container-width`, `--fs-custom-font-scale`.
+`--fs-custom-font-{body,heading}`, `--fs-custom-radius-{sm,md,lg}`, `--fs-custom-shadow-{sm,md}`, `--fs-custom-space-section`, `--fs-custom-container-width`, `--fs-custom-font-scale`. Optional: `--fs-custom-radius-button` (defaults to `--fs-custom-radius-sm`; `999px` is a pill) and `--fs-custom-color-light` (decorative glow; defaults to `--fs-custom-color-secondary`).
 Structural/protected: `--fs-core-{space-1..8,z-header,z-overlay,z-modal,z-toast,touch-target(44px),focus-ring,...}`.
 `!important` forbidden everywhere except the reduced-motion block in core. Logical properties only. `:focus-visible` always visible.
 Targets >= 44x44px. Mobile-first; breakpoints 768px and 1280px. Keyframes: `fs-core-*`, `fs-custom-*`, `<theme-id>-*`, `fs-admin-*`.
@@ -153,6 +153,8 @@ Agent-05 `fs-server/services/index.js` `createServices(pool)` → `{store, catal
 `store.get(storeId)`, `catalog.listProducts(storeId, query, {locale,currency})`, `catalog.getProduct(storeId, slug, opts)`, `catalog.listCategories(storeId, opts)`, `catalog.getPage(storeId, slug, opts)`, `catalog.listReviews(storeId, {productSlug?,limit}, opts)`,
 `cart.get(storeId, session, opts)`, `orders.list/get(storeId, customerId, ...)`, `subscriptions.list(storeId, customerId, opts)`, `engagement.wishlist/wallet/loyalty/addresses(storeId, customerId, opts)`, `cart.shippingMethods(storeId, session, opts)`,
 `themes.getActive(storeId)` → `{publicationId, themeId, version, hash, settings, sections}`, `themes.getPreview(token)` (same shape, `publicationId:"preview-<cid>-<rev>"`), `themes.getFiles(themeId, version)` → `{hash, files:Map}` (hash-verified), `themes.getSettingsFor(publicationId)`.
+New stores start with the theme `lapis` through `store_settings.default_theme`; stores created before migration 008 keep `aurora`. A published theme always wins.
+
 Seed (`fs-server/scripts/seed.js`): stores `demo` (ar/SAR, every product type, theme `aurora`) and `atlas` (en/USD ltr, theme `mono`). Users (dev only): `owner@fs.test`, `merchant@demo.test`, `designer@demo.test`, `support@demo.test`, `merchant@atlas.test`; password `fs-dev-password`. Customers log in by OTP.
 
 ## 15. Additions adopted from research (binding)

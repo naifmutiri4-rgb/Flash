@@ -1,5 +1,7 @@
-import { html, safeUrl } from '../shared/html.js';
+import { html } from '../shared/html.js';
 import { view, resolveState } from '../shared/state.js';
+import { icon } from '../shared/icons.js';
+import { isZero } from '../shared/money.js';
 import { slot } from '../shared/slot.js';
 import { cartItem } from './cart-item.js';
 import { cartSummary } from './cart-summary.js';
@@ -15,8 +17,8 @@ export function cart(props = {}, ctx) {
     ready: () => html`<div class="fs-cart__main">
       ${slot('cart.before-items', ctx)}
       <div class="fs-cart__head"><h1 class="fs-cart__title">${t('core.cart.title')}</h1><p class="fs-cart__count">${t('core.cart.items', { count: data.itemCount })}</p></div>
+      ${data.shippingMethod && isZero(data.totals?.shipping) && html`<p class="fs-cart__free">${icon('check', { size: 18 })}<span>${t('core.price.shipping')}: ${t('core.price.free')}</span></p>`}
       <ul class="fs-cart__items" role="list">${data.items.map((item, i) => html`<li>${cartItem({ item, headingLevel: 2, eager: i < 4 }, ctx)}</li>`)}</ul>
-      <a class="fs-cart__continue" href="${safeUrl(ctx.url('/products'))}">${t('core.cart.continue')}</a>
     </div>
     <div class="fs-cart__aside">${cartSummary({ cart: data }, ctx)}${slot('cart.after-summary', ctx)}</div>`,
   });

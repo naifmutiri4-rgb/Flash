@@ -1,6 +1,7 @@
 import { h, replace } from '../core/dom.js';
 import { t, tOr, loc, timeEl, ltr, fmtDate, fmtTime } from '../core/i18n.js';
 import { app, sp, seg } from '../core/app.js';
+import { icon } from '../core/icons.js';
 import { page, button, emptyState, badge, asyncView, panel } from '../core/ui.js';
 import { copyBtn, toast, toastError } from '../core/overlay.js';
 import { can } from '../core/permissions.js';
@@ -24,7 +25,7 @@ export function domainsScreen() {
   } });
   // An empty list has its own button, so the one in the header waits for the first domain.
   const top = button(t('domains.add'), { kind: 'primary', icon: 'plus', hidden: true, onClick: () => { add(); } });
-  const view = asyncView({ kind: 'cards', load: async (signal) => asList(await app.api.get(sp('domains'), null, { signal })).items, empty: (d) => { top.hidden = !d.length; return d.length ? null : emptyState(t('domains.empty'), t('domains.emptyText', { host: target }), button(t('domains.add'), { kind: 'primary', onClick: () => { add(); } })); },
+  const view = asyncView({ kind: 'cards', load: async (signal) => asList(await app.api.get(sp('domains'), null, { signal })).items, empty: (d) => { top.hidden = !d.length; return d.length ? null : emptyState(t('domains.empty'), t('domains.emptyText', { host: target }), button(t('domains.add'), { kind: 'primary', icon: 'plus', onClick: () => { add(); } }), 'domains'); },
     render: (rows) => rows.map((d) => h('section', { class: 'fs-admin-main__panel' }, h('div', { class: 'fs-admin-main__row' }, h('h2', { class: 'fs-admin-main__panel-title' }, ltr(d.domain)), badge(d.status), button(`${t('action.delete')} — ${d.domain}`, { icon: 'trash', iconOnly: true, kind: 'quiet', onClick: () => deleteRow({ path: sp(`domains/${seg(d.id)}`), name: d.domain, text: t('domains.deleteText'), reload: view.reload }) })),
       d.status !== 'verified' && [h('p', null, t('domains.steps')), h('div', { class: 'fs-admin-table' }, h('table', { class: 'fs-admin-table__table' }, h('caption', { class: 'fs-admin-app__sr' }, t('domains.records')), h('thead', null, h('tr', null, ['type', 'name', 'value'].map((k) => h('th', { scope: 'col', class: 'fs-admin-table__head' }, t(`domains.${k}`))))),
         h('tbody', null, dnsRecords(d, target).map((r) => h('tr', { class: 'fs-admin-table__row' }, h('th', { scope: 'row', class: 'fs-admin-table__cell fs-admin-table__cell--primary' }, ltr(r.type)), ['name', 'value'].map((k) => h('td', { class: 'fs-admin-table__cell', 'data-label': t(`domains.${k}`) }, h('span', { class: 'fs-admin-main__code' }, ltr(r[k]), copyBtn(r[k], t(`domains.${k}`)))))))))), h('p', { class: 'fs-admin-main__muted' }, t('domains.wait')), button(t('domains.verify'), { kind: 'primary', icon: 'refresh', onClick: () => verify(d) })])) });
@@ -71,13 +72,16 @@ export function subjectOf({ before, after }) {
   if (d.themeId) return [d.name, d.themeId, d.version].filter(Boolean).join(' ');
   return loc(d.name) || loc(d.title) || d.code || d.domain || d.email || d.description || d.url || null;
 }
+/** The picture of the area an entry belongs to; the words beside it say the same. */
+const AREAS = [['order', 'orders'], ['refund', 'undo'], ['payment', 'payments'], ['product', 'products'], ['inventory', 'products'], ['categor', 'categories'], ['customer', 'customers'], ['wallet', 'customers'], ['coupon', 'coupons'], ['review', 'reviews'], ['shipping', 'shipping'], ['theme', 'themes'], ['page', 'pages'], ['domain', 'domains'], ['member', 'members'], ['invit', 'members'], ['webhook', 'automation'], ['setting', 'settings'], ['store', 'store']];
+const iconOf = (r) => AREAS.find(([k]) => `${r.entity} ${r.action}`.toLowerCase().includes(k))?.[1] || 'audit';
 /** What happened, newest first, under the day it happened on. */
 function activity(rows) {
   const days = []; const now = fmtDate(new Date().toISOString(), false);
   for (const r of rows) { const at = r.at ?? r.createdAt; const day = fmtDate(at, false); if (days.at(-1)?.day !== day) days.push({ day, rows: [] }); days.at(-1).rows.push({ ...r, at }); }
   const subject = (r) => r.entityId && (tOr(`pay.${r.entityId}`, '') || (subjectOf(r) ? h('bdi', null, subjectOf(r)) : ltr(r.entityId.slice(0, 8))));
   const detail = (r) => { const c = changes(r.before, r.after); if (!c.length) return null; const box = h('div'); const d = h('details', { class: 'fs-admin-table__diff', on: { toggle: () => { if (d.open && !box.firstChild) replace(box, h('ul', null, c.map((x) => h('li', null, ltr(x.key), ': ', h('bdi', null, x.from), ' ← ', h('bdi', null, x.to))))); } } }, h('summary', null, t('audit.count', { n: c.length })), box); return d; };
-  return h('section', { class: 'fs-admin-main__panel fs-admin-main__log' }, days.map((d) => [h('h2', null, d.day === now ? t('audit.today') : d.day), h('ol', null, d.rows.map((r) => h('li', null, h('time', { datetime: r.at }, fmtTime(r.at)),
+  return h('section', { class: 'fs-admin-main__panel fs-admin-main__log' }, days.map((d) => [h('h2', null, d.day === now ? t('audit.today') : d.day), h('ol', null, d.rows.map((r) => h('li', null, h('time', { datetime: r.at }, fmtTime(r.at)), h('span', { class: 'fs-admin-main__log-icon', 'aria-hidden': 'true' }, icon(iconOf(r))),
     h('div', null, h('p', null, h('strong', null, tOr(`audit.act.${r.action.split('.').pop()}`, r.action)), ' ', tOr(`entity.${r.entity}`, r.entity), ' ', subject(r)), h('p', { class: 'fs-admin-main__muted' }, (r.actorName ?? r.actor?.name) || t('audit.system')), detail(r)))))]));
 }
 export function auditScreen(params, query) {

@@ -11,7 +11,7 @@ export function rowActions({ name, onEdit, onDelete }) {
   return [onEdit && button(`${t('action.edit')} — ${name}`, { icon: 'edit', iconOnly: true, kind: 'quiet', onClick: () => { onEdit(); } }), onDelete && button(`${t('action.delete')} — ${name}`, { icon: 'trash', iconOnly: true, kind: 'quiet', onClick: () => onDelete() })];
 }
 export async function deleteRow({ path, name, text, reload }) {
-  if (await confirmDialog({ title: t('delete.title', { name }), text: text || t('delete.text'), confirm: t('action.delete'), danger: true, action: () => app.api.delete(path) })) { toast(t('delete.done')); reload(); }
+  if (await confirmDialog({ mark: 'trash', title: t('delete.title', { name }), text: text || t('delete.text'), confirm: t('action.delete'), danger: true, action: () => app.api.delete(path) })) { toast(t('delete.done')); reload(); }
 }
 
 export function categoriesScreen(params, query) {
@@ -30,7 +30,7 @@ export function categoriesScreen(params, query) {
   });
   const list = listing({ query, caption: t('nav.categories'),
     fetchPage: async (s, signal) => { const r = asList(await app.api.get(sp('categories'), { page: s.page, pageSize: 100 }, { signal })); all = r.items; return r; },
-    empty: () => emptyState(t('category.empty'), t('category.emptyText'), button(t('category.add'), { kind: 'primary', onClick: () => { edit(null); } })),
+    empty: () => emptyState(t('category.empty'), t('category.emptyText'), button(t('category.add'), { kind: 'primary', icon: 'plus', onClick: () => { edit(null); } }), 'categories'),
     columns: [{ id: 'title', label: t('category.name'), primary: true, render: (r) => h('button', { type: 'button', class: 'fs-admin-table__link', on: { click: () => edit(r) } }, loc(r.title)) },
       { id: 'parent', label: t('category.parent'), render: (r) => loc(all.find((x) => x.id === r.parentId)?.title) || '—' },
       { id: 'hidden', label: t('field.status'), plain: true, render: (r) => (r.hidden ? badge('hidden') : h('span', { class: 'fs-admin-main__muted' }, t('status.active'))) },
@@ -41,8 +41,8 @@ export function categoriesScreen(params, query) {
 export function reviewsScreen(params, query) {
   const set = async (r, status) => { try { await app.api.patch(sp(`reviews/${seg(r.id)}`), { status }); toast(t(`reviews.${status}Done`)); list.reload({ quiet: true }); } catch (e) { toastError(e); } };
   const list = listing({ query: { status: 'pending', ...query }, caption: t('nav.reviews'), filters: [{ id: 'status', label: t('field.status'), options: ['pending', 'approved', 'rejected'].map((v) => ({ value: v, label: t(`status.${v}`) })) }],
-    fetchPage: (s, signal) => app.api.get(sp('reviews'), { status: s.status, page: s.page }, { signal }), empty: () => emptyState(t('reviews.empty'), t('reviews.emptyText')),
-    quiet: (s, showAll) => s.status === 'pending' && s.page === 1 && emptyState(t('reviews.noneWaiting'), null, button(t('reviews.all'), { onClick: () => { showAll(); } })),
+    fetchPage: (s, signal) => app.api.get(sp('reviews'), { status: s.status, page: s.page }, { signal }), empty: () => emptyState(t('reviews.empty'), t('reviews.emptyText'), null, 'reviews'),
+    quiet: (s, showAll) => s.status === 'pending' && s.page === 1 && emptyState(t('reviews.noneWaiting'), null, button(t('reviews.all'), { onClick: () => { showAll(); } }), 'check'),
     columns: [{ id: 'product', label: t('reviews.product'), primary: true, render: (r) => loc(r.productTitle ?? r.product?.title) || '—' }, { id: 'rating', label: t('reviews.rating'), render: (r) => ltr(`${r.rating} / 5`) },
       { id: 'body', label: t('reviews.body'), render: (r) => h('div', { class: 'fs-admin-table__text' }, h('p', { dir: 'auto' }, r.body || '—'), h('p', { class: 'fs-admin-main__muted' }, r.author || t('reviews.anonymous'), ' · ', timeEl(r.createdAt, false))) },
       { id: 'status', label: t('field.status'), plain: true, render: (r) => badge(r.status) },

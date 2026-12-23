@@ -15,12 +15,13 @@ export function notification(props = {}, ctx) {
   return html`<div class="fs-notification fs-notification--inline" data-fs-state="${state}"${state === 'loading' ? html` aria-busy="true"` : ''}>${notificationItem({ message, type }, ctx)}</div>`;
 }
 
+/** `action`: { url, label } is a link; { label, run } is a button for something that can be undone (see client/toast.js). */
 export function notificationItem({ message, type = 'info', dismissible = false, action }, ctx) {
   const tone = ICONS[type] ? type : 'info';
   return html`<div class="fs-notification__item fs-notification__item--${tone}" data-fs-toast>
-  <span class="fs-notification__icon">${icon(ICONS[tone], { size: 22 })}</span>
+  <span class="fs-notification__icon">${icon(ICONS[tone], { size: 17 })}</span>
   <p class="fs-notification__text">${message}</p>
-  ${action && html`<a class="fs-notification__action" href="${safeUrl(action.url)}">${action.label}</a>`}
-  ${dismissible && html`<button type="button" class="fs-app__icon-btn fs-notification__close" data-fs-action="toast.close" aria-label="${ctx.t('core.action.close')}">${icon('close', { size: 20 })}</button>`}
+  ${action && (action.url ? html`<a class="fs-notification__action" href="${safeUrl(action.url)}">${action.label}</a>` : html`<button type="button" class="fs-notification__action" data-fs-toast-action>${action.label}</button>`)}
+  ${dismissible && html`<button type="button" class="fs-app__icon-btn fs-notification__close" data-fs-action="toast.close" aria-label="${ctx.t('core.action.close')}">${icon('close', { size: 16 })}</button>`}
 </div>`;
 }

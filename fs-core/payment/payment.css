@@ -1,7 +1,7 @@
-.fs-payment { display: grid; gap: var(--fs-core-space-4); inline-size: 100%; max-inline-size: 560px; margin-inline: auto; padding: var(--fs-core-space-5) var(--fs-core-space-4); background: var(--fs-core-color-surface); border: 1px solid var(--fs-core-color-border); border-radius: var(--fs-core-radius-lg); }
+.fs-payment { display: grid; gap: var(--fs-core-space-4); inline-size: 100%; max-inline-size: 560px; margin-inline: auto; padding: var(--fs-core-space-5) var(--fs-core-space-4); border: 1px solid var(--fs-core-edge); border-radius: var(--fs-core-radius-lg); background: var(--fs-core-glass); -webkit-backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fs-core-color-surface) 70%, transparent), 0 1px 2px rgb(20 22 28 / 0.06), 0 14px 34px -18px rgb(20 22 28 / 0.22); }
 .fs-payment__title { font-size: var(--fs-core-text-xl); font-weight: 700; }
 .fs-payment__due { padding: var(--fs-core-space-4); border-radius: var(--fs-core-radius-md); background: var(--fs-core-color-subtle); }
-.fs-payment__amount { font-size: var(--fs-core-text-2xl); font-weight: 700; }
+.fs-payment__amount { font-family: var(--fs-core-font-heading); font-size: var(--fs-core-text-2xl); font-weight: 700; }
 
 .fs-payment-methods { min-inline-size: 0; }
 .fs-payment-methods__list { display: grid; gap: var(--fs-core-space-2); }
@@ -11,6 +11,7 @@
 .fs-payment-status__body { flex: 1 1 200px; min-inline-size: 0; }
 .fs-payment-status__title { font-size: var(--fs-core-text-lg); font-weight: 700; }
 .fs-payment-status--paid { background: var(--fs-core-color-success-soft); color: var(--fs-core-color-success-text); }
+.fs-payment-status--paid .fs-payment-status__icon { background: var(--fs-core-color-success-text); color: var(--fs-core-color-surface); }
 .fs-payment-status--failed { background: var(--fs-core-color-danger-soft); color: var(--fs-core-color-danger-text); }
 .fs-payment-status--pending { background: var(--fs-core-color-warning-soft); color: var(--fs-core-color-warning-text); }
 .fs-payment-status[data-fs-poll="true"] .fs-payment-status__icon { animation: fs-core-pulse 1.6s ease-in-out infinite; }

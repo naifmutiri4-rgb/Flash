@@ -56,7 +56,7 @@ function copies() {
     rows.more = themes.filter((x) => !rows.some((c) => c.themeId === x.themeId)).slice(0, 3);
     return rows;
   },
-    empty: (d) => (d.length ? null : emptyState(t('studio.noCopies'), t('studio.noCopiesText'), button(t('studio.market'), { kind: 'primary', onClick: () => { app.router.go(storeUrl('themes?tab=market')); } }))),
+    empty: (d) => (d.length ? null : emptyState(t('studio.noCopies'), t('studio.noCopiesText'), button(t('studio.market'), { kind: 'primary', onClick: () => { app.router.go(storeUrl('themes?tab=market')); } }), 'themes')),
     render: (list) => [h('ul', { class: 'fs-admin-theme-customizer__copies' }, list.map((c, at) => {
       const base = copyPath(c.id);
       const live = c.published === true;
@@ -78,7 +78,7 @@ function copies() {
             allowed && [when ? t('schedule.edit') : t('publish.schedule'), 'clock', () => scheduleCopy({ base, copy: c, onDone: () => view.reload() })],
             [t('action.duplicate'), 'copy', () => nameModal({ title: t('studio.duplicate'), name: t('studio.copyOf', { name: c.name }).slice(0, 80), submitLabel: t('action.duplicate'), savedText: t('studio.duplicated'), send: (name) => app.api.post(sp('themes/copies'), { name, themeId: c.themeId, version: c.version, fromCopyId: c.id }), onDone: () => view.reload() })],
             [t('action.rename'), 'edit', () => nameModal({ title: t('studio.rename'), name: c.name, submitLabel: t('action.rename'), send: (name) => app.api.put(base, { name, revision: c.revision }), onDone: () => view.reload() })],
-            !live && [t('action.delete'), 'trash', async () => { if (await confirmDialog({ title: t('studio.deleteTitle', { name: c.name }), text: t('studio.deleteText'), confirm: t('action.delete'), danger: true, action: () => app.api.delete(base) })) { toast(t('studio.deleted')); view.reload(); } }, true]
+            !live && [t('action.delete'), 'trash', async () => { if (await confirmDialog({ mark: 'trash', title: t('studio.deleteTitle', { name: c.name }), text: t('studio.deleteText'), confirm: t('action.delete'), danger: true, action: () => app.api.delete(base) })) { toast(t('studio.deleted')); view.reload(); } }, true]
           ]))));
     })), write && list.more?.length > 0 && h('section', { class: 'fs-admin-theme-customizer__more' }, h('div', { class: 'fs-admin-toolbar' }, h('h2', { class: 'fs-admin-main__panel-title' }, t('studio.more')), h('a', { class: 'fs-admin-stats__all', href: storeUrl('themes?tab=market') }, t('studio.allThemes'))), h('ul', { class: 'fs-admin-theme-customizer__market' }, list.more.map((v, at) => themeCard(v, false, list.length + at))))] });
   return view;
@@ -97,7 +97,7 @@ function market() {
 function publications() {
   const allowed = can(app.store, 'themes.publish');
   const view = asyncView({ load: async (signal) => asList(await app.api.get(sp('themes/publications'), null, { signal })).items,
-    empty: (d) => (d.length ? null : emptyState(t('rollback.none'), t('rollback.noneText'))),
+    empty: (d) => (d.length ? null : emptyState(t('rollback.none'), t('rollback.noneText'), null, 'audit')),
     render: (list) => h('div', { class: 'fs-admin-rollback' }, h('p', { class: 'fs-admin-main__muted' }, t('rollback.lead')), h('ol', { class: 'fs-admin-rollback__list' }, list.map((p) => {
       const live = p.active;
       const label = p.name || p.themeId;

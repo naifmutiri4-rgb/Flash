@@ -1,0 +1,35 @@
+{
+  "id": "ink",
+  "version": "1.0.0",
+  "name": {
+    "ar": "تحرير",
+    "en": "Editorial"
+  },
+  "description": {
+    "ar": "أبيض ورقي وعناوين بخط الكتب ولون أحمر واحد. يناسب الكتب والمجلات والمتاجر اللي كلامها كثير",
+    "en": "Paper white, serif headlines and one red. Suits books, magazines and shops with a story to read"
+  },
+  "author": "FS Platform",
+  "license": "Proprietary",
+  "contract": "^1.0.0",
+  "pages": [
+    "home",
+    "product",
+    "category",
+    "landing"
+  ],
+  "css": [
+    "tokens.css",
+    "styles.css"
+  ],
+  "schema": "theme.schema.json",
+  "assets": [
+    "assets/preview.svg",
+    "assets/product.svg"
+  ],
+  "preview": "assets/preview.svg",
+  "supports": {
+    "rtl": true,
+    "ltr": true
+  }
+}

@@ -6,7 +6,7 @@ import { empty } from './ui.js';
 
 /** Dialog. Hidden until opened by data-fs-action="modal.open" data-fs-target="<id>"; focus is managed by client/overlay.js. */
 export function modal(props = {}, ctx) {
-  const { id = 'fs-dialog', title, body, children, footer, size = 'md', open = false, alert = false, state = 'ready' } = props;
+  const { id = 'fs-dialog', title, body, children, footer, size = 'md', open = false, alert = false, iconName = 'alert', state = 'ready' } = props;
   let content = body ?? children;
   if (state === 'loading') content = loading({ variant: 'lines' }, ctx);
   else if (state === 'error') content = error({ compact: true, message: props.errorMessage }, ctx);
@@ -19,6 +19,7 @@ export function modal(props = {}, ctx) {
   <div class="fs-modal__backdrop" data-fs-action="modal.close"></div>
   <div class="fs-modal__panel" data-fs-panel tabindex="-1">
     <div class="fs-modal__head">
+      ${alert && html`<span class="fs-modal__icon">${icon(iconName, { size: 20 })}</span>`}
       <h2 class="fs-modal__title" id="${id}-title">${title ?? ctx.t('core.modal.title')}</h2>
       <button type="button" class="fs-app__icon-btn" data-fs-action="modal.close" aria-label="${ctx.t('core.action.close')}">${icon('close')}</button>
     </div>

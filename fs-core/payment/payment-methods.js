@@ -7,6 +7,11 @@ const KNOWN = {
 };
 const ALIASES = { apple_pay: 'applepay', stc_pay: 'stcpay', bank: 'bank_transfer', cash: 'cod' };
 
+/** The store's own name for a method, else ours. */
+export function methodName(method, ctx) {
+  const key = ALIASES[method.id] ?? method.id;
+  return localised(method.label, ctx) || (KNOWN[key] ? ctx.t(`core.payment.method.${key}`) : method.id);
+}
 /** Methods to list. One that can never fit this cart is left out; one that only misses the address stays, with the reason. */
 export const offered = (methods) => methods.map((m) => (typeof m === 'string' ? { id: m } : m)).filter((m) => m.reason !== 'physical_only').map((m) => ({ ...m, disabled: m.disabled ?? m.available === false }));
 /** `selected: null` means nothing is chosen; undefined picks the first usable method. */
@@ -28,7 +33,7 @@ export function paymentMethods(props = {}, ctx) {
     const known = KNOWN[key];
     return choice({
       name, describedBy: `fs-${name}-error`, value: method.id, checked: method.id === active, disabled: method.disabled, attributes: { 'data-fs-action': 'payment.choose' }, iconName: known ?? 'card',
-      title: localised(method.label, ctx) || (known ? t(`core.payment.method.${key}`) : method.id),
+      title: methodName(method, ctx),
       end: method.fee ? html`<span class="fs-app__sr">${t('core.price.payment_fee')} </span>+${money(method.fee, ctx)}` : null,
       text: method.reason === 'not_in_area' ? t('core.payment.not_in_area') : localised(method.description, ctx) || (known ? t(`core.payment.method_text.${key}`) : null),
     });

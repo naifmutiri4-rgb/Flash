@@ -64,6 +64,9 @@ export function createEvents({ onUnhandled = (e) => console.error('[fs]', e) } =
   return { on, once, off, onlyWhen, emit };
 }
 
+/** Version of the consent sentence shown beside the newsletter form. A new wording needs a new version here and in fs-server/services/newsletter.js. */
+export const NEWSLETTER_CONSENT_VERSION = '2026-12';
+
 export class FsApiError extends Error {
   constructor(code, message, { status = 0, fields = null, retryAfter = null } = {}) {
     super(message || code);
@@ -338,10 +341,18 @@ export function createFs(config = {}, { fetch: fetchImpl, storage = sessionStore
     add: async (productId) => { const r = await api.post('/wishlist', { productId }); event.emit('fs:wishlist:updated', { productId, saved: true }); return r; },
     remove: async (productId) => { const r = await api.delete(`/wishlist/${encodeURIComponent(productId)}`); event.emit('fs:wishlist:updated', { productId, saved: false }); return r; },
   };
+  /** Resolves the same way whether or not the address was already on the list. */
+  const newsletter = {
+    subscribe: ({ email, consentVersion = NEWSLETTER_CONSENT_VERSION }) => api.post('/newsletter', { email, consentVersion }),
+  };
+  /** values: { name, email?, phone?, topic?, message, subject_ref }. An email or a phone is needed; subject_ref is the hidden field that stays empty. */
+  const messages = {
+    send: (values) => api.post('/messages', values),
+  };
   const catalog = {
     products: (query, options) => api.get('/products', { query, ...options }),
     product: (slug) => api.get(`/products/${encodeURIComponent(slug)}`),
     categories: () => api.get('/categories'),
   };
-  return { config: settings, event, api, cart, auth, orders, payments, subscriptions, addresses, wishlist, catalog, idempotency };
+  return { config: settings, event, api, cart, auth, orders, payments, subscriptions, addresses, wishlist, catalog, newsletter, messages, idempotency };
 }

@@ -3,14 +3,14 @@ import { buttonStyle } from '../components/button-style.js';
 import { icon } from '../components/icon.js';
 import { productImage } from '../products/product-image.js';
 
-/** hero({ title, text?, image?, layout:'split'|'full'|'center', primary?:{label,url}, secondary?, points?:[string], level?, eager? }) */
+/** hero({ eyebrow?, title, text?, image?, layout:'split'|'full'|'center'|'numbers' (words only, leads into numbers), primary?:{label,url}, secondary?, points?:[string], level?, eager? }) */
 export function hero(props = {}, ctx) {
-  const { title, text, image, layout = 'split', primary, secondary, points = [], level = 1, eager = true } = props;
+  const { eyebrow, title, text, image, layout = 'split', primary, secondary, points = [], level = 1, eager = true } = props;
   const media = Boolean(image?.url);
   return view({
-    block: 'fs-hero', mods: [media ? layout : layout === 'center' ? 'center' : 'plain', media && 'media'], state: resolveState(props, !title), props, ctx, skeleton: { count: 4 },
+    block: 'fs-hero', mods: [layout === 'numbers' ? (media ? 'split' : 'numbers') : media ? layout : layout === 'center' ? 'center' : 'plain', media && 'media'], state: resolveState(props, !title), props, ctx, skeleton: { count: 4 },
     ready: () => html`<div class="fs-hero__inner"><div class="fs-hero__content">
-  ${heading(level, 'fs-hero__title', title)}
+  ${eyebrow ? html`<p class="fs-hero__eyebrow">${eyebrow}</p>` : ''}${heading(level, 'fs-hero__title', title)}
   ${text ? html`<p class="fs-hero__text">${text}</p>` : ''}
   ${primary?.label || secondary?.label ? html`<div class="fs-hero__actions">${primary?.label ? buttonStyle({ label: primary.label, href: primary.url || '/', size: 'lg' }, ctx) : ''}${secondary?.label ? buttonStyle({ label: secondary.label, href: secondary.url || '/', variant: 'outline', size: 'lg' }, ctx) : ''}</div>` : ''}
   ${points.length ? html`<ul class="fs-hero__points">${points.map((p) => html`<li class="fs-hero__point">${icon({ name: 'check', size: 'sm' }, ctx)}<span>${p}</span></li>`)}</ul>` : ''}

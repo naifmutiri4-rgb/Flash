@@ -1,11 +1,21 @@
-.fs-auth { inline-size: 100%; max-inline-size: 440px; margin-inline: auto; padding: var(--fs-core-space-5) var(--fs-core-space-4); display: grid; gap: var(--fs-core-space-5); background: var(--fs-core-color-surface); border: 1px solid var(--fs-core-color-border); border-radius: var(--fs-core-radius-lg); }
+/* The card is glass (shared.css), 420px, on the page's soft light. */
+.fs-auth { display: grid; gap: 14px; inline-size: 100%; max-inline-size: 420px; margin-inline: auto; padding: 26px 18px 22px; }
 .fs-auth--embedded { max-inline-size: none; }
-.fs-auth__head { display: grid; gap: var(--fs-core-space-1); }
-.fs-auth__icon { display: grid; place-items: center; inline-size: 52px; block-size: 52px; margin-block-end: var(--fs-core-space-2); border-radius: 50%; background: var(--fs-core-color-hover); }
-.fs-auth__title { font-size: var(--fs-core-text-xl); font-weight: 700; }
+.fs-auth__head { display: grid; gap: 6px; }
+.fs-auth__brand { display: inline-flex; align-items: center; justify-self: start; min-block-size: var(--fs-core-touch-target); min-inline-size: var(--fs-core-touch-target); margin-block-end: 2px; text-decoration: none; }
+.fs-auth__brand .fs-header__logo { block-size: 32px; }
+.fs-auth__brand .fs-header__name { font-size: calc(1.0625rem * var(--fs-core-font-scale)); }
+.fs-auth__icon { display: grid; place-items: center; inline-size: 56px; block-size: 56px; margin-block-end: 10px; border: 1px solid var(--fs-core-edge); border-radius: 50%; background: var(--fs-core-color-soft); color: var(--fs-core-color-on-soft); box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--fs-core-color-soft) 95%, transparent); }
+.fs-auth__title { font-size: calc(1.625rem * var(--fs-core-font-scale)); }
 .fs-auth__title:focus { outline: none; }
-.fs-auth__text { color: var(--fs-core-color-muted); }
-.fs-login, .fs-register, .fs-otp { display: grid; gap: var(--fs-core-space-4); }
+.fs-auth__text { color: var(--fs-core-color-muted); font-size: calc(0.9375rem * var(--fs-core-font-scale)); }
+.fs-auth[data-fs-step="register"] .fs-auth__title { font-size: calc(1.375rem * var(--fs-core-font-scale)); }
+/* The code step is one thing to do, so it stands in the middle. */
+.fs-auth[data-fs-step="otp"] { gap: 6px; max-inline-size: 440px; padding: 28px 18px 20px; }
+.fs-auth--embedded[data-fs-step="otp"] { max-inline-size: none; }
+.fs-auth[data-fs-step="otp"] .fs-auth__head { justify-items: center; text-align: center; }
+.fs-auth[data-fs-step="otp"] .fs-auth__title { font-size: calc(1.375rem * var(--fs-core-font-scale)); }
+.fs-login, .fs-register, .fs-otp { display: grid; gap: 14px; }
 .fs-login__country { position: relative; flex: none; inline-size: 122px; direction: ltr; }
 .fs-login__select { color: transparent; }
 .fs-login__select option { color: var(--fs-core-color-text); background: var(--fs-core-color-surface); }
@@ -14,11 +24,41 @@
 .fs-app .fs-login__select { background-image: none; padding-inline-end: 0; }
 @media (forced-colors: active) { .fs-login__dial { background: Field; } }
 .fs-app:dir(rtl) .fs-login__phone .fs-app__input[dir="ltr"] { text-align: start; }
-.fs-otp__sent { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--fs-core-space-2); color: var(--fs-core-color-muted); }
-.fs-otp__phone { color: var(--fs-core-color-text); font-weight: 600; }
+.fs-login__phone { margin-block-end: 2px; }
+.fs-otp { justify-items: center; gap: 12px; text-align: center; }
+.fs-otp > * { inline-size: 100%; }
+.fs-otp__sent { color: var(--fs-core-color-muted); font-size: calc(0.90625rem * var(--fs-core-font-scale)); }
+.fs-otp__phone { color: var(--fs-core-color-text); font-weight: 600; white-space: nowrap; }
 .fs-otp__dev { padding: var(--fs-core-space-2) var(--fs-core-space-3); border: 1px dashed var(--fs-core-color-control); border-radius: var(--fs-core-radius-sm); font-size: var(--fs-core-text-sm); }
-.fs-app .fs-otp__code .fs-app__input[dir="ltr"] { min-block-size: 60px; text-align: center; font-size: 1.625rem; font-weight: 600; letter-spacing: 0.35em; padding-inline-start: calc(var(--fs-core-space-3) + 0.35em); font-variant-numeric: tabular-nums; }
-.fs-otp__resend { display: flex; justify-content: center; align-items: center; min-block-size: var(--fs-core-touch-target); color: var(--fs-core-color-muted); font-size: var(--fs-core-text-sm); }
-@media (min-width: 768px) { .fs-auth { padding: var(--fs-core-space-6); } }
-/* A phone is already the size of the card. */
-@media (max-width: 767.98px) { .fs-auth:not(.fs-auth--embedded) { padding: 0; border: 0; background: none; box-shadow: none; } }
+/* One real field over drawn boxes: autofill, paste, deleting and screen readers work as in any field, and each digit stands in its own box.
+   A step is one box and one gap; a digit is 1ch wide (tabular), and the letter spacing carries the next one to its box. */
+.fs-otp__code { --fs-core-otp-digits: 6; --fs-core-otp-gap: 7px; --fs-core-otp-step: calc((100cqi + var(--fs-core-otp-gap)) / var(--fs-core-otp-digits)); gap: 10px; justify-items: center; }
+.fs-otp[data-fs-length="4"] .fs-otp__code { --fs-core-otp-digits: 4; }
+.fs-otp[data-fs-length="5"] .fs-otp__code { --fs-core-otp-digits: 5; }
+.fs-otp[data-fs-length="7"] .fs-otp__code { --fs-core-otp-digits: 7; }
+.fs-otp[data-fs-length="8"] .fs-otp__code { --fs-core-otp-digits: 8; }
+.fs-otp__code .fs-app__label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.fs-otp__code .fs-app__control { position: relative; container-type: inline-size; inline-size: 100%; max-inline-size: calc(var(--fs-core-otp-digits) * 52px + (var(--fs-core-otp-digits) - 1) * var(--fs-core-otp-gap)); block-size: 54px; margin-block-start: 6px; overflow: clip; overflow-clip-margin: 28px; }
+.fs-otp__boxes { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--fs-core-otp-gap); }
+.fs-otp__box { border: 1px solid color-mix(in srgb, var(--fs-core-color-text) 22%, transparent); border-radius: var(--fs-core-radius-md); background: color-mix(in srgb, var(--fs-core-color-surface) 72%, transparent); box-shadow: var(--fs-core-lit), 0 2px 6px -2px color-mix(in srgb, var(--fs-core-color-text) 14%, transparent); transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease; }
+.fs-otp__box[data-fs-next] ~ .fs-otp__box { border-color: var(--fs-core-edge); }
+.fs-app .fs-otp__code .fs-app__input[dir="ltr"] {
+  position: relative; flex: none; inline-size: calc(100cqi + var(--fs-core-otp-step)); min-block-size: 0; block-size: 100%; padding: 0; padding-inline-start: calc((var(--fs-core-otp-step) - var(--fs-core-otp-gap) - 1ch) / 2);
+  border: 0; border-radius: 0; background: none; box-shadow: none; caret-color: var(--fs-core-color-accent); animation: none;
+  font-family: var(--fs-core-font-heading); font-size: 1.375rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: calc(var(--fs-core-otp-step) - 1ch); text-align: start;
+}
+.fs-otp__code:has(:focus-visible) .fs-otp__box[data-fs-next] { border-color: var(--fs-core-color-accent); transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--fs-core-color-accent), 0 0 0 4px color-mix(in srgb, var(--fs-core-color-accent) 14%, transparent), 0 10px 26px -8px color-mix(in srgb, var(--fs-core-color-soft) 95%, transparent); }
+.fs-otp__code:has([aria-invalid="true"]) .fs-app__control { animation: fs-core-shake 420ms ease-in-out 1; }
+.fs-otp__code:has([aria-invalid="true"]) .fs-otp__box { border-color: var(--fs-core-color-danger-text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fs-core-color-danger) 14%, transparent); }
+.fs-otp__code .fs-app__input[aria-invalid="true"] { color: var(--fs-core-color-danger-text); }
+.fs-otp__resend { display: flex; justify-content: center; align-items: center; min-block-size: var(--fs-core-touch-target); margin-block: -8px; color: var(--fs-core-color-muted); font-size: var(--fs-core-text-sm); font-variant-numeric: tabular-nums; }
+.fs-otp__change { margin-block: -4px; color: var(--fs-core-color-muted); font-size: var(--fs-core-text-sm); font-weight: 500; text-decoration: none; justify-content: center; inline-size: auto; padding-inline: 12px; }
+@media (hover: hover) { .fs-otp__change:hover { color: var(--fs-core-color-text); } }
+@media (min-width: 768px) {
+  .fs-auth { padding: 32px 28px 28px; }
+  .fs-auth[data-fs-step="otp"] { padding: 32px 28px 24px; }
+  .fs-auth[data-fs-step="register"] { padding: 30px 28px 24px; }
+  .fs-otp__code { --fs-core-otp-gap: 10px; }
+  .fs-otp__code .fs-app__control { block-size: 60px; }
+  .fs-app .fs-otp__code .fs-app__input[dir="ltr"] { font-size: 1.625rem; }
+}

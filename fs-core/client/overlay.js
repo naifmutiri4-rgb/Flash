@@ -11,6 +11,7 @@ export function createOverlays(root) {
   function makeDraggable(element, panel) {
     if (draggable.has(element) || panel === element) return;
     draggable.add(element);
+    if (element.getAttribute('role') === 'alertdialog') return; // a question floats in the middle; it is answered, not swiped away
     const head = panel.querySelector('.fs-modal__head');
     dragToClose(panel, head ? { handle: head, axis: 'y', enabled: phone, onClose: () => close(element) } : { axis: 'x', onClose: () => close(element) });
   }

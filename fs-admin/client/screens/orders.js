@@ -1,7 +1,8 @@
 import { h } from '../core/dom.js';
 import { joined, t, tOr, loc, timeEl, ltr, fmtNumber } from '../core/i18n.js';
 import { app, sp, seg, storeUrl } from '../core/app.js';
-import { page, panel, facts, button, linkButton, emptyState, badge, asyncView, alertBox, moreMenu } from '../core/ui.js';
+import { page, panel, facts, button, linkButton, emptyState, badge, face, asyncView, alertBox, moreMenu } from '../core/ui.js';
+import { icon } from '../core/icons.js';
 import { newKey } from '../core/api.js';
 import { can } from '../core/permissions.js';
 import { copyBtn, confirmLeave, confirmDialog, toast, toastError } from '../core/overlay.js';
@@ -22,6 +23,8 @@ export const NEXT_STATUS = {
 const TODO = { awaiting_confirmation: { payment: 'awaiting_confirmation' }, awaiting_stock: { fulfilment: 'awaiting_stock' }, to_prepare: { status: 'paid' }, processing: { status: 'processing' }, shipped: { status: 'shipped' }, done: { status: 'delivered,completed' } };
 /** Steps that may be given to many orders at once. Cancelling and refunding stay one at a time. */
 const BULK = ['processing', 'shipped', 'delivered', 'completed'];
+/** The picture on the step an order stands at while more are to come. */
+const NOW = { processing: 'products', shipped: 'shipping', pending_payment: 'clock' };
 const nextOf = (o) => o.nextStatuses || NEXT_STATUS[o.status] || [];
 /** The server writes some notes as codes; people's own notes are shown as written. */
 function noteText(note, currency) {
@@ -63,10 +66,10 @@ export function ordersScreen(params, query) {
   const mayWrite = can(app.store, 'orders.write');
   const list = listing({ query, search: t('orders.search'), caption: t('nav.orders'), filters: [{ id: 'todo', views: true, count: (v) => app.api.get(sp('orders'), { ...TODO[v], pageSize: 1 }).then((r) => r.total), label: t('orders.todo'), options: Object.keys(TODO).map((v) => ({ value: v, label: t(`orders.todo.${v}`) })) }, { id: 'status', label: t('field.status'), options: STATUSES.map((v) => ({ value: v, label: t(`status.${v}`) })) },
       { id: 'method', label: t('orders.method'), options: ['bank_transfer', 'cod'].map((v) => ({ value: v, label: t(`pay.${v}`) })) }],
-    fetchPage: (s, signal) => app.api.get(sp('orders'), { q: s.q, status: s.status, paymentMethod: s.method, ...(Object.hasOwn(TODO, s.todo) ? TODO[s.todo] : {}), page: s.page }, { signal }), empty: () => emptyState(t('orders.empty'), t('orders.emptyText')),
+    fetchPage: (s, signal) => app.api.get(sp('orders'), { q: s.q, status: s.status, paymentMethod: s.method, ...(Object.hasOwn(TODO, s.todo) ? TODO[s.todo] : {}), page: s.page }, { signal }), empty: () => emptyState(t('orders.empty'), t('orders.emptyText'), null, 'orders'),
     pick: mayWrite && { key: (r) => r.number, name: (r) => `#${r.number}`, actions: bulkBar },
     columns: [{ id: 'number', label: t('orders.number'), primary: true, render: (r) => h('div', { class: 'fs-admin-orders__number' }, h('a', { href: storeUrl(`orders/${seg(r.number)}`) }, ltr(`#${r.number}`)), h('span', { class: 'fs-admin-main__muted' }, timeEl(r.createdAt))) },
-      { id: 'customer', label: t('orders.customer'), plain: true, render: (r) => r.contact?.name || r.customer?.name || r.customerName || ltr(r.contact?.phone) },
+      { id: 'customer', label: t('orders.customer'), plain: true, render: (r) => { const who = r.contact?.name || r.customer?.name || r.customerName; return who ? h('span', { class: 'fs-admin-table__who' }, face(who), h('span', null, who)) : ltr(r.contact?.phone); } },
       { id: 'status', label: t('field.status'), plain: true, render: (r) => h('div', { class: 'fs-admin-orders__states' }, states(r)) },
       { id: 'total', label: t('orders.total'), num: true, end: true, render: (r) => h('strong', null, totalOf(r)) },
       { id: 'act', actions: true, wide: true, render: (r) => [r.canConfirmPayment === true && can(app.store, 'orders.payment') && linkButton(t('orders.toConfirm'), storeUrl(`orders/${seg(r.number)}`), { 'aria-label': t('orders.toConfirmOf', { number: r.number }) }),
@@ -151,7 +154,7 @@ function detail(o, path, reload) {
   const step = async (s) => { if (form && form.dirty() && !(await confirmLeave())) return; await moveOrder(o, s, reload); };
   const transfer = o.payment?.transfer;
   const canConfirm = o.canConfirmPayment === true && can(app.store, 'orders.payment');
-  const row = (k, v, strong) => v != null && h('div', { class: ['fs-admin-orders__total', strong && 'fs-admin-orders__total--sum'] }, h('dt', null, t(`totals.${k}`)), h('dd', null, money(v, o.currency)));
+  const row = (k, v, strong, code) => v != null && h('div', { class: ['fs-admin-orders__total', strong && 'fs-admin-orders__total--sum', k === 'discount' && 'fs-admin-orders__total--off'] }, h('dt', null, t(`totals.${k}`), code && h('span', { class: 'fs-admin-orders__code', dir: 'ltr' }, code)), h('dd', null, k === 'discount' ? money({ amount: -(v.amount ?? v), currency: v.currency || o.currency }) : money(v, o.currency)));
   // While money is awaited, confirming it is the next step, so it comes right after the status, in the document itself, and is the only primary button.
   const payment = panel(t('orders.payment'), facts([[t('orders.method'), tOr(`pay.${o.payment?.method ?? o.paymentMethod}`, o.payment?.method ?? o.paymentMethod)], (o.shipping?.name || o.shipping?.method || o.shippingMethod) && [t('orders.shipping'), loc(o.shipping?.name ?? o.shipping?.method?.name ?? o.shipping?.method ?? o.shippingMethod?.name)], o.coupon && [t('coupons.code'), ltr(o.coupon.code)],
     transfer && [t('confirmPay.reference'), ltr(transfer.reference || '—')], transfer?.senderName && [t('orders.sender'), transfer.senderName], transfer?.submittedAt && [t('orders.transferAt'), timeEl(transfer.submittedAt)],
@@ -169,7 +172,7 @@ function detail(o, path, reload) {
     h('div', { class: 'fs-admin-orders__col' },
       canConfirm && payment,
       panel(t('orders.items'), h('ul', { class: 'fs-admin-orders__items' }, (o.items || []).map(line)),
-        h('dl', { class: 'fs-admin-orders__totals' }, row('subtotal', T.subtotal), (T.discount?.amount ?? T.discount) > 0 && row('discount', T.discount), row('shipping', T.shipping), T.paymentFee?.amount > 0 && row('paymentFee', T.paymentFee), row('tax', T.tax), row('total', T.total ?? o.total, true), o.amountDue?.amount > 0 && o.amountDue.amount !== T.total?.amount && row('amountDue', o.amountDue))),
+        h('dl', { class: 'fs-admin-orders__totals' }, row('subtotal', T.subtotal), (T.discount?.amount ?? T.discount) > 0 && row('discount', T.discount, false, o.coupon?.code), row('shipping', T.shipping), T.paymentFee?.amount > 0 && row('paymentFee', T.paymentFee), row('tax', T.tax), row('total', T.total ?? o.total, true), o.amountDue?.amount > 0 && o.amountDue.amount !== T.total?.amount && row('amountDue', o.amountDue))),
       o.deliverables?.length > 0 && panel(t('orders.deliverables'), h('ul', { class: 'fs-admin-orders__deliverables' }, o.deliverables.map((d) => h('li', null, h('span', null, loc(d.productTitle)), deliverable(d)))))),
     h('div', { class: 'fs-admin-orders__col fs-admin-orders__col--side' },
       form && panel(t('orders.manage'), form.el), !form && !next.length && alertBox('info', t('orders.final')),
@@ -177,5 +180,6 @@ function detail(o, path, reload) {
       !canConfirm && payment,
       o.refunds?.length > 0 && panel(t('refund.list'), stuck && alertBox('danger', t('refund.failedText')), h('ul', { class: 'fs-admin-orders__deliverables' }, o.refunds.map((r) => h('li', null, money(r.amount, r.currency || o.currency), badge(r.status, r.manual ? t('refund.manualDone') : undefined), timeEl(r.createdAt || r.at),
         r.canRetry === true && can(app.store, 'orders.refund') && button(t('refund.retry'), { icon: 'refresh', onClick: () => retryRefund(r) })))))),
-    h('div', { class: 'fs-admin-orders__log' }, panel(t('orders.timeline'), h('ol', { class: 'fs-admin-orders__timeline' }, historyOf(o).map((e) => h('li', null, h('strong', { dir: 'auto' }, e.title), h('span', { class: 'fs-admin-main__muted' }, timeEl(e.at)), e.text && h('p', { dir: 'auto' }, e.text)))))));
+    h('div', { class: 'fs-admin-orders__log' }, panel(t('orders.timeline'), h('ol', { class: 'fs-admin-orders__timeline' }, historyOf(o).map((e, i, all) => h('li', null, h('span', { class: 'fs-admin-orders__dot', 'aria-hidden': 'true' }, icon(i < all.length - 1 || !steps.length ? 'check' : (e.title === tOr(`status.${o.status}`, '') && NOW[o.status]) || 'clock')), h('strong', { dir: 'auto' }, e.title), h('span', { class: 'fs-admin-main__muted' }, timeEl(e.at)), e.text && h('p', { dir: 'auto' }, e.text)))),
+      ships && steps.length > 0 && [h('p', { class: 'fs-admin-app__sr' }, t('orders.ahead')), h('ol', { class: 'fs-admin-orders__timeline fs-admin-orders__timeline--ahead' }, steps.map((s) => h('li', null, h('span', { class: 'fs-admin-orders__dot', 'aria-hidden': 'true' }), h('span', null, t(`status.${s}`)))))])));
 }

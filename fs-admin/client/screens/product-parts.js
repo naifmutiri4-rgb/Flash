@@ -149,7 +149,7 @@ export function slotEditor(productId) {
     for (let page = 1; page <= 20; page += 1) { const r = asList(await app.api.get(sp('booking-slots'), { productId, from: now, page, pageSize: 200 }, { signal })); all.push(...r.items); if (all.length >= r.total || !r.items.length) break; }
     return all.filter((s) => new Date(s.endsAt) > new Date());
   },
-    empty: (d) => (d.length ? null : emptyState(t('product.slotsEmpty'), t('product.slotsEmptyText'))),
+    empty: (d) => (d.length ? null : emptyState(t('product.slotsEmpty'), t('product.slotsEmptyText'), null, 'calendar')),
     render: (d) => h('ul', { class: 'fs-admin-products__slots' }, d.map((s) => { const when = `${fmtDate(s.startsAt)} – ${new Date(s.endsAt).toTimeString().slice(0, 5)}`; return h('li', { class: 'fs-admin-products__slot' }, h('span', null, when), h('span', { class: 'fs-admin-main__muted' }, t('product.slotBooked', { n: fmtNumber(s.booked ?? 0), max: fmtNumber(s.capacity) })), !(s.booked > 0) && tool(`${t('action.delete')} — ${when}`, 'trash', () => deleteRow({ path: sp(`booking-slots/${seg(s.id)}`), name: when, reload: view.reload }))); })) });
   return h('div', null, h('div', { class: 'fs-admin-products__bar' }, button(t('product.slotAdd'), { icon: 'plus', onClick: () => { one(); } }), button(t('product.slotsGenerate'), { icon: 'plus', onClick: () => { many(); } })), view);
 }

@@ -1,0 +1,35 @@
+{
+  "id": "lapis",
+  "version": "1.0.0",
+  "name": {
+    "ar": "لازورد",
+    "en": "Lapis"
+  },
+  "description": {
+    "ar": "الشكل الأساسي للمتاجر الجديدة: أزرق لازوردي ولمسة بنفسجية على خلفية فاتحة، ويناسب أي نشاط",
+    "en": "The look every new store starts with: lapis blue with a violet glow on a light page, for any trade"
+  },
+  "author": "FS Platform",
+  "license": "Proprietary",
+  "contract": "^1.0.0",
+  "pages": [
+    "home",
+    "product",
+    "category",
+    "landing"
+  ],
+  "css": [
+    "tokens.css",
+    "styles.css"
+  ],
+  "schema": "theme.schema.json",
+  "assets": [
+    "assets/preview.svg",
+    "assets/product.svg"
+  ],
+  "preview": "assets/preview.svg",
+  "supports": {
+    "rtl": true,
+    "ltr": true
+  }
+}

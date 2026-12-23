@@ -13,6 +13,15 @@ export function orderBadge({ status, payment }, ctx) {
   return badge(ORDER_STATUSES.includes(status) ? ctx.t(`core.order.status.${status}`) : status, TONES[status] ?? 'neutral');
 }
 
+const STATES = { pending_payment: ['warn', 'clock'], processing: ['live'], shipped: ['live'], cancelled: ['off', 'close'], refunded: ['warn', 'refresh'] };
+
+/** The same status as a look: `tone` is live (under way), warn, off or done; no icon means a pulsing dot. */
+export function orderState({ status, payment }, ctx) {
+  const open = refundOpen({ payment });
+  const [tone, iconName] = open ? ['warn', 'refresh'] : STATES[status] ?? ['done', 'check'];
+  return { tone, iconName, text: open ? ctx.t(`core.payment.status.${payment.status}`) : ORDER_STATUSES.includes(status) ? ctx.t(`core.order.status.${status}`) : status };
+}
+
 export function dateTime(iso, ctx) {
   const options = { dateStyle: 'medium', timeStyle: 'short' };
   if (ctx.store?.timezone) options.timeZone = ctx.store.timezone;

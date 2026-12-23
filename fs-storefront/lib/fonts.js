@@ -10,6 +10,7 @@ export function fontFiles(settings, locale) {
   const pick = (id) => (Object.hasOwn(FONTS, settings?.[id] ?? '') ? settings[id] : null);
   const heading = pick('font_heading'); const body = pick('font_body');
   const alphabets = ARABIC.has(locale) ? ['arabic', 'latin'] : ['latin'];
-  const files = [body && `${body}-*-400`, body && `${body}-*-700`, heading && `${heading}-*-700`].filter(Boolean);
-  return [...new Set(files.flatMap((f) => alphabets.map((a) => `/assets/fs-assets/custom/fonts/${f.replace('*', a)}.woff2`)))];
+  const files = (id, weights) => (FONTS[id].files ? alphabets.map((a) => FONTS[id].files[a]).filter(Boolean) : weights.flatMap((w) => alphabets.map((a) => `${id}-${a}-${w}`)));
+  const names = [...(body ? files(body, [400, 700]) : []), ...(heading ? files(heading, [700]) : [])];
+  return [...new Set(names)].map((f) => `/assets/fs-assets/custom/fonts/${f}.woff2`);
 }

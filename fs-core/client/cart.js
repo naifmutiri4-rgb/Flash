@@ -54,9 +54,14 @@ export function cartBehaviour(env) {
     const totalNode = () => root.querySelector('.fs-price-calculator__row--total dd');
     const totalBefore = totalNode()?.textContent;
     for (const view of views()) {
-      if (view.dataset.fsView === 'cart') replaceView(view, components.cart({ cart }, ctx));
-      else replaceView(view, components.checkoutSummary({ cart, submit: view.dataset.fsSubmit === 'true', method }, ctx));
+      const code = view.querySelector('.fs-coupon__code')?.textContent;
+      const next = view.dataset.fsView === 'cart' ? replaceView(view, components.cart({ cart }, ctx)) : replaceView(view, components.checkoutSummary({
+        cart, submit: view.dataset.fsSubmit === 'true', method,
+        ways: [...view.querySelectorAll('.fs-checkout-summary__way')].map((n) => n.textContent), open: view.querySelector('.fs-checkout-summary__box')?.open,
+      }, ctx));
+      if (code && code === next?.querySelector('.fs-coupon__code')?.textContent) next.querySelector('.fs-coupon__applied').dataset.fsSeen = 'true'; // its entrance plays once
     }
+    for (const node of root.querySelectorAll('.fs-checkout__detail[data-fs-count]')) node.textContent = t('core.cart.items', { count: cart.itemCount });
     for (const node of root.querySelectorAll('[data-fs-bind="cart.total"]')) node.textContent = ctx.formatMoney(method?.total ?? cart.totals.total);
     if (totalBefore && totalBefore !== totalNode()?.textContent) confirmChange(totalNode());
     if (cart.shippingMethod) for (const radio of root.querySelectorAll('.fs-shipping input[type="radio"]')) radio.checked = radio.value === cart.shippingMethod.id;

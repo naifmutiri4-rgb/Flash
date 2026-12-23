@@ -1,5 +1,6 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
 import { boot, buy } from './helpers.js';
 import { makeZip, theme } from '../../fs-guards/tests/helpers.js';
 let t, demo, m, owner, designer; const S = (p) => `/stores/${demo}/themes/${p}`;
@@ -103,4 +104,20 @@ test('changed bytes are never served, published or approved; a withdrawn theme f
   assert.equal((await move(owner, v.id, 'rolled-back')).status, 200); const now = await live(); assert.notEqual(now.themeId, 'nova'); assert.equal((await t.shop().raw('GET', '/', { headers: { accept: 'text/html' } })).status, 200);
   await t.q("UPDATE theme_schedules SET at = now() - interval '1 minute' WHERE status = 'pending'"); await t.jobs.runOnce();
   const failed = (await m.get(S('schedules'))).body.items.find((x) => x.copyId === c.id); assert.equal(failed.status, 'failed'); assert.match(failed.error, /THEME_NOT_PUBLISHED/); assert.equal((await live()).publicationId, now.publicationId);
+});
+test('default theme: a new store starts with lapis, a store from before the change keeps aurora, and publishing wins over both', async () => {
+  const sql = await fs.readFile(new URL('../db/migrations/008_default_theme.sql', import.meta.url), 'utf8');
+  const c = await t.root.connect();
+  try {   // the migration itself, over a database that already has stores
+    await c.query('BEGIN'); await c.query('ALTER TABLE store_settings DROP COLUMN default_theme'); await c.query(sql);
+    assert.deepEqual((await c.query('SELECT DISTINCT default_theme FROM store_settings')).rows, [{ default_theme: 'aurora' }]);
+  } finally { await c.query('ROLLBACK'); c.release(); }
+  const made = async (slug) => { const r = await owner.post('/stores', { name: slug, slug }); assert.equal(r.status, 201, r.text); return r.body.id; };
+  const fresh = await made('fresh-shop'), old = await made('older-shop'), active = (id) => t.sv.themes.getActive(id);
+  await t.q("UPDATE store_settings SET default_theme = 'aurora' WHERE store_id = $1", [old]);
+  assert.equal((await active(fresh)).themeId, 'lapis'); assert.equal((await active(old)).themeId, 'aurora');
+  const page = await t.shop('fresh-shop').raw('GET', '/', { headers: { accept: 'text/html' } }); assert.equal(page.status, 200); assert.match(page.text, /data-fs-theme="lapis"/);
+  const [mono] = (await t.sv.themes.market(fresh)).filter((x) => x.themeId === 'mono'), actor = { id: owner.user.id };
+  await t.sv.themes.publish(fresh, (await t.sv.themes.createCopy(fresh, { name: 'Main', themeId: 'mono', version: mono.version }, actor)).id, actor);
+  assert.equal((await active(fresh)).themeId, 'mono'); assert.equal((await active(demo)).publicationId, (await live()).publicationId);
 });

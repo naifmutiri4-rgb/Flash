@@ -70,6 +70,7 @@ export function authBehaviour(env) {
       let customer;
       try { customer = await fs.auth.verifyOtp(form.elements.namedItem('challengeId').value, code); } catch (error) {
         input.value = '';
+        markNext(form);
         env.formFail(form, error, 'code');
         input.focus();
         return;
@@ -80,6 +81,11 @@ export function authBehaviour(env) {
       else env.navigate(redirect);
     });
   });
+  const markNext = (form) => {
+    const boxes = [...form.querySelectorAll('.fs-otp__box')];
+    const at = Math.min(form.elements.namedItem('code').value.length, boxes.length - 1);
+    boxes.forEach((box, i) => box.toggleAttribute('data-fs-next', i === at));
+  };
   const onInput = (event) => {
     const input = event.target;
     const form = input.closest?.('.fs-otp');
@@ -87,6 +93,7 @@ export function authBehaviour(env) {
     const length = Number(form.dataset.fsLength);
     const digits = normalizeDigits(input.value).slice(0, length);
     if (digits !== input.value) input.value = digits;
+    markNext(form);
     if (digits.length === length && form.getAttribute('aria-busy') !== 'true') form.requestSubmit();
   };
   root.addEventListener('input', onInput);

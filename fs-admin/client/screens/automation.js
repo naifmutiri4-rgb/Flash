@@ -67,7 +67,7 @@ function webhooks(write) {
     let fresh; const opt = createFieldset([{ id: 'expireOldNow', type: 'switch', label: t('webhook.expireOld'), hint: t('webhook.expireOldHint') }], { expireOldNow: false }, fieldEnv());
     if (await confirmDialog({ title: t('webhook.rotateTitle'), text: t('webhook.rotateText'), body: opt.el, confirm: t('webhook.rotate'), action: async () => { fresh = await app.api.post(`${path(w)}/rotate-secret`, { expireOldNow: opt.get().expireOldNow }); } })) { reload(); showSecret(fresh); }
   };
-  const remove = async (w) => { if (await confirmDialog({ title: t('webhook.deleteTitle'), text: t('webhook.deleteText'), confirm: t('action.delete'), danger: true, action: () => app.api.delete(path(w)) })) { toast(t('delete.done')); reload(); } };
+  const remove = async (w) => { if (await confirmDialog({ mark: 'trash', title: t('webhook.deleteTitle'), text: t('webhook.deleteText'), confirm: t('action.delete'), danger: true, action: () => app.api.delete(path(w)) })) { toast(t('delete.done')); reload(); } };
   const add = (kind) => write && button(t('webhook.add'), { kind, icon: 'plus', onClick: () => { edit(); } });
   const card = (w) => panel(null,
     h('div', { class: 'fs-admin-main__row' }, h('h2', { class: 'fs-admin-main__panel-title' }, w.description ? w.description : ltr(new URL(w.url).host)), badge(w.status)),
@@ -80,7 +80,7 @@ function webhooks(write) {
     write && h('div', { class: 'fs-admin-main__actions' }, button(t('action.edit'), { icon: 'edit', onClick: () => { edit(w); } }), button(t('webhook.rotate'), { icon: 'refresh', onClick: () => rotate(w) }),
       w.status === 'disabled' ? button(t('webhook.enable'), { icon: 'check', onClick: () => set(w, 'active') }) : button(t('webhook.disable'), { icon: 'eyeoff', onClick: () => set(w, 'disabled') }), button(t('action.delete'), { kind: 'danger', icon: 'trash', onClick: () => remove(w) })));
   const view = asyncView({ kind: 'cards', load: async (signal) => { const d = await app.api.get(sp('webhooks'), null, { signal }); types = d.eventTypes || []; return asList(d).items; },
-    empty: (d) => (d.length ? null : [emptyState(t('webhook.empty'), t('webhook.emptyText'), add('primary')),
+    empty: (d) => (d.length ? null : [emptyState(t('webhook.empty'), t('webhook.emptyText'), add('primary'), 'automation'),
       types.length > 0 && h('section', { class: 'fs-admin-settings__events' }, h('h2', { class: 'fs-admin-main__panel-title' }, t('webhook.canSend')), h('ul', null, types.map((e) => h('li', null, eventName(e)))))]),
     render: (rows) => [write && h('div', { class: 'fs-admin-toolbar' }, h('p', { class: 'fs-admin-main__muted' }, t('webhook.lead')), add('primary')), rows.map(card)] });
   return view;
@@ -112,7 +112,7 @@ function deliveries(query, write) {
       filters: [{ id: 'status', label: t('field.status'), options: [{ value: 'open', label: t('delivery.open') }, ...STATUSES.map((v) => ({ value: v, label: t(`status.${v}`) }))] }, { id: 'type', label: t('delivery.event'), options: (d.eventTypes || []).map((v) => ({ value: v, label: eventName(v) })) },
         { id: 'channel', label: t('delivery.channel'), options: CHANNELS.map((v) => ({ value: v, label: t(`delivery.channel.${v}`) })) }, { id: 'endpointId', label: t('delivery.hook'), options: hooks.map((w) => ({ value: w.id, label: w.description || new URL(w.url).host })) }],
       fetchPage: (s, signal) => { now = s; return app.api.get(sp('deliveries'), { type: s.type, channel: s.channel, endpointId: s.endpointId, page: s.page, status: s.status === 'open' ? 'pending,running,retrying' : s.status }, { signal }); },
-      empty: () => emptyState(t('delivery.empty'), t('delivery.emptyText')),
+      empty: () => emptyState(t('delivery.empty'), t('delivery.emptyText'), null, 'automation'),
       columns: [{ id: 'event', label: t('delivery.event'), primary: true, render: (r) => [eventName(r.event.type), h('p', { class: 'fs-admin-main__muted' }, timeEl(r.event.createdAt))] }, { id: 'to', label: t('delivery.to'), render: target }, { id: 'status', label: t('field.status'), render: (r) => badge(r.status) },
         { id: 'attempts', label: t('delivery.attempts'), render: attempts }, { id: 'error', label: t('delivery.lastError'), render: (r) => (r.lastError && r.status !== 'succeeded' ? errorName(r.lastError) : '—') },
         { id: 'act', actions: true, render: (r) => [button(`${t('delivery.details')} — ${eventName(r.event.type)}`, { icon: 'eye', iconOnly: true, kind: 'quiet', onClick: () => { open(r); } }), r.canRedrive && write && button(`${t('delivery.again')} — ${eventName(r.event.type)}`, { icon: 'refresh', iconOnly: true, kind: 'quiet', onClick: () => again(r) })] }] });

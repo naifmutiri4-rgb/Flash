@@ -15,6 +15,7 @@ import * as ops from './sections.js';
 import { createPreview } from './preview.js';
 import { publishCopy, scheduleCopy } from './publish.js';
 import { defaults, validateSettings, validateSections, describeError } from '../../../fs-custom/schema/engine.js';
+import { PALETTES, applyPalette, activePalette } from '../../../fs-custom/schema/palettes.js';
 import { checkContrast, suggestColor } from '../../../fs-custom/schema/contrast.js';
 
 export function customizerScreen({ cid }) {
@@ -95,6 +96,20 @@ function build({ base, cid, copy, schema }) {
   const design = h('div', { class: 'fs-admin-theme-customizer__groups' });
   const contrast = h('div', { class: 'fs-admin-theme-customizer__contrast', role: 'status' });
   let openGroups = new Set([schema.groups[0]?.id]);
+  /* Ready colour sets, above the single colours. A click fills the theme's own colour settings, so undo, checks and saving work as for one colour. */
+  const colours = schema.groups.find((g) => g.fields.some((f) => f.type === 'color'));
+  const chips = new Map(colours ? Object.entries(PALETTES).map(([id, p]) => [id, h('button', { type: 'button', class: 'fs-admin-theme-customizer__palette', 'data-palette': id, on: { click: () => {
+    commit({ settings: applyPalette(schema, history.value.settings, id) }); redraw(); chips.get(id).focus(); announce(t('palettes.applied', { name: loc(p.label) }));
+  } } },
+  h('span', { class: 'fs-admin-theme-customizer__palette-colours', 'aria-hidden': 'true' }, ['color_background', 'color_primary', 'color_light', 'color_text'].map((k) => setVar(h('span'), 'background-color', p.settings[k]))),
+  h('span', { class: 'fs-admin-theme-customizer__palette-name' }, loc(p.label)))]) : []);
+  const ownColours = h('p', { class: 'fs-admin-field__hint' }, t('palettes.own'));
+  const palettes = h('div', { class: 'fs-admin-theme-customizer__palettes', role: 'group', 'aria-labelledby': 'fs-admin-palettes' }, h('h3', { class: 'fs-admin-field__label', id: 'fs-admin-palettes' }, t('palettes.title')), h('div', { class: 'fs-admin-theme-customizer__palette-list' }, [...chips.values()]), ownColours);
+  function markPalette() {
+    const now = colours && activePalette(schema, history.value.settings);
+    for (const [id, el] of chips) el.setAttribute('aria-pressed', String(id === now));
+    ownColours.hidden = Boolean(now);
+  }
   function drawDesign() {
     settingsSets = [];
     replace(design, contrast, schema.groups.filter((g) => g.fields.length).map((g) => {
@@ -103,7 +118,7 @@ function build({ base, cid, copy, schema }) {
         syncAcross(); drawContrast();
       }));
       settingsSets.push(set);
-      const d = h('details', { class: 'fs-admin-theme-customizer__group' }, h('summary', { class: 'fs-admin-theme-customizer__group-title' }, loc(g.label)), set.el);
+      const d = h('details', { class: 'fs-admin-theme-customizer__group' }, h('summary', { class: 'fs-admin-theme-customizer__group-title' }, loc(g.label)), g === colours && palettes, set.el);
       d.open = openGroups.has(g.id);
       d.addEventListener('toggle', () => { if (d.open) openGroups.add(g.id); else openGroups.delete(g.id); });
       return d;
@@ -112,7 +127,7 @@ function build({ base, cid, copy, schema }) {
     drawContrast();
   }
   // Conditions may point at a field in another group.
-  const syncAcross = () => { for (const s of settingsSets) s.sync(history.value.settings); };
+  const syncAcross = () => { for (const s of settingsSets) s.sync(history.value.settings); markPalette(); };
   function drawContrast() {
     const bad = checkContrast(schema, history.value.settings).filter((c) => !c.ok);
     replace(contrast, bad.length > 0 && alertBox('warning', h('strong', null, t('contrast.title', { n: bad.length })), h('ul', { class: 'fs-admin-theme-customizer__contrast-list' }, bad.map((c) => {
@@ -121,7 +136,7 @@ function build({ base, cid, copy, schema }) {
       return h('li', null,
         setVar(setVar(h('span', { class: 'fs-admin-theme-customizer__sample', 'aria-hidden': 'true' }, t('contrast.sample')), 'color', v[c.fg]), 'background-color', v[c.bg]),
         h('span', null, t('contrast.pair', { fg: loc(fieldsById.get(c.fg)?.label), bg: loc(fieldsById.get(c.bg)?.label), ratio: c.ratio, min: c.min })),
-        fix && button(t('contrast.fix'), { onClick: () => { commit({ settings: { ...history.value.settings, [c.fg]: fix } }); settingsSets.map((s) => s.field(c.fg)).find(Boolean)?.set(fix); drawContrast(); } }));
+        fix && button(t('contrast.fix'), { onClick: () => { commit({ settings: { ...history.value.settings, [c.fg]: fix } }); settingsSets.map((s) => s.field(c.fg)).find(Boolean)?.set(fix); markPalette(); drawContrast(); } }));
     }))));
   }
 
@@ -139,7 +154,7 @@ function build({ base, cid, copy, schema }) {
       ops.SLOTS.map((x) => h('option', { value: x }, `${t(`slot.${x}`)} (${ops.inSlot(all, x).length})`)));
     const listEl = h('ol', { class: 'fs-admin-section-builder__list', 'aria-label': t('sections.list') }, rows.map((x, i) => rowEl(x, i, rows)));
     replace(builder, h('label', { class: 'fs-admin-field__label', for: 'fs-admin-slot' }, t('sections.area')), pick,
-      rows.length ? listEl : emptyState(t('sections.empty'), t('sections.emptyText')),
+      rows.length ? listEl : emptyState(t('sections.empty'), t('sections.emptyText'), null, 'plus'),
       button(t('sections.add'), { icon: 'plus', onClick: () => { addDialog(); } }));
     showProblems();
     return undefined;

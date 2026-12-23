@@ -16,7 +16,8 @@ export function cartSummary(props = {}, ctx) {
     ${coupon && couponBox({ coupon: cart.coupon, issue: cart.couponIssue, saved: cart.totals.discount }, ctx)}
     ${freeOver(cart, ctx)}
     ${priceCalculator({ cart }, ctx)}
-    ${cta && html`<div class="fs-cart-summary__action">${link({ url: ctx.url('/checkout'), label: html`<span class="fs-app__btn-label">${t('core.cart.checkout')} <span class="fs-cart-summary__amount">${money(cart.totals.total, ctx)}</span></span>`, className: 'fs-app__btn fs-app__btn--primary fs-app__btn--block' })}</div>
-    <p class="fs-cart-summary__note">${icon('lock', { size: 18 })}<span>${t('core.cart.secure')}</span></p>`}`,
+    ${cta && html`<div class="fs-cart-summary__action">${link({ url: ctx.url('/checkout'), before: icon('lock', { size: 20 }), label: html`<span class="fs-app__btn-label">${t('core.cart.checkout')} <span class="fs-cart-summary__amount">${money(cart.totals.total, ctx)}</span></span>`, className: 'fs-app__btn fs-app__btn--primary fs-app__btn--block' })}</div>
+    <p class="fs-cart-summary__note">${t('core.cart.secure')}</p>`}
+    ${link({ url: ctx.url('/products'), label: t('core.cart.continue'), className: 'fs-cart-summary__continue' })}`,
   });
 }

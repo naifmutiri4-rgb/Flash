@@ -1,0 +1,17 @@
+{
+  "id": "more-products",
+  "label": {
+    "ar": "منتجات بعد التفاصيل",
+    "en": "Products after the details"
+  },
+  "slot": "product.after-details",
+  "section": "product-carousel",
+  "settings": {
+    "title": {
+      "ar": "منتجات أخرى",
+      "en": "More products"
+    },
+    "source": "latest",
+    "limit": 8
+  }
+}

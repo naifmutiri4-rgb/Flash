@@ -1,7 +1,7 @@
 import { h } from '../core/dom.js';
 import { t, timeEl, ltr, fmtNumber } from '../core/i18n.js';
 import { app, sp, seg, storeUrl } from '../core/app.js';
-import { page, button, emptyState, asyncView, badge, facts, panel } from '../core/ui.js';
+import { page, button, emptyState, asyncView, badge, face, facts, panel } from '../core/ui.js';
 import { openModal } from '../core/overlay.js';
 import { newKey } from '../core/api.js';
 import { can } from '../core/permissions.js';
@@ -11,8 +11,8 @@ import { money } from './dashboard.js';
 
 export function customersScreen(params, query) {
   const list = listing({ query, search: t('customers.search'), caption: t('nav.customers'), fetchPage: (s, signal) => app.api.get(sp('customers'), { q: s.q, page: s.page }, { signal }),
-    empty: () => emptyState(t('customers.empty'), t('customers.emptyText')),
-    columns: [{ id: 'name', label: t('field.name'), primary: true, render: (r) => h('button', { type: 'button', class: 'fs-admin-table__link', on: { click: () => detail(r) } }, r.name || t('customers.noName')) },
+    empty: () => emptyState(t('customers.empty'), t('customers.emptyText'), null, 'customers'),
+    columns: [{ id: 'name', label: t('field.name'), primary: true, render: (r) => h('span', { class: 'fs-admin-table__who' }, r.name && face(r.name), h('button', { type: 'button', class: 'fs-admin-table__link', on: { click: () => detail(r) } }, r.name || t('customers.noName'))) },
       { id: 'phone', label: t('field.phone'), render: (r) => ltr(r.phone) }, { id: 'email', label: t('field.email'), render: (r) => ltr(r.email || '—') },
       { id: 'orders', label: t('nav.orders'), num: true, render: (r) => fmtNumber(r.ordersCount ?? r.orderCount ?? r.orders ?? 0) }, { id: 'spent', label: t('customers.spent'), num: true, render: (r) => money(r.totalSpent ?? r.spent) }, { id: 'since', label: t('customers.since'), render: (r) => timeEl(r.createdAt, false) }] });
   function detail(c) {

@@ -1,5 +1,6 @@
 import { h } from './dom.js';
 const P = {
+  swap: 'M8 9.500L12 5.500l4 4M8 14.500l4 4 4-4', trend: 'M4 18l5-6 4 3 7-9M15 6h5v5', calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', key: 'M8 19a4 4 0 100-8 4 4 0 000 8zM11 12l8-8M16 7l3 3', bang: 'M12 6v8M12 18h.010',
   more: 'M4 12a1 1 0 102 0 1 1 0 10-2 0zM11 12a1 1 0 102 0 1 1 0 10-2 0zM18 12a1 1 0 102 0 1 1 0 10-2 0z',
   automation: 'M13 3L5 13h6l-1 8 8-10h-6z',
   dashboard: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z', products: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9',

@@ -1,5 +1,4 @@
-// Small enough for every visitor. It keeps the dashboard pictures in step with the colour scheme, and asks for the
-// motion layer only where it is worth its weight: a wide screen with a mouse, no reduced motion, no data saving.
+// Small enough for every visitor: it keeps the dashboard pictures in step with the colour scheme, and closes the phone menu. The page is complete without it.
 const root = document.documentElement;
 
 /** Same rule as screen() in ../index.js. */
@@ -9,17 +8,10 @@ function repaint() {
 }
 new MutationObserver(repaint).observe(root, { attributeFilter: ['data-fs-scheme'] });
 
-if (document.querySelector('[data-part="stage"]')) {
-  const roomy = matchMedia('(min-width: 64rem) and (min-height: 38rem) and (hover: hover) and (prefers-reduced-motion: no-preference)');
-  const net = navigator.connection;
-  const spare = !net?.saveData && !/2g|3g/.test(net?.effectiveType ?? '') && (navigator.hardwareConcurrency ?? 4) > 2 && (navigator.deviceMemory ?? 4) > 2;
-  let asked = false;
-  const start = () => {
-    if (asked || !spare || !roomy.matches) return;
-    asked = true;
-    const go = () => import('./live.js').then((m) => m.start(roomy.media)).catch(() => { /* the page is complete without it */ });
-    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 300);
-  };
-  if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
-  roomy.addEventListener('change', start);
+// The phone menu is a plain <details>. With a script it also closes after a choice, on Escape and on a tap elsewhere.
+const menu = document.querySelector('[data-part="top-menu"]');
+if (menu) {
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) menu.open = false; });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+  addEventListener('pointerdown', (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
 }

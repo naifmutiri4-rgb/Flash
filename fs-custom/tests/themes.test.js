@@ -17,8 +17,12 @@ test('every font family in the registry has self-hosted files and a licence', ()
   const css = read('fs-assets/custom/fonts/fonts.css');
   assert.doesNotMatch(css, /https?:/);
   for (const [, file] of css.matchAll(/url\(["']?\/assets\/([^"')]+)/g)) assert.ok(existsSync(new URL(file, ROOT)), file);
-  for (const f of Object.values(FONTS)) assert.ok(css.includes(f.stack.split(',')[0].replace(/["']/g, '')), f.stack);
-  assert.equal(readdirSync(new URL('fs-assets/custom/fonts/licenses/', ROOT)).length, Object.keys(FONTS).length);
+  const hosted = new Set([...css.matchAll(/font-family:\s*"([^"]+)"/g)].map((m) => m[1]));
+  const names = (f) => f.stack.split(',').map((x) => x.trim().replace(/["']/g, ''));
+  // `serif` is the reader's own device serif; its Arabic still comes from here.
+  for (const [id, f] of Object.entries(FONTS)) assert.ok(id === 'serif' ? names(f).some((n) => hosted.has(n)) : hosted.has(names(f)[0]), f.stack);
+  assert.equal(readdirSync(new URL('fs-assets/custom/fonts/licenses/', ROOT)).length, hosted.size);
+  assert.equal(hosted.size, Object.keys(FONTS).length - 1);
 });
 for (const id of THEMES) {
   test(`${id}: passes the guard and ships consistent tokens, settings and presets`, () => {

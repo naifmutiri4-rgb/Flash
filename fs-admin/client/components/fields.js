@@ -1,6 +1,6 @@
 // Field engine shared by every admin form and by the schema-driven theme customiser.
 import { h, uid, replace, setVar, clone, getPath, setPath } from '../core/dom.js';
-import { t, tOr, loc, fmtNumber } from '../core/i18n.js';
+import { t, tOr, loc, fmtNumber, ltr } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
 import { button } from '../core/ui.js';
 import { latin, parseMajor, toMajor, parsePercent, toPercent, exponent } from '../core/money.js';
@@ -43,7 +43,12 @@ function parseNumber(text, spec) {
 
 const controls = {
   text: textLike('text'), email: textLike('email', { dir: 'ltr', spellcheck: 'false' }), tel: textLike('tel', { dir: 'ltr' }), url: textLike('text', { dir: 'ltr', inputmode: 'url', spellcheck: 'false' }),
-  code: textLike('text', { dir: 'ltr', spellcheck: 'false', autocapitalize: 'none' }), password: textLike('password', { dir: 'ltr' }),
+  code: textLike('text', { dir: 'ltr', spellcheck: 'false', autocapitalize: 'none' }), password: (spec, value, emit, a11y) => {
+    const c = textLike('password', { dir: 'ltr' })(spec, value, emit, a11y);
+    // A pressed state, not a new name, says whether the letters show. The name leaves out the word of the field's own label.
+    const eye = button(t('field.reveal'), { icon: 'eye', iconOnly: true, kind: 'quiet', 'aria-pressed': 'false', onClick: () => { const on = c.el.type === 'password'; c.el.type = on ? 'text' : 'password'; eye.setAttribute('aria-pressed', String(on)); replace(eye, icon(on ? 'eyeoff' : 'eye')); } });
+    return { ...c, el: h('div', { class: 'fs-admin-field__secret' }, c.el, eye) };
+  },
   textarea: (spec, value, emit, a11y) => {
     const el = h('textarea', { class: `${INPUT} fs-admin-field__input--area`, rows: spec.rows || 3, maxlength: spec.maxLength, value: value ?? '', ...a11y, on: { input: () => emit(true) } });
     return { el, get: () => el.value, set: (v) => { el.value = v ?? ''; }, focus: () => el.focus() };
@@ -66,9 +71,10 @@ const controls = {
   range: (spec, value, emit, a11y) => {
     const out = h('output', { class: 'fs-admin-field__output', dir: 'ltr' });
     const el = h('input', { type: 'range', class: 'fs-admin-field__range', min: spec.min, max: spec.max, step: spec.step ?? 1, ...a11y, on: { input: () => { show(); emit(true); } } });
-    const show = () => { out.textContent = `${fmtNumber(Number(el.value))}${spec.unit || ''}`; el.setAttribute('aria-valuetext', out.textContent); };
+    const show = () => { out.textContent = `${fmtNumber(Number(el.value))}${spec.unit || ''}`; el.setAttribute('aria-valuetext', out.textContent); setVar(box, '--fs-admin-fill', String((Number(el.value) - el.min) / (el.max - el.min || 1))); };
+    const box = h('div', { class: 'fs-admin-field__slider' }, el, out, h('div', { class: 'fs-admin-field__scale', 'aria-hidden': 'true' }, [spec.min, spec.max].map((n) => ltr(`${fmtNumber(n)}${spec.unit || ''}`))));
     el.value = value ?? spec.min; show();
-    return { el: h('div', { class: 'fs-admin-field__slider' }, el, out), get: () => Number(el.value), set: (v) => { el.value = v; show(); }, focus: () => el.focus() };
+    return { el: box, get: () => Number(el.value), set: (v) => { el.value = v; show(); }, focus: () => el.focus() };
   },
   switch: (spec, value, emit, a11y) => {
     const el = h('input', { type: 'checkbox', role: 'switch', class: 'fs-admin-field__switch', checked: value === true, ...a11y, on: { change: () => emit() } });
@@ -80,6 +86,13 @@ const controls = {
     const extra = value != null && value !== '' && !opts.some((o) => o.value === value) ? [{ value, label: String(value) }] : [];
     const el = h('select', { class: INPUT, required: spec.required, value: value ?? opts[0]?.value ?? '', ...a11y, on: { change: () => emit() } }, [...extra, ...opts].map((o) => h('option', { value: o.value }, loc(o.label))));
     return { el, get: () => el.value, set: (v) => { el.value = v ?? ''; }, focus: () => el.focus() };
+  },
+  /** A few choices that are easier to compare side by side than inside a closed list. options: [{value,label,icon?}] */
+  cards: (spec, value, emit) => {
+    const name = uid('cards'); const radios = spec.options.map((o) => h('input', { type: 'radio', class: 'fs-admin-field__check', name, value: o.value, checked: o.value === value, on: { change: () => emit() } }));
+    const on = () => radios.find((r) => r.checked);
+    return { group: true, el: h('div', { class: 'fs-admin-field__cards' }, spec.options.map((o, i) => h('label', { class: 'fs-admin-field__card' }, o.icon && h('span', { class: 'fs-admin-field__card-icon', 'aria-hidden': 'true' }, icon(o.icon)), h('span', { class: 'fs-admin-field__card-text' }, loc(o.label)), radios[i]))),
+      get: () => on()?.value ?? null, set: (v) => { for (const r of radios) r.checked = r.value === v; }, focus: () => (on() || radios[0])?.focus() };
   },
   font: (spec, value, emit, a11y) => {
     const inner = controls.select({ ...spec, options: Object.entries(FONTS).map(([id, f]) => ({ value: id, label: f.label })) }, value, () => { show(); emit(); }, a11y);
@@ -237,13 +250,13 @@ export function createField(spec, value, env = {}) {
     else if (control.inline) labelled = h('label', { class: 'fs-admin-field__inline', for: id }, control.el, h('span', { class: 'fs-admin-field__label' }, label));
     else labelled = [h('label', { class: 'fs-admin-field__label', for: id }, label, spec.required && mark()), control.el];
   }
-  const errEl = h('p', { class: 'fs-admin-field__error', id: errId, hidden: true });
+  const errText = h('span'); const errEl = h('p', { class: 'fs-admin-field__error', id: errId, hidden: true }, icon('alert'), errText);
   const el = h('div', { class: ['fs-admin-field', `fs-admin-field--${spec.type}`, spec.width && `fs-admin-field--${spec.width}`], 'data-field': spec.id }, labelled, hint && h('p', { class: 'fs-admin-field__hint', id: hintId }, hint), errEl);
 
   const inputs = (locale) => parts.filter((p) => !locale || !p.locale || p.locale === locale).flatMap((p) => (p.control.el.matches?.('input,select,textarea') ? [p.control.el] : [...(p.control.el.querySelectorAll?.('input,select,textarea,[contenteditable]') || [])]));
   function clear() {
     if (errEl.hidden) return;
-    errEl.hidden = true; errEl.textContent = ''; el.classList.remove('fs-admin-field--invalid');
+    errEl.hidden = true; errText.textContent = ''; el.classList.remove('fs-admin-field--invalid');
     for (const i of inputs()) i.removeAttribute('aria-invalid');
   }
   function setError(msg, rest = '') {
@@ -253,7 +266,7 @@ export function createField(spec, value, env = {}) {
     const locale = spec.localized ? rest.replace(/^\./, '') || bad : null;
     bad = parts.find((p) => p.locale && p.locale === locale)?.locale || null;
     // With one language on screen the message has to say which one it is about.
-    errEl.textContent = env.languages && bad ? t('languages.problem', { lang: tOr(`lang.${bad}`, bad), message: msg || t('field.invalid') }) : msg || t('field.invalid'); errEl.hidden = false;
+    errText.textContent = env.languages && bad ? t('languages.problem', { lang: tOr(`lang.${bad}`, bad), message: msg || t('field.invalid') }) : msg || t('field.invalid'); errEl.hidden = false;
     el.classList.add('fs-admin-field--invalid');
     if (!c.group || !rest) for (const i of inputs(locale)) i.setAttribute('aria-invalid', 'true');
     return true;

@@ -6,7 +6,7 @@ import { t, tOr, has, getLang } from './i18n.js';
 export function button(label, { kind = 'plain', onClick, icon: ic, type = 'button', iconOnly = false, busyLabel, ...attrs } = {}) {
   const b = h('button', {
     type, class: ['fs-admin-app__button', `fs-admin-app__button--${kind}`, iconOnly && 'fs-admin-app__button--icon'],
-    'aria-label': iconOnly ? label : null, title: iconOnly ? label : null, ...attrs,
+    'aria-label': iconOnly ? label : null, 'data-tip': iconOnly ? label : null, ...attrs,
     on: onClick ? { click: async (e) => {
       const r = onClick(e);
       if (r?.then) { setBusy(b, true, busyLabel); try { await r; } finally { setBusy(b, false); } }
@@ -33,7 +33,7 @@ export function errorText(e, fallback = 'error.generic') {
 
 export function alertBox(kind, ...children) {
   return h('div', { class: ['fs-admin-app__alert', `fs-admin-app__alert--${kind}`], role: kind === 'danger' ? 'alert' : 'status' },
-    icon(kind === 'success' ? 'check' : 'alert'), h('div', { class: 'fs-admin-app__alert-body' }, children));
+    h('span', { class: 'fs-admin-app__alert-icon', 'aria-hidden': 'true' }, icon({ success: 'check', danger: 'bang' }[kind] || 'alert')), h('div', { class: 'fs-admin-app__alert-body' }, children));
 }
 
 const TONES = {
@@ -47,15 +47,21 @@ export function badge(status, label) {
   return h('span', { class: ['fs-admin-status-badge', `fs-admin-status-badge--${tone}`] }, label ?? tOr(`status.${status}`, status));
 }
 
+/** The outline of what is coming, so the page does not change shape when it arrives. */
+const SHAPES = { table: ['face', 'text', 'pill'], form: ['label', 'box'], tiles: ['label', 'figure'], cards: ['title', 'text', 'pill'] };
 export function skeleton(kind = 'table') {
   const n = { table: 6, form: 5, tiles: 4, cards: 3 }[kind] || 4;
   return h('div', { class: ['fs-admin-main__skeleton', `fs-admin-main__skeleton--${kind}`], role: 'status' },
     h('span', { class: 'fs-admin-app__sr' }, t('state.loading')),
-    Array.from({ length: n }, () => h('div', { class: 'fs-admin-main__skeleton-row', 'aria-hidden': 'true' })));
+    Array.from({ length: n }, () => h('div', { class: 'fs-admin-main__skeleton-row', 'aria-hidden': 'true' }, SHAPES[kind]?.map((part) => h('span', { class: `fs-admin-main__bone fs-admin-main__bone--${part}` })))));
 }
-export const emptyState = (title, text, action) => h('div', { class: 'fs-admin-main__state' },
+/** Two sheets of paper and a mark that says what this place holds. Decoration only. */
+const art = (mark) => h('span', { class: 'fs-admin-main__state-art', 'aria-hidden': 'true' }, h('svg', { viewBox: '0 0 160 124', focusable: 'false' },
+  h('g', { class: 'fs-admin-main__state-back' }, h('rect', { class: 'fs-admin-main__state-sheet', x: 30, y: 16, width: 78, height: 96, rx: 10 }), h('path', { class: 'fs-admin-main__state-lines', d: 'M44 38h40M44 50h50M44 62h30' })),
+  h('g', { class: 'fs-admin-main__state-front' }, h('rect', { class: 'fs-admin-main__state-sheet', x: 50, y: 10, width: 80, height: 100, rx: 10 }), h('path', { class: 'fs-admin-main__state-lines fs-admin-main__state-lines--head', d: 'M63 28h32' }), h('path', { class: 'fs-admin-main__state-lines', d: 'M63 46h54M63 58h46M63 70h50M63 90h24' }))), h('span', { class: 'fs-admin-main__state-mark' }, icon(mark)));
+export const emptyState = (title, text, action, mark = 'search') => h('div', { class: 'fs-admin-main__state' }, (text || action) && art(mark),
   h('p', { class: 'fs-admin-main__state-title' }, title), text && h('p', { class: 'fs-admin-main__state-text' }, text), action);
-export const errorState = (e, retry) => h('div', { class: 'fs-admin-main__state fs-admin-main__state--error', role: 'alert' },
+export const errorState = (e, retry) => h('div', { class: 'fs-admin-main__state fs-admin-main__state--error', role: 'alert' }, h('span', { class: 'fs-admin-main__state-alarm', 'aria-hidden': 'true' }, icon('bang')),
   h('p', { class: 'fs-admin-main__state-title' }, t('state.errorTitle')), h('p', { class: 'fs-admin-main__state-text' }, errorText(e, 'error.load')),
   retry && button(t('action.retry'), { icon: 'refresh', onClick: () => { retry(); } }));
 
@@ -93,6 +99,9 @@ export function asyncView({ load, render, empty, kind = 'table', label }) {
   return el;
 }
 
+/** A person's or an item's first letter in a circle, beside the name that is written in full. */
+export const face = (name) => h('span', { class: 'fs-admin-table__face', 'aria-hidden': 'true' }, String(name || '').trim().slice(0, 1).toUpperCase());
+
 /** Page frame: heading, optional back link and actions. */
 export function page({ title, back, actions, lead, wide = false }, ...children) {
   return h('div', { class: ['fs-admin-main__page', wide && 'fs-admin-main__page--wide'] },
@@ -108,7 +117,7 @@ export const facts = (rows) => h('dl', { class: 'fs-admin-main__facts' }, rows.f
 
 /** Less used actions behind one button. items: falsy or [label, icon, onClick, danger]. Escape and leaving close it. */
 export function moreMenu(name, items, { iconOnly = false } = {}) {
-  const list = h('ul', { class: 'fs-admin-toolbar__menu', hidden: true }, items.filter(Boolean).map(([label, ic, run, danger]) => h('li', null, button(label, { icon: ic, kind: danger ? 'danger' : 'quiet', onClick: () => { show(false); trigger.focus(); run(); } }))));
+  const list = h('ul', { class: 'fs-admin-toolbar__menu', hidden: true }, items.filter(Boolean).map(([label, ic, run, danger]) => h('li', { class: danger ? 'fs-admin-toolbar__menu-last' : null }, button(label, { icon: ic, kind: danger ? 'danger' : 'quiet', onClick: () => { show(false); trigger.focus(); run(); } }))));
   const show = (on) => {
     list.hidden = !on; trigger.setAttribute('aria-expanded', String(on));
     if (!on) return;
@@ -134,12 +143,15 @@ export function tabs({ label, items, active, onChange }) {
     e.preventDefault(); select(items[i].id); btns[i].focus();
   } } }, btns);
   let cur = null;
+  // The lamp under the open tab slides to the next one; its place is measured again when the row changes size.
+  const lamp = () => { const b = btns.find((x) => x.tabIndex === 0); if (!b?.offsetWidth) return; setVar(list, '--fs-admin-lamp-at', `${getLang() === 'ar' ? list.scrollWidth - b.offsetLeft - b.offsetWidth : b.offsetLeft}px`); setVar(list, '--fs-admin-lamp-wide', `${b.offsetWidth}px`); };
+  const watch = new ResizeObserver(lamp); [list, ...btns].forEach((x) => watch.observe(x));
   async function select(id, first = false) {
     const it = items.find((x) => x.id === id) || items[0];
     if (it.id === cur) return;
     if (!first && onChange && (await onChange(it.id)) === false) return;
     cur = it.id;
-    btns.forEach((b, i) => { const on = items[i].id === cur; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    btns.forEach((b, i) => { const on = items[i].id === cur; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }); lamp();
     panelEl.setAttribute('aria-label', it.label);
     replace(panelEl, it.render());
   }

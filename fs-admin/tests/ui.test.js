@@ -5,6 +5,7 @@ import { createMock } from './mock/server.js';
 import { routes } from '../client/routes.js';
 import { FIELD_TYPES } from '../../fs-custom/schema/engine.js';
 import { sectionSchemas } from '../../fs-custom/schema/sections.js';
+import { PALETTES } from '../../fs-custom/schema/palettes.js';
 
 let server; let base; let browser; let why = false;
 const contexts = [];
@@ -99,6 +100,21 @@ ui('sections: keyboard and drag reorder, disabled mark, undo, one confirmation a
   assert.equal(await p.locator('.fs-admin-app__toast').count(), 1);
   await p.click('button[aria-label="Undo"]'); await p.click('button[aria-label="Undo"]');
   assert.deepEqual(await ids(p), [a, b, c, d]);
+  assert.deepEqual(p.problems, []);
+});
+
+ui('theme colours: a ready palette fills all colours in one step, is marked, can be undone, and a colour changed by hand clears the mark', async () => {
+  const p = await open(); await customizer(p); await p.getByRole('tab', { name: 'Colours and fonts' }).click();
+  const chip = (id) => p.locator(`[data-palette="${id}"]`); if (!(await chip('lapis').isVisible())) await p.locator('details:has([data-palette]) > summary').click();
+  const before = structuredClone(server.copies[0].settings); assert.equal(await p.locator('[data-palette]').count(), Object.keys(PALETTES).length);
+  const other = (await chip('lapis').getAttribute('aria-pressed')) === 'true' ? 'rose' : 'lapis';
+  await chip(other).click(); assert.equal(await chip(other).getAttribute('aria-pressed'), 'true'); assert.equal(await p.locator('[data-palette][aria-pressed=true]').count(), 1);
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.palette), other); await saved(p); await p.waitForFunction((x) => document.querySelector(`[data-palette="${x}"]`), other);
+  const now = server.copies[0].settings; for (const [k, v] of Object.entries(PALETTES[other].settings)) if (k in before || k === 'color_primary') assert.equal(now[k], v, k);
+  for (const k of Object.keys(before)) if (!(k in PALETTES[other].settings)) assert.deepEqual(now[k], before[k], k);
+  const hex = p.locator('[data-field="color_primary"] input[type=text]'); await hex.fill('#123456'); await hex.blur(); assert.equal(await p.locator('[data-palette][aria-pressed=true]').count(), 0); assert.ok(await p.getByText('These are your own colours').isVisible());
+  await p.click('button[aria-label="Undo"]'); assert.equal(await chip(other).getAttribute('aria-pressed'), 'true');
+  await p.click('button[aria-label="Undo"]'); assert.equal(await chip(other).getAttribute('aria-pressed'), 'false'); await saved(p); assert.equal(server.copies[0].settings.color_primary, before.color_primary);
   assert.deepEqual(p.problems, []);
 });
 

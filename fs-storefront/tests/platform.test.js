@@ -26,13 +26,15 @@ test('the root page is Arabic first, English at /en, and has one address per lan
   }
 });
 
-test('the animation library is never in the page itself, only asked for later by its own scripts', async () => {
+test('the page asks for no animation library: its motion is CSS and stops with reduced motion', async () => {
   for (const url of ['/', '/en']) assert.doesNotMatch((await get(url)).body, /gsap|ScrollTrigger|live\.js/i);
   const read = async (p) => (await get(`/assets/fs-storefront/platform/${p}`)).body.toString();
-  const page = await read('client/page.js');
-  for (const gate of [/prefers-reduced-motion: no-preference/, /saveData/, /hover: hover/, /min-width: 64rem/]) assert.match(page, gate);
-  const files = ['client/live.js', 'vendor/gsap/gsap.min.js', 'vendor/gsap/ScrollTrigger.min.js'];
-  for (const f of files) assert.equal((await get(`/assets/fs-storefront/platform/${f}`)).status, 200, f);
+  assert.doesNotMatch(await read('client/page.js'), /gsap|ScrollTrigger|import\(/i);
+  const css = await read('page.css');
+  const running = [...css.matchAll(/^\s*(\[[^{]+)\{[^}]*animation: (?!none)/gm)].map((m) => m[1].trim());
+  assert.ok(running.length >= 5);
+  const reduced = [...css.matchAll(/^@media \(prefers-reduced-motion: reduce\) \{(.+)\}$/gm)].map((m) => m[1]).join('\n');
+  for (const part of new Set(running.flatMap((x) => x.match(/data-part~="([a-z0-9-]+)"/g).slice(-1)))) assert.ok(reduced.includes(part), part);
 });
 
 test('the vendored files are the recorded ones, with their licence beside them', async () => {
@@ -44,16 +46,28 @@ test('the vendored files are the recorded ones, with their licence beside them',
 
 test('the dashboard pictures follow the saved scheme, and exist in every language and scheme', async () => {
   const media = async (cookie) => [...(await get('/', cookie ? { cookie } : {})).body.matchAll(/<source srcset="([^"]+)" media="([^"]+)" data-dark/g)].map((m) => [m[1], m[2]]);
-  for (const [cookie, want] of [['fs_admin_scheme=dark', 'all'], ['fs_admin_scheme=light', 'not all'], ['', '(prefers-color-scheme: dark)']]) assert.deepEqual((await media(cookie)).map((m) => m[1]), [want]);
-  for (const n of ['home']) for (const l of ['ar', 'en']) for (const s of ['light', 'dark']) assert.equal((await get(`/assets/fs-storefront/platform/media/screens/${n}-${l}-${s}.webp`)).status, 200, `${n} ${l} ${s}`);
+  for (const [cookie, want] of [['fs_admin_scheme=dark', 'all'], ['fs_admin_scheme=light', 'not all'], ['', '(prefers-color-scheme: dark)']]) assert.deepEqual((await media(cookie)).map((m) => m[1]), [want, want]);
+  for (const n of ['home', 'design']) for (const l of ['ar', 'en']) for (const s of ['light', 'dark']) assert.equal((await get(`/assets/fs-storefront/platform/media/screens/${n}-${l}-${s}.webp`)).status, 200, `${n} ${l} ${s}`);
 });
 
 test('every call to action goes to the dashboard login, and nothing that offers an account', async () => {
   for (const url of ['/', '/en']) {
     const { body } = await get(url);
-    const actions = [...body.matchAll(/<a data-part="action" href="([^"]*)"/g)].map((m) => m[1]);
-    assert.deepEqual(actions, ['https://admin.fs.example/login', 'https://admin.fs.example/login']);
+    const actions = [...body.matchAll(/<a data-part="(?:top-go|hero-go|questions-chat|close-go)" href="([^"]*)"/g)].map((m) => m[1]);
+    assert.deepEqual(actions, Array(4).fill('https://admin.fs.example/login'));
+    assert.doesNotMatch(body, /<input type="(?:email|text|password)"/, 'nothing to fill in');
     assert.doesNotMatch(body, /sign ?up|register|free trial|أنشئ حساب|سجّل الآن/i);
+  }
+});
+
+test('the page says how a store opens and what is not included, readable without a script', async () => {
+  for (const [url, lang, facts] of [['/', 'ar', [/ما فيها تسجيل عام/, /للتجربة فقط/, /ما فيه ربط مباشر/, /حسابًا عند مزود رسائل/]], ['/en', 'en', [/no public sign-up/, /only for testing/, /no direct link/, /account with a messaging provider/]]]) {
+    const { body } = await get(url);
+    for (const f of facts) assert.match(body, f);
+    const t = JSON.parse(await fs.readFile(new URL(`../platform/i18n/${lang}.json`, import.meta.url), 'utf8'));
+    assert.equal(body.match(/<details data-part="questions-item"/g).length, t.questions.items.length);
+    assert.equal(body.match(/<details [^>]*open>/g).length, 1);
+    for (const [, id] of body.matchAll(/href="#([^"]+)"/g)) assert.ok(body.includes(`id="${id}"`), id);
   }
 });
 
@@ -95,7 +109,9 @@ test('every installed theme has its trade in both languages, and the choice work
     const { body } = await get(url);
     for (const { id } of await installedThemes()) {
       assert.ok(body.includes(`name="trade" value="${id}"`) && body.includes(`data-trade="${id}"`), `${url} ${id}`);
-      assert.ok(css.includes(`:has([value="${id}"]:checked) [data-trade="${id}"]`), id);
+      const place = [...body.matchAll(/name="trade" value="([^"]+)"/g)].findIndex((m) => m[1] === id);
+      assert.equal([...body.matchAll(/<article data-trade="([^"]+)"/g)][place][1], id, 'choices and panels are in the same order');
+      assert.ok(css.includes(`:has(label:nth-child(${place + 1}) :checked) [data-trade]:nth-of-type(${place + 1})`), id);
     }
     assert.equal(body.match(/name="trade"[^>]* checked/g).length, 1);
   }
@@ -119,7 +135,9 @@ test('the saved colour scheme is rendered on <html>, and can be chosen without a
   const dark = await get('/', { cookie: 'a=b; fs_admin_scheme=dark' });
   assert.match(dark.body, /<html [^>]*data-fs-scheme="dark"/);
   assert.match(dark.body, /<option value="dark" selected>/);
-  assert.match(dark.body, /media="not all">\s*<meta name="theme-color" content="#150d19" media="all">/);
+  const tokens = await fs.readFile(new URL('../../fs-admin/styles/tokens.css', import.meta.url), 'utf8');
+  const bg = tokens.slice(tokens.indexOf('data-fs-scheme="dark"')).match(/--fs-admin-bg: (#[0-9a-f]{6})/)[1];
+  assert.match(dark.body, new RegExp(`media="not all">\\s*<meta name="theme-color" content="${bg}" media="all">`));
   assert.equal(dark.headers.vary, 'Cookie');
   assert.doesNotMatch((await get('/', { cookie: 'fs_admin_scheme="><script>' })).body, /data-fs-scheme="/);
 

@@ -56,7 +56,7 @@ export async function handleAdminPage(req) {
 <title>${x.title}</title>
 <link rel="icon" href="/assets/fs-admin/styles/icon.svg" type="image/svg+xml">
 ${STYLES.map((s) => `<link rel="stylesheet" href="/assets/fs-admin/styles/${s}.css">`).join('\n')}
-${['alexandria-*-700', 'ibm-plex-sans-arabic-*-400', 'ibm-plex-sans-arabic-*-700'].map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fs-assets/custom/fonts/${f.replace('*', lang === 'ar' ? 'arabic' : 'latin')}.woff2">`).join('\n')}
+${(lang === 'ar' ? ['alyamama-arabic', 'geist-latin'] : ['instrument-sans-latin', 'geist-latin']).map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fs-assets/custom/fonts/${f}-wght-normal.woff2">`).join('\n')}
 ${['main', 'routes', 'core/dom', 'core/i18n', 'core/ui', 'core/api', 'core/router'].map((m) => `<link rel="modulepreload" href="/assets/fs-admin/client/${m}.js">`).join('\n')}
 <script type="module" src="/assets/fs-admin/client/main.js"></script>
 </head>

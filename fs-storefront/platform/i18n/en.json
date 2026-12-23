@@ -15,45 +15,84 @@
   },
   "nav": {
     "label": "Page sections",
-    "sectors": "Themes",
+    "home": "Home",
     "works": "Features",
-    "before": "Before you sell",
-    "login": "Log in"
+    "themes": "Themes",
+    "steps": "Start",
+    "questions": "Questions",
+    "login": "Log in",
+    "menu": "Menu"
   },
   "hero": {
-    "heading": "All your stores, right in front of you",
-    "text": "Add products, follow orders and restyle your store from your phone or computer. Customers see only your store’s name and logo.",
+    "badge": [
+      "Private",
+      "Open by invitation"
+    ],
+    "heading": [
+      "All your stores,",
+      "in front of you"
+    ],
+    "text": "Add products, follow orders and restyle every store, from your phone or computer.",
     "action": "Open your dashboard",
     "more": "See the themes",
-    "note": "The platform’s owner invites every user.",
+    "note": "Customers see only your store’s name and logo.",
     "picture": "The dashboard home with sales and latest orders"
   },
-  "shop": {
-    "name": "Oud House",
-    "add": "Add to cart",
-    "items": [
-      [
-        "dukhoon",
-        "Oud perfume 100 ml",
-        "320"
-      ],
-      [
-        "sofra",
-        "Dallah and cups",
-        "245"
-      ],
-      [
-        "mono",
-        "Ceramic vase",
-        "180"
-      ],
-      [
-        "ramz",
-        "Gift card",
-        "100"
+  "works": {
+    "kicker": "Features",
+    "heading": "One dashboard for all your stores",
+    "design": {
+      "title": "Change how your store looks yourself",
+      "text": "Reorder sections, switch colours and fonts, and preview before you publish.",
+      "alt": "The design editor: a list of page sections beside a preview of the store"
+    },
+    "digital": {
+      "title": "Digital goods, bookings, plans",
+      "text": "The code or the booking is confirmed after payment.",
+      "sample": [
+        "Digital gift card",
+        "100 SAR",
+        "Code sent"
       ]
-    ],
-    "currency": "SAR"
+    },
+    "stock": {
+      "title": "Stock alerts",
+      "text": "See what is running out before it is gone.",
+      "sample": [
+        [
+          "Oud perfume",
+          "3 left"
+        ],
+        [
+          "Dallah and cups",
+          "5 left"
+        ]
+      ]
+    },
+    "pay": {
+      "title": "Payment and delivery",
+      "text": "You choose the payment methods and set a price for each area.",
+      "sample": [
+        [
+          "Bank transfer",
+          "On"
+        ],
+        [
+          "Cash on delivery",
+          "On"
+        ]
+      ]
+    },
+    "team": {
+      "title": "Your team",
+      "text": "Each member sees their own part, and every change carries a name.",
+      "initials": [
+        "N",
+        "F",
+        "S"
+      ],
+      "sample": "Separate roles"
+    }
   },
   "sectors": {
     "heading": "What do you sell?",
@@ -125,156 +164,121 @@
           "Customers renew or cancel themselves",
           "A balance wallet for each customer"
         ]
+      ],
+      "lapis": [
+        "Any trade",
+        [
+          "Suits any kind of product",
+          "Colours and fonts change from your dashboard",
+          "A ready start you can edit"
+        ]
       ]
-    }
+    },
+    "kicker": "Themes"
   },
-  "works": {
-    "heading": "From the first product to the latest order",
-    "groups": [
+  "reasons": {
+    "kicker": "Why FS",
+    "heading": "Every store keeps its own character",
+    "items": [
       {
-        "id": "sell",
-        "tag": "Selling",
-        "title": "Sell what you have, whatever it is",
-        "text": "A parcel, an instant code, an appointment or a subscription, all in the same store.",
-        "items": [
-          "Digital codes arrive after payment",
-          "Selling stops when stock runs out",
-          "Coupons, reviews and a customer wallet"
-        ],
-        "rows": [
-          [
-            "Digital gift card",
-            "Code sent",
-            "good",
-            "ramz"
-          ],
-          [
-            "Oud perfume 100 ml",
-            "Ready to ship",
-            "info",
-            "dukhoon"
-          ],
-          [
-            "Relaxation session",
-            "Thu 5:00 PM",
-            "warn",
-            "oasis"
-          ]
+        "id": "stores",
+        "title": "Every store from one login",
+        "text": "Move from one store to the next in the same dashboard.",
+        "proof": "Each store’s data stays separate"
+      },
+      {
+        "id": "language",
+        "title": "Arabic and English, both ways",
+        "text": "Customers pick a language and the page turns to face the right way.",
+        "proof": [
+          "عربي",
+          "English"
         ]
       },
       {
-        "id": "design",
-        "tag": "Design",
-        "title": "Change how your store looks yourself",
-        "text": "Reorder sections, switch colours and fonts, and see the result before anyone else does.",
-        "items": [
-          "Publish now or pick a time",
-          "Bring back any design you published",
-          "Arabic and English, each in its direction"
-        ],
-        "rows": [
-          [
-            "Main banner",
-            "Visible",
-            "good"
-          ],
-          [
-            "Product grid",
-            "Visible",
-            "good"
-          ],
-          [
-            "Customer reviews",
-            "Hidden",
-            "muted"
-          ]
-        ]
-      },
-      {
-        "id": "pay",
-        "tag": "Payment and shipping",
-        "title": "You decide how customers pay and what delivery costs",
-        "text": "Turn on the methods you want and set a price for each area.",
-        "items": [
-          "Bank transfer and cash on delivery",
-          "A payment counts only once you confirm it",
-          "Tax and more than one currency"
-        ],
-        "rows": [
-          [
-            "Bank transfer",
-            "On",
-            "good"
-          ],
-          [
-            "Cash on delivery",
-            "On",
-            "good"
-          ],
-          [
-            "Riyadh delivery",
-            "SAR 15",
-            "muted"
-          ],
-          [
-            "Other cities",
-            "SAR 30",
-            "muted"
-          ]
-        ]
-      },
-      {
-        "id": "team",
-        "tag": "Team",
-        "title": "Let your team work and see what changed",
-        "text": "Each member sees their own part, and every change carries a name.",
-        "items": [
-          "Different permissions per member",
-          "A log nobody can edit or erase",
-          "Each store’s data kept separate"
-        ],
-        "rows": [
-          [
-            "Sara confirmed the transfer for 1042",
-            "5 minutes ago",
-            "muted"
-          ],
-          [
-            "Khalid changed the oud perfume price",
-            "1 hour ago",
-            "muted"
-          ],
-          [
-            "Noura published the new design",
-            "Yesterday",
-            "muted"
-          ]
-        ]
+        "id": "brand",
+        "title": "Your name and domain",
+        "text": "Connect your own domain and the store opens there under your logo.",
+        "proof": "your-store.com"
       }
     ]
   },
-  "before": {
-    "heading": "Before your first order",
-    "text": "These need accounts in your own name and don’t come with the platform.",
+  "steps": {
+    "kicker": "How a store opens",
+    "heading": "From an invitation to the first order",
+    "action": "See the themes",
     "items": [
       {
-        "title": "Card payments",
-        "text": "Open an account with a payment provider, then we connect it. The card option you see now is only for testing."
+        "tag": "Valid for 7 days",
+        "title": "Get your invitation",
+        "text": "The platform’s owner opens the store and sends you a link that works once."
       },
       {
-        "title": "Text messages",
-        "text": "Customers log in with a code sent by text, so you need an account with a messaging provider."
+        "tag": "In your dashboard",
+        "title": "Add your products",
+        "text": "Pictures, prices and stock, then payment methods and delivery prices."
       },
       {
-        "title": "Shipping companies",
-        "text": "There is no direct link to them. You type the tracking number and the customer sees it."
+        "tag": "Whenever you like",
+        "title": "Pick a theme and apply it",
+        "text": "Edit and preview at your own pace. The store changes only when you apply the design."
+      }
+    ]
+  },
+  "questions": {
+    "kicker": "FAQ",
+    "heading": "Questions before you start",
+    "text": "Some things need an account in your own name and don’t come with the platform.",
+    "help": [
+      "Have an account?",
+      "Open your dashboard and carry on where you stopped."
+    ],
+    "action": "Open your dashboard",
+    "items": [
+      {
+        "title": "Can I open a store from this page?",
+        "text": "No. The platform is private and has no public sign-up. Its owner opens the store and sends you an invitation."
+      },
+      {
+        "title": "Are card payments ready to use?",
+        "text": "Not right away. Open an account in your name with a payment provider, then we connect it. The card option you see now is only for testing. Bank transfer and cash on delivery can be turned on from the start."
+      },
+      {
+        "title": "How do customers log in?",
+        "text": "With a code sent to their phone, so you need an account with a messaging provider."
+      },
+      {
+        "title": "Is there a link to shipping companies?",
+        "text": "There is no direct link. You type the tracking number into the order and the customer sees it."
+      },
+      {
+        "title": "What happens to my products if I change the theme?",
+        "text": "They stay as they are, and so do your orders and customers. A theme changes only the look, and you can go back to a design you published before."
       }
     ]
   },
   "close": {
-    "heading": "Ready to start?",
-    "text": "Open your dashboard and add the first product.",
-    "action": "Open your dashboard"
+    "heading": "Your first product is waiting",
+    "text": "Open your dashboard and add its picture and price. The rest follows step by step.",
+    "action": "Open your dashboard",
+    "more": "See the themes",
+    "promises": [
+      "One dashboard for every store",
+      "Arabic and English",
+      "Each store’s data stays separate"
+    ],
+    "notes": [
+      [
+        "Transfer for order 1042 confirmed",
+        "320 SAR",
+        "now"
+      ],
+      [
+        "New design applied",
+        "Dukhoon theme",
+        "7:00"
+      ]
+    ]
   },
   "footer": {
     "page": "On this page",

@@ -45,6 +45,11 @@ export const adminRoutes = [
   { method: 'GET', path: `${S}/customers`, can: 'customers:read', run: ({ sv, sid, query }) => sv.admin.customers.list(sid, query) },
   { method: 'GET', path: `${S}/customers/:id`, can: 'customers:read', run: ({ sv, sid, params }) => sv.admin.customers.get(sid, params.id) },
   { method: 'POST', path: `${S}/customers/:id/wallet`, can: 'customers:credit', run: async ({ sv, sid, params, body, actor, key }) => (await sv.engagement.creditWallet(sid, params.id, body, actor, key)).body },
+  { method: 'GET', path: `${S}/newsletter`, can: 'newsletter:read', run: ({ sv, sid, query }) => sv.newsletter.admin.list(sid, query) },
+  { method: 'DELETE', path: `${S}/newsletter/:id`, can: 'newsletter:write', status: 204, run: ({ sv, sid, params, actor }) => sv.newsletter.admin.remove(sid, params.id, actor) },
+  { method: 'GET', path: `${S}/messages`, can: 'messages:read', run: ({ sv, sid, query }) => sv.messages.admin.list(sid, query) },
+  { method: 'PATCH', path: `${S}/messages/:id`, can: 'messages:write', run: ({ sv, sid, params, body }) => sv.messages.admin.update(sid, params.id, body) },
+  { method: 'DELETE', path: `${S}/messages/:id`, can: 'messages:write', status: 204, run: ({ sv, sid, params, actor }) => sv.messages.admin.remove(sid, params.id, actor) },
   { method: 'GET', path: `${S}/reviews`, can: 'reviews:read', run: ({ sv, sid, query }) => sv.admin.reviews.list(sid, query) },
   { method: 'PATCH', path: `${S}/reviews/:id`, can: 'reviews:write', run: ({ sv, sid, params, body, actor }) => sv.admin.reviews.update(sid, params.id, body, actor) },
 

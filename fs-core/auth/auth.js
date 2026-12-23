@@ -1,6 +1,7 @@
 import { html } from '../shared/html.js';
 import { view, resolveState } from '../shared/state.js';
 import { icon } from '../shared/icons.js';
+import { brand } from '../navigation/header.js';
 import { login } from './login.js';
 import { otp } from './otp.js';
 import { register } from './register.js';
@@ -18,7 +19,7 @@ export function auth(props = {}, ctx) {
     block: 'fs-auth', mods: [embedded && 'embedded'], state: resolveState(props), props, ctx,
     attributes: { 'data-fs-step': current, 'data-fs-embedded': embedded ? 'true' : null, 'aria-labelledby': state && state !== 'ready' ? null : 'fs-auth-title' },
     ready: () => html`<div class="fs-auth__head">
-      <span class="fs-auth__icon">${icon(current === 'otp' ? 'lock' : 'user', { size: 26 })}</span>
+      ${current === 'otp' ? html`<span class="fs-auth__icon">${icon('phone', { size: 26 })}</span>` : !embedded && brand(ctx, 'fs-auth__brand')}
       ${headingLevel === 1 ? html`<h1 class="fs-auth__title" id="fs-auth-title" tabindex="-1">${heading}</h1>` : html`<h2 class="fs-auth__title" id="fs-auth-title" tabindex="-1">${heading}</h2>`}
       ${(subtitle || current !== 'otp') && html`<p class="fs-auth__text">${subtitle ?? t(`core.auth.${current}.text`)}</p>`}
     </div>

@@ -24,6 +24,8 @@ const range = (id, ar, en, min, max, def, more = {}) => field(id, 'range', ar, e
 const icon = (def = 'check') => field('icon', 'select', 'الأيقونة', 'Icon', { options: ICON_OPTIONS, default: def });
 
 const title = (ar = '', en = '') => text('title', 'العنوان', 'Title', { maxLength: 120, default: L(ar, en) });
+/** Optional small label over a title; empty means it is not drawn. */
+const eyebrow = () => text('eyebrow', 'وسم صغير فوق العنوان', 'Small label above the title', { maxLength: 40 });
 const intro = () => area('text', 'النص', 'Text', { maxLength: 400 });
 const link = (prefix = '', ar = 'الزر', en = 'Button', def = L('', ''), url = '') => [
   text(`${prefix}label`, `نص ${ar}`, `${en} label`, { maxLength: 40, default: def }),
@@ -55,8 +57,8 @@ const section = (type, label, description, slots, fields, data) => ({ type, labe
 const list = [
   section('hero', L('واجهة رئيسية', 'Hero'), L('أول ما يراه الزائر: عنوان وصورة وزر', 'First thing visitors see: headline, image, button'), ['home.main'], [
     text('title', 'العنوان', 'Title', { required: true, maxLength: 120, default: L('كل ما تحتاجه في مكان واحد', 'Everything you need in one place') }),
-    area('text', 'النص', 'Text', { maxLength: 300, default: L('', '') }),
-    select('layout', 'التخطيط', 'Layout', [['split', 'نص بجانب صورة', 'Text beside image'], ['full', 'صورة عريضة ولوحة نص', 'Wide image with text panel'], ['center', 'نص في الوسط', 'Centred text']]),
+    eyebrow(), area('text', 'النص', 'Text', { maxLength: 300, default: L('', '') }),
+    select('layout', 'التخطيط', 'Layout', [['split', 'نص بجانب صورة', 'Text beside image'], ['full', 'صورة عريضة ولوحة نص', 'Wide image with text panel'], ['center', 'نص في الوسط', 'Centred text'], ['numbers', 'عنوان كبير يسبق الأرقام', 'Large title that leads into numbers']]),
     field('image', 'image', 'الصورة', 'Image'),
     ...link('primary_', 'الزر الأساسي', 'Main button', L('تصفّح المنتجات', 'Browse products'), '/products'),
     ...link('secondary_', 'الزر الثاني', 'Second button'),
@@ -71,7 +73,7 @@ const list = [
     range('interval', 'ثوانٍ بين الشرائح', 'Seconds between slides', 4, 15, 7, { conditions: [{ field: 'autoplay', op: '=', value: true }] }),
   ]),
   section('banner', L('بنر', 'Banner'), L('صورة عريضة برابط', 'Wide image with a link'), CART, [
-    title(), intro(), field('image', 'image', 'الصورة', 'Image'), ...link(),
+    title(), eyebrow(), intro(), text('code', 'رمز الكوبون', 'Coupon code', { localized: false, maxLength: 32 }), field('image', 'image', 'الصورة', 'Image'), ...link(),
     select('size', 'الارتفاع', 'Height', [['md', 'متوسط', 'Medium'], ['sm', 'قصير', 'Short'], ['lg', 'طويل', 'Tall']]),
   ]),
   section('promo-banner', L('شريط عرض', 'Promo strip'), L('سطر واحد لعرض أو كوبون', 'One line for an offer or a coupon'), ['header.start', 'header.end', ...CART], [
@@ -80,55 +82,57 @@ const list = [
     select('tone', 'اللون', 'Colour', [['primary', 'الأساسي', 'Primary'], ['secondary', 'الثانوي', 'Secondary'], ['surface', 'هادئ', 'Quiet']]),
   ]),
   section('category-grid', L('شبكة الأقسام', 'Category grid'), L('أقسام المتجر بالصور', 'Store categories with images'), PAGES, [
-    title('تسوّق حسب القسم', 'Shop by category'), intro(),
+    title('تسوّق حسب القسم', 'Shop by category'), eyebrow(), intro(),
     field('categories', 'categories', 'الأقسام (اتركها فارغة لعرض الكل)', 'Categories (leave empty to show all)', { max: 12 }),
-    range('limit', 'أقصى عدد', 'Maximum items', 2, 12, 6), columns(3), tone(),
+    select('layout', 'الشكل', 'Look', [['grid', 'بطاقات بالصور', 'Cards with pictures'], ['chips', 'أزرار في صف واحد', 'Pills in one row']]),
+    range('limit', 'أقصى عدد', 'Maximum items', 2, 12, 6), { ...columns(3), conditions: [{ field: 'layout', op: '=', value: 'grid' }] }, tone(),
   ], 'categories'),
   section('product-grid', L('شبكة منتجات', 'Product grid'), L('منتجات في شبكة', 'Products in a grid'), CART, [
-    title('منتجات مختارة', 'Selected products'), intro(), ...productSource(), columns(4),
+    title('منتجات مختارة', 'Selected products'), eyebrow(), intro(), ...productSource(), columns(4),
     ...link('more_', 'رابط عرض الكل', 'View all', L('عرض الكل', 'View all'), '/products'), tone(),
   ], 'products'),
   section('product-carousel', L('منتجات متحركة', 'Product carousel'), L('منتجات في صف قابل للسحب', 'Products in a scrollable row'), CART, [
-    title('وصل حديثًا', 'New in'), intro(), ...productSource(), ...link('more_', 'رابط عرض الكل', 'View all'), tone(),
+    title('وصل حديثًا', 'New in'), eyebrow(), intro(), ...productSource(), ...link('more_', 'رابط عرض الكل', 'View all'), tone(),
   ], 'products'),
   section('plans', L('باقات الاشتراك', 'Subscription plans'), L('باقات بالمدة والسعر والمزايا', 'Plans with duration, price and features'), PAGES, [
-    title('اختر باقتك', 'Choose your plan'), intro(),
+    title('اختر باقتك', 'Choose your plan'), eyebrow(), intro(),
     field('products', 'products', 'الباقات (اتركها فارغة لعرض الكل)', 'Plans (leave empty to show all)', { max: 6 }),
     field('highlight', 'product', 'الباقة المميزة', 'Highlighted plan'),
     text('highlight_label', 'شارة الباقة المميزة', 'Highlight badge', { maxLength: 24, default: L('الأنسب لأغلب العملاء', 'Suits most customers'), conditions: [{ field: 'highlight', op: '!=', value: null }] }), tone(),
   ], 'plans'),
   section('plan-comparison', L('مقارنة الباقات', 'Plan comparison'), L('جدول يقارن مزايا الباقات', 'Table comparing plan features'), PAGES, [
-    title('قارن بين الباقات', 'Compare plans'), intro(),
-    field('products', 'products', 'الباقات (اتركها فارغة لعرض الكل)', 'Plans (leave empty to show all)', { max: 4 }), tone(),
+    title('قارن بين الباقات', 'Compare plans'), eyebrow(), intro(),
+    field('products', 'products', 'الباقات (اتركها فارغة لعرض الكل)', 'Plans (leave empty to show all)', { max: 4 }),
+    field('highlight', 'product', 'الباقة المميزة', 'Highlighted plan'), text('highlight_label', 'شارة الباقة المميزة', 'Highlight badge', { maxLength: 24, conditions: [{ field: 'highlight', op: '!=', value: null }] }), tone(),
   ], 'plans'),
   section('platforms', L('المنصات والأجهزة', 'Platforms and devices'), L('ما يعمل عليه منتجك، أو العلامات التي تبيعها', 'What your product works on, or the brands you sell'), PAGES, [
-    title('يعمل على أجهزتك', 'Works on your devices'), intro(),
+    title('يعمل على أجهزتك', 'Works on your devices'), eyebrow(), intro(),
     field('items', 'items', 'المنصات', 'Platforms', { max: 12, default: [], fields: [
       text('name', 'الاسم', 'Name', { required: true, maxLength: 40 }), field('logo', 'image', 'الشعار', 'Logo'), icon('screen'), text('note', 'ملاحظة', 'Note', { maxLength: 80 }), field('url', 'url', 'الرابط', 'Link'),
     ] }), tone(),
   ]),
   section('features', L('مزايا', 'Features'), L('مزايا المتجر بأيقونات', 'Store benefits with icons'), CHECKOUT, [
-    title('لماذا تشتري منا', 'Why buy from us'), intro(),
+    title('لماذا تشتري منا', 'Why buy from us'), eyebrow(), intro(),
     field('items', 'items', 'المزايا', 'Features', { max: 9, default: [], fields: [icon(), text('title', 'العنوان', 'Title', { required: true, maxLength: 60 }), area('text', 'النص', 'Text', { maxLength: 200 })] }),
     range('columns', 'الأعمدة على سطح المكتب', 'Columns on desktop', 2, 4, 3), tone(),
   ]),
   section('trust-bar', L('شريط الثقة', 'Trust bar'), L('وعود قصيرة في سطر واحد', 'Short promises in one row'), CHECKOUT, [
     field('items', 'items', 'العناصر', 'Items', { min: 1, max: 5, default: [
       { icon: 'lock', title: L('دفع آمن', 'Secure payment') }, { icon: 'headset', title: L('دعم من فريقنا', 'Support from our team') },
-    ], fields: [icon('shield'), text('title', 'النص', 'Text', { required: true, maxLength: 40 })] }), tone(),
+    ], fields: [icon('shield'), text('title', 'النص', 'Text', { required: true, maxLength: 40 }), text('text', 'سطر توضيحي', 'Second line', { maxLength: 80 })] }), tone(),
   ]),
   section('stats', L('أرقام', 'Numbers'), L('أرقام حقيقية عن متجرك', 'Real figures about your store'), PAGES, [
-    title(), field('items', 'items', 'الأرقام', 'Numbers', { max: 4, default: [], fields: [
+    title(), eyebrow(), intro(), field('items', 'items', 'الأرقام', 'Numbers', { max: 4, default: [], fields: [
       text('value', 'الرقم', 'Number', { required: true, localized: false, maxLength: 16 }), text('label', 'الوصف', 'Label', { required: true, maxLength: 60 }),
     ] }), tone(),
   ]),
   section('steps', L('خطوات', 'Steps'), L('كيف يتم الطلب أو التسليم', 'How ordering or delivery works'), CART, [
-    title('كيف يتم الطلب', 'How ordering works'), intro(), field('items', 'items', 'الخطوات', 'Steps', { max: 6, default: [
+    title('كيف يتم الطلب', 'How ordering works'), eyebrow(), intro(), field('items', 'items', 'الخطوات', 'Steps', { max: 6, default: [
       { title: L('اختر ما يناسبك', 'Choose what suits you'), text: L('', '') }, { title: L('أكمل الدفع', 'Complete payment'), text: L('', '') }, { title: L('استلم طلبك', 'Receive your order'), text: L('', '') },
     ], fields: [text('title', 'العنوان', 'Title', { required: true, maxLength: 60 }), area('text', 'النص', 'Text', { maxLength: 200 })] }), tone(),
   ]),
   section('testimonials', L('آراء العملاء', 'Testimonials'), L('تقييمات المتجر المعتمدة أو اقتباسات تضيفها', 'Approved store reviews, or quotes you add'), PAGES, [
-    title('آراء عملائنا', 'What customers say'),
+    title('آراء عملائنا', 'What customers say'), eyebrow(), intro(),
     select('source', 'المصدر', 'Source', [['reviews', 'تقييمات المتجر المعتمدة', 'Approved store reviews'], ['manual', 'أكتبها بنفسي', 'I write them']]),
     range('limit', 'أقصى عدد', 'Maximum items', 1, 12, 6, { conditions: [{ field: 'source', op: '=', value: 'reviews' }] }),
     field('items', 'items', 'الاقتباسات', 'Quotes', { max: 12, default: [], conditions: [{ field: 'source', op: '=', value: 'manual' }], fields: [
@@ -136,7 +140,7 @@ const list = [
     ] }), tone(),
   ], 'reviews'),
   section('faq', L('أسئلة شائعة', 'FAQ'), L('أسئلة وأجوبة قابلة للفتح', 'Questions that open to show answers'), CHECKOUT, [
-    title('أسئلة شائعة', 'Common questions'), field('items', 'items', 'الأسئلة', 'Questions', { max: 24, default: [], fields: [
+    title('أسئلة شائعة', 'Common questions'), eyebrow(), field('items', 'items', 'الأسئلة', 'Questions', { max: 24, default: [], fields: [
       text('question', 'السؤال', 'Question', { required: true, maxLength: 160 }), field('answer', 'richtext', 'الجواب', 'Answer', { required: true, maxLength: 2000 }),
     ] }), tone(),
   ]),
@@ -155,7 +159,7 @@ const list = [
     field('products', 'products', 'منتجات الحملة', 'Campaign products', { max: 8 }), text('note', 'ملاحظة صغيرة', 'Small note', { maxLength: 160 }),
   ], 'products'),
   section('services', L('الخدمات', 'Services'), L('خدماتك القابلة للطلب أو الحجز', 'Services people can order or book'), PAGES, [
-    title('خدماتنا', 'Our services'), intro(), ...productSource(false).map((f) => (f.id === 'limit' ? { ...f, default: 6 } : f)), columns(3), tone(),
+    title('خدماتنا', 'Our services'), eyebrow(), intro(), ...productSource(false).map((f) => (f.id === 'limit' ? { ...f, default: 6 } : f)), columns(3), tone(),
   ], 'products'),
   section('booking-cta', L('دعوة للحجز', 'Booking call'), L('دعوة واضحة لحجز موعد', 'A clear call to book an appointment'), PAGES, [
     title('احجز موعدك', 'Book your appointment'), intro(), field('image', 'image', 'الصورة', 'Image'),

@@ -5,7 +5,6 @@ import { icon } from '../core/icons.js';
 import { can } from '../core/permissions.js';
 import { page, asyncView, linkButton, emptyState, badge } from '../core/ui.js';
 import { formatMoney } from '../core/money.js';
-import { lattice } from '../components/lattice.js';
 import { lineChart } from '../components/chart.js';
 import { asList } from '../components/table.js';
 
@@ -32,20 +31,19 @@ function tasks(d) {
         h('span', { class: 'fs-admin-stats__go' }, t(`dash.${k}Do`), icon('forward')))))));
 }
 
-/** Today against yesterday, on the pattern of the sign-in page. */
-/** The last seven days as a small line beside a figure; the chart below says the same numbers in words. */
+/** The last seven days along the foot of a card; the chart below says the same numbers in words. */
 function spark(series, key) {
   const v = series.slice(-7).map((p) => Number(amountOf(p[key]))); const top = Math.max(...v); if (v.length < 2 || !(top > 0)) return null;
-  const at = v.map((n, i) => [(i / (v.length - 1)) * 68 + 4, 28 - (n / top) * 24]);
-  return h('svg', { class: 'fs-admin-stats__spark', viewBox: '0 0 76 32', 'aria-hidden': 'true' }, h('path', { d: `M${at.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L')}` }), h('circle', { cx: at.at(-1)[0], cy: at.at(-1)[1], r: 3 }));
+  const line = v.map((n, i) => `${((i / (v.length - 1)) * 200).toFixed(1)} ${(44 - (n / top) * 36).toFixed(1)}`).join('L');
+  return h('svg', { class: 'fs-admin-stats__spark', viewBox: '0 0 200 48', 'aria-hidden': 'true' }, h('path', { class: 'fs-admin-stats__spark-area', d: `M0 48L${line}L200 48Z` }), h('path', { class: 'fs-admin-stats__spark-line', pathLength: 1, d: `M${line}` }));
 }
+/** Today against yesterday: one card for each figure. */
 function today(d) {
   const [before, now] = (d.series || []).slice(-2); if (!now) return null;
   const waiting = TASKS.reduce((n, [k, , area]) => n + (can(app.store, area) ? d[k] || 0 : 0), 0);
-  const cell = (label, value, note, key) => h('div', { class: ['fs-admin-stats__now', key === 'sales' && 'fs-admin-stats__now--lead'] }, h('dt', null, label), h('dd', null, h('span', { class: 'fs-admin-stats__figure' }, h('strong', null, value), key && spark(d.series, key)), h('span', null, note)));
-  return h('section', { class: 'fs-admin-stats__today', 'aria-label': t('dash.today') }, lattice(9, 3, { at: 7, align: 'xMaxYMid' }),
-    h('dl', null, cell(t('dash.salesToday'), money(amountOf(now.sales)), t('dash.yesterday', { v: money(amountOf(before?.sales)) }), 'sales'), cell(t('dash.ordersToday'), fmtNumber(now.orders), t('dash.yesterday', { v: fmtNumber(before?.orders ?? 0) }), 'orders'), cell(t('dash.waiting'), fmtNumber(waiting), t(waiting ? 'dash.waitingText' : 'dash.waitingNone'))),
-    h('div', { class: 'fs-admin-stats__quick' }, can(app.store, 'products') && linkButton(t('product.add'), storeUrl('products/new'), { icon: 'plus' }), can(app.store, 'coupons') && linkButton(t('dash.newCoupon'), storeUrl('coupons'), { icon: 'coupons' })));
+  const cell = (label, ic, value, note, key) => h('div', { class: ['fs-admin-stats__now', key === 'sales' && 'fs-admin-stats__now--lead'] }, h('dt', null, h('span', { class: 'fs-admin-stats__icon', 'aria-hidden': 'true' }, icon(ic)), label), h('dd', null, h('strong', null, value), h('span', null, note)), key && spark(d.series, key));
+  return h('section', { class: 'fs-admin-stats__today', 'aria-label': t('dash.today') },
+    h('dl', null, cell(t('dash.salesToday'), 'trend', money(amountOf(now.sales)), t('dash.yesterday', { v: money(amountOf(before?.sales)) }), 'sales'), cell(t('dash.ordersToday'), 'orders', fmtNumber(now.orders), t('dash.yesterday', { v: fmtNumber(before?.orders ?? 0) }), 'orders'), cell(t('dash.waiting'), 'clock', fmtNumber(waiting), t(waiting ? 'dash.waitingText' : 'dash.waitingNone'))));
 }
 
 /** Products about to run out, from the newest hundred. A list that fails or has nothing to say takes no room. */
@@ -74,8 +72,8 @@ function setup() {
     const done = await Promise.all(steps.map(([, , ask]) => ask().then(Boolean).catch(() => false)));
     if (done.every(Boolean)) return;
     el.hidden = false;
-    replace(el, h('section', { class: 'fs-admin-main__panel' }, h('h2', { class: 'fs-admin-main__panel-title' }, t('dash.setup')), h('p', { class: 'fs-admin-main__muted' }, t('dash.setupText', { n: fmtNumber(done.filter(Boolean).length), all: fmtNumber(steps.length) })), h('span', { class: 'fs-admin-stats__progress', 'aria-hidden': 'true' }, setVar(h('span'), 'inline-size', `${(done.filter(Boolean).length / steps.length) * 100}%`)),
-      h('ul', { class: 'fs-admin-stats__steps' }, steps.map(([k, to], i) => h('li', null, done[i] ? h('span', { class: 'fs-admin-stats__done' }, icon('check'), t(`dash.setup.${k}`), h('span', { class: 'fs-admin-app__sr' }, t('dash.setupDone'))) : h('a', { href: storeUrl(to) }, t(`dash.setup.${k}`), icon('forward')))))));
+    replace(el, h('section', { class: 'fs-admin-main__panel' }, h('h2', { class: 'fs-admin-main__panel-title' }, t('dash.setup')), h('p', { class: 'fs-admin-main__muted' }, t('dash.setupText', { n: fmtNumber(done.filter(Boolean).length), all: fmtNumber(steps.length) })), h('span', { class: 'fs-admin-stats__progress', 'aria-hidden': 'true' }, steps.map((x, i) => h('span', { class: i < done.filter(Boolean).length ? 'fs-admin-stats__progress-on' : null }))),
+      h('ul', { class: 'fs-admin-stats__steps' }, steps.map(([k, to], i) => h('li', null, done[i] ? h('span', { class: 'fs-admin-stats__done' }, h('span', { class: 'fs-admin-stats__tick', 'aria-hidden': 'true' }, icon('check')), h('s', null, t(`dash.setup.${k}`)), h('span', { class: 'fs-admin-app__sr' }, t('dash.setupDone'))) : h('a', { class: i === done.indexOf(false) ? 'fs-admin-stats__next' : null, href: storeUrl(to) }, h('span', { class: 'fs-admin-stats__tick', 'aria-hidden': 'true' }), h('span', null, t(`dash.setup.${k}`)), icon('forward')))))));
   };
   return { el, ready, decide: (isNew) => (isNew ? run().catch(() => {}).then(settle) : settle()) };
 }
@@ -113,7 +111,7 @@ export function dashboardScreen(params, query) {
   }, render: draw });
   function delta(d, key) {
     const n = change(d.before, Number(range), key);
-    return n !== null && h('dd', { class: ['fs-admin-kpi__delta', n > 0 && 'fs-admin-kpi__delta--up', n < 0 && 'fs-admin-kpi__delta--down'] }, n !== 0 && icon(n > 0 ? 'up' : 'down'), t(n > 0 ? 'dash.more' : n < 0 ? 'dash.less' : 'dash.same', { n: fmtNumber(Math.abs(n)) }));
+    return n !== null && h('dd', { class: ['fs-admin-kpi__delta', n > 0 && 'fs-admin-kpi__delta--up', n < 0 && 'fs-admin-kpi__delta--down'] }, n === 0 ? t('dash.same') : [h('span', { class: 'fs-admin-kpi__pill' }, icon(n > 0 ? 'up' : 'down'), h('span', { class: 'fs-admin-app__sr' }, t(n > 0 ? 'dash.up' : 'dash.down'), ' '), ltr(`${fmtNumber(Math.abs(n))}%`)), t('dash.versus')]);
   }
   function draw(d) {
     const kpis = [['sales', money(d.sales)], ['orders', fmtNumber(d.orders)], ['averageOrder', money(d.averageOrder)], ['customers', fmtNumber(d.customers)]];
@@ -132,5 +130,6 @@ export function dashboardScreen(params, query) {
           h('div', { class: 'fs-admin-toolbar' }, h('h3', { class: 'fs-admin-stats__sub' }, t('dash.trend')), choice('metric', [['sales', t('dash.sales')], ['orders', t('dash.orders')]], () => metric, (v) => { metric = v; drawChart(); })), holder), low.el),
       h('div', { class: 'fs-admin-stats__side' }, latest, topProducts(d)))];
   }
-  return page({ title: t('nav.dashboard') }, h('div', { class: 'fs-admin-stats' }, view));
+  const quick = [can(app.store, 'products') && linkButton(t('product.add'), storeUrl('products/new'), { icon: 'plus' }), can(app.store, 'coupons') && linkButton(t('dash.newCoupon'), storeUrl('coupons'), { icon: 'coupons' })].filter(Boolean);
+  return page({ title: t('nav.dashboard'), actions: quick.length > 0 && quick }, h('div', { class: 'fs-admin-stats' }, view));
 }

@@ -2,11 +2,14 @@ import { html, safeUrl } from '../shared/html.js';
 import { icon } from '../shared/icons.js';
 import { view, resolveState } from '../shared/state.js';
 import { refundOpen } from '../payment/payment-status.js';
-import { ORDER_STATUSES, dateTime } from './order-parts.js';
+import { ORDER_STATUSES, dateTime, orderState } from './order-parts.js';
 
 const SHIPPED_PATH = ['pending_payment', 'paid', 'processing', 'shipped', 'delivered'];
 const COD_PATH = ['pending_payment', 'processing', 'shipped', 'delivered']; // paid on arrival
 const DIGITAL_PATH = ['pending_payment', 'paid', 'completed'];
+
+/** Icon of the step the order is at. A status that is not listed is an arrival and gets a tick. */
+const NOW = { pending_payment: 'clock', processing: 'box', shipped: 'truck', cancelled: 'close', refunded: 'refresh' };
 
 const NOTES = ['transfer_submitted', 'payment_confirmed', 'codes_delivered', 'codes_partly_delivered', 'renewal', 'refund_requested', 'refund_retried', 'expired', 'booking hold expired'];
 /** Notes the server writes as codes are translated; anything else is the merchant's own text. */
@@ -44,15 +47,19 @@ export function orderTracking(props = {}, ctx) {
         if (step.status === 'pending_payment' && i < last) return t('core.order.received'); // no longer awaited
         return ORDER_STATUSES.includes(step.status) ? t(`core.order.status.${step.status}`) : step.status;
       };
-      return html`<h2 class="fs-app__card-title">${t('core.order.tracking')}</h2>
-    ${order.trackingNumber && html`<div class="fs-order-tracking__parcel">${icon('truck')}<p>${t('core.order.tracking_number')} <bdi dir="ltr" class="fs-order-tracking__number">${order.trackingNumber}</bdi></p>
-      <button type="button" class="fs-app__icon-btn" data-fs-action="copy" data-fs-value="${order.trackingNumber}" aria-label="${t('core.action.copy')}: ${order.trackingNumber}">${icon('copy', { size: 20 })}</button>
-      ${order.trackingUrl && html`<a class="fs-app__btn fs-app__btn--secondary fs-app__btn--small" href="${safeUrl(order.trackingUrl)}" target="_blank" rel="noopener noreferrer"><span>${t('core.order.track')}</span></a>`}</div>`}
-    <ol class="fs-order-tracking__steps">${steps.map((step, i) => html`<li class="fs-order-tracking__step" data-done="${step.done ? 'true' : 'false'}"${i === last ? html` aria-current="step"` : ''}>
-      <span class="fs-order-tracking__dot">${step.done && icon('check', { size: 16 })}</span>
+      const { tone, iconName, text } = orderState(order, ctx);
+      return html`<div class="fs-order-tracking__top"><p class="fs-order-tracking__order">${t('core.order.number')} <bdi dir="ltr">#${order.number}</bdi></p>
+      ${order.status !== 'pending_payment' && html`<p class="fs-order-tracking__live fs-order-tracking__live--${tone}">${iconName ? icon(iconName, { size: 16 }) : html`<span class="fs-order-tracking__ping" aria-hidden="true"></span>`}<span>${text}</span></p>`}</div>
+    <h2 class="fs-app__card-title">${t('core.order.tracking')}</h2>
+    <ol class="fs-order-tracking__steps">${steps.map((step, i) => html`<li class="fs-order-tracking__step" data-done="${step.done ? 'true' : 'false'}"${i === last && NOW[step.status] && html` data-now="${step.status}"`}${i === last ? html` aria-current="step"` : ''}>
+      <span class="fs-order-tracking__dot">${step.done && icon((i === last && NOW[step.status]) || 'check', { size: 18 })}</span>
       <div><p class="fs-order-tracking__label">${title(step, i) ?? label(step, i)}${!step.done && html`<span class="fs-app__sr"> (${t('core.order.upcoming')})</span>`}</p>
       ${step.at && html`<p class="fs-order-tracking__time"><time datetime="${step.at}">${dateTime(step.at, ctx)}</time></p>`}${step.note && !title(step, i) && html`<p class="fs-order-tracking__note">${noteText(step.note, ctx)}</p>`}</div>
-    </li>`)}</ol>`;
+    </li>`)}</ol>
+    ${order.trackingNumber && html`<div class="fs-order-tracking__parcel"><span class="fs-order-tracking__face">${icon('truck', { size: 20 })}</span>
+      <div><p class="fs-order-tracking__kind">${t('core.order.tracking_number')}</p><bdi dir="ltr" class="fs-order-tracking__number">${order.trackingNumber}</bdi></div>
+      <button type="button" class="fs-order-tracking__btn" data-fs-action="copy" data-fs-value="${order.trackingNumber}" aria-label="${t('core.action.copy')}: ${order.trackingNumber}">${icon('copy', { size: 20 })}</button>
+      ${order.trackingUrl && html`<a class="fs-order-tracking__btn fs-order-tracking__btn--go" href="${safeUrl(order.trackingUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${t('core.order.track')}">${icon('external', { size: 20 })}</a>`}</div>`}`;
     },
   });
 }

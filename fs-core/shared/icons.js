@@ -17,6 +17,8 @@ const PATHS = {
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
   chevron: '<path d="M9.5 6l6 6-6 6"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  more: '<path d="M6 12v.01M12 12v.01M18 12v.01"/>',
   down: '<path d="M6 9.5l6 6 6-6"/>',
   tag: '<path d="M4 4.5h7.5l8.5 8.5-7 7L4.5 11.5z"/><path d="M8.25 8.25v.01"/>',
   truck: '<path d="M3 6h11v11H3zM14 10h4l3 3.5V17h-7z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
@@ -39,7 +41,7 @@ const PATHS = {
   edit: '<path d="M4.5 19.5l1-4.5L16 4.5l3.5 3.5L9 18.5z"/>',
   mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',
 };
-const FLIP = new Set(['chevron', 'logout', 'truck', 'external']);
+const FLIP = new Set(['chevron', 'arrow', 'logout', 'truck', 'external']);
 
 export const iconNames = Object.keys(PATHS);
 

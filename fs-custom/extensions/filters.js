@@ -21,6 +21,8 @@ export function filters(props = {}, ctx) {
   const { values = {}, categories = [], types = TYPES, sorts = SORTS, action = ctx.url('/products'), total, lockCategory = false } = props;
   const option = (value, label, current) => html`<option value="${value}"${String(current ?? '') === String(value) ? html` selected` : ''}>${label}</option>`;
   const pick = (name, label, options) => html`<div class="fs-filters__field"><label class="fs-filters__label" for="fs-filter-${name}">${label}</label><select class="fs-filters__control" id="fs-filter-${name}" name="${name}">${options}</select></div>`;
+  // One of a few (`segments`) or one of many (`list`). Radios with the name of the old field, so the address and the server see no difference.
+  const choose = (name, label, look, options) => html`<fieldset class="fs-filters__group" id="fs-filter-${name}"><legend class="fs-filters__legend">${label}</legend><div class="fs-filters__${look}">${options.map(([value, text, count]) => html`<label class="fs-filters__choice"><input${attrs({ class: 'fs-filters__pick', type: 'radio', name, value, checked: String(values[name] ?? '') === String(value) })}><span class="fs-filters__face">${look === 'list' ? html`<span class="fs-filters__tick">${icon({ name: 'check', size: 'sm' }, ctx)}</span>` : ''}<span class="fs-filters__name">${text}</span>${Number.isInteger(count) ? html`<bdi class="fs-filters__place-count">${count}</bdi>` : ''}</span></label>`)}</div></fieldset>`;
   const price = (name, label) => html`<div class="fs-filters__field"><label class="fs-filters__label" for="fs-filter-${name}">${label}</label><input${attrs({ class: 'fs-filters__control', id: `fs-filter-${name}`, name, type: 'number', inputmode: 'decimal', min: 0, step: 'any', value: values[name] ?? '', dir: 'ltr', autocomplete: 'off' })}></div>`;
   const on = ['category', 'type', 'minPrice', 'maxPrice'].filter((k) => values[k] !== undefined && values[k] !== '' && !(lockCategory && k === 'category'));
   const active = on.length;
@@ -42,9 +44,9 @@ export function filters(props = {}, ctx) {
   ${pick('sort', ctx.t('custom.filters.sort'), sorts.map((s) => option(s, ctx.t(`custom.sort.${s}`), values.sort ?? sorts[0])))}</div>
   <details class="fs-filters__panel" data-fs-filter-panel><summary class="fs-filters__toggle">${icon({ name: 'sliders' }, ctx)}<span>${ctx.t('custom.filters.label')}${active ? html` <bdi class="fs-filters__number">${active}</bdi>` : ''}</span></summary>
   <div class="fs-filters__fields" data-fs-filter-fields>
-    ${!lockCategory && categories.length ? pick('category', ctx.t('custom.filters.category'), [option('', ctx.t('custom.filters.all'), values.category), ...categories.map((c) => option(c.slug, c.title ?? c.name, values.category))]) : ''}
-    ${types.length > 1 ? pick('type', ctx.t('custom.filters.type'), [option('', ctx.t('custom.filters.all'), values.type), ...types.map((v) => option(v, ctx.t(`custom.type.${v}`), values.type))]) : ''}
-    ${price('minPrice', ctx.t('custom.filters.min', { currency: ctx.currency }))}${price('maxPrice', ctx.t('custom.filters.max', { currency: ctx.currency }))}
+    ${types.length > 1 ? choose('type', ctx.t('custom.filters.type'), 'segments', [['', ctx.t('custom.filters.all')], ...types.map((v) => [v, ctx.t(`custom.type.${v}`)])]) : ''}
+    <div class="fs-filters__range">${price('minPrice', ctx.t('custom.filters.min', { currency: ctx.currency }))}${price('maxPrice', ctx.t('custom.filters.max', { currency: ctx.currency }))}</div>
+    ${!lockCategory && categories.length ? choose('category', ctx.t('custom.filters.category'), 'list', [['', ctx.t('custom.filters.all')], ...categories.map((c) => [c.slug, nameOf(c), c.productCount])]) : ''}
     <div class="fs-filters__actions">${buttonStyle({ label: ctx.t('custom.filters.apply'), type: 'submit' }, ctx)}${active ? buttonStyle({ label: ctx.t('custom.filters.clear'), href: values.q ? `${action}?q=${encodeURIComponent(values.q)}` : action, variant: 'ghost' }, { ...ctx, url: (p) => p }) : ''}</div>
   </div></details>
 </form>

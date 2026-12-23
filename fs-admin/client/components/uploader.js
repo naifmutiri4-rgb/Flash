@@ -1,5 +1,6 @@
 import { h, replace } from '../core/dom.js';
 import { t, fmtSize } from '../core/i18n.js';
+import { icon } from '../core/icons.js';
 import { button, errorText } from '../core/ui.js';
 import { canShrink, shrinkImage } from './shrink.js';
 
@@ -31,7 +32,7 @@ export function dropZone({ accept, check, send, label, hint, id, aria = {} }) {
   const zone = h('div', { class: 'fs-admin-uploader__zone', on: {
     dragover: (e) => { e.preventDefault(); zone.classList.add('fs-admin-uploader__zone--over'); }, dragleave: () => zone.classList.remove('fs-admin-uploader__zone--over'),
     drop: (e) => { e.preventDefault(); zone.classList.remove('fs-admin-uploader__zone--over'); if (e.dataTransfer.files[0]) take(e.dataTransfer.files[0]); }
-  } }, h('label', { class: 'fs-admin-uploader__label' }, input, h('span', { class: 'fs-admin-uploader__cta' }, label), hint && h('span', { class: 'fs-admin-uploader__hint' }, hint)));
+  } }, h('svg', { class: 'fs-admin-uploader__ants', 'aria-hidden': 'true' }, h('rect', { x: 1, y: 1, rx: 17, ry: 17 })), h('label', { class: 'fs-admin-uploader__label' }, input, h('span', { class: 'fs-admin-uploader__icon', 'aria-hidden': 'true' }, icon('upload')), h('span', { class: 'fs-admin-uploader__cta' }, label), hint && h('span', { class: 'fs-admin-uploader__hint' }, hint)));
   return { el: h('div', { class: 'fs-admin-uploader__drop' }, zone, status), input };
 }
 

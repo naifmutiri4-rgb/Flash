@@ -1,0 +1,403 @@
+{
+  "$version": "1.0.0",
+  "groups": [
+    {
+      "id": "colors",
+      "fields": [
+        {
+          "id": "color_primary",
+          "default": "#a63d24"
+        },
+        {
+          "id": "color_on_primary",
+          "default": "#ffffff"
+        },
+        {
+          "id": "color_secondary",
+          "default": "#f8e6dc"
+        },
+        {
+          "id": "color_on_secondary",
+          "default": "#a63d24"
+        },
+        {
+          "id": "color_background",
+          "default": "#f7f1e8"
+        },
+        {
+          "id": "color_surface",
+          "default": "#fffcf7"
+        },
+        {
+          "id": "color_text",
+          "default": "#2a1d14"
+        },
+        {
+          "id": "color_muted",
+          "default": "#6b5a4b"
+        },
+        {
+          "id": "color_border",
+          "default": "#e7dccb"
+        },
+        {
+          "id": "color_success",
+          "default": "#56662f"
+        },
+        {
+          "id": "color_danger",
+          "default": "#c2362b"
+        },
+        {
+          "id": "color_warning",
+          "default": "#8c5309"
+        },
+        {
+          "id": "color_light",
+          "type": "color",
+          "label": {
+            "ar": "لون الضوء (خلف الواجهة والمنتجات)",
+            "en": "Light colour (behind the hero and products)"
+          },
+          "default": "#6b7f3a",
+          "cssVar": "--fs-custom-color-light"
+        }
+      ]
+    },
+    {
+      "id": "typography",
+      "fields": [
+        {
+          "id": "font_heading",
+          "default": "instrument-sans"
+        },
+        {
+          "id": "font_body",
+          "default": "geist"
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "fields": [
+        {
+          "id": "radius_sm",
+          "default": 12
+        },
+        {
+          "id": "radius_md",
+          "default": 18
+        },
+        {
+          "id": "radius_lg",
+          "default": 26
+        },
+        {
+          "id": "radius_button",
+          "default": "soft",
+          "options": [
+            {
+              "value": "small",
+              "label": {
+                "ar": "مثل استدارة العناصر الصغيرة",
+                "en": "Same as small corners"
+              },
+              "css": "var(--fs-custom-radius-sm)"
+            },
+            {
+              "value": "pill",
+              "label": {
+                "ar": "مستديرة بالكامل",
+                "en": "Fully round"
+              },
+              "css": "999px"
+            },
+            {
+              "value": "square",
+              "label": {
+                "ar": "زوايا حادة",
+                "en": "Square"
+              },
+              "css": "0px"
+            },
+            {
+              "value": "soft",
+              "label": {
+                "ar": "مدوّرة شوي",
+                "en": "Slightly round"
+              },
+              "css": "14px"
+            }
+          ]
+        },
+        {
+          "id": "shadow",
+          "default": "soft",
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ar": "بدون",
+                "en": "None"
+              },
+              "cssVars": {
+                "--fs-custom-shadow-sm": "none",
+                "--fs-custom-shadow-md": "none"
+              }
+            },
+            {
+              "value": "soft",
+              "label": {
+                "ar": "ناعم",
+                "en": "Soft"
+              },
+              "cssVars": {
+                "--fs-custom-shadow-sm": "0 2px 0 #2a1d140f, 0 18px 40px -22px #783c1e59",
+                "--fs-custom-shadow-md": "0 2px 0 #2a1d140f, 0 18px 40px -22px #783c1e59"
+              }
+            },
+            {
+              "value": "strong",
+              "label": {
+                "ar": "واضح",
+                "en": "Strong"
+              },
+              "cssVars": {
+                "--fs-custom-shadow-sm": "0 2px 6px #0f14232e",
+                "--fs-custom-shadow-md": "0 18px 44px #0f14233d"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "fields": [
+        {
+          "id": "container_width",
+          "default": 1200
+        },
+        {
+          "id": "space_section",
+          "default": 4
+        },
+        {
+          "id": "card_ratio",
+          "default": "square"
+        }
+      ]
+    }
+  ],
+  "sections": {
+    "allowed": [
+      "hero",
+      "slider",
+      "banner",
+      "promo-banner",
+      "category-grid",
+      "product-grid",
+      "product-carousel",
+      "plans",
+      "plan-comparison",
+      "platforms",
+      "features",
+      "trust-bar",
+      "stats",
+      "steps",
+      "testimonials",
+      "faq",
+      "rich-text",
+      "custom-section",
+      "landing",
+      "services",
+      "booking-cta"
+    ],
+    "default": [
+      {
+        "id": "hero-1",
+        "type": "hero",
+        "settings": {
+          "layout": "split",
+          "title": {
+            "ar": "اختيارات حلوة تلقاها هنا",
+            "en": "Good things, picked for you"
+          },
+          "text": {
+            "ar": "تصفّح المنتجات واطلب بخطوات بسيطة.",
+            "en": "Browse the shop and order in a few simple steps."
+          },
+          "primary_label": {
+            "ar": "تصفّح المنتجات",
+            "en": "Browse products"
+          },
+          "primary_url": "/products",
+          "points": [
+            {
+              "text": {
+                "ar": "السعر واضح قبل الدفع",
+                "en": "Clear price before you pay"
+              }
+            },
+            {
+              "text": {
+                "ar": "تتابع طلبك من حسابك",
+                "en": "Follow your order from your account"
+              }
+            }
+          ],
+          "eyebrow": {
+            "ar": "أهلًا فيك",
+            "en": "Welcome"
+          }
+        }
+      },
+      {
+        "id": "category-grid-2",
+        "type": "category-grid",
+        "settings": {
+          "title": {
+            "ar": "تسوّق حسب القسم",
+            "en": "Shop by category"
+          },
+          "columns": 3,
+          "limit": 6
+        }
+      },
+      {
+        "id": "product-grid-3",
+        "type": "product-grid",
+        "settings": {
+          "eyebrow": {
+            "ar": "جديدنا",
+            "en": "New here"
+          },
+          "title": {
+            "ar": "آخر ما وصل",
+            "en": "Latest arrivals"
+          },
+          "source": "latest",
+          "columns": 4,
+          "limit": 4
+        }
+      },
+      {
+        "id": "features-4",
+        "type": "features",
+        "settings": {
+          "columns": 4,
+          "items": [
+            {
+              "icon": "tag",
+              "title": {
+                "ar": "السعر واضح",
+                "en": "Clear prices"
+              },
+              "text": {
+                "ar": "تشوف السعر والخيارات قبل الدفع.",
+                "en": "You see the price and options before you pay."
+              }
+            },
+            {
+              "icon": "lock",
+              "title": {
+                "ar": "دفع آمن",
+                "en": "Secure payment"
+              },
+              "text": {
+                "ar": "اختر طريقة الدفع المناسبة لك.",
+                "en": "Choose the payment method that suits you."
+              }
+            },
+            {
+              "icon": "box",
+              "title": {
+                "ar": "تابع طلبك",
+                "en": "Follow your order"
+              },
+              "text": {
+                "ar": "حالة الطلب في صفحة طلباتك.",
+                "en": "Its status is on your orders page."
+              }
+            },
+            {
+              "icon": "headset",
+              "title": {
+                "ar": "دعم من فريقنا",
+                "en": "Support from our team"
+              },
+              "text": {
+                "ar": "اكتب لنا إذا احتجت مساعدة.",
+                "en": "Write to us if you need help."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "testimonials-5",
+        "type": "testimonials",
+        "settings": {}
+      },
+      {
+        "id": "faq-6",
+        "type": "faq",
+        "settings": {}
+      },
+      {
+        "id": "features-7",
+        "type": "features",
+        "slot": "product.after-details",
+        "settings": {
+          "columns": 4,
+          "items": [
+            {
+              "icon": "tag",
+              "title": {
+                "ar": "السعر واضح",
+                "en": "Clear prices"
+              },
+              "text": {
+                "ar": "تشوف السعر والخيارات قبل الدفع.",
+                "en": "You see the price and options before you pay."
+              }
+            },
+            {
+              "icon": "lock",
+              "title": {
+                "ar": "دفع آمن",
+                "en": "Secure payment"
+              },
+              "text": {
+                "ar": "اختر طريقة الدفع المناسبة لك.",
+                "en": "Choose the payment method that suits you."
+              }
+            },
+            {
+              "icon": "box",
+              "title": {
+                "ar": "تابع طلبك",
+                "en": "Follow your order"
+              },
+              "text": {
+                "ar": "حالة الطلب في صفحة طلباتك.",
+                "en": "Its status is on your orders page."
+              }
+            },
+            {
+              "icon": "headset",
+              "title": {
+                "ar": "دعم من فريقنا",
+                "en": "Support from our team"
+              },
+              "text": {
+                "ar": "اكتب لنا إذا احتجت مساعدة.",
+                "en": "Write to us if you need help."
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

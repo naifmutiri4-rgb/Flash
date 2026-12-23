@@ -223,6 +223,42 @@
           "cssVar": "--fs-custom-radius-lg"
         },
         {
+          "id": "radius_button",
+          "type": "select",
+          "label": {
+            "ar": "شكل الأزرار",
+            "en": "Button shape"
+          },
+          "default": "small",
+          "cssVar": "--fs-custom-radius-button",
+          "options": [
+            {
+              "value": "small",
+              "label": {
+                "ar": "مثل استدارة العناصر الصغيرة",
+                "en": "Same as small corners"
+              },
+              "css": "var(--fs-custom-radius-sm)"
+            },
+            {
+              "value": "pill",
+              "label": {
+                "ar": "مستديرة بالكامل",
+                "en": "Fully round"
+              },
+              "css": "999px"
+            },
+            {
+              "value": "square",
+              "label": {
+                "ar": "زوايا حادة",
+                "en": "Square"
+              },
+              "css": "0px"
+            }
+          ]
+        },
+        {
           "id": "shadow",
           "type": "select",
           "label": {

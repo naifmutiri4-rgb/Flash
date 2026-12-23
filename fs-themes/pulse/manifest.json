@@ -1,0 +1,35 @@
+{
+  "id": "pulse",
+  "version": "1.0.0",
+  "name": {
+    "ar": "نبض",
+    "en": "Pulse"
+  },
+  "description": {
+    "ar": "أبيض حاد وبنفسجي كهربائي ولمعة ليموني. يناسب البرامج والمنتجات الرقمية والبطاقات",
+    "en": "Crisp white, electric violet and a lime spark. Suits software, digital goods and cards"
+  },
+  "author": "FS Platform",
+  "license": "Proprietary",
+  "contract": "^1.0.0",
+  "pages": [
+    "home",
+    "product",
+    "category",
+    "landing"
+  ],
+  "css": [
+    "tokens.css",
+    "styles.css"
+  ],
+  "schema": "theme.schema.json",
+  "assets": [
+    "assets/preview.svg",
+    "assets/product.svg"
+  ],
+  "preview": "assets/preview.svg",
+  "supports": {
+    "rtl": true,
+    "ltr": true
+  }
+}

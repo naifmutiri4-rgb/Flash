@@ -30,7 +30,7 @@ export function storesScreen() {
       const all = asList(await app.api.get('stores', { pageSize: 100 })).items;
       return all.map((s) => ({ ...s, role: s.role || 'platform_owner' }));
     },
-    empty: (d) => (d.length ? null : emptyState(t('stores.empty'), t(create ? 'stores.emptyText' : 'stores.askOwner'))),
+    empty: (d) => (d.length ? null : emptyState(t('stores.empty'), t(create ? 'stores.emptyText' : 'stores.askOwner'), null, 'store')),
     render: (list) => h('ul', { class: 'fs-admin-main__stores' }, list.map((s) => h('li', { class: 'fs-admin-main__store-item' }, h('a', { class: 'fs-admin-main__store', href: `/s/${encodeURIComponent(s.id)}${homeFor(s) && `/${homeFor(s)}`}` },
       h('strong', null, s.name), ltr(s.slug), h('span', { class: 'fs-admin-main__store-role' }, tOr(`role.${s.role}`, s.role), s.status === 'suspended' && [' ', badge('suspended')])), create && status(s))))
   });
@@ -56,7 +56,7 @@ export function createStoreScreen() {
         { id: 'defaultLocale', type: 'select', label: t('stores.locale'), hint: t('stores.localeHint'), options: [{ value: 'ar', label: 'العربية' }, { value: 'en', label: 'English' }] },
         { id: 'baseCurrency', type: 'select', label: t('stores.currency'), hint: t('stores.currencyHint'), options: currencyOptions() }] },
       { title: t('stores.stepType'), hint: t('stores.typeHint'), fields: [
-        { id: 'storeType', type: 'select', label: t('stores.type'), options: ['physical', 'digital', 'service', 'booking', 'subscription'].map((v) => ({ value: v, label: t(`stores.type.${v}`) })) }] },
+        { id: 'storeType', type: 'cards', label: t('stores.type'), options: ['physical', 'digital', 'service', 'booking', 'subscription'].map((v) => ({ value: v, label: t(`stores.type.${v}`), icon: { physical: 'products', digital: 'key', service: 'settings', booking: 'calendar', subscription: 'refresh' }[v] })) }] },
       { title: t('stores.stepOwner'), hint: t(isPrivate(app.session) ? 'stores.ownerHintPrivate' : 'stores.ownerHint'), fields: [{ id: 'merchantEmail', type: 'email', label: t('stores.ownerEmail'), maxLength: 200, width: 'half' }, { id: 'merchantName', type: 'text', label: t('stores.ownerName'), maxLength: 120, width: 'half' }] }
     ],
     onSubmit: async (v, f) => {

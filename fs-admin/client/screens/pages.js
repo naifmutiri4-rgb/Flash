@@ -8,7 +8,7 @@ import { listing } from '../components/table.js';
 import { rowActions, deleteRow } from './catalog.js';
 
 export function pagesScreen(params, query) {
-  const list = listing({ query, caption: t('nav.pages'), fetchPage: (s, signal) => app.api.get(sp('pages'), { page: s.page }, { signal }), empty: () => emptyState(t('pages.empty'), t('pages.emptyText'), linkButton(t('pages.add'), storeUrl('pages/new'), { kind: 'primary' })),
+  const list = listing({ query, caption: t('nav.pages'), fetchPage: (s, signal) => app.api.get(sp('pages'), { page: s.page }, { signal }), empty: () => emptyState(t('pages.empty'), t('pages.emptyText'), linkButton(t('pages.add'), storeUrl('pages/new'), { kind: 'primary', icon: 'plus' }), 'pages'),
     columns: [{ id: 'title', label: t('pages.title'), primary: true, render: (r) => h('a', { href: storeUrl(`pages/${seg(r.id)}`) }, loc(r.title)) }, { id: 'slug', label: t('field.slug'), render: (r) => ltr(`/pages/${r.slug}`) }, { id: 'status', label: t('field.status'), render: (r) => badge(r.published === false ? 'draft' : 'published') }, { id: 'updated', label: t('field.updated'), render: (r) => timeEl(r.updatedAt, false) },
       { id: 'act', actions: true, render: (r) => rowActions({ name: loc(r.title), onEdit: () => app.router.go(storeUrl(`pages/${seg(r.id)}`)), onDelete: () => deleteRow({ path: sp(`pages/${seg(r.id)}`), name: loc(r.title), reload: list.reload }) }) }] });
   return page({ title: t('nav.pages'), lead: t('pages.lead'), actions: linkButton(t('pages.add'), storeUrl('pages/new'), { kind: 'primary', icon: 'plus' }) }, list);

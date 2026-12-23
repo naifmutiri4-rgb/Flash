@@ -5,7 +5,7 @@ import { formatDate, formatMoney } from '../../fs-core/shared/money.js';
 export const ROOT = new URL('../../', import.meta.url);
 export const read = (path) => readFileSync(new URL(path, ROOT), 'utf8');
 export const json = (path) => JSON.parse(read(path));
-export const THEMES = ['aurora', 'mono', 'oasis', 'dukhoon', 'tayya', 'fihris', 'sofra', 'ramz'];
+export const THEMES = ['aurora', 'mono', 'oasis', 'dukhoon', 'tayya', 'fihris', 'sofra', 'ramz', 'lapis', 'metal', 'ink', 'souq', 'pulse', 'cloud'];
 export const base = json('fs-themes/theme.schema.json');
 
 export function context(locale = 'ar', extra = {}) {

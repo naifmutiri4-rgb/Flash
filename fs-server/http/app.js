@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { createRouter } from './router.js';
 import { clientIp, cookieName, json, parseCookies, readBody, readJson, send, sessionCookie } from './util.js';
+import { createFormPages } from './forms.js';
 import { API_CSP, baseHeaders, checkOrigin, pageCsp } from './security.js';
 import { storefrontRoutes } from '../api/storefront.js';
 import { adminRoutes } from '../api/admin.js';
@@ -107,6 +108,8 @@ export function createApp({ services, config, log, ui }) {
     return { status: 303, headers: { location: `${locale === store.defaultLocale ? '' : `/${locale}`}/order/${encodeURIComponent(orderNumber)}`, 'cache-control': 'no-store' } };
   }
 
+  const formPage = createFormPages({ services, config, loadSession: loadShopSession });
+
   async function storeHost(req, res, url, hit, ip) {
     const isApi = url.pathname.startsWith('/api/');
     if (hit.status !== 'active') return isApi ? json({ error: { code: 'STORE_SUSPENDED', message: 'This store is not available.' } }, 503) : text(503, 'This store is not available.');
@@ -116,10 +119,12 @@ export function createApp({ services, config, log, ui }) {
       if (url.pathname.startsWith('/api/v1/')) return shopApi(req, res, url, store, ip);
       if (isApi) throw notFound('Unknown endpoint.');
       if (url.pathname.startsWith('/sandbox-pay/')) return sandboxPay(req, res, url, store, ip);
+      const wantsPage = SAFE.has(req.method) && /text\/html/.test(req.headers.accept || '') && !BOT.test(req.headers['user-agent'] || '');
+      const form = await formPage(req, res, url, store, { ip, ensure: wantsPage });
+      if (form) return form;
       if (!ui.handleStorefront) return text(503, 'fs-storefront is not available yet');
       const token = url.searchParams.get('fs_preview');
       const preview = Boolean(token && services.themes.verifyPreviewToken(token)?.s === store.id);
-      const wantsPage = SAFE.has(req.method) && /text\/html/.test(req.headers.accept || '') && !BOT.test(req.headers['user-agent'] || '');
       const session = token ? null : await loadShopSession(req, res, store, { ensure: wantsPage, ip });
       store.paymentMethods = await services.payments.methods(store.id);
       store.primaryDomain = await services.store.primaryDomain(store.id);

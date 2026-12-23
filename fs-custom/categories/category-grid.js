@@ -1,12 +1,12 @@
-import { html, resolveState, view } from '../shared/kit.js';
+import { html, href, resolveState, sr, view } from '../shared/kit.js';
 import { categoryCard } from './category-card.js';
 
-/** categoryGrid({ categories, columns: 2-5 }) */
+/** categoryGrid({ categories, columns: 2-5, layout: 'grid'|'chips' }) — chips are one rail of links with their product counts. */
 export function categoryGrid(props = {}, ctx) {
-  const { categories = [], columns = 3, level = 3 } = props;
+  const { categories = [], columns = 3, level = 3, layout = 'grid' } = props;
   return view({
-    block: 'fs-category-grid', tag: 'div', mods: [`cols-${columns}`], state: resolveState(props, categories.length === 0), props, ctx, skeleton: { variant: 'cards', count: columns },
+    block: 'fs-category-grid', tag: 'div', mods: [layout === 'chips' ? 'chips' : `cols-${columns}`], state: resolveState(props, categories.length === 0), props, ctx, skeleton: { variant: 'cards', count: columns },
     empty: { title: ctx.t('custom.category.empty') },
-    ready: () => html`<ul class="fs-category-grid__list">${categories.map((category) => html`<li class="fs-category-grid__item">${categoryCard({ category, level }, ctx)}</li>`)}</ul>`,
+    ready: () => (layout === 'chips' ? html`<ul class="fs-category-grid__rail">${categories.map((c) => html`<li class="fs-category-grid__entry"><a class="fs-category-grid__chip" href="${href(`/c/${encodeURIComponent(c.slug)}`, ctx)}">${c.title ?? c.name}${Number.isInteger(c.productCount) ? html`<span class="fs-category-grid__count" aria-hidden="true">${c.productCount}</span>${sr(` ${ctx.t('custom.category.count', { count: c.productCount })}`)}` : ''}</a></li>`)}</ul>` : html`<ul class="fs-category-grid__list">${categories.map((category) => html`<li class="fs-category-grid__item">${categoryCard({ category, level }, ctx)}</li>`)}</ul>`),
   });
 }

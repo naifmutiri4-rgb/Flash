@@ -5,7 +5,7 @@ import { loading } from '../shared/loading.js';
 
 export function navLink(item, className) {
   const href = safeUrl(item.url);
-  return html`<a${attrs({ class: className, href, 'aria-current': item.active ? 'page' : null, target: item.external ? '_blank' : null, rel: item.external ? 'noopener noreferrer' : null })}>${item.icon && icon(item.icon, { size: 22 })}<span>${item.label}</span></a>`;
+  return html`<a${attrs({ class: className, href, 'aria-current': item.active ? 'page' : null, target: item.external ? '_blank' : null, rel: item.external ? 'noopener noreferrer' : null })}>${item.icon && icon(item.icon, { size: 22 })}<span>${item.label}</span>${item.chevron && icon('chevron', { size: 16 })}</a>`;
 }
 
 /** Horizontal store navigation; items with children become disclosure menus. */

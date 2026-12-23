@@ -23,6 +23,6 @@ export function login(props = {}, ctx) {
     attributes: { inputmode: 'tel', autocomplete: 'tel-national', dir: 'ltr', maxlength: 20 },
     before: dialSelect({ country, countries }, ctx), className: 'fs-login__phone',
   })}
-    ${button({ label: t('core.auth.send_code'), type: 'submit', block: true })}`,
+    ${button({ label: t('core.auth.send_code'), type: 'submit', variant: 'metal', block: true })}`,
   });
 }

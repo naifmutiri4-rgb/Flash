@@ -12,13 +12,20 @@ const PALETTE = { dark: ['#f0b3e0', '#1a0512', '#e8a3d0'], light: ['#7a1f5c', '#
 const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
 let RGB;
 
+/** The face of a button: a plain colour, or the first layer of a painted one (both ends of that layer must agree). */
+const face = (button) => button.evaluate((n) => {
+  const { backgroundColor, backgroundImage } = getComputedStyle(n);
+  const layer = /^linear-gradient\(((?:[^()]|\([^()]*\))*)\)/.exec(backgroundImage)?.[1];
+  return layer ? [...new Set(layer.match(/(?:rgba?|color|oklab|oklch)\([^()]*\)/g))].join(' ') : backgroundColor;
+});
+
 /** What a visitor sees: section order, and the colour the browser really paints the main button with. */
 async function look(page) {
   await s.visit(page, shop, '/');
   const order = await page.locator('#fs-main [data-fs-slot="home.main"] > section, #fs-main .fs-layout__slot > section').evaluateAll((l) => l.map((n) => n.querySelector('h1,h2')?.textContent.trim() || n.className));
   await s.visit(page, shop, '/p/table-lamp');
   const button = page.locator('form[data-fs-form="cart.add"] [type="submit"]').first();
-  return { order, colour: await button.evaluate((n) => getComputedStyle(n).backgroundColor) };
+  return { order, colour: await face(button) };
 }
 /** Everything a rollback must not touch, for the shoppers of this file and of the seed (other files keep selling meanwhile). */
 const business = (phones) => sql(`
@@ -152,7 +159,7 @@ test('a scheduled campaign starts by itself and the earlier design returns by it
   await btn(box, 'schedule.save').click();
   await toast(page, 'schedule.saved');
 
-  const colour = async () => { await s.visit(visitor, shop, '/p/table-lamp'); return visitor.locator('form[data-fs-form="cart.add"] [type="submit"]').first().evaluate((n) => getComputedStyle(n).backgroundColor); };
+  const colour = async () => { await s.visit(visitor, shop, '/p/table-lamp'); return face(visitor.locator('form[data-fs-form="cart.add"] [type="submit"]').first()); };
   if (Date.now() < start - 1000) expect(await colour()).toBe(before.colour);
   await expect.poll(colour, { timeout: start - Date.now() + 20_000, intervals: [1000] }).toBe(RGB);
   expect(Date.now()).toBeGreaterThanOrEqual(start);

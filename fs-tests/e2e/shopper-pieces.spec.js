@@ -92,30 +92,37 @@ test('price slider: a handle fills its field, the end of the rail empties it, an
 test('waiting: the home page comes as a skeleton, every other page as a spinner', async ({ page }) => {
   const shop = SHOPS.ar;
   await s.visit(page, shop, '/products');
-  let hold = [];
-  // Only the next document waits, until the test lets it go.
+  // Every page after this one answers late, as on a slow connection.
   await page.route((u) => u.host === new URL(shop.origin).host && !/^\/(api|assets|uploads)\//.test(u.pathname), async (r) => {
-    if (r.request().resourceType() === 'document') await new Promise((ok) => { hold.push(ok); });
+    if (r.request().resourceType() === 'document') await new Promise((ok) => { setTimeout(ok, 1500); });
     await r.continue();
   });
-  const release = () => { for (const go of hold) go(); hold = []; };
-  const layer = page.locator('.fs-loading__page');
-
-  await page.locator('#fs-main .fs-product-card a[href*="/p/"]').first().click();
-  await expect(layer.locator('.fs-loading__spinner')).toBeVisible();
-  await expect(layer.locator('.fs-loading__home')).toHaveCount(0);
-  await expect(page.locator('#fs-app')).toHaveAttribute('aria-busy', 'true');
-  release();
-  await page.waitForURL(/\/p\//);
-  await s.ready(page);
-  await expect(layer).toHaveCount(0);
-
-  await page.locator('.fs-header a[href="/"]').first().click();
-  await expect(layer.locator('.fs-loading__home')).toBeVisible();
-  await expect(layer.locator('.fs-loading__card').first()).toBeVisible();
-  await expect(layer.locator('.fs-loading__spinner')).toHaveCount(0);
-  release();
-  await page.waitForURL((u) => u.pathname === '/');
-  await s.ready(page);
-  await expect(layer).toHaveCount(0);
+  // Playwright's own checks wait for the new page, so the old page writes down what it showed meanwhile, and what really lay on top.
+  const leave = async (link) => {
+    await page.evaluate(() => {
+      sessionStorage.removeItem('waiting');
+      const root = document.querySelector('#fs-app');
+      new MutationObserver(() => {
+        const layer = root.querySelector('.fs-loading__page');
+        if (!layer || sessionStorage.getItem('waiting')) return;
+        const seen = (selector) => [...layer.querySelectorAll(selector)].filter((n) => { const r = n.getBoundingClientRect(); return r.width > 8 && r.height > 8 && n.checkVisibility({ visibilityProperty: true }); }).length;
+        requestAnimationFrame(() => sessionStorage.setItem('waiting', JSON.stringify({
+          spinners: seen('.fs-loading__spinner'), skeletons: seen('.fs-loading__home'), cards: seen('.fs-loading__card'), busy: root.getAttribute('aria-busy'),
+          onTop: layer.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2)), said: Boolean(layer.closest('[role="status"]') ?? layer.querySelector('[role="status"], [aria-busy="true"]')),
+        })));
+      }).observe(root, { childList: true });
+    });
+    const arrived = page.waitForEvent('domcontentloaded');
+    await link.click({ noWaitAfter: true });
+    await arrived;
+    await s.ready(page);
+    await expect(page.locator('.fs-loading__page')).toHaveCount(0);
+    return JSON.parse(await page.evaluate(() => sessionStorage.getItem('waiting')));
+  };
+  expect(await leave(page.locator('#fs-main .fs-product-card a[href*="/p/"]').first())).toEqual({ spinners: 1, skeletons: 0, cards: 0, busy: 'true', onTop: true, said: true });
+  await expect(page).toHaveURL(/\/p\//);
+  const home = await leave(page.locator('.fs-header a[href="/"]').first());
+  expect(home).toEqual({ spinners: 0, skeletons: 1, cards: expect.any(Number), busy: 'true', onTop: true, said: true });
+  expect(home.cards).toBeGreaterThan(0);
+  await expect(page).toHaveURL(`${shop.origin}/`);
 });

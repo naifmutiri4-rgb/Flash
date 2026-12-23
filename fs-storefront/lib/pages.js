@@ -325,7 +325,7 @@ async function article(env) {
   const main = postArticle({ post, body: post.body ? custom.typography({ children: raw(post.body) }, ctx) : '' }, ctx);
   return {
     title: post.title, description: post.summary || plainText(post.body, 160) || post.title, image: post.cover ?? undefined, type: 'article', canonical, crumbs,
-    main: html`${wrap(core.layout({ breadcrumbs: crumbs, main }, ctx), ctx, 'narrow')}${items(more).length ? postList({ posts: items(more), title: ctx.t('page.blog.more'), all: true }, ctx) : ''}${blogClose(ctx)}`,
+    main: html`${wrap(core.layout({ breadcrumbs: crumbs, main }, ctx), ctx, 'narrow')}${items(more).length ? postList({ posts: items(more), title: ctx.t('page.blog.more'), all: true, eager: post.cover ? 0 : 1 }, ctx) : ''}${blogClose(ctx)}`,
     jsonLd: [articleLd(post, { origin, url: new URL(ctx.url(canonical), origin).href, store: view })],
   };
 }

@@ -3,11 +3,11 @@ import { test, expect, adminText as a } from '../support/test.js';
 import { ADMIN, STAFF, adminLogin, btn, field, loaded, openStore, toast } from '../support/admin.js';
 import { sql, staff } from '../support/api.js';
 
-const ALL = ['', 'orders', 'products', 'categories', 'customers', 'reviews', 'coupons', 'themes', 'pages', 'shipping', 'payments', 'domains', 'members', 'settings', 'audit', 'automation'];
+const ALL = ['', 'orders', 'products', 'categories', 'customers', 'reviews', 'coupons', 'themes', 'pages', 'shipping', 'payments', 'domains', 'members', 'settings', 'audit', 'automation', 'subscribers', 'messages', 'blog'];
 const ROLES = {
   merchant: { email: STAFF.merchant, sees: ALL },
-  designer: { email: STAFF.designer, sees: ['themes', 'pages'] },
-  support: { email: STAFF.support, sees: ['orders', 'customers'] },
+  designer: { email: STAFF.designer, sees: ['themes', 'pages', 'blog'] },
+  support: { email: STAFF.support, sees: ['orders', 'customers', 'messages'] },
   owner: { email: STAFF.owner, sees: ['themes', 'settings', 'audit', 'members'], platform: true }, // members: to invite the first merchant of a store
 };
 const demoId = async () => (await sql("SELECT id FROM stores WHERE slug = 'demo'"))[0].id;
@@ -52,9 +52,9 @@ test('the server refuses what a role may not do', async () => {
   const [{ id: pid }] = await sql('SELECT id FROM products WHERE store_id = $1 LIMIT 1', [sid]);
   const k = () => ({ 'idempotency-key': `role-${Math.random().toString(36).slice(2)}-key` });
   const never = {
-    designer: [['GET', 'orders'], ['GET', 'customers'], ['GET', 'stats'], ['PATCH', `products/${pid}`, { status: 'draft' }], ['PATCH', 'settings', { name: 'x' }], ['PATCH', `orders/${number}`, { status: 'shipped' }], ['POST', `orders/${number}/refund`, {}], ['GET', 'payments-settings'], ['GET', 'members']],
-    support: [['POST', `orders/${number}/refund`, {}], ['GET', 'themes/copies'], ['GET', 'products'], ['PATCH', 'settings', { name: 'x' }], ['GET', 'reviews'], ['GET', 'coupons'], ['GET', 'payments-settings'], ['GET', 'members'], ['GET', 'audit-log']],
-    owner: [['GET', 'orders'], ['GET', 'customers'], ['POST', `orders/${number}/refund`, {}], ['PATCH', 'settings', { name: 'x' }], ['GET', 'payments-settings']],
+    designer: [['GET', 'orders'], ['GET', 'customers'], ['GET', 'stats'], ['PATCH', `products/${pid}`, { status: 'draft' }], ['PATCH', 'settings', { name: 'x' }], ['PATCH', `orders/${number}`, { status: 'shipped' }], ['POST', `orders/${number}/refund`, {}], ['GET', 'payments-settings'], ['GET', 'members'], ['GET', 'newsletter'], ['GET', 'messages']],
+    support: [['POST', `orders/${number}/refund`, {}], ['GET', 'themes/copies'], ['GET', 'products'], ['PATCH', 'settings', { name: 'x' }], ['GET', 'reviews'], ['GET', 'coupons'], ['GET', 'payments-settings'], ['GET', 'members'], ['GET', 'audit-log'], ['GET', 'newsletter'], ['GET', 'articles'], ['POST', 'articles', { title: { ar: 'x' } }]],
+    owner: [['GET', 'orders'], ['GET', 'customers'], ['POST', `orders/${number}/refund`, {}], ['PATCH', 'settings', { name: 'x' }], ['GET', 'payments-settings'], ['GET', 'newsletter'], ['GET', 'messages'], ['POST', 'articles', { title: { ar: 'x' } }]],
   };
   for (const [role, calls] of Object.entries(never)) {
     const c = await staff(ROLES[role].email);

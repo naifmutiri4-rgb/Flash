@@ -5,6 +5,7 @@ Environment: `DATABASE_ADMIN_URL`, `DATABASE_APP_URL`, `FS_DB_NAME`, `FS_PORT`, 
 
 **Shards.** `--shard=n/m` gives shard n its own database (`fs_quality_s<n>`), port (4109 + n - 1), data and report folder, so shards run side by side or on different machines.
 `node fs-tests/run-shards.js quality [shards] [playwright arguments]` runs all of them here (default: one shard for two processors) and adds up the results; `e2e` and `visual` work the same way. Every shard runs every check for its share of the pages.
+The set-up takes about 20 seconds, so many small shards are affordable: `FS_SHARDS_AT_ONCE=1 node fs-tests/run-shards.js quality 24` runs them one after another with every processor, and `FS_SHARDS=3,7` in front of the same command runs only these two again and adds up the latest report of all 24.
 
 Every number measured ends up in `<report>/measured.json`; the results in `<report>/report.json`.
 

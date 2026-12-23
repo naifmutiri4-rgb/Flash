@@ -180,6 +180,7 @@ export default async function setup() {
   for (const theme of copies) stores[theme] = (await cloneStore(owner, m, stores.demo, { slug: `${theme}-qa`, name: 'متجر تجريبي' })).id;
   stores.poor = (await cloneStore(owner, m, stores.demo, { slug: 'poor-qa', name: 'متجر باهت' })).id;
   stores.bare = (await openStore(owner, m, { slug: 'bare-qa', name: 'متجر فارغ' })).id;
+  for (let n = 1; n <= 40; n += 1) await m.post(`/api/admin/v1/stores/${stores.pulse}/articles`, { title: T(`مقال رقم ${n}`, `Article ${n}`), summary: T('ملخص قصير.', 'A short summary.'), body: T('<p>نص.</p>', '<p>Text.</p>'), status: 'published' });
   for (const theme of copies) await makeCopy(m, stores[theme], theme, { name: theme, publish: true });
   const poorCopy = await makeCopy(m, stores.poor, 'aurora', { name: 'Poor palette', publish: true, change: (c) => ({ settings: { ...c.settings, ...POOR } }) });
   await makeCopy(m, stores.bare, 'aurora', { name: 'Bare', publish: true });

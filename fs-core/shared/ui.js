@@ -116,6 +116,6 @@ export function pagination({ page, pages, href, label }, ctx) {
   return html`<nav class="fs-app__pages" aria-label="${label ?? t('core.pagination.label')}">
   ${step(at - 1, 'prev', t('core.pagination.previous'))}${shown.map((n, i) => html`${n - (shown[i - 1] ?? n - 1) > 1 && html`<span class="fs-app__page-gap" aria-hidden="true">…</span>`}${n === at
     ? html`<span class="fs-app__page" aria-current="page" aria-label="${t('core.pagination.page', { page: n, pages })}">${n}</span>`
-    : html`<a class="${cx('fs-app__page', folds(n) && 'fs-app__page--near')}" href="${safeUrl(href(n))}" aria-label="${t('core.pagination.page', { page: n, pages })}">${n}</a>${folds(n) && (n === 2 || n === pages - 1) && html`<span class="fs-app__page-gap fs-app__page-gap--phone" aria-hidden="true">…</span>`}`}`)}${step(at + 1, 'next', t('core.pagination.next'))}
+    : html`<a class="${cx('fs-app__page', folds(n) && 'fs-app__page--near')}" href="${safeUrl(href(n))}" aria-label="${t('core.pagination.page', { page: n, pages })}">${n}</a>${folds(n) && ((n === 2 && at === 3) || (n === pages - 1 && at === pages - 2)) && html`<span class="fs-app__page-gap fs-app__page-gap--phone" aria-hidden="true">…</span>`}`}`)}${step(at + 1, 'next', t('core.pagination.next'))}
 </nav>`;
 }

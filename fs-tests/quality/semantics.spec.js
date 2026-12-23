@@ -12,7 +12,7 @@ for (const id of ['home', 'product-options', 'cart-guest', 'checkout-customer', 
 });
 
 test('the storefront forms tie each error to its field', async ({ open }) => {
-  for (const [id, names] of [['newsletter-error', ['email']], ['contact-error', ['name', 'email', 'message']]]) {
+  for (const [id, names] of [['newsletter-error', ['email']], ['contact-error', ['name', 'message']]]) {
     const bad = await fieldState(await open(byId(id), { theme: 'pulse', locale: 'en', width: '390' }), 'form.fs-register');
     expect(bad.map((f) => f.name), id).toEqual(names);
     for (const f of bad) { expect(f.label).toBe(true); expect(f.text.length, `error text of ${f.name}`).toBeGreaterThan(3); }

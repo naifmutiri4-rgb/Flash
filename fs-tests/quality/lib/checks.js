@@ -8,7 +8,7 @@
 //  - a native radio, checkbox or file input is measured together with its <label>, because a tap on the label works too.
 //  - links inside a sentence are exempt (WCAG 2.5.8 "inline"): display inline and other text beside them in the same block.
 //    Everything else that is a link is measured.
-//  - visually hidden elements that appear on focus (skip link) and disabled controls are not touch targets.
+//  - visually hidden elements (the skip link before it has focus, the trap field for robots inside a hidden 1px box) and disabled controls are not touch targets.
 export const stretched = (el, size) => {
   if (getComputedStyle(el).position !== 'static' || !['::before', '::after'].some((p) => { const s = getComputedStyle(el, p); return s.content !== 'none' && s.position === 'absolute' && s.pointerEvents !== 'none'; })) return false;
   const box = el.offsetParent?.getBoundingClientRect(); if (!box) return false;
@@ -22,13 +22,15 @@ export const targets = (page) => page.evaluate(async (source) => {
   const stretched = (0, eval)(`(${source})`);
   const out = new Map(); let checked = 0; let inline = 0;
   const scope = document.querySelector('.fs-modal:not([hidden]), .fs-mobile-nav[role=dialog]:not([hidden]), .fs-admin-modal') ?? document;
+  /** Cut down to a dot by a box around it: nobody sees it and no tap reaches it. */
+  const cutAway = (el) => { for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) { const r = box.getBoundingClientRect(); if (r.width <= 2 && r.height <= 2 && getComputedStyle(box).overflow !== 'visible') return true; } return false; };
   for (const el of scope.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=tab],[role=button],[role=switch]')) {
     if (el.disabled || el.closest('[inert]') || !el.getClientRects().length) continue;
     const s = getComputedStyle(el); if (s.visibility !== 'visible') continue;
     const label = el.closest('label') ?? el.labels?.[0];
     const native = ['radio', 'checkbox', 'file', 'color'].includes(el.type);
     let r = el.getBoundingClientRect();
-    if (!native && (r.width <= 2 || r.height <= 2 || r.right < 0 || r.left > innerWidth || r.bottom + scrollY <= 0 || s.clipPath !== 'none')) continue;
+    if (!native && (r.width <= 2 || r.height <= 2 || r.right < 0 || r.left > innerWidth || r.bottom + scrollY <= 0 || s.clipPath !== 'none' || cutAway(el))) continue;
     if (el.localName === 'a' && s.display === 'inline') {
       let block = el.parentElement; while (getComputedStyle(block).display === 'inline') block = block.parentElement;
       if (block && block.innerText.trim().length > el.innerText.trim().length + 2) { inline += 1; continue; }

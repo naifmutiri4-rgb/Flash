@@ -95,9 +95,9 @@ for (const theme of THEMES) test(`theme CSS of ${theme} is at most 60 KB raw`, a
 });
 
 // Lab numbers: one machine, simulated phone (slow 4G as Lighthouse applies it, processor 4 times slower). Reported, not judged: they depend on the machine.
-test.describe('lab', () => {
+for (const theme of FULL) test.describe(`lab ${theme}`, () => {
   test.describe.configure({ mode: 'serial' });
-  for (const theme of FULL) for (const id of ['home', 'product-options', 'checkout-customer']) test(`lab ${theme} ${id}`, async ({ open }) => {
+  for (const id of ['home', 'product-options', 'checkout-customer']) test(`lab ${theme} ${id}`, async ({ open }) => {
     const runs = [];
     for (let i = 0; i < 3; i += 1) {
       const page = await open(byId(id), { theme, locale: 'ar', width: '390', before: async (p) => {

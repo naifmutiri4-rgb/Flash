@@ -23,6 +23,7 @@ export const serverEnv = () => ({
   DATABASE_ADMIN_URL: ADMIN_URL,
   FS_ENV: 'development',
   FS_DB_NAME: DB_NAME,
+  FS_E2E_SHARD: '', // the values below already are this shard's own; the gateway double must not add the shard again
   FS_PORT: String(PORT), PORT: String(PORT), FS_PUBLIC_PORT: String(PORT),
   FS_DATA_DIR: DATA_DIR, FS_UPLOAD_DIR: path.join(DATA_DIR, 'uploads'),
   FS_JOB_INTERVAL_MS: '1000', // a scheduled publish is really waited for

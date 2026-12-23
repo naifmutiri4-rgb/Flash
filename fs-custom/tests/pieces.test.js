@@ -139,3 +139,19 @@ test('promo strip: one message stays a plain line; more take turns, can be stopp
   const reduced = read('fs-custom/marketing/pieces.css').split('@media (prefers-reduced-motion: reduce)')[1];
   assert.match(reduced, /promo-banner__list > \.fs-promo-banner__text \{[^}]*animation: none/);
 });
+
+test('the cookie note steps aside only while the focused control is behind it, in the editor too', () => {
+  const root = { style: { setProperty() {} }, addEventListener(_t, fn) { this.on = fn; }, removeEventListener() { this.on = null; } };
+  const saved = ['document', 'requestAnimationFrame'].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  const put = (k, value) => Object.defineProperty(globalThis, k, { configurable: true, writable: true, value });
+  const box = (top, bottom) => ({ getBoundingClientRect: () => ({ top, bottom, left: 0, right: 300 }) });
+  let aside = null;
+  const note = { hidden: false, ...box(500, 700), querySelector: () => null, contains: () => false, toggleAttribute(name, on) { assert.equal(name, 'data-fs-aside'); aside = on; } };
+  try {
+    put('document', { documentElement: root }); put('requestAnimationFrame', (fn) => fn());
+    const stop = initCookieNote(note, { ctx: { preview: true } });
+    root.on({ target: box(600, 644) }); assert.equal(aside, true);
+    root.on({ target: box(200, 244) }); assert.equal(aside, false);
+    stop(); assert.equal(root.on, null);
+  } finally { for (const [k, d] of saved) if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; }
+});

@@ -109,12 +109,8 @@ test('blog: visitors cannot see a draft; publishing it puts it in the list, the 
   await page.goto(`${ADMIN}/s/${sid}/blog`);
   await loaded(page);
   await page.getByRole('link', { name: a('articles.add') }).first().click();
-  const languages = page.getByRole('group', { name: a('languages.label') });
   const title = page.locator('.fs-admin-field').filter({ hasText: a('articles.title') }).first();
-  for (const [lang, text] of [['ar', `مقال ${mark}`], ['en', `Article ${mark}`]]) {
-    await languages.locator('label').filter({ hasText: a(`lang.${lang}`) }).click();
-    await title.locator(`input[lang="${lang}"]`).fill(text);
-  }
+  for (const [lang, text] of [['ar', `مقال ${mark}`], ['en', `Article ${mark}`]]) await title.locator(`input[lang="${lang}"]`).fill(text);
   await field(page, 'field.slug').fill(slug);
   await field(page, 'articles.author').fill('Noura');
   await expect(field(page, 'field.status')).toHaveValue('draft'); // nothing goes live by accident
@@ -163,7 +159,7 @@ test('ready page: put in place of the home sections, undone in one step, put aga
   await use();
   const placed = await sections();
   expect(placed.length).toBeGreaterThan(3);
-  expect(placed.filter((x) => start.includes(x))).toEqual([]);
+  expect(placed).not.toEqual(start); // that the old sections are gone is checked in the published store
   await page.getByRole('button', { name: a('action.undo'), exact: true }).first().click();
   expect(await sections()).toEqual(start);
   await use();
@@ -175,5 +171,6 @@ test('ready page: put in place of the home sections, undone in one step, put aga
   await s.visit(visitor, store, '/');
   await expect(visitor.locator('h1')).toHaveText('اكتب هنا ماذا تقدّم خدمتك');
   await expect(visitor.locator('#fs-main .fs-hero')).toHaveCount(1);
+  await expect(visitor.locator('#fs-main form[data-fs-piece="newsletter"], #fs-main .fs-category-grid')).toHaveCount(0); // the sections it replaced
   await expect(visitor.locator('#fs-main .fs-section--moving')).toHaveCount(0); // names that nobody filled in stay hidden from customers
 });

@@ -83,10 +83,10 @@
 .fs-section__news .fs-section-title__text { margin-block-start: 0.75rem; font-size: calc(1rem * var(--fs-custom-font-scale)); line-height: 1.6; }
 .fs-section__news-code { margin: 0.75rem 0 0; }
 .fs-section__news-code code { padding: 2px 8px; border: 1px dashed color-mix(in srgb, var(--fs-custom-color-text) 30%, transparent); border-radius: 6px; background: var(--fs-custom-color-surface); font-size: calc(0.84375rem * var(--fs-custom-font-scale)); font-weight: 700; letter-spacing: 0.06em; }
-.fs-section__form { display: grid; gap: 0.625rem; min-inline-size: 0; }
+.fs-section__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem; min-inline-size: 0; }
 .fs-section__join { display: flex; gap: 6px; padding: 6px; border: 1px solid var(--fs-core-color-control); border-radius: calc(var(--fs-core-radius-button) + 6px); background: var(--fs-custom-color-surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fs-custom-color-primary) 12%, transparent); transition: box-shadow 0.2s ease, border-color 0.2s ease; }
 .fs-section__join:has(.fs-section__join-input:focus-visible) { border-color: var(--fs-custom-color-primary); box-shadow: inset 0 0 0 1px var(--fs-custom-color-primary), 0 0 0 4px color-mix(in srgb, var(--fs-custom-color-primary) 18%, transparent); }
-.fs-section__join-input { flex: 1; min-inline-size: 0; min-block-size: 44px; padding: 0 0.875rem; border: 0; background: none; color: var(--fs-custom-color-text); font: 400 max(16px, calc(0.9375rem * var(--fs-custom-font-scale))) / 1.4 var(--fs-custom-font-body); }
+.fs-section__join-input { flex: 1 1 auto; box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: 44px; padding: 0 0.875rem; border: 0; background: none; color: var(--fs-custom-color-text); font: 400 max(16px, calc(0.9375rem * var(--fs-custom-font-scale))) / 1.4 var(--fs-custom-font-body); }
 .fs-section__join-input:focus-visible { outline: 2px solid transparent; box-shadow: none; }
 [dir="rtl"] .fs-section__join-input { text-align: end; }
 .fs-section__join .fs-section__send { flex: none; }
@@ -104,6 +104,7 @@
 .fs-section__ways div { display: grid; min-inline-size: 0; }
 .fs-section__ways small { color: var(--fs-custom-color-muted); font-size: calc(0.8125rem * var(--fs-custom-font-scale)); line-height: 1.4; }
 .fs-section__ways :is(a, b) { color: inherit; font-size: calc(0.9375rem * var(--fs-custom-font-scale)); font-weight: 600; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
+.fs-section__ways a { padding-block: 11px; margin-block: -11px; }
 .fs-section__ways a::after { content: ""; position: absolute; inset: 0; }
 .fs-section__contact-form { gap: 1.125rem; padding: 1.75rem; }
 .fs-section__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem; }
@@ -201,10 +202,10 @@ textarea.fs-section__input { resize: vertical; line-height: 1.55; }
   .fs-section__cookies { inset-inline: 24px auto; inset-block-end: 24px; inline-size: 344px; }
 }
 
-/* Room at the end of the page for the floating pieces: a control reached with Tab stops above them, down to the last link of the footer. */
+/* A control reached with Tab stops above the floating pieces; at the very end of the page the note steps aside (client/pieces.js). */
 .fs-app:has(.fs-section__chat) :is(a, button, input, select, textarea, summary) { scroll-margin-block-end: 84px; }
 .fs-app:has([data-fs-cookie-note]:not([hidden])) :is(a, button, input, select, textarea, summary) { scroll-margin-block-end: calc(var(--fs-custom-note, 13rem) + 28px); }
-.fs-app:has([data-fs-cookie-note]:not([hidden])) { padding-block-end: calc(var(--fs-custom-note, 13rem) + 28px); }
+.fs-section__cookies[data-fs-aside] { opacity: 0; pointer-events: none; }
 @media (max-width: 767px) { .fs-app:has([data-fs-cookie-note]:not([hidden])) .fs-section__chat { display: none; } }
 
 /* Promo strip with more messages: they take turns in one place that is as high as the longest of them. */
@@ -289,9 +290,9 @@ textarea.fs-section__input { resize: vertical; line-height: 1.55; }
   .fs-section__send, .fs-section__send--metal, .fs-section__bio-link, .fs-section__bio-link.fs-section__bio-link--main, .fs-section__bio-way, .fs-section__chat-open, .fs-section__chat-open .fs-section__glyph, .fs-section__chat-links a, .fs-section__glyph--forward, .fs-section__input, .fs-section__join, .fs-section__topic { animation: none; transition: none; }
   .fs-section-title__shine, .fs-section-title__shine:dir(rtl), .fs-section .fs-section-title__shine { animation: none; }
   .fs-section--trace :is(.fs-features__item:first-child, .fs-custom-section, .fs-section__panel)::after, .fs-section--trace :is(.fs-features__item:first-child, .fs-custom-section, .fs-section__panel):hover::after { animation: none; }
-  /* Nothing takes turns: all messages stand side by side. */
-  .fs-promo-banner__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; }
-  .fs-promo-banner__list > .fs-promo-banner__text { padding-block: 0.25rem; animation: none; }
+  /* Nothing takes turns: the first message stays, in one line, because the strip may stand in the sticky header; screen readers still get them all. */
+  .fs-promo-banner__list > .fs-promo-banner__text { animation: none; }
+  .fs-promo-banner__list > .fs-promo-banner__text:not(:first-child) { opacity: 0; }
   .fs-promo-banner--turns { padding-inline: 1rem; }
   .fs-promo-banner__pause { display: none; }
   /* Nothing moves, so every name is simply shown once. */

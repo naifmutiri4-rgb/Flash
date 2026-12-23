@@ -1,5 +1,6 @@
 // A whole suite on one machine, split into independent shards: node fs-tests/run-shards.js <e2e|visual|quality> [shards] [playwright arguments]
 // Each shard has its own server, port, database, data folder and report (<report>/shard-<n>). Default: one shard for two processors, one worker for each processor.
+// More shards than fit at once wait in line: FS_SHARDS_AT_ONCE (default: half the processors) run side by side. FS_SHARDS=3,7 runs only these again; the sum below then still counts every shard's latest report.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -12,7 +13,9 @@ const NAME = suite.toUpperCase();
 const REPORT_DIR = path.resolve(process.env[`FS_${NAME}_REPORT`] || path.join(ROOT, 'test-results', suite));
 const cpus = os.availableParallelism();
 const shards = /^\d+$/.test(args[0] ?? '') ? Number(args.shift()) : Math.max(1, Math.floor(cpus / 2));
-const workers = process.env[`FS_${NAME}_WORKERS`] || String(Math.max(1, Math.floor(cpus / shards)));
+const atOnce = Math.min(shards, Number(process.env.FS_SHARDS_AT_ONCE) || Math.max(1, Math.floor(cpus / 2)));
+const wanted = process.env.FS_SHARDS ? process.env.FS_SHARDS.split(',').map(Number) : Array.from({ length: shards }, (_, i) => i + 1);
+const workers = process.env[`FS_${NAME}_WORKERS`] || String(Math.max(1, Math.floor(cpus / atOnce)));
 const started = Date.now(); const running = new Set();
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { for (const c of running) c.kill(signal); });
 
@@ -23,13 +26,16 @@ const run = (n) => new Promise((resolve) => {
   running.add(child);
   child.on('exit', (code) => { running.delete(child); fs.closeSync(log); resolve(code ?? 1); });
 });
-const codes = await Promise.all(Array.from({ length: shards }, (_, i) => run(i + 1)));
-const total = { expected: 0, unexpected: 0, skipped: 0, flaky: 0 };
-codes.forEach((code, i) => {
-  const file = path.join(REPORT_DIR, `shard-${i + 1}`, 'report.json');
-  const stats = fs.existsSync(file) && fs.statSync(file).mtimeMs >= started ? JSON.parse(fs.readFileSync(file, 'utf8')).stats : null;
-  if (stats) for (const k of Object.keys(total)) total[k] += stats[k];
-  console.log(`shard ${i + 1}/${shards}: exit ${code}${stats ? '' : ', no report: see its log'}`);
-});
-console.log(`passed ${total.expected}, failed ${total.unexpected}, skipped ${total.skipped}, flaky ${total.flaky} in ${Math.round((Date.now() - started) / 60000)} min; ${REPORT_DIR}`);
-process.exit(codes.some(Boolean) ? 1 : 0);
+const codes = new Map(); const line = [...wanted];
+await Promise.all(Array.from({ length: Math.min(atOnce, line.length) }, async () => { while (line.length) { const n = line.shift(); codes.set(n, await run(n)); console.log(`shard ${n}/${shards}: exit ${codes.get(n)}`); } }));
+const total = { expected: 0, unexpected: 0, skipped: 0, flaky: 0 }; const missing = [];
+for (let n = 1; n <= shards; n += 1) {
+  const file = path.join(REPORT_DIR, `shard-${n}`, 'report.json');
+  // A shard that ran now must have written its report now.
+  if (!fs.existsSync(file) || (codes.has(n) && fs.statSync(file).mtimeMs < started)) { missing.push(n); continue; }
+  const { stats } = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const k of Object.keys(total)) total[k] += stats[k];
+}
+if (missing.length) console.log(`no report from shard ${missing.join(', ')}: see its log`);
+console.log(`passed ${total.expected}, failed ${total.unexpected}, skipped ${total.skipped}, flaky ${total.flaky} in ${((Date.now() - started) / 60000).toFixed(1)} min; ${REPORT_DIR}`);
+process.exit(missing.length || total.unexpected || [...codes.values()].some(Boolean) ? 1 : 0);

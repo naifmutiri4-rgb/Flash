@@ -15,9 +15,11 @@ export const WIDTHS = { 390: { width: 390, height: 844 }, 1280: { width: 1280, h
 export const matrix = THEMES.flatMap((theme) => LOCALES.flatMap((locale) => Object.keys(WIDTHS).map((width) => ({ theme, locale, width, id: `${theme}-${locale}-${width}` }))))
   .filter((m) => FULL.includes(m.theme) || (m.locale === 'ar') === (m.width === '390'));
 
+/** A message slides and fades in: colours are measured once it stands still. */
+export const settled = async (page) => { await expect(page.locator('[data-fs-toast]').first()).toBeVisible(); await page.locator('[data-fs-notifications]').first().evaluate(async (box) => { const moving = () => box.getAnimations({ subtree: true }).filter((a) => Number.isFinite(a.effect.getComputedTiming().endTime) && a.playState !== 'finished'); for (let list = moving(); list.length; list = moving()) await Promise.all(list.map((a) => a.finished.catch(() => {}))); }); };
 const add = async (page) => {
   await page.locator('form[data-fs-form="cart.add"] [data-fs-submit], form[data-fs-form="cart.add"] [type="submit"]').first().click();
-  await expect(page.locator('[data-fs-toast]').first()).toBeVisible();
+  await settled(page);
 };
 /** Presses a control that the page can show but the fixtures cannot reach (no subscription of the fixtures renews by itself). The real delegated handler runs. */
 const press = (page, box, action) => page.locator(box).first().evaluate((el, name) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'QA'; b.dataset.fsAction = name; b.dataset.fsId = '00000000-0000-4000-8000-000000000000'; b.dataset.qaOpener = ''; el.append(b); b.focus(); b.click(); }, action);
@@ -44,6 +46,7 @@ export const storefront = [
   { id: 'page-about', path: () => '/pages/about' },
   { id: 'page-policy', path: () => '/pages/shipping' },
   { id: 'blog', path: () => '/blog' }, // mono sells in a store without articles: its empty state
+  { id: 'blog-pages', themes: ['pulse'], path: () => '/blog?page=2' }, // numbered pages: only this store has enough articles
   { id: 'article', path: (s) => s.article && `/blog/${s.article}` },
   { id: 'newsletter-form', themes: SAMPLE, path: () => '/newsletter' },
   { id: 'contact-form', themes: SAMPLE, path: () => '/contact' },
@@ -85,7 +88,7 @@ export const storefrontStates = [
     // A visitor with a cart of their own: no other test sees this line.
     await page.evaluate(async (slug) => { const { config } = JSON.parse(document.querySelector('#fs-data').textContent); const p = await (await fetch(`/api/v1/products/${slug}`)).json(); const r = await fetch('/api/v1/cart/items', { method: 'POST', headers: { 'content-type': 'application/json', 'x-fs-csrf': config.csrf }, body: JSON.stringify({ productId: p.id, quantity: 1 }) }); if (!r.ok) throw new Error(`cart ${r.status}`); }, s.products.simpleSlug);
     await page.reload(); await ready(page);
-    await page.locator('[data-fs-action="cart.remove"]').first().click(); await expect(page.locator('[data-fs-toast-action]')).toBeVisible();
+    await page.locator('[data-fs-action="cart.remove"]').first().click(); await expect(page.locator('[data-fs-toast-action]')).toBeVisible(); await settled(page);
   } },
   { id: 'toast-added', path: (s) => `/p/${s.products.simpleSlug}`, act: add },
   { id: 'checkout-invalid', path: () => '/checkout', as: 'full', act: async (page) => { await page.locator('#fs-checkout-form [name="contact.name"]').fill(''); await page.locator('#fs-checkout-form [name="contact.phone"]').fill(''); await page.locator('button[form="fs-checkout-form"], #fs-checkout-form [type="submit"]').locator('visible=true').first().click(); await expect(page.locator('#fs-checkout-form [aria-invalid="true"]').first()).toBeVisible(); } },
@@ -93,7 +96,7 @@ export const storefrontStates = [
   { id: 'address-dialog', path: () => '/account/addresses', as: 'full', act: async (page) => { await page.locator('[data-fs-action="address.new"]').first().click(); await expect(page.locator('.fs-modal')).toBeVisible(); } },
   { id: 'confirm-dialog', path: () => '/subscriptions', as: 'full', act: async (page) => { await press(page, '.fs-subscription-renewal__actions', 'subscription.cancel'); await expect(page.locator('.fs-modal')).toBeVisible(); } },
   { id: 'search-suggestions', path: () => '/search', act: async (page, s) => { const q = page.locator('[data-fs-search] input[type="search"]').locator('visible=true').first(); await q.fill(s.defaultLocale === 'en' ? 'lamp' : 'كوب'); await expect(page.locator('[data-fs-search-results]').locator('visible=true').first()).toBeVisible(); } },
-  { id: 'cart-api-error', path: () => '/cart', as: 'guest', act: async (page) => { await page.route('**/api/v1/cart/**', (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":{"code":"INTERNAL","message":"x"}}' })); await page.locator('[data-fs-action="cart.increment"]').first().click(); await expect(page.locator('[data-fs-toast]').first()).toBeVisible(); } },
+  { id: 'cart-api-error', path: () => '/cart', as: 'guest', act: async (page) => { await page.route('**/api/v1/cart/**', (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":{"code":"INTERNAL","message":"x"}}' })); await page.locator('[data-fs-action="cart.increment"]').first().click(); await settled(page); } },
 ];
 
 export const admin = (a) => [

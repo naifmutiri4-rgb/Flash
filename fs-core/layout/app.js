@@ -17,7 +17,7 @@ export function app(props = {}, ctx) {
     'data-fs-page': page, 'data-fs-state': state, 'data-fs-preview': ctx.preview ? 'true' : null,
   })}>
 <a class="fs-app__skip" href="#fs-main">${ctx.t('core.app.skip')}</a>
-${ctx.preview && html`<p class="fs-app__preview" role="note">${icon('info', { size: 20 })}<span>${ctx.t('core.app.preview')}</span></p>`}
+${ctx.preview && html`<aside class="fs-app__preview">${icon('info', { size: 20 })}<span>${ctx.t('core.app.preview')}</span></aside>`}
 ${header}
 <main class="fs-app__main" id="fs-main" tabindex="-1">${content}</main>
 ${footer}

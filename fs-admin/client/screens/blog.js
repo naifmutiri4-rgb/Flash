@@ -30,7 +30,7 @@ export function articleEditScreen({ aid }) {
     values: a, groups: [
       { fields: [{ id: 'title', type: 'text', localized: true, label: t('articles.title'), required: true, maxLength: 200 }, { id: 'summary', type: 'textarea', localized: true, label: t('articles.summary'), hint: t('articles.summaryHint'), maxLength: 300 }, { id: 'body', type: 'richtext', localized: true, label: t('articles.body') }] },
       { side: true, title: t('articles.publishing'), fields: [{ id: 'status', type: 'select', label: t('field.status'), hint: t('articles.statusHint'), options: options() }, { id: 'author', type: 'text', label: t('articles.author'), hint: t('articles.authorHint'), maxLength: 120 }, { id: 'slug', type: 'code', label: t('field.slug'), hint: t('field.slugHint'), maxLength: 100 }],
-        node: a.status === 'published' && h('p', null, h('a', { href: publicUrl(a.slug), target: '_blank', rel: 'noopener' }, t('articles.view'), ' ', ltr(`/blog/${a.slug}`))) },
+        node: a.status === 'published' && h('p', null, h('a', { class: 'fs-admin-app__button fs-admin-app__button--quiet', href: publicUrl(a.slug), target: '_blank', rel: 'noopener' }, t('articles.view'), ' ', ltr(`/blog/${a.slug}`))) },
       { side: true, title: t('articles.cover'), fields: [{ id: 'cover', type: 'imageUrl', label: t('field.image'), hint: t('articles.coverHint') }] }],
     onSubmit: (v) => { const body = { title: v.title, summary: v.summary || {}, body: v.body || {}, cover: v.cover || null, author: v.author || '', status: v.status, ...(v.slug ? { slug: v.slug } : {}) }; return isNew ? app.api.post(sp('articles'), body) : app.api.patch(sp(`articles/${seg(aid)}`), body); },
     onSaved: () => { toast(t('state.saved')); app.router.go(storeUrl('blog')); }

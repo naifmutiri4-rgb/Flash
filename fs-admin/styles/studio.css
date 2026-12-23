@@ -5,6 +5,8 @@
 .fs-admin-theme-customizer__thumb { position: relative; aspect-ratio: 16 / 10; margin: 8px 8px 0; overflow: hidden; border-radius: var(--fs-admin-radius); background: var(--fs-admin-hover); }
 .fs-admin-theme-customizer__thumb img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: top; }
 .fs-admin-theme-customizer__thumb::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--fs-admin-line); border-radius: inherit; }
+/* The glass makes a layer of its own: lift the card whose menu is open above the ones after it. */
+.fs-admin-theme-customizer__copy:has([aria-expanded="true"]) { position: relative; z-index: 6; }
 .fs-admin-theme-customizer__copy-body { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 16px; min-inline-size: 0; padding: 16px; }
 .fs-admin-theme-customizer__copy-text { display: grid; gap: 4px; justify-items: start; }
 .fs-admin-theme-customizer__copy-name { font-size: var(--fs-admin-text-section); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }

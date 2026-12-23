@@ -4,6 +4,9 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { html, raw } from '../../fs-core/shared/html.js';
+import { FONTS } from '../../fs-custom/schema/fonts.js';
+import { PALETTES } from '../../fs-custom/schema/palettes.js';
+import { sectionTypes } from '../../fs-custom/schema/sections.js';
 import { serveAsset } from '../assets.js';
 import { IMAGE_EXT, ROOT, cleanPath, resolveInside } from '../lib/files.js';
 
@@ -63,7 +66,9 @@ const PATHS = {
   dukhoon: 'M9 8h6v3l2 2v7a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-7l2-2zM10 8V4h4v4M7 15h10', tayya: 'M9 3l3 2 3-2 5 4-2.500 3L16 9v12H8V9l-1.500 1L4 7z',
   sofra: 'M4 11h16a8 8 0 0 1-16 0zM8 21h8M9 4v3M12 3v4M15 4v3', ramz: 'M3 6h18v12H3zM3 10h18M7 15h4', fihris: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z',
   oasis: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4', mono: 'M9 3h6l-1 4c3 2 4 4 4 7 0 4-2 7-3 7H9c-1 0-3-3-3-7 0-3 1-5 4-7z', aurora: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
-  lapis: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  pulse: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', lapis: 'M7 8a5 5 0 0 1 10 0v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM10 4V3h4v1M9.500 14h5v4h-5z', metal: 'M7 12a5 5 0 1 0 10 0 5 5 0 0 0-10 0M9 7l.700-4h4.600L15 7M9 17l.700 4h4.600L15 17M12 10v2l1.500 1',
+  ink: 'M12 6c-2-1.500-5-2-8-1.500V19c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500c-3-.5-6 0-8 1.500zM12 6v14.500', souq: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5', cloud: 'M12 20s-8-4.500-8-10.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15.500 12 20 12 20z',
+  login: 'M10 4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8M4 12h11M11 8l4 4-4 4',
   stores: 'M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0A2.700 2.700 0 0 0 20 9M10 20v-5h4v5', language: 'M4 6h9M8.500 4v2M11 6c-.5 4-3 7-7 8.500M6 9c1 2.500 3 4.500 5.500 5.500M12 20l4-9 4 9M13.300 17h5.400',
   brand: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.500 6 3.500 9s-.5 6-3.500 9c-3-3-3.500-6-3.500-9s.5-6 3.500-9z',
   check: 'M20 6 9 17l-5-5', arrow: 'M5 12h14M13 6l6 6-6 6', plus: 'M12 5v14M5 12h14', menu: 'M4 7h16M4 12h16M4 17h16', design: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
@@ -87,7 +92,7 @@ ${head}
 <meta name="theme-color" content="${bg.light}" media="${media('light')}">
 <meta name="theme-color" content="${bg.dark}" media="${media('dark')}">
 <link rel="icon" href="/assets/fs-admin/styles/icon.svg" type="image/svg+xml">
-${[lang === 'ar' ? 'alyamama-arabic' : 'instrument-sans-latin', 'geist-latin'].map((f) => html`<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fs-assets/custom/fonts/${f}-wght-normal.woff2">
+${[lang === 'ar' ? 'alyamama-arabic' : null, 'geist-latin'].filter(Boolean).map((f) => html`<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fs-assets/custom/fonts/${f}-wght-normal.woff2">
 `)}
 <link rel="stylesheet" href="/assets/fs-admin/styles/tokens.css">
 <link rel="stylesheet" href="/assets/fs-storefront/platform/page.css">
@@ -119,48 +124,54 @@ function homePage({ t, lang, list, adminUrl, scheme }) {
   const login = `${adminUrl}/login`;
   // Trades in the order of the texts; a theme that has no text yet follows under its own name, so none is left out.
   const trades = [...Object.entries(t.sectors.list).filter(([id]) => byId.has(id)), ...[...byId].filter(([id]) => !t.sectors.list[id]).map(([id, x]) => [id, [x.name[lang], []]])];
-  const pic = (name, alt, lazy) => screen({ name, alt, lang, scheme, lazy });
-  const w = t.works;
-  /** One tile of the feature grid: a piece of the product, then the benefit. */
-  const tile = (kind, inside, { title, text }, more = '') => html`<article data-part="works-tile ${more}"><div data-part="works-pic ${kind}"${kind === 'works-screen' ? '' : raw(' aria-hidden="true"')}>${inside}</div><h3>${title}</h3><p>${text}</p></article>`;
-  const rows = (list_, ok) => list_.map(([name, state]) => html`<p${ok ? raw(' data-is="ok"') : ''}><i></i>${name}<b>${state}</b></p>`);
+  const half = Math.ceil(trades.length / 2);
+  // Every number on the page is counted here, so it stays true when a theme, a palette or a section is added.
+  const n = t.stats;
+  const palettes = Object.values(PALETTES);
+  const fonts = Object.keys(FONTS).length;
+  const bar = (count) => Math.round((count / Math.max(sectionTypes.length, fonts)) * 100);
   const proof = (r) => (Array.isArray(r.proof) ? html`<span data-part="reasons-seg">${r.proof.map((p) => html`<span${p === (lang === 'ar' ? r.proof[0] : r.proof[1]) ? raw(' data-is="on"') : ''} lang="${/[a-z]/i.test(p) ? 'en' : 'ar'}">${p}</span>`)}</span>` : html`<i data-part="reasons-dot"></i><bdi>${r.proof}</bdi>`);
   return html`
 <section data-part="hero">
-  <a data-part="hero-badge" href="#steps"><b>${t.hero.badge[0]}</b>${t.hero.badge[1]}${icon('arrow', 15, 2.2)}</a>
-  <h1>${t.hero.heading[0]} <em>${t.hero.heading[1]}</em></h1>
-  <p data-part="hero-lead">${t.hero.text}</p>
-  <div data-part="hero-form"><a data-part="hero-more" href="#themes">${t.hero.more}</a><a data-part="hero-go" href="${login}">${t.hero.action}</a></div>
-  <p data-part="hero-note">${t.hero.note}</p>
-  <div data-part="hero-shot">
-    <div data-part="hero-bar" aria-hidden="true"><i></i><i></i><i></i><span translate="no">${t.name}</span></div>
-    <div data-part="hero-app">${pic('home', t.hero.picture, false)}</div>
+  <div data-part="hero-copy">
+    <p data-part="hero-kicker">${t.hero.badge}</p>
+    <h1>${t.hero.heading}</h1>
+    <p data-part="hero-lead">${t.hero.text}</p>
+    <div data-part="hero-acts"><a data-part="hero-buy" href="${login}">${icon('login', 18)}${t.hero.action}</a><a data-part="hero-more" href="#themes">${t.hero.more}</a></div>
+    <ul data-part="hero-trust" role="list">${t.hero.trust.map((s, i) => html`<li>${icon(i ? 'language' : 'brand', 18, 1.8)}${s}</li>`)}</ul>
+  </div>
+  <div data-part="hero-stage">
+    <div data-part="hero-window"><div aria-hidden="true"><i></i><i></i><i></i></div>${screen({ name: 'home', alt: t.hero.picture, lang, scheme, lazy: false })}</div>
+    <div data-part="hero-card"><p data-part="hero-name">${t.hero.card[0]}</p><p data-part="hero-price"><b>${trades.length}</b><span>${t.hero.card[1]}</span></p><p data-part="hero-stock"><i></i>${t.hero.card[2]}</p></div>
   </div>
 </section>
-<section data-part="works" id="works" aria-labelledby="works-title">
-  <p data-part="works-kicker">${w.kicker}</p>
-  <h2 id="works-title">${w.heading}</h2>
-  <div data-part="works-grid">
-    ${tile('works-screen', pic('design', w.design.alt, true), w.design, 'works-big')}
-    ${tile('works-inv', html`<p><b>${w.digital.sample[0]}</b><span>${w.digital.sample[1]}</span><span data-part="works-paid">${w.digital.sample[2]}</span></p><img src="${MEDIA}/photos/ramz.webp" alt="" width="800" height="1000" loading="lazy" decoding="async">`, w.digital, 'works-beam')}
-    ${tile('works-alerts', rows(w.stock.sample), w.stock)}
-    ${tile('works-alerts', rows(w.pay.sample, true), w.pay)}
-    ${tile('works-people', html`<p>${w.team.initials.map((x) => html`<i>${x}</i>`)}<b>${w.team.sample}</b></p>`, w.team)}
+${trades.length ? html`<section data-part="names" aria-labelledby="names-title">
+  <p data-part="names-kicker">${t.marquee.kicker}</p>
+  <h2 id="names-title">${t.marquee.heading}</h2>
+  ${[trades.slice(0, half), trades.slice(half)].filter((r) => r.length).map((r, i) => html`<div data-part="names-row${i ? ' names-row-back' : ''}">${['', ' aria-hidden="true"'].map((again) => html`<ul data-part="names-track" role="list"${raw(again)}>${r.map(([id, [trade]]) => html`<li><i>${icon(PATHS[id] ? id : 'pulse', 17, 1.9)}</i><b>${byId.get(id).name[lang]}</b><span>${trade}</span></li>`)}</ul>`)}</div>`)}
+</section>` : ''}
+<section data-part="stats" aria-labelledby="stats-title">
+  <div data-part="stats-head"><p data-part="stats-kicker">${n.kicker}</p><h2 id="stats-title">${n.heading}</h2><p data-part="stats-lead">${n.text}</p><a data-part="stats-more" href="#themes">${n.action}${icon('arrow', 16, 2.2)}</a></div>
+  <div data-part="stats-grid">
+    <article data-part="stats-card stats-card-lit"><p data-part="stats-num">${trades.length}</p><p data-part="stats-label">${n.themes}</p><p data-part="stats-days" aria-hidden="true">${trades.map(() => html`<i></i>`)}</p></article>
+    <article data-part="stats-card"><div data-part="stats-ringrow"><div><p data-part="stats-num">${n.languages[0]}</p><p data-part="stats-label">${n.languages[1]}</p></div><span data-part="stats-ring" aria-hidden="true"></span></div></article>
+    <article data-part="stats-card"><p data-part="stats-num">${palettes.length}</p><p data-part="stats-label">${n.palettes}</p><p data-part="stats-dots" aria-hidden="true">${palettes.map((p) => html`<svg viewBox="0 0 20 20" width="20" height="20"><path fill="${p.settings.color_primary}" d="M0 0h20v20H0z"/></svg>`)}</p></article>
+    <article data-part="stats-card"><p data-part="stats-num">${sectionTypes.length}</p><p data-part="stats-label">${n.sections}</p><div data-part="stats-bars">${[sectionTypes.length, fonts].map((count, i) => html`<p><span>${n.bars[i]}</span><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect x="${lang === 'ar' ? 100 - bar(count) : 0}" width="${bar(count)}" height="8"/></svg><b>${count}</b></p>`)}</div></article>
   </div>
+</section>
+<section data-part="reasons" id="works" aria-labelledby="reasons-title">
+  <p data-part="reasons-kicker">${t.reasons.kicker}</p>
+  <h2 id="reasons-title">${t.reasons.heading}</h2>
+  <div data-part="reasons-grid">${t.reasons.items.map((r) => html`<article data-part="reasons-card"><span data-part="reasons-icon">${icon(r.id, 22, 1.9)}</span><h3>${r.title}</h3><p>${r.text}</p><div data-part="reasons-proof" aria-hidden="true">${proof(r)}</div></article>`)}</div>
 </section>
 ${trades.length ? html`<section data-part="trades" id="themes" aria-labelledby="themes-title">
-  <div data-part="trades-top"><p data-part="works-kicker">${t.sectors.kicker}</p><h2 id="themes-title">${t.sectors.heading}</h2><p>${t.sectors.text}</p></div>
-  <div data-part="trades-rail" role="radiogroup" aria-labelledby="themes-title">${trades.map(([id, [name]], i) => html`<label><input type="radio" name="trade" value="${id}"${i ? '' : raw(' checked')}>${icon(PATHS[id] ? id : 'lapis', 18, 1.9)}<span>${name}</span></label>`)}</div>
+  <div data-part="trades-top"><p data-part="trades-kicker">${t.sectors.kicker}</p><h2 id="themes-title">${t.sectors.heading}</h2><p>${t.sectors.text}</p></div>
+  <div data-part="trades-rail" role="radiogroup" aria-labelledby="themes-title">${trades.map(([id, [name]], i) => html`<label><input type="radio" name="trade" value="${id}"${i ? '' : raw(' checked')}>${icon(PATHS[id] ? id : 'pulse', 18, 1.9)}<span>${name}</span></label>`)}</div>
   ${trades.map(([id, [name, items]]) => html`<article data-trade="${id}" id="theme-${id}">
     <img src="${byId.get(id).image}" alt="${byId.get(id).kind === 'photo' ? t.sectors.alt.replace('{name}', () => name) : t.sectors.drawing}" width="800" height="1000" loading="lazy" decoding="async">
     <div><small>${name}</small><h3>${t.sectors.theme.replace('{name}', () => byId.get(id).name[lang])}</h3><p>${byId.get(id).description[lang] ?? ''}</p>${items.length ? html`<ul role="list">${items.map((x) => html`<li>${icon('check', 20, 3)}${x}</li>`)}</ul>` : ''}</div>
   </article>`)}
 </section>` : ''}
-<section data-part="reasons" aria-labelledby="reasons-title">
-  <p data-part="reasons-kicker">${t.reasons.kicker}</p>
-  <h2 id="reasons-title">${t.reasons.heading}</h2>
-  <div data-part="reasons-grid">${t.reasons.items.map((r) => html`<article data-part="reasons-card"><span data-part="reasons-icon">${icon(r.id, 22, 1.9)}</span><h3>${r.title}</h3><p>${r.text}</p><div data-part="reasons-proof" aria-hidden="true">${proof(r)}</div></article>`)}</div>
-</section>
 <section data-part="steps" id="steps" aria-labelledby="steps-title">
   <p data-part="steps-kicker">${t.steps.kicker}</p>
   <h2 id="steps-title">${t.steps.heading}</h2>

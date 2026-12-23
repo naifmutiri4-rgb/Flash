@@ -1,5 +1,6 @@
+import { PALETTES } from '../../fs-custom/schema/palettes.js';
+import { sectionTypes } from '../../fs-custom/schema/sections.js';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -37,23 +38,16 @@ test('the page asks for no animation library: its motion is CSS and stops with r
   for (const part of new Set(running.flatMap((x) => x.match(/data-part~="([a-z0-9-]+)"/g).slice(-1)))) assert.ok(reduced.includes(part), part);
 });
 
-test('the vendored files are the recorded ones, with their licence beside them', async () => {
-  const dir = new URL('../platform/vendor/gsap/', import.meta.url);
-  const notice = await fs.readFile(new URL('NOTICE.txt', dir), 'utf8');
-  for (const f of ['gsap.min.js', 'ScrollTrigger.min.js']) assert.ok(notice.includes(createHash('sha256').update(await fs.readFile(new URL(f, dir))).digest('hex')), f);
-  assert.match(await fs.readFile(new URL('LICENSE.txt', dir), 'utf8'), /GSAP License/);
-});
-
 test('the dashboard pictures follow the saved scheme, and exist in every language and scheme', async () => {
   const media = async (cookie) => [...(await get('/', cookie ? { cookie } : {})).body.matchAll(/<source srcset="([^"]+)" media="([^"]+)" data-dark/g)].map((m) => [m[1], m[2]]);
-  for (const [cookie, want] of [['fs_admin_scheme=dark', 'all'], ['fs_admin_scheme=light', 'not all'], ['', '(prefers-color-scheme: dark)']]) assert.deepEqual((await media(cookie)).map((m) => m[1]), [want, want]);
-  for (const n of ['home', 'design']) for (const l of ['ar', 'en']) for (const s of ['light', 'dark']) assert.equal((await get(`/assets/fs-storefront/platform/media/screens/${n}-${l}-${s}.webp`)).status, 200, `${n} ${l} ${s}`);
+  for (const [cookie, want] of [['fs_admin_scheme=dark', 'all'], ['fs_admin_scheme=light', 'not all'], ['', '(prefers-color-scheme: dark)']]) assert.deepEqual((await media(cookie)).map((m) => m[1]), [want]);
+  for (const n of ['home']) for (const l of ['ar', 'en']) for (const s of ['light', 'dark']) assert.equal((await get(`/assets/fs-storefront/platform/media/screens/${n}-${l}-${s}.webp`)).status, 200, `${n} ${l} ${s}`);
 });
 
 test('every call to action goes to the dashboard login, and nothing that offers an account', async () => {
   for (const url of ['/', '/en']) {
     const { body } = await get(url);
-    const actions = [...body.matchAll(/<a data-part="(?:top-go|hero-go|questions-chat|close-go)" href="([^"]*)"/g)].map((m) => m[1]);
+    const actions = [...body.matchAll(/<a data-part="(?:top-go|hero-buy|questions-chat|close-go)" href="([^"]*)"/g)].map((m) => m[1]);
     assert.deepEqual(actions, Array(4).fill('https://admin.fs.example/login'));
     assert.doesNotMatch(body, /<input type="(?:email|text|password)"/, 'nothing to fill in');
     assert.doesNotMatch(body, /sign ?up|register|free trial|أنشئ حساب|سجّل الآن/i);
@@ -68,6 +62,16 @@ test('the page says how a store opens and what is not included, readable without
     assert.equal(body.match(/<details data-part="questions-item"/g).length, t.questions.items.length);
     assert.equal(body.match(/<details [^>]*open>/g).length, 1);
     for (const [, id] of body.matchAll(/href="#([^"]+)"/g)) assert.ok(body.includes(`id="${id}"`), id);
+  }
+});
+
+test('the numbers on the page are counted from the code', async () => {
+  const counts = [(await installedThemes()).length, Object.keys(PALETTES).length, sectionTypes.length];
+  for (const url of ['/', '/en']) {
+    const { body } = await get(url);
+    assert.deepEqual([...body.matchAll(/data-part="stats-num">([^<]+)</g)].map((m) => m[1]), [String(counts[0]), '2', String(counts[1]), String(counts[2])]);
+    assert.match(body, new RegExp(`data-part="hero-price"><b>${counts[0]}</b>`));
+    assert.equal(body.match(/<ul data-part="names-track"[^>]*>.*?<\/ul>/gs).map((x) => x.match(/<li>/g).length).reduce((a, b) => a + b), counts[0] * 2, 'each name once for the reader and once hidden, to close the loop');
   }
 });
 
@@ -167,7 +171,7 @@ test('www, robots, sitemap, unknown paths and methods', async () => {
 test('the root host serves no uploads, stored theme packages, sources or store bundle', async () => {
   const services = { themes: { getFiles: async () => assert.fail('theme packages are private') } };
   for (const p of ['/uploads/s1/x.png', '/assets/theme/private-theme/1.0.0/files/assets/a.png', '/assets/fs-themes/aurora/manifest.json', '/assets/fs-storefront/platform/index.js', '/assets/fs-storefront/platform/i18n/ar.json',
-    '/assets/fs-storefront/platform/tools/make-screens.mjs', '/assets/fs-storefront/platform/vendor/gsap/NOTICE.txt',
+    '/assets/fs-storefront/platform/tools/make-screens.mjs',
     '/assets/fs-admin/client/main.js', '/assets/fs-storefront/client/main.js', '/assets/fs-server/config.js', '/assets/bundle/storefront.000000000000.css']) {
     assert.equal(await serveAsset(p, { services, host: 'platform' }), null, p);
   }

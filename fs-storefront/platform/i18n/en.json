@@ -24,75 +24,42 @@
     "menu": "Menu"
   },
   "hero": {
-    "badge": [
-      "Private",
-      "Open by invitation"
-    ],
-    "heading": [
-      "All your stores,",
-      "in front of you"
-    ],
+    "badge": "Private platform, open by invitation",
+    "heading": "All your stores. In front of you.",
     "text": "Add products, follow orders and restyle every store, from your phone or computer.",
     "action": "Open your dashboard",
     "more": "See the themes",
-    "note": "Customers see only your store’s name and logo.",
-    "picture": "The dashboard home with sales and latest orders"
+    "trust": [
+      "Customers see only your store’s name",
+      "Arabic and English"
+    ],
+    "picture": "The dashboard’s home page, with sales and the latest orders",
+    "card": [
+      "Pick your store’s look",
+      "ready themes",
+      "Preview before you apply"
+    ]
   },
-  "works": {
-    "kicker": "Features",
-    "heading": "One dashboard for all your stores",
-    "design": {
-      "title": "Change how your store looks yourself",
-      "text": "Reorder sections, switch colours and fonts, and preview before you publish.",
-      "alt": "The design editor: a list of page sections beside a preview of the store"
-    },
-    "digital": {
-      "title": "Digital goods, bookings, plans",
-      "text": "The code or the booking is confirmed after payment.",
-      "sample": [
-        "Digital gift card",
-        "100 SAR",
-        "Code sent"
-      ]
-    },
-    "stock": {
-      "title": "Stock alerts",
-      "text": "See what is running out before it is gone.",
-      "sample": [
-        [
-          "Oud perfume",
-          "3 left"
-        ],
-        [
-          "Dallah and cups",
-          "5 left"
-        ]
-      ]
-    },
-    "pay": {
-      "title": "Payment and delivery",
-      "text": "You choose the payment methods and set a price for each area.",
-      "sample": [
-        [
-          "Bank transfer",
-          "On"
-        ],
-        [
-          "Cash on delivery",
-          "On"
-        ]
-      ]
-    },
-    "team": {
-      "title": "Your team",
-      "text": "Each member sees their own part, and every change carries a name.",
-      "initials": [
-        "N",
-        "F",
-        "S"
-      ],
-      "sample": "Separate roles"
-    }
+  "marquee": {
+    "kicker": "FS themes",
+    "heading": "A theme for every trade"
+  },
+  "stats": {
+    "kicker": "In numbers",
+    "heading": "Enough choice for all your stores",
+    "text": "Counted from the platform itself.",
+    "action": "See the themes",
+    "themes": "ready themes for your store",
+    "languages": [
+      "2",
+      "storefront languages: Arabic and English"
+    ],
+    "palettes": "colour sets you can edit",
+    "sections": "kinds of section to build a page from",
+    "bars": [
+      "Sections",
+      "Fonts"
+    ]
   },
   "sectors": {
     "heading": "What do you sell?",
@@ -101,6 +68,14 @@
     "alt": "A product for: {name}",
     "drawing": "Layout drawing of the theme",
     "list": {
+      "pulse": [
+        "Any trade",
+        [
+          "Suits any kind of product",
+          "Colours and fonts change from your dashboard",
+          "A ready start you can edit"
+        ]
+      ],
       "dukhoon": [
         "Perfume and oud",
         [
@@ -166,11 +141,43 @@
         ]
       ],
       "lapis": [
-        "Any trade",
+        "Bags and essentials",
         [
-          "Suits any kind of product",
-          "Colours and fonts change from your dashboard",
-          "A ready start you can edit"
+          "Clear pictures for each colour and size",
+          "Stock for every option",
+          "Discount coupons"
+        ]
+      ],
+      "metal": [
+        "Tech, cars and watches",
+        [
+          "Search by name or description",
+          "Filters that save the customer time",
+          "A tracking number for each shipment"
+        ]
+      ],
+      "ink": [
+        "Books and magazines",
+        [
+          "Digital files and printed books",
+          "Comfortable room for reading",
+          "Pages for your story and policies"
+        ]
+      ],
+      "souq": [
+        "Home and handmade",
+        [
+          "Large pictures that get their due",
+          "A delivery price for each area",
+          "Reviews from people who bought"
+        ]
+      ],
+      "cloud": [
+        "Health, learning and kids",
+        [
+          "Services, bookings and products in one store",
+          "Price and length shown before booking",
+          "The booking is confirmed after payment"
         ]
       ]
     },

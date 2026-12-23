@@ -29,19 +29,17 @@ await page.fill('input[type=password]', password);
 await page.keyboard.press('Enter');
 await page.waitForURL(/\/s\//);
 const store = /\/s\/([^/]+)/.exec(page.url())[1];
-await page.goto(`${admin}/s/${store}/themes`, { waitUntil: 'networkidle' });
-const editor = await page.locator('a[href*="/themes/"]').first().getAttribute('href');
-/** Same names and sizes as screen() in ../index.js. The home screen is whole, with its side menu; the editor is only its working area, so its text stays readable. */
-const SCREENS = [{ name: 'home', path: `/s/${store}`, viewport: { width: 1200, height: 750 } }, { name: 'design', path: editor, viewport: { width: 1440, height: 900 }, top: 56 }];
+/** Same names and sizes as screen() in ../index.js. The home screen is whole, with its side menu. */
+const SCREENS = [{ name: 'home', path: `/s/${store}`, viewport: { width: 1200, height: 750 } }];
 const SIZE = { width: 1200, height: 750 };
 for (const lang of ['ar', 'en']) {
   await context.addCookies([{ name: 'fs_admin_lang', value: lang, url: admin }]);
-  for (const scheme of ['light', 'dark']) for (const { name, path: at, viewport, top = 0 } of SCREENS) {
+  for (const scheme of ['light', 'dark']) for (const { name, path: at, viewport } of SCREENS) {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     await page.goto(admin + at, { waitUntil: 'networkidle' });
     await page.waitForTimeout(2500); // the editor's preview is a page of its own
-    const clip = { ...SIZE, x: lang === 'ar' ? 0 : viewport.width - SIZE.width, y: top };
+    const clip = { ...SIZE, x: lang === 'ar' ? 0 : viewport.width - SIZE.width, y: 0 };
     const file = `${name}-${lang}-${scheme}.webp`;
     const data = Buffer.from(await encode(await page.screenshot({ clip })), 'base64');
     await fs.writeFile(path.join(OUT, file), data);

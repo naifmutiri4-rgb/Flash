@@ -41,8 +41,8 @@ import { start } from './kit.js';
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 const words = {
-  ar: { title: 'مكتبة تصميم المنصة', lead: '81 قطعة و8 صفحات و5 رحلات، بـ12 لوحة ألوان. الأساسية لازورد.', note: 'الأسماء والأرقام والآراء داخل القطع أمثلة فقط.', pages: 'صفحات كاملة', flows: 'رحلات', scheme: ['حسب الجهاز', 'فاتح', 'داكن'], base: 'الشكل الأساسي', copy: 'انسخ الكود', copied: 'انتسخ', failed: 'ما انتسخ', labels: ['القسم', 'اللغة', 'الوضع', 'الألوان', 'الشكل'] },
-  en: { title: 'Platform design library', lead: '81 pieces, 8 pages and 5 flows, in 12 palettes. The main one is Lapis.', note: 'Names, numbers and quotes inside the pieces are samples.', pages: 'Full pages', flows: 'Flows', scheme: ['Device setting', 'Light', 'Dark'], base: 'Base look', copy: 'Copy code', copied: 'Copied', failed: 'Could not copy', labels: ['Section', 'Language', 'Scheme', 'Colours', 'Look'] }
+  ar: { title: 'مكتبة تصميم المنصة', lead: '81 قطعة و8 صفحات و5 رحلات، بـ12 لوحة ألوان. الأساسية لازورد.', note: 'الأسماء والأرقام والآراء داخل القطع أمثلة فقط.', pages: 'صفحات كاملة', flows: 'رحلات', scheme: ['حسب الجهاز', 'فاتح', 'داكن'], base: 'الشكل الأساسي', copy: 'انسخ الكود', prompt: 'انسخ البرومبت', copied: 'انتسخ', failed: 'ما انتسخ', labels: ['القسم', 'اللغة', 'الوضع', 'الألوان', 'الشكل'] },
+  en: { title: 'Platform design library', lead: '81 pieces, 8 pages and 5 flows, in 12 palettes. The main one is Lapis.', note: 'Names, numbers and quotes inside the pieces are samples.', pages: 'Full pages', flows: 'Flows', scheme: ['Device setting', 'Light', 'Dark'], base: 'Base look', copy: 'Copy code', prompt: 'Copy prompt', copied: 'Copied', failed: 'Could not copy', labels: ['Section', 'Language', 'Scheme', 'Colours', 'Look'] }
 };
 const [rows, base] = await Promise.all([fetch('library.json').then((r) => r.json()), fetch('base.css').then((r) => r.text())]);
 const of = (kind) => rows.filter((r) => r.kind === kind);
@@ -71,10 +71,10 @@ function stage(html, css) {
   seen.observe(box);
   return box;
 }
-function copyButton(text) {
-  const b = el('button', '', words[lang].copy);
+function copyButton(text, name = 'copy') {
+  const b = el('button', '', words[lang][name]);
   b.type = 'button';
-  b.onclick = async () => { try { await navigator.clipboard.writeText(text); b.textContent = words[lang].copied; } catch { b.textContent = words[lang].failed; } setTimeout(() => { b.textContent = words[lang].copy; }, 1500); };
+  b.onclick = async () => { try { await navigator.clipboard.writeText(text); b.textContent = words[lang].copied; } catch { b.textContent = words[lang].failed; } setTimeout(() => { b.textContent = words[lang][name]; }, 1500); };
   return b;
 }
 function card(item) {
@@ -87,6 +87,7 @@ function card(item) {
   const parts = item.kind === 'page' ? item.pieces.map((id) => piece.get(id)) : [item];
   const html = parts.map((p) => p.html[lang]).join('\n'); const css = [...new Set(parts)].map((p) => p.css).join('\n');
   head.append(copyButton(`<div class="o-root">\n${html}</div>\n\n<style>\n${css}</style>\n`));
+  head.append(copyButton(parts.map((p) => p.prompt[lang]).join('\n\n---\n\n'), 'prompt'));
   a.append(stage(html, css));
   return a;
 }

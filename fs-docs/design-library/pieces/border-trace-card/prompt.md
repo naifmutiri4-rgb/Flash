@@ -1,0 +1,11 @@
+# بطاقة بإطار ضوئي / Border beam card
+
+بطاقة ميزة لبرنامج مبيعات وفواتير، في النص على خلفية ملوّنة ناعمة، ويدور على إطارها شعاع ضو.
+البطاقة عرضها تقريباً 440px، مدوّرة، بتعبئة سطح صلبة وحد خفيف بعرض بكسل. داخلها: حبّة صغيرة «جديد» بأيقونة لمعة، وأيقونة في دائرة ناعمة (مستند عليه برق)، والعنوان «فواتير إلكترونية ترسل نفسها»، وسطر واحد «سجل يرسل كل فاتورة إلكترونية أول ما تندفع ويحفظ نسخة جاهزة لمحاسبك.»، وبعدها زر حبّة معبّى «شغّلها» (خط ضو على حافته العلوية، ظل ملوّن ناعم، يرتفع وينضغط) ورابط هادي «كيف تشتغل» بسهم يأشر للجهة الثانية بالعربي.
+الشعاع: حلقة سماكتها 1.5px مرسومة على pseudo-element فوق الإطار، معبّاة بتدرّج conic شفاف أغلب اللفّة وبعدين يتدرّج من اللون الثانوي للون الهوية، ومقصوصة على شكل حلقة بقناع (content-box مستثنى من الصندوق كامل). زاوية بدايته @property متحركة من 0 لـ 360 درجة في 6 ثواني، linear، على طول. ونسخة مضبّبة من نفس التدرّج ورا البطاقة على طول، فالشعاع يترك توهّج ناعم على الخلفية. الاثنين يوقفون لما تكون الحركة مطفية. على الجوال البطاقة تاخذ العرض والزر طوله 44px.
+
+---
+
+A feature card for a sales and invoicing tool, centred on a soft coloured backdrop, with a beam of light running round its border.
+The card is about 440px wide, rounded, with a solid surface fill and a faint one-pixel border. Inside: a small pill "New" with a sparkle icon, an icon in a soft circle (a document with a lightning bolt), the heading "E-invoices that send themselves", one line "Sijill sends each e-invoice the moment it's paid and keeps a copy ready for your accountant.", then a filled pill button "Turn it on" (light line on its top edge, soft coloured shadow, lift and press) and a quiet "How it works" link with an arrow that points the other way in Arabic.
+The beam: a 1.5px ring drawn on a pseudo-element over the border, filled with a conic gradient that is transparent for most of the turn and then fades through the accent colour into the brand colour, cut into a ring with a mask (content-box excluded from the full box). Its start angle is an @property angle animated from 0 to 360 degrees in 6 seconds, linear, forever. A blurred copy of the same gradient sits just behind the card, so the beam leaves a soft glow on the backdrop. Both stop under reduced motion. On a phone the card fills the width and the button is 44px tall.

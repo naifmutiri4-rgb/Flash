@@ -65,6 +65,9 @@ for (ar, en), rows in groups.items():
         text = (REF / 'components' / f'{pid}.md').read_text(encoding='utf-8')
         piece = {'id': pid, 'ar': name_ar, 'en': name_en,
                  'about': {'ar': between(text, r'\*\*الوصف \(AR\):\*\*'), 'en': between(text, r'\*\*About \(EN\):\*\*')}}
+        prompt = {'ar': re.search(r'## الـ Prompt \(AR\)\n(.*?)\n## ', text, re.S)[1].strip(), 'en': re.search(r'## Prompt \(EN\)\n(.*?)\n## ', text, re.S)[1].strip()}
+        piece['prompt'] = prompt
+        write(f'pieces/{pid}/prompt.md', f'# {name_ar} / {name_en}\n\n{prompt["ar"]}\n\n---\n\n{prompt["en"]}\n')
         code = {'ar': html_of(block(text, '## HTML (AR', 'html')), 'en': html_of(block(text, '## HTML (EN', 'html')), 'css': css_of(block(text, '## CSS', 'css'))}
         pieces[pid] = code; library['pieces'].append(piece)
         write(f'pieces/{pid}/ar.html', code['ar']); write(f'pieces/{pid}/en.html', code['en']); write(f'pieces/{pid}/style.css', code['css'])

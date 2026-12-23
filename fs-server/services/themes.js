@@ -87,7 +87,7 @@ export function createThemesService({ db, audit, config, vault, log }) {
       const { rows: [p] } = await c.query(`SELECT p.* FROM theme_publications p JOIN theme_versions tv ON tv.id = p.theme_version_id AND tv.status = 'published' AND tv.hash = p.hash
         LEFT JOIN theme_active a ON a.store_id = p.store_id AND a.publication_id = p.id ORDER BY (a.publication_id IS NOT NULL) DESC, p.published_at DESC LIMIT 1`);
       if (p) return activeShape(p);
-      // Nothing published: the theme this store started with (older stores: aurora, newer: lapis; see migration 008), then any platform theme.
+      // Nothing published: the theme this store started with (older stores: aurora, newer: pulse; see migration 008), then any platform theme.
       const { rows: [t] } = await c.query("SELECT * FROM theme_versions WHERE is_global AND status = 'published' ORDER BY (theme_id = (SELECT default_theme FROM store_settings)) DESC, (theme_id = 'lapis') DESC, created_at DESC LIMIT 1");
       return t ? { publicationId: `default-${t.id}`, themeId: t.theme_id, version: t.version, hash: t.hash, ...(await defaultsFor(t)) } : null;
     }),

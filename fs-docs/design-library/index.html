@@ -41,8 +41,8 @@ import { start } from './kit.js';
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 const words = {
-  ar: { title: 'مكتبة تصميم المنصة', lead: '81 قطعة و8 صفحات و5 رحلات، بـ12 لوحة ألوان. الأساسية لازورد.', note: 'الأسماء والأرقام والآراء داخل القطع أمثلة فقط.', pages: 'صفحات كاملة', flows: 'رحلات', scheme: ['حسب الجهاز', 'فاتح', 'داكن'], base: 'الشكل الأساسي', copy: 'انسخ الكود', prompt: 'انسخ البرومبت', copied: 'انتسخ', failed: 'ما انتسخ', labels: ['القسم', 'اللغة', 'الوضع', 'الألوان', 'الشكل'] },
-  en: { title: 'Platform design library', lead: '81 pieces, 8 pages and 5 flows, in 12 palettes. The main one is Lapis.', note: 'Names, numbers and quotes inside the pieces are samples.', pages: 'Full pages', flows: 'Flows', scheme: ['Device setting', 'Light', 'Dark'], base: 'Base look', copy: 'Copy code', prompt: 'Copy prompt', copied: 'Copied', failed: 'Could not copy', labels: ['Section', 'Language', 'Scheme', 'Colours', 'Look'] }
+  ar: { title: 'مكتبة تصميم المنصة', lead: '81 قطعة و8 صفحات و5 رحلات، بـ6 أنظمة و12 لوحة ألوان. الأساسي نبض.', note: 'الأسماء والأرقام والآراء داخل القطع أمثلة فقط.', pages: 'صفحات كاملة', flows: 'رحلات', scheme: ['حسب الجهاز', 'فاتح', 'داكن'], base: 'الشكل الأساسي', copy: 'انسخ الكود', prompt: 'انسخ البرومبت', copied: 'انتسخ', failed: 'ما انتسخ', labels: ['القسم', 'اللغة', 'الوضع', 'الألوان', 'الشكل'] },
+  en: { title: 'Platform design library', lead: '81 pieces, 8 pages and 5 flows, in 6 systems and 12 palettes. The main one is Pulse.', note: 'Names, numbers and quotes inside the pieces are samples.', pages: 'Full pages', flows: 'Flows', scheme: ['Device setting', 'Light', 'Dark'], base: 'Base look', copy: 'Copy code', prompt: 'Copy prompt', copied: 'Copied', failed: 'Could not copy', labels: ['Section', 'Language', 'Scheme', 'Colours', 'Look'] }
 };
 const [rows, base] = await Promise.all([fetch('library.json').then((r) => r.json()), fetch('base.css').then((r) => r.text())]);
 const of = (kind) => rows.filter((r) => r.kind === kind);
@@ -100,7 +100,7 @@ function draw() {
   const all = groups(); if (!all.some((g) => g.key === view)) view = 'store';
   fill($('show'), all.map((g) => [g.key, `${g.name} (${g.items.length})`]), view);
   fill($('scheme'), ['', 'light', 'dark'].map((v, i) => [v, w.scheme[i]]), root.dataset.fsScheme || '');
-  fill($('palette'), of('palette').map((s) => [s.id, s[lang]]), root.dataset.oPalette || 'lapis');
+  fill($('palette'), of('palette').map((s) => [s.id, s[lang]]), root.dataset.oPalette || 'pulse');
   fill($('system'), [['', w.base], ...of('system').map((s) => [s.id, s[lang]])], root.dataset.oSystem || '');
   $('list').replaceChildren(...all.find((g) => g.key === view).items.map(card));
 }

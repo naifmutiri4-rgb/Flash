@@ -153,7 +153,7 @@ Agent-05 `fs-server/services/index.js` `createServices(pool)` → `{store, catal
 `store.get(storeId)`, `catalog.listProducts(storeId, query, {locale,currency})`, `catalog.getProduct(storeId, slug, opts)`, `catalog.listCategories(storeId, opts)`, `catalog.getPage(storeId, slug, opts)`, `catalog.listReviews(storeId, {productSlug?,limit}, opts)`,
 `cart.get(storeId, session, opts)`, `orders.list/get(storeId, customerId, ...)`, `subscriptions.list(storeId, customerId, opts)`, `engagement.wishlist/wallet/loyalty/addresses(storeId, customerId, opts)`, `cart.shippingMethods(storeId, session, opts)`,
 `themes.getActive(storeId)` → `{publicationId, themeId, version, hash, settings, sections}`, `themes.getPreview(token)` (same shape, `publicationId:"preview-<cid>-<rev>"`), `themes.getFiles(themeId, version)` → `{hash, files:Map}` (hash-verified), `themes.getSettingsFor(publicationId)`.
-New stores start with the theme `lapis` through `store_settings.default_theme`; stores created before migration 008 keep `aurora`. A published theme always wins.
+New stores start with the theme `pulse` through `store_settings.default_theme`; stores created before migration 008 keep `aurora`. A published theme always wins.
 
 Seed (`fs-server/scripts/seed.js`): stores `demo` (ar/SAR, every product type, theme `aurora`) and `atlas` (en/USD ltr, theme `mono`). Users (dev only): `owner@fs.test`, `merchant@demo.test`, `designer@demo.test`, `support@demo.test`, `merchant@atlas.test`; password `fs-dev-password`. Customers log in by OTP.
 

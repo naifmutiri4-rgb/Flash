@@ -89,7 +89,7 @@ Localised text values: `{ar,en}` objects. Fonts are a select over fonts shipped 
 `validateSections(schema,sections)`, `settingsToCss(schema,values,themeId)` (strictly validated, injection-safe). `contrast.js`: `ratio(a,b)`, `checkContrast(schema,values)=>[{fg,bg,ratio,min,ok}]`.
 `fs-custom/sections.js` exports `sections = { hero: {label, component, schema:{fields}, data?: 'products'|'categories'|'reviews'|'plans', render(settings, data, ctx)} , ...}` importable by Node; section list also as `fs-custom/sections.schema.js` (no render, for admin).
 
-Section types also include `big-quote newsletter-band contact-form contact-bubble logo-marquee link-page cookie-note`. `contact-bubble` is limited to `home.main` and `category.before-grid`, `cookie-note` to `home.main`.
+Section types also include `big-quote newsletter-band contact-form contact-bubble logo-marquee link-page cookie-note`. `contact-bubble` is limited to `home.main` and `category.before-grid`, `cookie-note` to `home.main`. `promo-banner.more` (optional): up to 3 extra messages shown in turn, with a pause control.
 Optional fields: `stats.items[].{before,now,points}`, `stats.more_{label,url}`, `steps.{label,url}`, `faq.{text,ask_title,ask_text,ask_label,ask_url}`, `shimmer` (light over the title), `trace` (light around the card).
 `fs-custom/schema/sections.js` exports `pageTemplates = [{ id, label, description, slot, sections:[{type,settings}] }]`: ready pages without sample content.
 

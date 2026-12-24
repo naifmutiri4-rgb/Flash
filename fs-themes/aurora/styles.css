@@ -34,6 +34,7 @@
 [data-fs-theme="aurora"] .fs-product-card__actions::after, [data-fs-theme="aurora"] .fs-plan-card__action::after { inset-inline-end: -9px; }
 [data-fs-theme="aurora"] .fs-plan-card__features { border-block-start: 0; padding-block: 0 1.5rem; }
 [data-fs-theme="aurora"] .fs-plan-card__amount { font-size: calc(clamp(2.25rem, 1.8rem + 1.4vw, 3rem) * var(--fs-custom-font-scale)); }
+@media (min-width: 768px) and (max-width: 1023px) { [data-fs-theme="aurora"] .fs-section__grid--plans:has(> .fs-section__item:nth-child(3):last-child) .fs-plan-card__amount { font-size: calc(1.75rem * var(--fs-custom-font-scale)); } }
 [data-fs-theme="aurora"] .fs-plan-card--highlighted { background: var(--fs-custom-color-secondary); color: var(--fs-custom-color-on-secondary); box-shadow: none; }
 [data-fs-theme="aurora"] .fs-plan-card--highlighted :is(.fs-plan-card__interval, .fs-plan-card__was, .fs-plan-card__saving, .fs-plan-card__feature .fs-icon) { color: inherit; }
 [data-fs-theme="aurora"] .fs-plan-card--highlighted .fs-plan-card__action { border-color: var(--fs-custom-color-on-secondary); }

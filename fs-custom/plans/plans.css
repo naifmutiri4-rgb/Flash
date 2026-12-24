@@ -29,6 +29,8 @@
   .fs-section__grid--plans:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .fs-plan-card--highlighted { padding-block: 2.5rem; }
 }
+/* Three cards side by side on a tablet: a price that cannot wrap must fit its card, or it pushes the page sideways. */
+@media (min-width: 768px) and (max-width: 1023px) { .fs-section__grid--plans:has(> :nth-child(3):last-child) .fs-plan-card__amount { font-size: calc(1.75rem * var(--fs-custom-font-scale)); } }
 @media (min-width: 1024px) { .fs-section__grid--plans:has(> :nth-child(4)) { max-inline-size: 1200px; } }
 
 .fs-plan-comparison { max-inline-size: 940px; margin-inline: auto; color: var(--fs-custom-color-text); }

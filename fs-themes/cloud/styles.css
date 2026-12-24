@@ -24,5 +24,5 @@
 [data-fs-theme="cloud"] :is(.fs-hero__title, .fs-section-title__heading, .fs-slider__title, .fs-custom-section__title, .fs-banner__title, .fs-landing__title, .fs-category-card__title):dir(rtl) { letter-spacing: 0; line-height: 1.25; }
 
 /* Edges carry a little of the brand, never grey. */
-[data-fs-theme="cloud"] :is(.fs-product-card:where(:not(.fs-product-card--look)), .fs-category-card:where(:not(.fs-category-card--look)), .fs-testimonials__item, .fs-features--reasons:where(:not(.fs-features--look)) .fs-features__item, .fs-features--tiles:where(:not(.fs-features--look)) .fs-features__item) { border-color: color-mix(in srgb, var(--fs-custom-color-primary) 16%, transparent); }
+[data-fs-theme="cloud"] :is(.fs-product-card:where(:not(.fs-product-card--look)), .fs-category-card:where(:not(.fs-category-card--look)), .fs-testimonials__item:where(:not(.fs-testimonials--look .fs-testimonials__item)), .fs-features--reasons:where(:not(.fs-features--look)) .fs-features__item, .fs-features--tiles:where(:not(.fs-features--look)) .fs-features__item) { border-color: color-mix(in srgb, var(--fs-custom-color-primary) 16%, transparent); }
 [data-fs-theme="cloud"] .fs-features--reasons:where(:not(.fs-features--look)) .fs-features__icon { border-radius: 999px; }

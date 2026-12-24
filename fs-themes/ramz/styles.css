@@ -42,7 +42,7 @@
 [data-fs-theme="ramz"] .fs-category-card--text:where(:not(.fs-category-card--look))[data-fs-state="ready"] { aspect-ratio: 8 / 5; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-surface); }
 [data-fs-theme="ramz"] .fs-category-card--text:where(:not(.fs-category-card--look)) .fs-category-card__body { margin-block-start: auto; padding: 1rem; }
 
-[data-fs-theme="ramz"] :is(.fs-plan-card, .fs-testimonials__item, .fs-platform-card, .fs-plan-comparison__scroll) { background: var(--fs-custom-color-surface); }
+[data-fs-theme="ramz"] :is(.fs-plan-card, .fs-testimonials__item:where(:not(.fs-testimonials--look .fs-testimonials__item)), .fs-platform-card, .fs-plan-comparison__scroll) { background: var(--fs-custom-color-surface); }
 [data-fs-theme="ramz"] .fs-plan-comparison__table :is(.fs-plan-comparison__feature, .fs-plan-comparison__corner) { background: var(--fs-custom-color-surface); }
 [data-fs-theme="ramz"] .fs-platform-card { flex-direction: column; justify-content: center; text-align: center; overflow-wrap: anywhere; }
 [data-fs-theme="ramz"] .fs-features__number:where(:not(.fs-features--look .fs-features__number)) { border: 0; background: var(--fs-custom-color-primary); color: var(--fs-custom-color-on-primary); }
@@ -55,7 +55,7 @@
 [data-fs-theme="ramz"] .fs-banner:where(:not(.fs-banner--look)):not(.fs-banner--media) { min-block-size: 0; }
 
 /* Tones: cards never share the colour of the section behind them. */
-[data-fs-theme="ramz"] .fs-section--surface :is(.fs-plan-card, .fs-testimonials__item, .fs-platform-card, .fs-plan-comparison__scroll, .fs-plan-comparison__feature, .fs-plan-comparison__corner, .fs-category-card--text:where(:not(.fs-category-card--look))) { background: var(--fs-custom-color-background); }
+[data-fs-theme="ramz"] .fs-section--surface :is(.fs-plan-card, .fs-testimonials__item:where(:not(.fs-testimonials--look .fs-testimonials__item)), .fs-platform-card, .fs-plan-comparison__scroll, .fs-plan-comparison__feature, .fs-plan-comparison__corner, .fs-category-card--text:where(:not(.fs-category-card--look))) { background: var(--fs-custom-color-background); }
 [data-fs-theme="ramz"] .fs-section--surface .fs-product-card__media:where(:not(.fs-product-card--look .fs-product-card__media)) .fs-product-image { background: var(--fs-custom-color-background); }
 [data-fs-theme="ramz"] .fs-section--brand .fs-category-card:where(:not(.fs-category-card--look)) { border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-background); }
 [data-fs-theme="ramz"] .fs-section--brand .fs-category-card__body:where(:not(.fs-category-card--look .fs-category-card__body)) { padding: 0.75rem 1rem; }

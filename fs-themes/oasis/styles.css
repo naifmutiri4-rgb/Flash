@@ -25,7 +25,7 @@
 [data-fs-theme="oasis"] .fs-category-card--text:where(:not(.fs-category-card--look)) { justify-content: center; background: var(--fs-custom-color-surface); }
 [data-fs-theme="oasis"] .fs-category-card--text:where(:not(.fs-category-card--look)) .fs-category-card__body { margin-block: auto; }
 
-[data-fs-theme="oasis"] .fs-plan-card, [data-fs-theme="oasis"] .fs-testimonials__item, [data-fs-theme="oasis"] .fs-platform-card, [data-fs-theme="oasis"] .fs-plan-comparison__scroll { border-color: transparent; background: var(--fs-custom-color-surface); }
+[data-fs-theme="oasis"] .fs-plan-card, [data-fs-theme="oasis"] .fs-testimonials__item:where(:not(.fs-testimonials--look .fs-testimonials__item)), [data-fs-theme="oasis"] .fs-platform-card, [data-fs-theme="oasis"] .fs-plan-comparison__scroll { border-color: transparent; background: var(--fs-custom-color-surface); }
 [data-fs-theme="oasis"] .fs-plan-comparison__table .fs-plan-comparison__feature, [data-fs-theme="oasis"] .fs-plan-comparison__table .fs-plan-comparison__corner { background: var(--fs-custom-color-surface); }
 [data-fs-theme="oasis"] .fs-plan-card--highlighted { background: var(--fs-custom-color-secondary); color: var(--fs-custom-color-on-secondary); box-shadow: none; }
 [data-fs-theme="oasis"] .fs-plan-card--highlighted :is(.fs-plan-card__interval, .fs-plan-card__was, .fs-plan-card__saving, .fs-plan-card__feature .fs-icon) { color: inherit; }
@@ -41,11 +41,11 @@
 [data-fs-theme="oasis"] .fs-section--booking .fs-section__inner::before { content: ""; position: absolute; inset-block-end: -9rem; inset-inline-end: -4rem; inline-size: 18rem; block-size: 18rem; border-radius: 50%; background: var(--fs-custom-color-secondary); }
 [data-fs-theme="oasis"] .fs-section--booking .fs-section__body { position: relative; }
 [data-fs-theme="oasis"] .fs-section--booking .fs-custom-section .fs-button-style--primary { background: var(--fs-custom-color-secondary); color: var(--fs-custom-color-on-secondary); }
-[data-fs-theme="oasis"] .fs-faq__item, [data-fs-theme="oasis"] .fs-faq__item:first-child { margin-block-end: 0.6rem; padding-inline: 1.25rem; border: 0; border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-surface); }
-[data-fs-theme="oasis"] .fs-section--brand .fs-faq { background: transparent; padding: 0; }
+[data-fs-theme="oasis"] .fs-faq__item:where(:not(.fs-faq--look .fs-faq__item)), [data-fs-theme="oasis"] .fs-faq__item:where(:not(.fs-faq--look .fs-faq__item)):first-child { margin-block-end: 0.6rem; padding-inline: 1.25rem; border: 0; border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-surface); }
+[data-fs-theme="oasis"] .fs-section--brand .fs-faq:where(:not(.fs-faq--look)) { background: transparent; padding: 0; }
 [data-fs-theme="oasis"] .fs-banner:where(:not(.fs-banner--look)) { background: var(--fs-custom-color-surface); }
 /* Tones: cards never share the colour of the section behind them. */
-[data-fs-theme="oasis"] .fs-section--surface :is(.fs-plan-card:not(.fs-plan-card--highlighted), .fs-testimonials__item, .fs-platform-card, .fs-faq__item, .fs-category-card--text:where(:not(.fs-category-card--look)), .fs-features--grid:where(:not(.fs-features--look)) .fs-features__item), [data-fs-theme="oasis"] .fs-section--surface .fs-plan-comparison__scroll, [data-fs-theme="oasis"] .fs-section--surface .fs-plan-comparison__table .fs-plan-comparison__feature, [data-fs-theme="oasis"] .fs-section--surface .fs-plan-comparison__table .fs-plan-comparison__corner { background: var(--fs-custom-color-background); }
+[data-fs-theme="oasis"] .fs-section--surface :is(.fs-plan-card:not(.fs-plan-card--highlighted), .fs-testimonials__item:where(:not(.fs-testimonials--look .fs-testimonials__item)), .fs-platform-card, .fs-faq__item:where(:not(.fs-faq--look .fs-faq__item)), .fs-category-card--text:where(:not(.fs-category-card--look)), .fs-features--grid:where(:not(.fs-features--look)) .fs-features__item), [data-fs-theme="oasis"] .fs-section--surface .fs-plan-comparison__scroll, [data-fs-theme="oasis"] .fs-section--surface .fs-plan-comparison__table .fs-plan-comparison__feature, [data-fs-theme="oasis"] .fs-section--surface .fs-plan-comparison__table .fs-plan-comparison__corner { background: var(--fs-custom-color-background); }
 [data-fs-theme="oasis"] .fs-section--brand .fs-category-card:where(:not(.fs-category-card--look)) { background: var(--fs-custom-color-surface); }
 [data-fs-theme="oasis"] .fs-section--brand .fs-section-title .fs-button-style--link { color: inherit; }
 [data-fs-theme="oasis"] .fs-section--brand .fs-features--grid:where(:not(.fs-features--look)) .fs-features__item { color: var(--fs-custom-color-text); }

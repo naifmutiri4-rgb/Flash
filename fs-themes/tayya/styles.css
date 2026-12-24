@@ -50,7 +50,7 @@
 
 /* Details */
 [data-fs-theme="tayya"] .fs-product-layout__title { font-size: calc(clamp(1.375rem, 1.1rem + 1.2vw, 2rem) * var(--fs-custom-font-scale)); line-height: 1.5; }
-[data-fs-theme="tayya"] .fs-faq__question { font-weight: 400; }
+[data-fs-theme="tayya"] .fs-faq__question:where(:not(.fs-faq--look .fs-faq__question)) { font-weight: 400; }
 [data-fs-theme="tayya"] .fs-features__title:where(:not(.fs-features--look .fs-features__title)) { font-weight: 400; }
 
 @media (max-width: 767px) {

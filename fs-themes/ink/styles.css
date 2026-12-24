@@ -26,7 +26,7 @@
 [data-fs-theme="ink"] .fs-product-card__body:where(:not(.fs-product-card--look .fs-product-card__body)) { padding-inline: 0; }
 [data-fs-theme="ink"] :is(.fs-section-title__eyebrow, .fs-hero__eyebrow:where(:not(.fs-hero--look .fs-hero__eyebrow))) { padding: 0; border: 0; background: none; color: var(--fs-custom-color-primary); }
 [data-fs-theme="ink"] .fs-category-grid__rail:where(:not(.fs-category-grid--look .fs-category-grid__rail)) { position: relative; padding-inline: 0; border-width: 1px 0; border-radius: 0; background: none; box-shadow: none; }
-[data-fs-theme="ink"] .fs-features--tiles:where(:not(.fs-features--look)) .fs-features__item, [data-fs-theme="ink"] .fs-testimonials__item { border-width: 1px 0 0; border-color: var(--fs-custom-color-text); border-radius: 0; background: none; box-shadow: none; }
+[data-fs-theme="ink"] .fs-features--tiles:where(:not(.fs-features--look)) .fs-features__item, [data-fs-theme="ink"] .fs-testimonials__item:where(:not(.fs-testimonials--look .fs-testimonials__item)) { border-width: 1px 0 0; border-color: var(--fs-custom-color-text); border-radius: 0; background: none; box-shadow: none; }
 [data-fs-theme="ink"] .fs-features--tiles:where(:not(.fs-features--look)) .fs-features__item::before { content: none; }
 [data-fs-theme="ink"] .fs-features--tiles:where(:not(.fs-features--look)) .fs-features__icon { place-items: center start; background: none; box-shadow: none; }
 [data-fs-theme="ink"] .fs-product-card__link:where(:not(.fs-product-card--look .fs-product-card__link)), [data-fs-theme="ink"] .fs-section-title__link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }

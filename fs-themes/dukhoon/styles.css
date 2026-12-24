@@ -51,14 +51,14 @@
 [data-fs-theme="dukhoon"] .fs-section--contained .fs-features--steps:where(:not(.fs-features--look)) .fs-features__number { display: none; }
 [data-fs-theme="dukhoon"] .fs-section--contained .fs-features--steps:where(:not(.fs-features--look)) .fs-features__text { margin: 0; }
 
-[data-fs-theme="dukhoon"] :is(.fs-plan-card, .fs-testimonials__item, .fs-platform-card) { background: var(--fs-custom-color-surface); }
+[data-fs-theme="dukhoon"] :is(.fs-plan-card, .fs-testimonials__item:where(:not(.fs-testimonials--look .fs-testimonials__item)), .fs-platform-card) { background: var(--fs-custom-color-surface); }
 
 /* Without a picture, a banner or a story block is a centred notice, not a wide empty box. */
 [data-fs-theme="dukhoon"] .fs-banner:where(:not(.fs-banner--look)):not(.fs-banner--media) { place-items: center; min-block-size: 0; padding-block: 1.5rem; text-align: center; }
 [data-fs-theme="dukhoon"] .fs-custom-section:not(.fs-custom-section--media) { justify-items: center; text-align: center; }
 
 /* Tones: cards never share the colour of the section behind them. */
-[data-fs-theme="dukhoon"] .fs-section--surface :is(.fs-plan-card, .fs-testimonials__item, .fs-platform-card, .fs-category-card--text:where(:not(.fs-category-card--look))) { background: var(--fs-custom-color-background); }
+[data-fs-theme="dukhoon"] .fs-section--surface :is(.fs-plan-card, .fs-testimonials__item:where(:not(.fs-testimonials--look .fs-testimonials__item)), .fs-platform-card, .fs-category-card--text:where(:not(.fs-category-card--look))) { background: var(--fs-custom-color-background); }
 [data-fs-theme="dukhoon"] .fs-section--surface .fs-product-card__body:where(:not(.fs-product-card--look .fs-product-card__body)) { background: var(--fs-custom-color-background); box-shadow: inset 0 0 0 5px var(--fs-custom-color-background), inset 0 0 0 calc(5px + var(--fs-custom-plate-line)) var(--fs-custom-color-border); }
 [data-fs-theme="dukhoon"] .fs-section--brand .fs-category-card:where(:not(.fs-category-card--look)) { background: var(--fs-custom-color-background); }
 [data-fs-theme="dukhoon"] .fs-section--brand .fs-section-title .fs-button-style--link { color: inherit; }
@@ -69,7 +69,7 @@
   /* Two narrow columns: the plate takes the full width of the card. */
   [data-fs-theme="dukhoon"] .fs-product-card__body:where(:not(.fs-product-card--look .fs-product-card__body)) { padding: 1.35rem 0.6rem 0.95rem; }
   [data-fs-theme="dukhoon"] .fs-carousel__item:where(:not(:has(.fs-product-card--look))) { flex-basis: 74%; }
-  [data-fs-theme="dukhoon"] .fs-testimonials .fs-carousel__item { flex-basis: 82%; }
+  [data-fs-theme="dukhoon"] .fs-testimonials:where(:not(.fs-testimonials--look)) .fs-carousel__item { flex-basis: 82%; }
 }
 @media (min-width: 768px) {
   [data-fs-theme="dukhoon"] .fs-hero__content:where(:not(.fs-hero--look .fs-hero__content)) { padding: 3rem; }

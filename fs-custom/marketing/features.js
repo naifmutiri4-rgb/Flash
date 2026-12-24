@@ -10,6 +10,8 @@ const share = (value) => {
 };
 const ring = (n) => (n === null ? '' : html`<svg class="fs-features__ring" viewBox="0 0 92 92" width="92" height="92" fill="none" stroke-width="12.9" aria-hidden="true"><circle cx="46" cy="46" r="39.5"/><circle cx="46" cy="46" r="39.5" pathLength="100" stroke-dasharray="${n} 100" transform="rotate(-90 46 46)"/></svg>`);
 
+const LOOK = { bar: 'trust_template', steps: 'steps_template' };
+
 /**
  * features({ items:[{icon?,title,text?,value?}], variant:'grid'|'bar'|'stats'|'steps', columns:2-4, level?, label? })
  * One block for four patterns: benefits, trust bar, numbers and ordered steps.
@@ -24,7 +26,7 @@ export function features(props = {}, ctx) {
     steps: (f, i) => html`<span class="fs-features__number" aria-hidden="true">${i + 1}</span><div class="fs-features__card">${heading(level, 'fs-features__title', f.title)}${f.text ? html`<p class="fs-features__text">${f.text}</p>` : ''}</div>`,
   }[variant];
   return view({
-    block: 'fs-features', tag: 'div', mods: [variant, ...(variant === 'bar' ? pieceLook(ctx, 'trust_template') : []), variant === 'bar' || (variant === 'grid' && Number(columns) === 4) ? 'tiles' : variant === 'grid' && 'reasons', `cols-${variant === 'steps' || variant === 'stats' ? Math.min(4, Math.max(2, items.length)) : columns}`], state: resolveState(props, items.length === 0), props, ctx, skeleton: { count: 3 },
+    block: 'fs-features', tag: 'div', mods: [variant, ...(LOOK[variant] ? pieceLook(ctx, LOOK[variant]) : []), variant === 'bar' || (variant === 'grid' && Number(columns) === 4) ? 'tiles' : variant === 'grid' && 'reasons', `cols-${variant === 'steps' || variant === 'stats' ? Math.min(4, Math.max(2, items.length)) : columns}`], state: resolveState(props, items.length === 0), props, ctx, skeleton: { count: 3 },
     ready: () => html([`<${tag} class="fs-features__list"`, '>', `</${tag}>`], label ? html` aria-label="${label}"` : '', items.map((f, i) => html`<li class="fs-features__item">${one(f, i)}</li>`)),
   });
 }

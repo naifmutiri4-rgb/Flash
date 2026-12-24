@@ -1,27 +1,27 @@
 /* Souq: Warm sand, clay and olive with big corners. Suits food, home, gifts and handmade things. Corners, type, depth and colours are in the tokens; this file adds the opening picture and what the look asks for. */
 
 /* No picture chosen yet: a drawn product on the lit stage fills the second column, so the first screen is complete from day one. */
-[data-fs-theme="souq"] .fs-hero--plain .fs-hero__inner::before, [data-fs-theme="souq"] .fs-hero--plain .fs-hero__inner::after { content: ""; grid-column: 1; grid-row: 2; }
-[data-fs-theme="souq"] .fs-hero--plain .fs-hero__inner::after {
+[data-fs-theme="souq"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner::before, [data-fs-theme="souq"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner::after { content: ""; grid-column: 1; grid-row: 2; }
+[data-fs-theme="souq"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner::after {
   block-size: 25rem; border: 1px solid var(--fs-core-edge); border-radius: calc(var(--fs-custom-radius-lg) + 8px);
   background: radial-gradient(27% 5% at 50% 82%, color-mix(in srgb, var(--fs-custom-color-text) 24%, transparent), transparent), radial-gradient(52% 46% at 50% 46%, color-mix(in srgb, var(--fs-custom-color-light) 38%, transparent), transparent 75%), linear-gradient(180deg, color-mix(in srgb, var(--fs-custom-color-surface) 70%, transparent), color-mix(in srgb, var(--fs-custom-color-text) 6%, var(--fs-custom-color-background)));
   box-shadow: var(--fs-custom-lit), var(--fs-custom-shadow-md);
 }
-[data-fs-theme="souq"] .fs-hero--plain .fs-hero__inner::before { position: relative; z-index: 1; place-self: center; inline-size: min(64%, 18.75rem); aspect-ratio: 1; background: url("assets/product.svg") center / contain no-repeat; }
+[data-fs-theme="souq"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner::before { position: relative; z-index: 1; place-self: center; inline-size: min(64%, 18.75rem); aspect-ratio: 1; background: url("assets/product.svg") center / contain no-repeat; }
 @media (min-width: 768px) {
-  [data-fs-theme="souq"] .fs-hero--plain .fs-hero__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); }
-  [data-fs-theme="souq"] .fs-hero--plain .fs-hero__inner::before, [data-fs-theme="souq"] .fs-hero--plain .fs-hero__inner::after { grid-column: 2; grid-row: 1; }
-  [data-fs-theme="souq"] .fs-hero--plain .fs-hero__inner::after { block-size: 29.375rem; }
+  [data-fs-theme="souq"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); }
+  [data-fs-theme="souq"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner::before, [data-fs-theme="souq"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner::after { grid-column: 2; grid-row: 1; }
+  [data-fs-theme="souq"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner::after { block-size: 29.375rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-fs-theme="souq"] .fs-hero--plain .fs-hero__inner::before { animation: souq-float 6s ease-in-out infinite; }
+  [data-fs-theme="souq"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner::before { animation: souq-float 6s ease-in-out infinite; }
 }
 @keyframes souq-float { 50% { transform: translateY(-7px); } }
 
 /* The light behind each block, and this look's headings. Arabic letters stay joined and get more room between lines. */
-[data-fs-theme="souq"] :is(.fs-hero:not(.fs-hero--full), .fs-section--plain:not(.fs-section--contained)) { background: var(--fs-custom-backdrop); }
+[data-fs-theme="souq"] :is(.fs-hero:where(:not(.fs-hero--look)):not(.fs-hero--full), .fs-section--plain:not(.fs-section--contained)) { background: var(--fs-custom-backdrop); }
 [data-fs-theme="souq"] :is(.fs-hero__title, .fs-section-title__heading, .fs-slider__title, .fs-custom-section__title, .fs-banner__title, .fs-landing__title, .fs-category-card__title) { font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
 [data-fs-theme="souq"] :is(.fs-hero__title, .fs-section-title__heading, .fs-slider__title, .fs-custom-section__title, .fs-banner__title, .fs-landing__title, .fs-category-card__title):dir(rtl) { letter-spacing: 0; line-height: 1.25; }
 
 /* Prices are big and heavy. */
-[data-fs-theme="souq"] .fs-product-card__price-now { font-size: calc(1.5rem * var(--fs-custom-font-scale)); font-weight: 700; }
+[data-fs-theme="souq"] .fs-product-card__price-now:where(:not(.fs-product-card--look .fs-product-card__price-now)) { font-size: calc(1.5rem * var(--fs-custom-font-scale)); font-weight: 700; }

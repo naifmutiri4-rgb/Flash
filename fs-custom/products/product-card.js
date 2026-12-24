@@ -6,6 +6,7 @@ import { rating } from '../extensions/rating.js';
 import { wishlist } from '../extensions/wishlist.js';
 import { moneyParts } from '../client/money-parts.js';
 import { isColours } from './product-options.js';
+import { cardLook } from '../looks/looks.js';
 
 /** Themes drawn before the library look: each places the button, the frame and its own lines on the card, so they keep the plain card. */
 const CLASSIC = new Set(['aurora', 'dukhoon', 'fihris', 'mono', 'oasis', 'ramz', 'sofra', 'tayya']);
@@ -57,9 +58,10 @@ export function buyButton(product, ctx, { block = true, variant = 'primary', siz
 /** productCard({ product, eager?, level?, wished?, showWishlist?, compact?, open? }) — `open` drops the box round the words and lets the 4 by 5 picture stand alone. */
 export function productCard(props = {}, ctx) {
   const { product, eager, level = 3, wished = false, showWishlist = true, compact = false, open = false } = props;
-  const classic = isClassic(ctx);
+  const looks = cardLook(ctx);
+  const classic = !looks && isClassic(ctx);
   return view({
-    block: 'fs-product-card', tag: 'article', mods: [product?.type, compact && 'compact', classic ? 'classic' : open && 'open', product && !product.inStock && 'sold-out'],
+    block: 'fs-product-card', tag: 'article', mods: [product?.type, compact && 'compact', ...(looks ?? [classic ? 'classic' : open && 'open']), product && !product.inStock && 'sold-out'],
     state: resolveState(props, !product), props, ctx, skeleton: { variant: 'cards', count: 1 }, empty: { title: ctx.t('custom.product.empty') },
     attributes: { 'data-fs-product-id': product?.id },
     ready: () => {

@@ -1,0 +1,43 @@
+/**
+ * Ready templates for the pieces of a store. A merchant picks them under "قوالب القطع" (theme settings group "templates");
+ * "theme" keeps the drawing of the theme itself. A template only adds classes to the same markup, so words, links, prices
+ * and buttons stay where a screen reader and a keyboard already find them.
+ */
+export const LOOKS = Object.freeze({
+  card_shape: ['soft', 'square', 'ticket', 'scallop', 'stamp', 'cut', 'arch', 'leaf', 'tab', 'double'],
+  card_template: ['glass', 'poster', 'side', 'tag', 'shelf', 'stub', 'calm', 'panel', 'offer', 'magazine'],
+  hero_template: ['spotlight', 'arch', 'bento', 'poster', 'frame', 'diagonal', 'ticket', 'stage'],
+  banner_template: ['coupon', 'split', 'ribbon', 'poster', 'sticker', 'double', 'corner'],
+  note_template: ['overlap', 'side', 'quote', 'plate', 'wave', 'edge'],
+  description_template: ['tiles', 'columns', 'timeline', 'sheet', 'magazine', 'note', 'marker'],
+  header_template: ['line', 'centered', 'pill', 'brand', 'capsule'],
+  footer_template: ['name', 'brand', 'raised', 'centered', 'ticket'],
+  promo_template: ['plain', 'chips', 'capsule', 'stripes'],
+  category_template: ['circles', 'overlay', 'rows', 'tags'],
+  trust_template: ['plates', 'line', 'circles', 'stamp'],
+});
+
+/** The chosen template of one piece, or null when the theme draws it. Unknown values count as the theme's own. */
+export function look(ctx, field) {
+  const value = ctx.theme?.settings?.[field];
+  return LOOKS[field]?.includes(value) ? value : null;
+}
+
+/** Edges a template needs to read as itself when no edge was chosen. */
+const EDGE = { stub: 'ticket', tag: 'soft', offer: 'soft', panel: 'soft' };
+const BUTTON = { poster: 'bar', side: 'bar', tag: 'bar', panel: 'bar', offer: 'bar', shelf: 'round', stub: 'round', magazine: 'round', calm: 'quiet' };
+
+/** Modifiers of a product card, or null when the theme draws the card. */
+export function cardLook(ctx) {
+  const shape = look(ctx, 'card_shape');
+  const template = look(ctx, 'card_template') ?? (shape ? 'glass' : null);
+  if (!template) return null;
+  const edge = shape ?? EDGE[template];
+  return ['look', `tpl-${template}`, edge ? `edge-${edge}` : BUTTON[template] && 'bare', BUTTON[template] && `act-${BUTTON[template]}`];
+}
+
+/** Modifiers of any other piece: ["look", "tpl-x"], or an empty list. */
+export function pieceLook(ctx, field) {
+  const value = look(ctx, field);
+  return value ? ['look', `tpl-${value}`] : [];
+}

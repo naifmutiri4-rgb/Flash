@@ -11,7 +11,7 @@ export const LOOKS = Object.freeze({
   note_template: ['overlap', 'side', 'quote', 'plate', 'wave', 'edge', 'highlight', 'reply'],
   description_template: ['tiles', 'columns', 'timeline', 'sheet', 'magazine', 'note', 'marker', 'checks', 'bento', 'summary'],
   header_template: ['line', 'centered', 'pill', 'brand', 'capsule'],
-  footer_template: ['name', 'brand', 'raised', 'centered', 'ticket'],
+  footer_template: ['name', 'brand', 'raised', 'centered', 'ticket', 'bar'],
   promo_template: ['plain', 'chips', 'capsule', 'stripes', 'lamp'],
   category_template: ['circles', 'overlay', 'rows', 'tags', 'rail', 'strip'],
   trust_template: ['plates', 'line', 'circles', 'stamp', 'strip', 'lamp'],

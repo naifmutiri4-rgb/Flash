@@ -4,6 +4,7 @@ import { slot } from '../shared/slot.js';
 import { resolveState } from '../shared/state.js';
 import { localised } from '../shared/ui.js';
 import { navbar } from './navbar.js';
+import { templateClass } from './templates.js';
 
 export function brand(ctx, className = 'fs-header__brand') {
   const { store = {} } = ctx;
@@ -41,7 +42,7 @@ export function header(props = {}, ctx) {
   const { t } = ctx;
   const accountUrl = ctx.customer ? '/account' : '/login';
   const cartLabel = t('core.header.cart');
-  return html`<header${attrs({ class: cx('fs-header', sticky && 'fs-header--sticky', isLong(links) && 'fs-header--wide'), 'data-fs-state': state, 'aria-busy': state === 'loading' ? 'true' : null })}>
+  return html`<header${attrs({ class: cx('fs-header', sticky && 'fs-header--sticky', isLong(links) && 'fs-header--wide', templateClass(ctx, 'header_template', 'fs-header')), 'data-fs-state': state, 'aria-busy': state === 'loading' ? 'true' : null })}>
   ${announcement && html`<p class="fs-header__announcement">${announcement}</p>`}
   ${slot('header.start', ctx)}
   <div class="fs-header__bar">

@@ -1,8 +1,8 @@
 /* Oasis: rose sand, palm green, saffron sun. Arches and pills. */
 [data-fs-theme="oasis"] .fs-hero:where(:not(.fs-hero--look)) { background: var(--fs-custom-color-background); }
 [data-fs-theme="oasis"] .fs-hero__title:where(:not(.fs-hero--look .fs-hero__title)) { font-size: calc(clamp(2rem, 1.3rem + 3.4vw, 3.625rem) * var(--fs-custom-font-scale)); line-height: 1.38; }
-[data-fs-theme="oasis"] .fs-hero--split:where(:not(.fs-hero--look)) .fs-hero__media .fs-product-image { aspect-ratio: 4 / 5; border-start-start-radius: var(--fs-custom-arch); border-start-end-radius: var(--fs-custom-arch); }
-[data-fs-theme="oasis"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner::after { content: ""; justify-self: center; inline-size: min(100%, 24rem); aspect-ratio: 5 / 6; border-radius: var(--fs-custom-radius-lg); border-start-start-radius: var(--fs-custom-arch); border-start-end-radius: var(--fs-custom-arch); background: url("assets/hero.webp") center 68% / cover no-repeat; }
+[data-fs-theme="oasis"] .fs-hero--split:where(:not(.fs-hero--look)) .fs-hero__media .fs-product-image { padding: 4.5rem 14px 14px; border-radius: 26px; border-start-start-radius: 50% 5rem; border-start-end-radius: 50% 5rem; }
+[data-fs-theme="oasis"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner::after { content: ""; justify-self: center; box-sizing: content-box; inline-size: min(100% - 28px, 22rem); aspect-ratio: 4 / 5; padding: 4.5rem 14px 14px; border-radius: 26px; border-start-start-radius: 50% 5rem; border-start-end-radius: 50% 5rem; background: url("assets/hero.webp") center / contain no-repeat content-box, var(--fs-custom-color-surface); }
 
 [data-fs-theme="oasis"] .fs-button-style { border-radius: 999px; }
 [data-fs-theme="oasis"] .fs-button-style--link { border-radius: 0; color: var(--fs-custom-color-primary); }
@@ -10,7 +10,7 @@
 [data-fs-theme="oasis"] .fs-wishlist--toggle { border-radius: 999px; }
 
 [data-fs-theme="oasis"] .fs-product-card:where(:not(.fs-product-card--look)) { column-gap: 0.6rem; padding: 0.6rem; border-radius: calc(var(--fs-custom-radius-md) + 0.6rem); background: var(--fs-custom-color-surface); }
-[data-fs-theme="oasis"] .fs-product-card:where(:not(.fs-product-card--look)) > .fs-wishlist { inset-block-start: 1rem; inset-inline-end: 1rem; }
+[data-fs-theme="oasis"] .fs-product-card:where(:not(.fs-product-card--look)) > .fs-wishlist { inset-block-end: 0.95rem; inset-inline-end: 0.95rem; }
 [data-fs-theme="oasis"] .fs-section--surface .fs-product-card:where(:not(.fs-product-card--look)) { background: var(--fs-custom-color-background); }
 [data-fs-theme="oasis"] .fs-product-card__body:where(:not(.fs-product-card--look .fs-product-card__body)) { padding: 0.85rem 0.6rem; }
 [data-fs-theme="oasis"] .fs-product-card__title:where(:not(.fs-product-card--look .fs-product-card__title)) { font-family: var(--fs-custom-font-heading); font-size: calc(1.0625rem * var(--fs-custom-font-scale)); }
@@ -21,7 +21,7 @@
 [data-fs-theme="oasis"] .fs-product-image--placeholder { background: var(--fs-custom-color-border); color: var(--fs-custom-color-text); }
 
 [data-fs-theme="oasis"] .fs-category-card:where(:not(.fs-category-card--look)) { background: transparent; text-align: center; }
-[data-fs-theme="oasis"] .fs-category-card:where(:not(.fs-category-card--look)) .fs-product-image { aspect-ratio: 4 / 5; border-radius: var(--fs-custom-radius-md); border-start-start-radius: var(--fs-custom-arch); border-start-end-radius: var(--fs-custom-arch); }
+[data-fs-theme="oasis"] .fs-category-card:where(:not(.fs-category-card--look)) .fs-product-image { box-sizing: border-box; aspect-ratio: auto; margin: 0; padding: 2.75rem 10px 10px; border-radius: 18px; border-start-start-radius: 50% 3rem; border-start-end-radius: 50% 3rem; }
 [data-fs-theme="oasis"] .fs-category-card--text:where(:not(.fs-category-card--look)) { justify-content: center; background: var(--fs-custom-color-surface); }
 [data-fs-theme="oasis"] .fs-category-card--text:where(:not(.fs-category-card--look)) .fs-category-card__body { margin-block: auto; }
 
@@ -64,11 +64,13 @@
   [data-fs-theme="oasis"] .fs-features--steps:where(:not(.fs-features--look)) .fs-features__item:not(:last-child)::after { content: ""; position: absolute; inset-block-start: 1.5rem; inset-inline: 4rem -1rem; border-block-start: 3px dotted var(--fs-custom-color-secondary); }
 }
 
-/* The arcade: every picture of a service or product stands in an arch. */
-[data-fs-theme="oasis"] .fs-product-card__media:where(:not(.fs-product-card--look .fs-product-card__media)) .fs-product-image { border-radius: var(--fs-custom-radius-md); border-start-start-radius: var(--fs-custom-arch); border-start-end-radius: var(--fs-custom-arch); }
+/* The arcade: every picture of a service or product stands whole under an arch: the dome is drawn over it, not cut out of it. */
+[data-fs-theme="oasis"] .fs-product-card__media:where(:not(.fs-product-card--look .fs-product-card__media)) .fs-product-image { box-sizing: border-box; aspect-ratio: auto; padding: 2.5rem 8px 8px; border-radius: 16px; border-start-start-radius: 50% 2.75rem; border-start-end-radius: 50% 2.75rem; }
+[data-fs-theme="oasis"] :is(.fs-product-card__media:where(:not(.fs-product-card--look .fs-product-card__media)), .fs-category-card:where(:not(.fs-category-card--look))) .fs-product-image > img { block-size: auto; aspect-ratio: 1; border-radius: 6px; }
+[data-fs-theme="oasis"] :is(.fs-product-card__media:where(:not(.fs-product-card--look .fs-product-card__media)), .fs-category-card:where(:not(.fs-category-card--look))) .fs-product-image--placeholder { min-block-size: 11rem; }
 @media (min-width: 768px) {
   [data-fs-theme="oasis"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem; }
-  [data-fs-theme="oasis"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner::after { inline-size: min(100%, 30rem); }
+  [data-fs-theme="oasis"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner::after { inline-size: min(100% - 28px, 27rem); }
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -76,5 +78,3 @@
   }
 }
 @keyframes oasis-rise { from { transform: translateY(60%); } }
-/* Designed cards carry words up to their edges: nothing may cover or round them away. */
-[data-fs-theme="oasis"] .fs-product-card__media:where(:not(.fs-product-card--look .fs-product-card__media)) .fs-product-image--art { border-radius: var(--fs-custom-radius-md); }

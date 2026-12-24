@@ -12,12 +12,11 @@
 [data-fs-theme="dukhoon"] .fs-hero__text:where(:not(.fs-hero--look .fs-hero__text)) { margin-inline: auto; }
 [data-fs-theme="dukhoon"] .fs-hero:where(:not(.fs-hero--look)) :is(.fs-hero__actions:where(:not(.fs-hero--look .fs-hero__actions)), .fs-hero__points:where(:not(.fs-hero--look .fs-hero__points))) { justify-content: center; }
 [data-fs-theme="dukhoon"] .fs-hero__content:where(:not(.fs-hero--look .fs-hero__content)) { padding: 2.25rem 1.5rem; }
-[data-fs-theme="dukhoon"] .fs-hero--full:where(:not(.fs-hero--look)) .fs-hero__media .fs-product-image { aspect-ratio: 4 / 5; max-block-size: 34rem; }
-[data-fs-theme="dukhoon"] .fs-hero--full:where(:not(.fs-hero--look)) .fs-hero__content { position: relative; z-index: 1; margin: -1.5rem 1rem 0; }
+[data-fs-theme="dukhoon"] .fs-hero--full:where(:not(.fs-hero--look)) .fs-hero__content { text-align: center; }
 /* Without a photo the shelf drawing stands in, so the first screen is never half empty. */
 [data-fs-theme="dukhoon"] .fs-hero:where(:not(.fs-hero--look)):not(.fs-hero--media) .fs-hero__inner { gap: 0; padding-block: 1.5rem 0; }
-[data-fs-theme="dukhoon"] .fs-hero:where(:not(.fs-hero--look)):not(.fs-hero--media) .fs-hero__inner::before { content: ""; block-size: 19rem; border-radius: var(--fs-custom-radius-md); background: url("assets/hero.webp") center 32% / cover no-repeat; }
-[data-fs-theme="dukhoon"] .fs-hero:where(:not(.fs-hero--look)):not(.fs-hero--media) .fs-hero__content { position: relative; justify-self: center; inline-size: min(100%, 46rem); max-inline-size: none; margin-block-start: -1.5rem; }
+[data-fs-theme="dukhoon"] .fs-hero:where(:not(.fs-hero--look)):not(.fs-hero--media) .fs-hero__inner::before { content: ""; justify-self: center; inline-size: min(100%, 19rem); aspect-ratio: 4 / 5; border-radius: var(--fs-custom-radius-md); background: url("assets/hero.webp") center / contain no-repeat; }
+[data-fs-theme="dukhoon"] .fs-hero:where(:not(.fs-hero--look)):not(.fs-hero--media) .fs-hero__content { position: relative; justify-self: center; inline-size: min(100%, 46rem); max-inline-size: none; margin-block-start: 1.5rem; }
 
 /* Pictures of products stand in a pale niche: white packshots melt into it instead of glowing on the dark ground. */
 [data-fs-theme="dukhoon"] .fs-product-card:where(:not(.fs-product-card--look)) .fs-product-image, [data-fs-theme="dukhoon"] .fs-product-gallery .fs-product-image { isolation: isolate; background: #e9dfe3; color: #5b4553; }
@@ -39,9 +38,9 @@
 [data-fs-theme="dukhoon"] .fs-button-style--link { color: var(--fs-custom-color-primary); }
 [data-fs-theme="dukhoon"] .fs-section-title__heading { font-size: calc(clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem) * var(--fs-custom-font-scale)); line-height: 1.45; }
 
-/* Scent families: the name centred under a tall picture. */
+/* Scent families: the name centred under the picture. */
 [data-fs-theme="dukhoon"] .fs-category-card:where(:not(.fs-category-card--look)) { background: transparent; text-align: center; }
-[data-fs-theme="dukhoon"] .fs-category-card:where(:not(.fs-category-card--look)) .fs-product-image { aspect-ratio: 4 / 5; border-radius: var(--fs-custom-radius-md); }
+[data-fs-theme="dukhoon"] .fs-category-card:where(:not(.fs-category-card--look)) .fs-product-image { margin: 0; border-radius: var(--fs-custom-radius-md); }
 [data-fs-theme="dukhoon"] .fs-category-card__body:where(:not(.fs-category-card--look .fs-category-card__body)) { margin-block-start: 0; }
 [data-fs-theme="dukhoon"] .fs-category-card--text:where(:not(.fs-category-card--look)) { justify-content: center; min-block-size: 9rem; border: 1px solid var(--fs-custom-color-border); background: var(--fs-custom-color-surface); }
 [data-fs-theme="dukhoon"] .fs-category-card--text:where(:not(.fs-category-card--look)) .fs-category-card__body { margin-block: auto; }
@@ -75,10 +74,8 @@
 @media (min-width: 768px) {
   [data-fs-theme="dukhoon"] .fs-hero__content:where(:not(.fs-hero--look .fs-hero__content)) { padding: 3rem; }
   [data-fs-theme="dukhoon"] .fs-hero--full:where(:not(.fs-hero--look)) .fs-hero__inner { padding-block-end: 2.5rem; }
-  [data-fs-theme="dukhoon"] .fs-hero--full:where(:not(.fs-hero--look)) .fs-hero__media .fs-product-image { aspect-ratio: 21 / 9; min-block-size: 38rem; max-block-size: none; }
-  [data-fs-theme="dukhoon"] .fs-hero--full:where(:not(.fs-hero--look)) .fs-hero__content { position: absolute; inset-block-end: 0; inset-inline: 1rem; max-inline-size: 42rem; margin: 0 auto; border-radius: var(--fs-custom-radius-sm); }
-  [data-fs-theme="dukhoon"] .fs-hero:where(:not(.fs-hero--look)):not(.fs-hero--media) .fs-hero__inner::before { justify-self: center; inline-size: min(100%, 44rem); block-size: 30rem; }
-  [data-fs-theme="dukhoon"] .fs-hero:where(:not(.fs-hero--look)):not(.fs-hero--media) .fs-hero__content { margin-block-start: -2.5rem; }
+  [data-fs-theme="dukhoon"] .fs-hero--full:where(:not(.fs-hero--look)) .fs-hero__content { max-inline-size: 46rem; margin-inline: auto; }
+  [data-fs-theme="dukhoon"] .fs-hero:where(:not(.fs-hero--look)):not(.fs-hero--media) .fs-hero__inner::before { inline-size: min(100%, 26rem); }
   [data-fs-theme="dukhoon"] .fs-product-card__body:where(:not(.fs-product-card--look .fs-product-card__body)), [data-fs-theme="dukhoon"] .fs-product-card__actions:where(:not(.fs-product-card--look .fs-product-card__actions)) { margin-inline: calc(0.75rem * (1 - var(--fs-custom-card-lying, 0))); }
   /* Signature shelf: every second product stands lower. The others keep the same room below, so all cards stay equal in height. */
   [data-fs-theme="dukhoon"] .fs-carousel__item:where(:not(:has(.fs-product-card--look))):nth-child(even):has(.fs-product-card:where(:not(.fs-product-card--look))) { margin-block-start: var(--fs-custom-shelf-drop); }
@@ -116,4 +113,7 @@
   [data-fs-theme="dukhoon"] .fs-product-card:where(:not(.fs-product-card--look)):hover .fs-product-card__media { transform: translateY(-8px); }
 }
 /* Designed cards carry words up to their edges: nothing may cover or round them away. */
-[data-fs-theme="dukhoon"] .fs-product-card:where(:not(.fs-product-card--look)):has(.fs-product-image--art) { --fs-custom-plate-overlap: 0px; }
+[data-fs-theme="dukhoon"] .fs-product-card:where(:not(.fs-product-card--look)) { --fs-custom-plate-overlap: 0px; }
+/* The picture shows whole, so the badge and the heart keep their own places under it. */
+[data-fs-theme="dukhoon"] .fs-product-card:where(:not(.fs-product-card--look)) .fs-product-card__badges { justify-content: center; }
+@media (min-width: 768px) { [data-fs-theme="dukhoon"] .fs-product-card:where(:not(.fs-product-card--look)) > .fs-wishlist { inset-inline-end: calc(0.75rem * (1 - var(--fs-custom-card-lying, 0))); } }

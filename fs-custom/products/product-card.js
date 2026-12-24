@@ -55,7 +55,7 @@ export function buyButton(product, ctx, { block = true, variant = 'primary', siz
   }, ctx);
 }
 
-/** productCard({ product, eager?, level?, wished?, showWishlist?, compact?, open? }) — `open` drops the box round the words and lets the 4 by 5 picture stand alone. */
+/** productCard({ product, eager?, level?, wished?, showWishlist?, compact?, open? }) — `open` drops the box round the words. The picture always shows whole: badge, heart and button have their own places beside or under it. */
 export function productCard(props = {}, ctx) {
   const { product, eager, level = 3, wished = false, showWishlist = true, compact = false, open = false } = props;
   const looks = cardLook(ctx);
@@ -67,7 +67,7 @@ export function productCard(props = {}, ctx) {
     ready: () => {
       const saving = hasPriceRange(product) ? 0 : savingPercent(product.price, product.compareAt);
       return html`<div class="fs-product-card__media">
-  ${productImage({ image: product.images?.[0], alt: '', type: product.type, eager, sizes: '(min-width: 1280px) 280px, (min-width: 768px) 33vw, 50vw' }, ctx)}
+  ${productImage({ image: product.images?.[0], alt: '', type: product.type, eager, whole: true, sizes: '(min-width: 1280px) 280px, (min-width: 768px) 33vw, 50vw' }, ctx)}
   <span class="fs-product-card__badges">${product.badge ? badge({ label: product.badge }, ctx) : saving ? badge({ label: ctx.t('custom.price.save', { percent: saving }), tone: 'primary' }, ctx) : ''}</span>
 </div>
 <div class="fs-product-card__body">

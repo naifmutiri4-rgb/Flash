@@ -24,7 +24,7 @@
   --fs-custom-space-section: 3.5rem;
   --fs-custom-card-ratio: 4 / 3;
   --fs-custom-scratch-size: 12px;
-  --fs-custom-face-fit: cover;
+  --fs-custom-face-fit: contain;
   --fs-custom-hero-ground: var(--fs-custom-color-primary);
   --fs-custom-hero-ink: var(--fs-custom-color-on-primary);
 }

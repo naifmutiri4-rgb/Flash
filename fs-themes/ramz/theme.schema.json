@@ -147,7 +147,7 @@
             "ar": "ملء وجه البطاقة",
             "en": "Card face image"
           },
-          "default": "cover",
+          "default": "contain",
           "cssVar": "--fs-custom-face-fit",
           "options": [
             {

@@ -25,7 +25,9 @@ export function look(ctx, field) {
 
 /** Edges a template needs to read as itself when no edge was chosen. */
 const EDGE = { stub: 'ticket', tag: 'soft', offer: 'soft', panel: 'soft' };
-const BUTTON = { poster: 'bar', side: 'bar', tag: 'bar', panel: 'bar', offer: 'bar', shelf: 'round', stub: 'round', magazine: 'round', calm: 'quiet' };
+/** Templates that stand without paper, or fill it to the edge, when no edge was chosen. */
+const GROUND = { side: 'bare', shelf: 'bare', calm: 'bare', magazine: 'bare', poster: 'flush' };
+const BUTTON = { glass: 'glass', poster: 'bar', side: 'bar', tag: 'bar', panel: 'bar', offer: 'bar', shelf: 'round', stub: 'round', magazine: 'round', calm: 'quiet' };
 
 /** Modifiers of a product card, or null when the theme draws the card. */
 export function cardLook(ctx) {
@@ -33,7 +35,7 @@ export function cardLook(ctx) {
   const template = look(ctx, 'card_template') ?? (shape ? 'glass' : null);
   if (!template) return null;
   const edge = shape ?? EDGE[template];
-  return ['look', `tpl-${template}`, edge ? `edge-${edge}` : BUTTON[template] && 'bare', BUTTON[template] && `act-${BUTTON[template]}`];
+  return ['look', `tpl-${template}`, edge ? `edge-${edge}` : GROUND[template], `act-${BUTTON[template]}`];
 }
 
 /** Modifiers of any other piece: ["look", "tpl-x"], or an empty list. */

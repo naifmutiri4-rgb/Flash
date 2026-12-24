@@ -117,3 +117,5 @@
 /* The picture shows whole, so the badge and the heart keep their own places under it. */
 [data-fs-theme="dukhoon"] .fs-product-card:where(:not(.fs-product-card--look)) .fs-product-card__badges { justify-content: center; }
 @media (min-width: 768px) { [data-fs-theme="dukhoon"] .fs-product-card:where(:not(.fs-product-card--look)) > .fs-wishlist { inset-inline-end: calc(0.75rem * (1 - var(--fs-custom-card-lying, 0))); } }
+/* The theme's own picture, where a hero template has no picture from the store yet. */
+[data-fs-theme="dukhoon"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }

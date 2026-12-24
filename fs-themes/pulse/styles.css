@@ -25,3 +25,5 @@
 
 /* Numbers are the heroes: tight and of one width. */
 [data-fs-theme="pulse"] :is(.fs-product-card__price-now:where(:not(.fs-product-card--look .fs-product-card__price-now)), .fs-product-layout__price-now, .fs-features__value:where(:not(.fs-features--look .fs-features__value))) { font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
+/* The theme's own picture, where a hero template has no picture from the store yet. */
+[data-fs-theme="pulse"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }

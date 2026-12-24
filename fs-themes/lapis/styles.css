@@ -17,3 +17,5 @@
   [data-fs-theme="lapis"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner::before { animation: lapis-float 6s ease-in-out infinite; }
 }
 @keyframes lapis-float { 50% { transform: translateY(-7px); } }
+/* The theme's own picture, where a hero template has no picture from the store yet. */
+[data-fs-theme="lapis"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }

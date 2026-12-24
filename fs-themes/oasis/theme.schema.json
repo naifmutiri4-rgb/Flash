@@ -110,6 +110,71 @@
       ]
     },
     {
+      "id": "templates",
+      "fields": [
+        {
+          "id": "card_shape",
+          "default": "arch"
+        },
+        {
+          "id": "card_template",
+          "default": "calm"
+        },
+        {
+          "id": "hero_template",
+          "default": "arch"
+        },
+        {
+          "id": "banner_template",
+          "default": "double"
+        },
+        {
+          "id": "note_template",
+          "default": "wave"
+        },
+        {
+          "id": "description_template",
+          "default": "timeline"
+        },
+        {
+          "id": "header_template",
+          "default": "centered"
+        },
+        {
+          "id": "footer_template",
+          "default": "centered"
+        },
+        {
+          "id": "promo_template",
+          "default": "capsule"
+        },
+        {
+          "id": "category_template",
+          "default": "circles"
+        },
+        {
+          "id": "trust_template",
+          "default": "circles"
+        },
+        {
+          "id": "reviews_template",
+          "default": "bubble"
+        },
+        {
+          "id": "faq_template",
+          "default": "panel"
+        },
+        {
+          "id": "steps_template",
+          "default": "path"
+        },
+        {
+          "id": "news_template",
+          "default": "split"
+        }
+      ]
+    },
+    {
       "id": "oasis",
       "label": {
         "ar": "خاص بواحة",
@@ -180,7 +245,26 @@
     ],
     "default": [
       {
-        "id": "hero-1",
+        "id": "promo-banner-1",
+        "type": "promo-banner",
+        "slot": "header.start",
+        "settings": {
+          "text": {
+            "ar": "اختر خدمتك ووقتك",
+            "en": "Choose your service and your time"
+          },
+          "more": [
+            {
+              "text": {
+                "ar": "تتابع حجزك من حسابك",
+                "en": "Follow your booking from your account"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "hero-2",
         "type": "hero",
         "settings": {
           "layout": "split",
@@ -205,12 +289,12 @@
         }
       },
       {
-        "id": "services-2",
+        "id": "services-3",
         "type": "services",
         "settings": {}
       },
       {
-        "id": "steps-3",
+        "id": "steps-4",
         "type": "steps",
         "settings": {
           "title": {
@@ -252,19 +336,222 @@
         }
       },
       {
-        "id": "booking-cta-4",
+        "id": "booking-cta-5",
         "type": "booking-cta",
         "settings": {}
       },
       {
-        "id": "testimonials-5",
+        "id": "testimonials-6",
         "type": "testimonials",
         "settings": {}
       },
       {
-        "id": "faq-6",
+        "id": "trust-bar-7",
+        "type": "trust-bar",
+        "settings": {
+          "items": [
+            {
+              "icon": "tag",
+              "title": {
+                "ar": "السعر واضح",
+                "en": "Clear prices"
+              },
+              "text": {
+                "ar": "تشوف السعر والخيارات قبل الدفع.",
+                "en": "You see the price and options before you pay."
+              }
+            },
+            {
+              "icon": "lock",
+              "title": {
+                "ar": "دفع آمن",
+                "en": "Secure payment"
+              },
+              "text": {
+                "ar": "اختر طريقة الدفع المناسبة لك.",
+                "en": "Choose the payment method that suits you."
+              }
+            },
+            {
+              "icon": "box",
+              "title": {
+                "ar": "تابع طلبك",
+                "en": "Follow your order"
+              },
+              "text": {
+                "ar": "حالة الطلب في صفحة طلباتك.",
+                "en": "Its status is on your orders page."
+              }
+            },
+            {
+              "icon": "headset",
+              "title": {
+                "ar": "دعم من فريقنا",
+                "en": "Support from our team"
+              },
+              "text": {
+                "ar": "اكتب لنا إذا احتجت مساعدة.",
+                "en": "Write to us if you need help."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "faq-8",
         "type": "faq",
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أحجز؟",
+                "en": "How do I book?"
+              },
+              "answer": {
+                "ar": "اختر الخدمة، ثم الوقت المتاح اللي يناسبك، وأكمل الحجز.",
+                "en": "Choose the service, then an open time that suits you, and complete the booking."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين أشوف حجزي؟",
+                "en": "Where do I see my booking?"
+              },
+              "answer": {
+                "ar": "في حسابك، مع تفاصيل الموعد.",
+                "en": "In your account, with the details of the visit."
+              }
+            },
+            {
+              "question": {
+                "ar": "متى أعرف المبلغ النهائي؟",
+                "en": "When do I see the final amount?"
+              },
+              "answer": {
+                "ar": "يظهر لك المبلغ كامل قبل ما تأكد الدفع.",
+                "en": "The full amount is shown before you confirm payment."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "newsletter-band-9",
+        "type": "newsletter-band",
         "settings": {}
+      },
+      {
+        "id": "banner-10",
+        "type": "banner",
+        "slot": "product.after-details",
+        "settings": {
+          "eyebrow": {
+            "ar": "قبل الموعد",
+            "en": "Before your visit"
+          },
+          "title": {
+            "ar": "اختر الوقت المريح لك",
+            "en": "Choose the time that suits you"
+          },
+          "text": {
+            "ar": "الأوقات المتاحة تظهر لك، وحجزك تتابعه من حسابك.",
+            "en": "You see the open times, and follow the booking from your account."
+          },
+          "size": "md"
+        }
+      },
+      {
+        "id": "features-11",
+        "type": "features",
+        "slot": "product.after-details",
+        "settings": {
+          "columns": 4,
+          "items": [
+            {
+              "icon": "tag",
+              "title": {
+                "ar": "السعر واضح",
+                "en": "Clear prices"
+              },
+              "text": {
+                "ar": "تشوف السعر والخيارات قبل الدفع.",
+                "en": "You see the price and options before you pay."
+              }
+            },
+            {
+              "icon": "lock",
+              "title": {
+                "ar": "دفع آمن",
+                "en": "Secure payment"
+              },
+              "text": {
+                "ar": "اختر طريقة الدفع المناسبة لك.",
+                "en": "Choose the payment method that suits you."
+              }
+            },
+            {
+              "icon": "box",
+              "title": {
+                "ar": "تابع طلبك",
+                "en": "Follow your order"
+              },
+              "text": {
+                "ar": "حالة الطلب في صفحة طلباتك.",
+                "en": "Its status is on your orders page."
+              }
+            },
+            {
+              "icon": "headset",
+              "title": {
+                "ar": "دعم من فريقنا",
+                "en": "Support from our team"
+              },
+              "text": {
+                "ar": "اكتب لنا إذا احتجت مساعدة.",
+                "en": "Write to us if you need help."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "faq-12",
+        "type": "faq",
+        "slot": "product.after-details",
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أحجز؟",
+                "en": "How do I book?"
+              },
+              "answer": {
+                "ar": "اختر الخدمة، ثم الوقت المتاح اللي يناسبك، وأكمل الحجز.",
+                "en": "Choose the service, then an open time that suits you, and complete the booking."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين أشوف حجزي؟",
+                "en": "Where do I see my booking?"
+              },
+              "answer": {
+                "ar": "في حسابك، مع تفاصيل الموعد.",
+                "en": "In your account, with the details of the visit."
+              }
+            },
+            {
+              "question": {
+                "ar": "متى أعرف المبلغ النهائي؟",
+                "en": "When do I see the final amount?"
+              },
+              "answer": {
+                "ar": "يظهر لك المبلغ كامل قبل ما تأكد الدفع.",
+                "en": "The full amount is shown before you confirm payment."
+              }
+            }
+          ]
+        }
       }
     ]
   }

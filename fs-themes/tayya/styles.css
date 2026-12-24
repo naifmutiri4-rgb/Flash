@@ -95,3 +95,5 @@
   [data-fs-theme="tayya"] .fs-section__grid:where(:not(:has(.fs-product-card--look))) > .fs-section__item > .fs-product-card:where(:not(.fs-product-card--look)):hover .fs-product-card__media { animation: tayya-sway 560ms cubic-bezier(0.2, 0, 0, 1); }
 }
 @keyframes tayya-sway { 30% { transform: rotate(1.4deg); } 65% { transform: rotate(-0.8deg); } }
+/* The theme's own picture, where a hero template has no picture from the store yet. */
+[data-fs-theme="tayya"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }

@@ -26,3 +26,5 @@
 /* Edges carry a little of the brand, never grey. */
 [data-fs-theme="cloud"] :is(.fs-product-card:where(:not(.fs-product-card--look)), .fs-category-card:where(:not(.fs-category-card--look)), .fs-testimonials__item:where(:not(.fs-testimonials--look .fs-testimonials__item)), .fs-features--reasons:where(:not(.fs-features--look)) .fs-features__item, .fs-features--tiles:where(:not(.fs-features--look)) .fs-features__item) { border-color: color-mix(in srgb, var(--fs-custom-color-primary) 16%, transparent); }
 [data-fs-theme="cloud"] .fs-features--reasons:where(:not(.fs-features--look)) .fs-features__icon { border-radius: 999px; }
+/* The theme's own picture, where a hero template has no picture from the store yet. */
+[data-fs-theme="cloud"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }

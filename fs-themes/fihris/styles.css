@@ -106,3 +106,5 @@
   [data-fs-theme="fihris"] .fs-category-card__count:where(:not(.fs-category-card--look .fs-category-card__count)) { margin: 0; color: var(--fs-custom-color-muted); font-size: calc(0.875rem * var(--fs-custom-font-scale)); font-weight: 400; }
 }
 [data-fs-theme="fihris"] .fs-product-card:where(:not(.fs-product-card--look)) { --fs-custom-heart-room: 0px; }
+/* The theme's own picture, where a hero template has no picture from the store yet. */
+[data-fs-theme="fihris"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }

@@ -226,6 +226,7 @@
 /* ---------- Opening banner: the picture is always whole. A shape is drawn round it or behind it, never cut out of it. ---------- */
 .fs-hero.fs-hero--look { isolation: isolate; }
 .fs-hero--look .fs-hero__media { position: relative; }
+.fs-hero__stand { display: block; inline-size: 100%; aspect-ratio: 1; background: radial-gradient(closest-side, color-mix(in srgb, var(--fs-custom-color-primary) 26%, transparent), transparent); }
 /* A round plate: the picture stands inside the circle, clear of its rim. */
 :is(.fs-hero.fs-hero--tpl-spotlight .fs-hero__media, .fs-category-card.fs-category-card--tpl-circles, .fs-category-card.fs-category-card--tpl-tags) .fs-product-image { box-sizing: border-box; aspect-ratio: 1; padding: 15.5%; border-radius: 50%; }
 :is(.fs-hero.fs-hero--tpl-spotlight .fs-hero__media, .fs-category-card.fs-category-card--tpl-circles, .fs-category-card.fs-category-card--tpl-tags) .fs-product-image > img { inline-size: 100%; block-size: 100%; max-block-size: none; border-radius: 0; }

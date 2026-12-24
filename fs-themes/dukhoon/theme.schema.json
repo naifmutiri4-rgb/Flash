@@ -106,6 +106,71 @@
       ]
     },
     {
+      "id": "templates",
+      "fields": [
+        {
+          "id": "card_shape",
+          "default": "double"
+        },
+        {
+          "id": "card_template",
+          "default": "shelf"
+        },
+        {
+          "id": "hero_template",
+          "default": "frame"
+        },
+        {
+          "id": "banner_template",
+          "default": "double"
+        },
+        {
+          "id": "note_template",
+          "default": "plate"
+        },
+        {
+          "id": "description_template",
+          "default": "columns"
+        },
+        {
+          "id": "header_template",
+          "default": "centered"
+        },
+        {
+          "id": "footer_template",
+          "default": "centered"
+        },
+        {
+          "id": "promo_template",
+          "default": "lamp"
+        },
+        {
+          "id": "category_template",
+          "default": "overlay"
+        },
+        {
+          "id": "trust_template",
+          "default": "stamp"
+        },
+        {
+          "id": "reviews_template",
+          "default": "quote"
+        },
+        {
+          "id": "faq_template",
+          "default": "lines"
+        },
+        {
+          "id": "steps_template",
+          "default": "large"
+        },
+        {
+          "id": "news_template",
+          "default": "line"
+        }
+      ]
+    },
+    {
       "id": "dukhoon",
       "label": {
         "ar": "خاص بدخون",
@@ -138,6 +203,18 @@
               },
               "css": "0rem"
             }
+          ],
+          "conditions": [
+            {
+              "field": "card_template",
+              "op": "=",
+              "value": "theme"
+            },
+            {
+              "field": "card_shape",
+              "op": "=",
+              "value": "theme"
+            }
           ]
         },
         {
@@ -165,6 +242,18 @@
                 "en": "Level"
               },
               "css": "0rem"
+            }
+          ],
+          "conditions": [
+            {
+              "field": "card_template",
+              "op": "=",
+              "value": "theme"
+            },
+            {
+              "field": "card_shape",
+              "op": "=",
+              "value": "theme"
             }
           ]
         },
@@ -232,7 +321,26 @@
     ],
     "default": [
       {
-        "id": "hero-1",
+        "id": "promo-banner-1",
+        "type": "promo-banner",
+        "slot": "header.start",
+        "settings": {
+          "text": {
+            "ar": "عطور ودخون لك وللهدية",
+            "en": "Scents for you and for a gift"
+          },
+          "more": [
+            {
+              "text": {
+                "ar": "تفاصيل كل منتج في صفحته",
+                "en": "Every scent is described on its page"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "hero-2",
         "type": "hero",
         "settings": {
           "layout": "full",
@@ -252,7 +360,7 @@
         }
       },
       {
-        "id": "category-grid-2",
+        "id": "category-grid-3",
         "type": "category-grid",
         "settings": {
           "title": {
@@ -264,7 +372,7 @@
         }
       },
       {
-        "id": "product-carousel-3",
+        "id": "product-carousel-4",
         "type": "product-carousel",
         "settings": {
           "title": {
@@ -275,7 +383,7 @@
         }
       },
       {
-        "id": "product-grid-4",
+        "id": "product-grid-5",
         "type": "product-grid",
         "settings": {
           "title": {
@@ -287,7 +395,7 @@
         }
       },
       {
-        "id": "banner-5",
+        "id": "banner-6",
         "type": "banner",
         "settings": {
           "size": "lg",
@@ -303,9 +411,217 @@
         }
       },
       {
-        "id": "faq-6",
-        "type": "faq",
+        "id": "trust-bar-7",
+        "type": "trust-bar",
+        "settings": {
+          "items": [
+            {
+              "icon": "tag",
+              "title": {
+                "ar": "السعر واضح",
+                "en": "Clear prices"
+              },
+              "text": {
+                "ar": "تشوف السعر والخيارات قبل الدفع.",
+                "en": "You see the price and options before you pay."
+              }
+            },
+            {
+              "icon": "lock",
+              "title": {
+                "ar": "دفع آمن",
+                "en": "Secure payment"
+              },
+              "text": {
+                "ar": "اختر طريقة الدفع المناسبة لك.",
+                "en": "Choose the payment method that suits you."
+              }
+            },
+            {
+              "icon": "box",
+              "title": {
+                "ar": "تابع طلبك",
+                "en": "Follow your order"
+              },
+              "text": {
+                "ar": "حالة الطلب في صفحة طلباتك.",
+                "en": "Its status is on your orders page."
+              }
+            },
+            {
+              "icon": "headset",
+              "title": {
+                "ar": "دعم من فريقنا",
+                "en": "Support from our team"
+              },
+              "text": {
+                "ar": "اكتب لنا إذا احتجت مساعدة.",
+                "en": "Write to us if you need help."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "testimonials-8",
+        "type": "testimonials",
         "settings": {}
+      },
+      {
+        "id": "faq-9",
+        "type": "faq",
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أطلب؟",
+                "en": "How do I order?"
+              },
+              "answer": {
+                "ar": "اختر المنتج وخياراته، أضفه للسلة، وأكمل الدفع.",
+                "en": "Choose the product and its options, add it to the cart and complete payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "متى أعرف المبلغ النهائي؟",
+                "en": "When do I see the final amount?"
+              },
+              "answer": {
+                "ar": "يظهر لك المبلغ كامل قبل ما تأكد الدفع.",
+                "en": "The full amount is shown before you confirm payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين أشوف طلبي؟",
+                "en": "Where do I see my order?"
+              },
+              "answer": {
+                "ar": "في صفحة طلباتك داخل حسابك.",
+                "en": "On your orders page, in your account."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "newsletter-band-10",
+        "type": "newsletter-band",
+        "settings": {}
+      },
+      {
+        "id": "banner-11",
+        "type": "banner",
+        "slot": "product.after-details",
+        "settings": {
+          "eyebrow": {
+            "ar": "عن الرائحة",
+            "en": "About the scent"
+          },
+          "title": {
+            "ar": "خذ وقتك مع الرائحة",
+            "en": "Take your time with a scent"
+          },
+          "text": {
+            "ar": "اقرأ وصفها، وشوف حجمها وسعرها، وبعدها اختر.",
+            "en": "Read its story, see its size and price, then choose."
+          },
+          "size": "md"
+        }
+      },
+      {
+        "id": "features-12",
+        "type": "features",
+        "slot": "product.after-details",
+        "settings": {
+          "columns": 4,
+          "items": [
+            {
+              "icon": "tag",
+              "title": {
+                "ar": "السعر واضح",
+                "en": "Clear prices"
+              },
+              "text": {
+                "ar": "تشوف السعر والخيارات قبل الدفع.",
+                "en": "You see the price and options before you pay."
+              }
+            },
+            {
+              "icon": "lock",
+              "title": {
+                "ar": "دفع آمن",
+                "en": "Secure payment"
+              },
+              "text": {
+                "ar": "اختر طريقة الدفع المناسبة لك.",
+                "en": "Choose the payment method that suits you."
+              }
+            },
+            {
+              "icon": "box",
+              "title": {
+                "ar": "تابع طلبك",
+                "en": "Follow your order"
+              },
+              "text": {
+                "ar": "حالة الطلب في صفحة طلباتك.",
+                "en": "Its status is on your orders page."
+              }
+            },
+            {
+              "icon": "headset",
+              "title": {
+                "ar": "دعم من فريقنا",
+                "en": "Support from our team"
+              },
+              "text": {
+                "ar": "اكتب لنا إذا احتجت مساعدة.",
+                "en": "Write to us if you need help."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "faq-13",
+        "type": "faq",
+        "slot": "product.after-details",
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أطلب؟",
+                "en": "How do I order?"
+              },
+              "answer": {
+                "ar": "اختر المنتج وخياراته، أضفه للسلة، وأكمل الدفع.",
+                "en": "Choose the product and its options, add it to the cart and complete payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "متى أعرف المبلغ النهائي؟",
+                "en": "When do I see the final amount?"
+              },
+              "answer": {
+                "ar": "يظهر لك المبلغ كامل قبل ما تأكد الدفع.",
+                "en": "The full amount is shown before you confirm payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين أشوف طلبي؟",
+                "en": "Where do I see my order?"
+              },
+              "answer": {
+                "ar": "في صفحة طلباتك داخل حسابك.",
+                "en": "On your orders page, in your account."
+              }
+            }
+          ]
+        }
       }
     ]
   }

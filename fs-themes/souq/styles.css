@@ -25,3 +25,5 @@
 
 /* Prices are big and heavy. */
 [data-fs-theme="souq"] .fs-product-card__price-now:where(:not(.fs-product-card--look .fs-product-card__price-now)) { font-size: calc(1.5rem * var(--fs-custom-font-scale)); font-weight: 700; }
+/* The theme's own picture, where a hero template has no picture from the store yet. */
+[data-fs-theme="souq"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }

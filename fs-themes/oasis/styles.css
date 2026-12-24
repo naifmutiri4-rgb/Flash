@@ -78,3 +78,5 @@
   }
 }
 @keyframes oasis-rise { from { transform: translateY(60%); } }
+/* The theme's own picture, where a hero template has no picture from the store yet. */
+[data-fs-theme="oasis"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }

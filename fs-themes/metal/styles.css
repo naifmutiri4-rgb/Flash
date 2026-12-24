@@ -28,3 +28,5 @@
 @media (prefers-reduced-motion: no-preference) { [data-fs-theme="metal"] .fs-hero__actions:where(:not(.fs-hero--look .fs-hero__actions)) .fs-button-style--primary { animation: fs-custom-turn 6s linear infinite; } }
 /* Lit from above: on a dark ground the line of light on a top edge is white, not the panel colour. */
 [data-fs-theme="metal"] { --fs-custom-lit: inset 0 1px 0 #ffffff12; }
+/* The theme's own picture, where a hero template has no picture from the store yet. */
+[data-fs-theme="metal"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }

@@ -106,6 +106,71 @@
       ]
     },
     {
+      "id": "templates",
+      "fields": [
+        {
+          "id": "card_shape",
+          "default": "zigzag"
+        },
+        {
+          "id": "card_template",
+          "default": "receipt"
+        },
+        {
+          "id": "hero_template",
+          "default": "ticket"
+        },
+        {
+          "id": "banner_template",
+          "default": "ribbon"
+        },
+        {
+          "id": "note_template",
+          "default": "side"
+        },
+        {
+          "id": "description_template",
+          "default": "sheet"
+        },
+        {
+          "id": "header_template",
+          "default": "brand"
+        },
+        {
+          "id": "footer_template",
+          "default": "ticket"
+        },
+        {
+          "id": "promo_template",
+          "default": "stripes"
+        },
+        {
+          "id": "category_template",
+          "default": "rows"
+        },
+        {
+          "id": "trust_template",
+          "default": "stamp"
+        },
+        {
+          "id": "reviews_template",
+          "default": "pinned"
+        },
+        {
+          "id": "faq_template",
+          "default": "lines"
+        },
+        {
+          "id": "steps_template",
+          "default": "path"
+        },
+        {
+          "id": "news_template",
+          "default": "ticket"
+        }
+      ]
+    },
+    {
       "id": "sofra",
       "label": {
         "ar": "خاص بسفرة",
@@ -137,6 +202,18 @@
                 "en": "None"
               },
               "css": "0px"
+            }
+          ],
+          "conditions": [
+            {
+              "field": "card_template",
+              "op": "=",
+              "value": "theme"
+            },
+            {
+              "field": "card_shape",
+              "op": "=",
+              "value": "theme"
             }
           ]
         },
@@ -174,6 +251,18 @@
               },
               "css": "112px"
             }
+          ],
+          "conditions": [
+            {
+              "field": "card_template",
+              "op": "=",
+              "value": "theme"
+            },
+            {
+              "field": "card_shape",
+              "op": "=",
+              "value": "theme"
+            }
           ]
         },
         {
@@ -201,6 +290,13 @@
                 "en": "Plate"
               },
               "css": "50%"
+            }
+          ],
+          "conditions": [
+            {
+              "field": "hero_template",
+              "op": "=",
+              "value": "theme"
             }
           ]
         }
@@ -240,7 +336,26 @@
     ],
     "default": [
       {
-        "id": "hero-1",
+        "id": "promo-banner-1",
+        "type": "promo-banner",
+        "slot": "header.start",
+        "settings": {
+          "text": {
+            "ar": "القائمة كاملة بأسعارها",
+            "en": "The full menu, with prices"
+          },
+          "more": [
+            {
+              "text": {
+                "ar": "اختر من القائمة وأكمل طلبك",
+                "en": "Pick from the menu and order"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "hero-2",
         "type": "hero",
         "settings": {
           "layout": "split",
@@ -260,7 +375,7 @@
         }
       },
       {
-        "id": "category-grid-2",
+        "id": "category-grid-3",
         "type": "category-grid",
         "settings": {
           "title": {
@@ -272,7 +387,7 @@
         }
       },
       {
-        "id": "product-grid-3",
+        "id": "product-grid-4",
         "type": "product-grid",
         "settings": {
           "title": {
@@ -285,7 +400,7 @@
         }
       },
       {
-        "id": "product-grid-4",
+        "id": "product-grid-5",
         "type": "product-grid",
         "settings": {
           "title": {
@@ -298,7 +413,7 @@
         }
       },
       {
-        "id": "banner-5",
+        "id": "banner-6",
         "type": "banner",
         "settings": {
           "size": "sm",
@@ -318,9 +433,255 @@
         }
       },
       {
-        "id": "faq-6",
-        "type": "faq",
+        "id": "trust-bar-7",
+        "type": "trust-bar",
+        "settings": {
+          "items": [
+            {
+              "icon": "tag",
+              "title": {
+                "ar": "السعر واضح",
+                "en": "Clear prices"
+              },
+              "text": {
+                "ar": "تشوف السعر والخيارات قبل الدفع.",
+                "en": "You see the price and options before you pay."
+              }
+            },
+            {
+              "icon": "lock",
+              "title": {
+                "ar": "دفع آمن",
+                "en": "Secure payment"
+              },
+              "text": {
+                "ar": "اختر طريقة الدفع المناسبة لك.",
+                "en": "Choose the payment method that suits you."
+              }
+            },
+            {
+              "icon": "box",
+              "title": {
+                "ar": "تابع طلبك",
+                "en": "Follow your order"
+              },
+              "text": {
+                "ar": "حالة الطلب في صفحة طلباتك.",
+                "en": "Its status is on your orders page."
+              }
+            },
+            {
+              "icon": "headset",
+              "title": {
+                "ar": "دعم من فريقنا",
+                "en": "Support from our team"
+              },
+              "text": {
+                "ar": "اكتب لنا إذا احتجت مساعدة.",
+                "en": "Write to us if you need help."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "steps-8",
+        "type": "steps",
+        "settings": {
+          "items": [
+            {
+              "title": {
+                "ar": "اختر اللي يناسبك",
+                "en": "Choose what suits you"
+              },
+              "text": {
+                "ar": "شوف الصور والوصف والخيارات",
+                "en": "See the pictures, description and options"
+              }
+            },
+            {
+              "title": {
+                "ar": "أكمل الدفع",
+                "en": "Complete payment"
+              },
+              "text": {
+                "ar": "المبلغ كامل قدامك قبل التأكيد",
+                "en": "The full amount is shown before you confirm"
+              }
+            },
+            {
+              "title": {
+                "ar": "تابع طلبك",
+                "en": "Follow your order"
+              },
+              "text": {
+                "ar": "من صفحة طلباتك في حسابك",
+                "en": "From the orders page in your account"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "testimonials-9",
+        "type": "testimonials",
         "settings": {}
+      },
+      {
+        "id": "faq-10",
+        "type": "faq",
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أطلب؟",
+                "en": "How do I order?"
+              },
+              "answer": {
+                "ar": "اختر المنتج وخياراته، أضفه للسلة، وأكمل الدفع.",
+                "en": "Choose the product and its options, add it to the cart and complete payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "أقدر أعدّل على الصنف؟",
+                "en": "Can I change an item?"
+              },
+              "answer": {
+                "ar": "إذا له خيارات تلقاها في صفحته قبل ما تضيفه.",
+                "en": "If it has options, they are on its page before you add it."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين أشوف طلبي؟",
+                "en": "Where do I see my order?"
+              },
+              "answer": {
+                "ar": "في صفحة طلباتك داخل حسابك.",
+                "en": "On your orders page, in your account."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "newsletter-band-11",
+        "type": "newsletter-band",
+        "settings": {}
+      },
+      {
+        "id": "banner-12",
+        "type": "banner",
+        "slot": "product.after-details",
+        "settings": {
+          "eyebrow": {
+            "ar": "من المطبخ",
+            "en": "From the kitchen"
+          },
+          "title": {
+            "ar": "خلّها على ذوقك",
+            "en": "Make it yours"
+          },
+          "text": {
+            "ar": "إذا الصنف له خيارات، اخترها قبل ما تضيفه للطلب.",
+            "en": "If the item has options, choose them before you add it."
+          },
+          "size": "md"
+        }
+      },
+      {
+        "id": "features-13",
+        "type": "features",
+        "slot": "product.after-details",
+        "settings": {
+          "columns": 4,
+          "items": [
+            {
+              "icon": "tag",
+              "title": {
+                "ar": "السعر واضح",
+                "en": "Clear prices"
+              },
+              "text": {
+                "ar": "تشوف السعر والخيارات قبل الدفع.",
+                "en": "You see the price and options before you pay."
+              }
+            },
+            {
+              "icon": "lock",
+              "title": {
+                "ar": "دفع آمن",
+                "en": "Secure payment"
+              },
+              "text": {
+                "ar": "اختر طريقة الدفع المناسبة لك.",
+                "en": "Choose the payment method that suits you."
+              }
+            },
+            {
+              "icon": "box",
+              "title": {
+                "ar": "تابع طلبك",
+                "en": "Follow your order"
+              },
+              "text": {
+                "ar": "حالة الطلب في صفحة طلباتك.",
+                "en": "Its status is on your orders page."
+              }
+            },
+            {
+              "icon": "headset",
+              "title": {
+                "ar": "دعم من فريقنا",
+                "en": "Support from our team"
+              },
+              "text": {
+                "ar": "اكتب لنا إذا احتجت مساعدة.",
+                "en": "Write to us if you need help."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "faq-14",
+        "type": "faq",
+        "slot": "product.after-details",
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أطلب؟",
+                "en": "How do I order?"
+              },
+              "answer": {
+                "ar": "اختر المنتج وخياراته، أضفه للسلة، وأكمل الدفع.",
+                "en": "Choose the product and its options, add it to the cart and complete payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "أقدر أعدّل على الصنف؟",
+                "en": "Can I change an item?"
+              },
+              "answer": {
+                "ar": "إذا له خيارات تلقاها في صفحته قبل ما تضيفه.",
+                "en": "If it has options, they are on its page before you add it."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين أشوف طلبي؟",
+                "en": "Where do I see my order?"
+              },
+              "answer": {
+                "ar": "في صفحة طلباتك داخل حسابك.",
+                "en": "On your orders page, in your account."
+              }
+            }
+          ]
+        }
       }
     ]
   }

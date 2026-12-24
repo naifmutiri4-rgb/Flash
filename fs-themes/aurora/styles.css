@@ -93,3 +93,5 @@
   [data-fs-theme="aurora"] .fs-carousel__track:where(:not(:has(.fs-product-card--look))):has(> .fs-carousel__item:nth-child(3):last-child) > .fs-carousel__item:not(:first-child) .fs-product-card { --fs-custom-heart-room: 0px; }
   [data-fs-theme="aurora"] .fs-carousel__track:where(:not(:has(.fs-product-card--look))):has(> .fs-carousel__item:nth-child(3):last-child) > .fs-carousel__item:not(:first-child) .fs-product-card > .fs-wishlist { inset-block: 0.75rem auto; }
 }
+/* The theme's own picture, where a hero template has no picture from the store yet. */
+[data-fs-theme="aurora"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }

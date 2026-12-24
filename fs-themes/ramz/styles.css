@@ -115,3 +115,5 @@
 /* The picture shows whole, so the badge and the heart keep their own places under it. */
 [data-fs-theme="ramz"] .fs-product-card:where(:not(.fs-product-card--look)) .fs-product-card__media .fs-product-image--art { aspect-ratio: 1; }
 [data-fs-theme="ramz"] :is(.fs-section__grid, .fs-carousel__track):has(.fs-product-image--art) .fs-product-card__media:where(:not(.fs-product-card--look .fs-product-card__media)) .fs-product-image { aspect-ratio: 1; }
+/* The theme's own picture, where a hero template has no picture from the store yet. */
+[data-fs-theme="ramz"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }

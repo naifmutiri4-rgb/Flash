@@ -90,3 +90,5 @@
   [data-fs-theme="mono"] .fs-category-card:where(:not(.fs-category-card--look)):hover .fs-category-card__title { transform: translateX(0.75rem); }
   [data-fs-theme="mono"] .fs-category-card:where(:not(.fs-category-card--look)):dir(rtl):hover .fs-category-card__title { transform: translateX(-0.75rem); }
 }
+/* The theme's own picture, where a hero template has no picture from the store yet. */
+[data-fs-theme="mono"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }

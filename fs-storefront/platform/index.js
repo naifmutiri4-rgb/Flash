@@ -9,11 +9,12 @@ import { PALETTES } from '../../fs-custom/schema/palettes.js';
 import { sectionTypes } from '../../fs-custom/schema/sections.js';
 import { serveAsset } from '../assets.js';
 import { IMAGE_EXT, ROOT, cleanPath, resolveInside } from '../lib/files.js';
+import { handleThemeShop } from './shop.js';
 
 const LOCALES = ['ar', 'en'];
 const SCHEMES = ['system', 'light', 'dark'];
 const HOME = { ar: '/', en: '/en' };
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; form-action 'self'; frame-src 'self'; base-uri 'none'; frame-ancestors 'none'";
 const isProd = () => process.env.FS_ENV === 'production';
 
 /** Read once in production; in development every request sees the current files. */
@@ -170,6 +171,7 @@ ${trades.length ? html`<section data-part="trades" id="themes" aria-labelledby="
   ${trades.map(([id, [name, items]]) => html`<article data-trade="${id}" id="theme-${id}">
     <img src="${byId.get(id).image}" alt="${byId.get(id).kind === 'photo' ? t.sectors.alt.replace('{name}', () => name) : t.sectors.drawing}" width="800" height="1000" loading="lazy" decoding="async">
     <div><small>${name}</small><h3>${t.sectors.theme.replace('{name}', () => byId.get(id).name[lang])}</h3><p>${byId.get(id).description[lang] ?? ''}</p>${items.length ? html`<ul role="list">${items.map((x) => html`<li>${icon('check', 20, 3)}${x}</li>`)}</ul>` : ''}</div>
+    <figure data-part="trades-shop"><figcaption><span>${t.sectors.whole}</span><a href="/themes/${id}${lang === 'en' ? '/en' : ''}" target="_blank" rel="noopener">${t.sectors.open}</a></figcaption><iframe src="/themes/${id}${lang === 'en' ? '/en' : ''}" title="${t.sectors.frame.replace('{name}', () => byId.get(id).name[lang])}" loading="lazy" sandbox="allow-same-origin"></iframe></figure>
   </article>`)}
 </section>` : ''}
 <section data-part="steps" id="steps" aria-labelledby="steps-title">
@@ -237,6 +239,10 @@ export async function handlePlatform(req, { origin, adminUrl }) {
 
   if (/^www\./i.test(req.headers?.host ?? '')) return finish(plain(301, 'text/plain', '', { location: origin + (pathname === HOME.en ? HOME.en : HOME.ar) }));
   if (pathname.startsWith('/assets/')) return finish(await serveAsset(pathname, { host: 'platform', headers: req.headers }) ?? plain(404, 'text/plain', 'Not Found'));
+  if (pathname.startsWith('/themes/')) {
+    const shop = await handleThemeShop(pathname, req.headers);
+    if (shop) return finish(shop);
+  }
   if (pathname === '/robots.txt') return finish(plain(200, 'text/plain', `User-agent: *\nAllow: /\nDisallow: /scheme\n\nSitemap: ${origin}/sitemap.xml\n`));
   if (pathname === '/sitemap.xml') {
     const links = LOCALES.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${origin}${HOME[l]}"/>`).join('');

@@ -176,3 +176,24 @@ test('the root host serves no uploads, stored theme packages, sources or store b
     assert.equal(await serveAsset(p, { services, host: 'platform' }), null, p);
   }
 });
+
+test('choosing a theme shows its whole store page, and the page carries no script and nothing from a real store', async () => {
+  const home = await get('/');
+  assert.match(home.headers['content-security-policy'], /frame-src 'self'/);
+  for (const { id } of await installedThemes()) {
+    assert.ok(home.body.includes(`<iframe src="/themes/${id}"`), id);
+    const shop = await get(`/themes/${id}`);
+    assert.equal(shop.status, 200, id);
+    assert.match(shop.headers['content-security-policy'], /default-src 'none'.*form-action 'none'; frame-ancestors 'self'/);
+    assert.ok(shop.body.includes(`data-fs-theme="${id}"`) && shop.body.includes('fs-footer'), id);
+    assert.doesNotMatch(shop.body, /<script|(?:href|src)="\/(?!themes\/)/, id);
+    for (const [, url] of shop.body.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)) {
+      const css = await get(url);
+      assert.equal(css.status, 200, url);
+      assert.doesNotMatch(String(css.body), /url\(["']?\/(?!themes\/)/, url);
+    }
+  }
+  assert.match((await get('/themes/pulse/en')).body, /<html lang="en" dir="ltr"/);
+  assert.doesNotMatch((await get('/themes/pulse/p/ceramic-mug')).body, /ليان|Layan|فهد/);
+  for (const [url, status] of [['/themes/nope', 404], ['/themes/pulse/cart', 302], ['/themes/pulse/assets/fs-storefront/index.js', 404], ['/themes/pulse/uploads/s1/x.png', 302]]) assert.equal((await get(url)).status, status, url);
+});

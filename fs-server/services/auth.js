@@ -9,6 +9,8 @@ import { ipKey } from './ratelimit.js';
 
 const OTP_TTL = 300, OTP_ATTEMPTS = 5, SESSION_DAYS = 30, ADMIN_HOURS = 12;
 const INVITE_S = 7 * 86400;
+/** How long a typed password covers the sensitive actions of one session. Signing in does not count: the session may since have been left open or stolen. */
+const CONFIRM_MIN = 10;
 export const DEVICE_AGE = 180 * 86400;
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -32,6 +34,13 @@ export function createAuthService({ db, audit, config, vault, sms, limit, log })
     return { token, row: s };
   }
   const sessionOut = (s, customer) => ({ id: s.id, customerId: s.customer_id, customer, currency: s.currency, locale: s.locale, csrf: csrfFor(s.id) });
+
+  /** Counted per account, not per network: whoever holds a stolen session cannot guess on from another address. */
+  async function checkPassword(admin, password) {
+    await limit([['confirm', admin.user.id, 10, 900]]);
+    const [u] = await db.call('SELECT * FROM fs_login_lookup($1)', [admin.user.email]);
+    if (!await verifyPassword(password, u?.password_hash)) throw badRequest('WRONG_PASSWORD', 'That is not your current password.');
+  }
 
   return {
     csrfFor,
@@ -117,6 +126,23 @@ export function createAuthService({ db, audit, config, vault, sms, limit, log })
       return { sessionId: u.session_id, csrf: csrfFor(u.session_id), user: { id: u.id, email: u.email, name: u.name, platformRole: u.platform_role }, stores: stores.map(({ id, slug, name, role, status }) => ({ id, slug, name, role, status })) };
     },
     adminLogout: (admin) => db.withUser(admin.user.id, (c) => c.query('DELETE FROM admin_sessions WHERE id = $1', [admin.sessionId])),
+    async confirmPassword(admin, body) {
+      const b = check({ password: v.str({ min: 1, max: 200, trim: false }) }, body);
+      await checkPassword(admin, b.password);
+      await db.withUser(admin.user.id, (c) => c.query('UPDATE admin_sessions SET confirmed_at = now() WHERE id = $1', [admin.sessionId]));
+      return { ok: true, minutes: CONFIRM_MIN };
+    },
+    recentlyConfirmed: (admin) => db.withUser(admin.user.id, async (c) => (await c.query(`SELECT 1 FROM admin_sessions WHERE id = $1 AND confirmed_at > now() - interval '${CONFIRM_MIN} minutes'`, [admin.sessionId])).rowCount === 1),
+    /** The session that changes the password stays; every other one of this person ends. */
+    async changePassword(admin, body) {
+      const b = check({ current: v.str({ min: 1, max: 200, trim: false }), password: v.str({ min: 10, max: 200, trim: false }) }, body);
+      await checkPassword(admin, b.current);
+      if (b.current === b.password) throw invalid({ password: 'choose a different password' });
+      const hash = await hashPassword(b.password);
+      if (!await db.withUser(admin.user.id, async (c) => (await c.query('SELECT fs_change_password($1,$2) AS ok', [admin.sessionId, hash])).rows[0].ok)) throw unauthorized();
+      log.info('password changed', { user: admin.user.id });
+      return { ok: true };
+    },
     /** What the person holding the link has to do next. `signedIn` is the user id of their admin session, if any. */
     async viewInvite(body, { ip, signedIn }) {
       const b = check({ token: v.str({ min: 20, max: 100 }) }, body);

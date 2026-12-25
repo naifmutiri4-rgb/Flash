@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { boot } from './helpers.js';
 import { cssProblems, jsProblems, KEEP, MAX_BYTES } from '../services/store-code.js';
 
-let t, demo, atlas, m, am;
-before(async () => { t = await boot(); demo = t.demo.id; atlas = t.atlas.id; m = await t.admin().signIn('merchant@demo.test'); am = await t.admin().signIn('merchant@atlas.test'); });
+let t, demo, atlas, m, merchant, am;   // m: the platform owner, who is also a merchant of the demo store
+before(async () => { t = await boot(); demo = t.demo.id; atlas = t.atlas.id; 
+  await t.q("INSERT INTO store_members (store_id, user_id, role) SELECT $1, id, 'merchant' FROM users WHERE email = 'owner@fs.test'", [demo]);
+  m = await t.admin().signIn('owner@fs.test'); merchant = await t.admin().signIn('merchant@demo.test'); am = await t.admin().signIn('merchant@atlas.test'); });
 after(() => t?.close());
 const C = (store = demo, q = '') => `/stores/${store}/code${q}`;
 const page = async (path = '/', slug = 'demo') => (await t.shop(slug).raw('GET', path, { headers: { accept: 'text/html' } })).text;
@@ -63,6 +65,14 @@ test('an older copy cannot overwrite a newer one; earlier versions stay readable
   for (let i = 0; i < KEEP; i++) assert.equal((await save({ css: `.n${i}{color:red}` })).status, 200);
   const { versions } = (await m.get(C())).body; assert.equal(versions.length, KEEP); assert.equal((await m.get(C(demo, `/versions/${start + 1}`))).status, 404);
   assert.ok((await m.get(`/stores/${demo}/audit-log?entity=store_code`)).body.items.some((e) => e.action === 'code.save' && e.actor.id));
+});
+test('only the platform owner saves, only in a store of their own, and only after typing the password', async () => {
+  const now = (await m.get(C())).body.revision, body = { css: '', js: 'document.title;', cssOn: true, jsOn: true };
+  assert.equal((await merchant.get(C())).status, 200, 'the merchant still sees the code'); const no = await merchant.put(C(), { ...body, revision: now }); assert.deepEqual([no.status, no.code], [403, 'FORBIDDEN']);
+  assert.ok(!merchant.session.stores[0].permissions.includes('code:write'));
+  const foreign = await m.put(C(atlas), { ...body, revision: 0 }); assert.deepEqual([foreign.status, foreign.code], [403, 'FORBIDDEN'], 'a store the owner is no merchant of'); assert.equal((await m.get(C(atlas))).status, 403);
+  const fresh = await t.admin().signIn('owner@fs.test', { confirm: false }); assert.equal((await fresh.put(C(), { ...body, revision: now })).code, 'PASSWORD_REQUIRED');
+  assert.equal((await m.get(C())).body.revision, now, 'nothing was stored');
 });
 test('only the merchant of the store, and only their own store', async () => {
   const mine = await save({ css: '.mine{color:red}', js: 'document.title;' }); assert.equal(mine.status, 200);

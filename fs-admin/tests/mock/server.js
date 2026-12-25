@@ -23,9 +23,10 @@ export async function createMock() {
   const schema = mergeSchema(base);
   const users = [
     { id: id(), email: 'owner@fs.test', name: 'Platform Owner', platformRole: 'platform_owner' }, { id: id(), email: 'merchant@demo.test', name: 'Demo Merchant', role: 'merchant' },
-    { id: id(), email: 'designer@demo.test', name: 'Demo Designer', role: 'designer' }, { id: id(), email: 'support@demo.test', name: 'Demo Support', role: 'support' }
+    { id: id(), email: 'designer@demo.test', name: 'Demo Designer', role: 'designer' }, { id: id(), email: 'support@demo.test', name: 'Demo Support', role: 'support' },
+    { id: id(), email: 'me@demo.test', name: 'Owner And Merchant', role: 'merchant', platformRole: 'platform_owner' }   // one person who runs the platform and this store
   ];
-  const sessions = new Map();
+  const sessions = new Map(); const passwords = new Map(); const confirmed = new Set();
   const uploads = new Map();
   const st = { id: id(), slug: 'demo', name: 'متجر النخبة', status: 'active' };
   const settings = { name: st.name, slug: st.slug, logo: null, favicon: null, description: L('كل ما تحتاجه في مكان واحد', 'Everything in one place'), locales: ['ar', 'en'], defaultLocale: 'ar', baseCurrency: 'SAR', currencies: [{ code: 'SAR', rate: 1 }, { code: 'USD', rate: 0.2666 }], tax: { rateBps: 1500, included: true, number: '300000000000003' }, policies: {}, contact: { email: 'hi@demo.test' }, social: {}, seo: {}, sandbox: true };
@@ -60,7 +61,7 @@ export async function createMock() {
     'shipping-methods': [{ id: id(), name: L('توصيل سريع', 'Express'), description: {}, price: 2500, freeOver: 30000, countries: ['SA'], cities: [], minDays: 1, maxDays: 2, active: true, sort: 0 }],
     invites: [],
     webhooks: [hook('https://erp.example.com/fs', { description: 'ERP', events: ['order.paid', 'stock.low'], waiting: 1, dead: 2 }), hook('https://ship.example.com/in', { events: ['*'], status: 'paused', consecutiveFailures: 20, failingSince: ago(2), pausedAt: ago(1) })],
-    members: users.slice(1).map((u) => ({ id: id(), role: u.role, userId: u.id, email: u.email, name: u.name, createdAt: ago(60) })),
+    members: users.slice(1, 4).map((u) => ({ id: id(), role: u.role, userId: u.id, email: u.email, name: u.name, createdAt: ago(60) })),
     domains: [{ id: id(), domain: 'shop.example.com', status: 'pending', verified: false, record: { type: 'TXT', name: '_fs-verify.shop.example.com', value: 'fs-verify=mock-token' } }],
     pages: [{ id: id(), slug: 'about', title: L('من نحن', 'About us'), body: L('<p>نص</p>', '<p>Text</p>'), published: true, seo: {}, updatedAt: ago(4) }],
     articles: [{ id: id(), slug: 'fresh-beans', title: L('حفظ القهوة', 'Keeping coffee fresh'), summary: L('ملخص', 'Summary'), body: L('<p>نص</p>', '<p>Text</p>'), cover: null, author: 'سارة', status: 'published', publishedAt: ago(3), createdAt: ago(4), updatedAt: ago(3) }, { id: id(), slug: 'gifts', title: L('هدايا', 'Gifts'), summary: {}, body: {}, cover: null, author: '', status: 'draft', publishedAt: null, createdAt: ago(1), updatedAt: ago(1) }],
@@ -83,12 +84,12 @@ export async function createMock() {
   const AREA = { designer: /^(themes|uploads|pages|articles|products$|categories$|settings$)/, support: /^(orders|customers|messages)/ };
 
   async function api(req, url, body, raw) {
-    const u = sessions.get(/fs_admin=([\w-]+)/.exec(req.headers.cookie || '')?.[1]);
+    const sid = /fs_admin=([\w-]+)/.exec(req.headers.cookie || '')?.[1]; const u = sessions.get(sid);
     const p = url.pathname.replace('/api/admin/v1/', '').split('/').map(decodeURIComponent);
     const M = req.method;
     if (p[0] === 'auth' && p[1] === 'login') {
       const who = users.find((x) => x.email === body.email);
-      if (!who || body.password !== 'fs-dev-password') throw new Fail(401, 'INVALID_CREDENTIALS');
+      if (!who || body.password !== (passwords.get(who) ?? 'fs-dev-password')) throw new Fail(401, 'INVALID_CREDENTIALS');
       const token = id(); sessions.set(token, who);
       return { data: { ok: true }, cookie: `fs_admin=${token}; HttpOnly; SameSite=Strict; Path=/` };
     }
@@ -102,6 +103,11 @@ export async function createMock() {
     }
     if (!u) throw new Fail(401, 'UNAUTHENTICATED');
     if (M !== 'GET' && req.headers['x-fs-csrf'] !== 'mock-csrf') throw new Fail(403, 'CSRF_INVALID');
+    if (p[0] === 'auth' && ['confirm', 'password'].includes(p[1])) {
+      if ((p[1] === 'confirm' ? body.password : body.current) !== (passwords.get(u) ?? 'fs-dev-password')) throw new Fail(400, 'WRONG_PASSWORD');
+      if (p[1] === 'confirm') confirmed.add(sid); else { passwords.set(u, body.password); for (const [k, x] of sessions) if (x === u && k !== sid) sessions.delete(k); }
+      return { data: { ok: true } };
+    }
     if (p[0] === 'auth') { sessions.clear(); return { data: null }; }
     const role = u.role || u.platformRole;
     if (p[0] === 'session') return { data: { csrf: 'mock-csrf', user: { id: u.id, email: u.email, name: u.name, platformRole: u.platformRole || null }, platformMode: server.platformMode, platformPermissions: permissionsOf(u.platformRole), stores: u.role ? [{ ...st, role, permissions: permissionsOf(u.role, u.platformRole) }] : [] } };
@@ -126,6 +132,8 @@ export async function createMock() {
     if (role === 'platform_owner' && !(M === 'GET' && ['settings', 'audit-log', 'themes'].includes(p[2]))) throw new Fail(403, 'FORBIDDEN');
     const [kind, key, sub, , ] = p.slice(2);
     if (AREA[role] && !(kind === 'settings' && M === 'GET') && !AREA[role].test(kind)) throw new Fail(403, 'FORBIDDEN');
+    if (kind === 'code' && M === 'PUT' && !u.platformRole) throw new Fail(403, 'FORBIDDEN');
+    if (((M === 'PATCH' || M === 'PUT') && ['payments-settings', 'code', 'members'].includes(kind) || (M === 'POST' && kind === 'members')) && !confirmed.has(sid)) throw new Fail(403, 'PASSWORD_REQUIRED');
     if (kind === 'settings') { if (M === 'PATCH') { if (body.name === '') throw new Fail(400, 'VALIDATION', { name: 'required' }); Object.assign(settings, body); } return { data: settings }; }
     if (kind === 'stats') { const n = Number(url.searchParams.get('range')) || 30; const series = Array.from({ length: n }, (_, i) => ({ date: ago(n - 1 - i).slice(0, 10), sales: Math.round(30000 + 20000 * Math.sin(i / 3) + (i % 7 === 5 ? 26000 : 0)), orders: 3 + (i % 5) })); return { data: { currency: 'SAR', sales: series.reduce((a, s) => a + s.sales, 0), orders: series.reduce((a, s) => a + s.orders, 0), customers: 41, averageOrder: 14250, ordersAwaitingStock: 2, paymentsToConfirm: 1, series, topProducts: products.slice(0, 3).map((x, i) => ({ id: x.id, title: x.title, quantity: 40 - i * 9, sales: 276000 - i * 70000 })) } }; }
     if (kind === 'payments-settings') { if (M === 'PATCH' && body.manualMethods) { for (const x of body.manualMethods) { const y = manualMethods.find((z) => z.id === x.id); if (x.enabled && x.id === 'bank_transfer' && !x.config.accounts.length) throw new Fail(400, 'VALIDATION', { accounts: 'add a bank account before enabling this method' }); if (x.config.accounts?.some((a) => a.iban === 'SA00')) throw new Fail(400, 'VALIDATION', { 'accounts.0.iban': 'this IBAN is not valid' }); Object.assign(y, x); } } else if (M === 'PATCH') { const x = payments.find((y) => y.id === body.id); for (const s of x.secretFields) if (body.secrets?.[s.id]) Object.assign(s, { set: true, masked: '••••••••' }); if (body.enabled && x.secretFields.some((s) => !s.set)) throw new Fail(400, 'VALIDATION', { secrets: 'enter every key before enabling this method' }); x.enabled = body.enabled; x.publicConfig = body.publicConfig; } return { data: { providers: payments, manualMethods } }; }
@@ -241,7 +249,7 @@ export async function createMock() {
       return send(e.status || 500, { 'content-type': 'application/json' }, JSON.stringify({ error: { code: e.code || 'INTERNAL', message: e.message, fields: e.fields } }));
     }
   });
-  Object.assign(server, { platformMode: 'private', users, versions, log, db, uploads, copies, Fail, store: st });
+  Object.assign(server, { platformMode: 'private', users, passwords, versions, log, db, uploads, copies, Fail, store: st });
   return server;
 }
 

@@ -69,8 +69,13 @@ test('admin login: uniform failure, rate limited, session ends on logout', async
 });
 test('production configuration fails closed', async () => {
   assert.throws(() => loadConfig({ FS_ENV: 'production' }), /FS_SECRET is required[\s\S]*FS_ROOT_DOMAIN/);
-  const env = { FS_ENV: 'production', FS_SECRET: 'x'.repeat(48), FS_ROOT_DOMAIN: 'shop.example', DATABASE_APP_URL: t.config.appDbUrl };
+  const env = { FS_ENV: 'production', FS_SECRET: 'x'.repeat(48), FS_ROOT_DOMAIN: 'shop.example', DATABASE_APP_URL: t.config.appDbUrl.replace(t.config.appPassword, 'a-random-one') };
   assert.throws(() => loadConfig({ ...env, FS_SECRET: 'short' }), /FS_SECRET/);
+  for (const sample of ['fs_app_dev', 'fs_dev']) {
+    assert.throws(() => loadConfig({ ...env, DATABASE_APP_URL: `postgres://fs_app:${sample}@db.internal/fs` }), (e) => /DATABASE_APP_URL still has the sample password/.test(e.message) && !e.message.includes(sample));
+    assert.throws(() => loadConfig({ ...env, DATABASE_ADMIN_URL: `postgres://fs_admin:${sample}@db.internal/fs` }), /DATABASE_ADMIN_URL still has the sample password/);
+    assert.equal(loadConfig({ DATABASE_APP_URL: `postgres://fs_app:${sample}@127.0.0.1/fs` }).production, false, 'development keeps working');
+  }
   assert.throws(() => createServices(t.app.pool, { config: loadConfig({ ...env, FS_SMS_PROVIDER: 'console' }) }), /not allowed in production/);
   const sv = createServices(t.app.pool, { config: loadConfig(env), log: { error() {}, info() {}, warn() {} } });
   const g = await sv.auth.createGuest(t.demo.id); await reset();

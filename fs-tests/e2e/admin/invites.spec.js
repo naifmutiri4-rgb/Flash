@@ -1,6 +1,6 @@
 // Invitations: one link, one person, one role. Nobody is a member before accepting.
 import { test, expect, adminText as a } from '../support/test.js';
-import { ADMIN, STAFF, adminLogin, btn, dialog, field, openStore, toast } from '../support/admin.js';
+import { ADMIN, STAFF, adminLogin, confirmPassword, btn, dialog, field, openStore, toast } from '../support/admin.js';
 import { sql } from '../support/api.js';
 
 const PASSWORD = 'a-long-enough-password';
@@ -15,7 +15,7 @@ async function invite(page, sid, { email, name = 'New Person', role }) {
   await field(dialog(page), 'auth.email').fill(email);
   await field(dialog(page), 'field.name').fill(name);
   await field(dialog(page), 'members.role').selectOption(role);
-  await btn(dialog(page), 'members.send').click();
+  await confirmPassword(page, () => btn(dialog(page), 'members.send').click());
   const code = page.locator('.fs-admin-modal .fs-admin-main__code');
   await expect(code).toContainText('/invite#');
   const link = /https?:\/\/\S+\/invite\S*#[\w%.~-]+/.exec(await code.innerText())[0];

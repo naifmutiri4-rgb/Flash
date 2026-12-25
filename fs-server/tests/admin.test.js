@@ -16,7 +16,8 @@ test('RBAC matrix: every admin route against every role', async () => {
     for (const [role, c] of Object.entries(users)) {
       const res = await c.call(r.method, url, ['GET', 'DELETE'].includes(r.method) ? undefined : {}); checks++;
       assert.notEqual(res.status, 500, `${role} ${r.method} ${r.path}: ${res.text}`); assert.notEqual(res.status, 401);
-      if (allowed(r.can, role)) assert.notEqual(res.status, 403, `${role} should reach ${r.method} ${r.path}: ${res.text}`);
+      // A route that names a member role stays shut to a platform role alone, whatever its permission says.
+      if (allowed(r.can, role) && (!r.member || r.member === role)) assert.notEqual(res.status, 403, `${role} should reach ${r.method} ${r.path}: ${res.text}`);
       else assert.equal(res.status, 403, `${role} must not reach ${r.method} ${r.path}: ${res.status}`);
     }
     if (r.path.includes(':storeId')) { assert.equal((await outsider.call(r.method, url, ['GET', 'DELETE'].includes(r.method) ? undefined : {})).status, 404, `outsider ${r.method} ${r.path}`); checks++; }

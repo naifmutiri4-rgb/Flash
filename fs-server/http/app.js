@@ -11,6 +11,7 @@ import { rejectClientAmounts, UUID } from '../lib/validate.js';
 import { requestScope } from '../db/pool.js';
 import { adminHost as adminHostOf, originFor } from '../config.js';
 import { DEVICE_AGE } from '../services/auth.js';
+import { ipKey } from '../services/ratelimit.js';
 import { signWebhook } from '../providers/payments/sandbox.js';
 
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|headless-?check/i;
@@ -43,7 +44,7 @@ export function createApp({ services, config, log, ui }) {
     const token = parseCookies(req.headers.cookie)[cookieName(config, 'fs_sid')];
     const found = token ? await services.auth.loadSession(store.id, token) : null;
     if (found || !ensure) return found;
-    try { await services.limit([['guest', `${store.id}|${ip}`, 600, 3600]]); } catch { return null; }
+    try { await services.limit([['guest', `${store.id}|${ipKey(ip)}`, 600, 3600]]); } catch { return null; }
     const g = await services.auth.createGuest(store.id);
     res.setHeader('set-cookie', sessionCookie(config, 'fs_sid', g.token, SESSION_AGE));
     return g.session;
@@ -162,17 +163,23 @@ export function createApp({ services, config, log, ui }) {
     if (req.method === 'GET' && path === '/session') return json(sessionView(admin));
     if (req.method === 'POST' && path === '/auth/logout') { await services.auth.adminLogout(admin); res.setHeader('set-cookie', sessionCookie(config, 'fs_admin', '', 0)); return { status: 204, headers: {} }; }
 
+    if (req.method === 'POST' && path === '/auth/confirm') return json(await services.auth.confirmPassword(admin, await readJson(req, 4096)));
+    if (req.method === 'POST' && path === '/auth/password') return json(await services.auth.changePassword(admin, await readJson(req, 4096)));
+
     const { route, params, status, allow } = adminRoute(req.method === 'HEAD' ? 'GET' : req.method, path);
     if (!route) throw status === 405 ? new ApiError(405, 'METHOD_NOT_ALLOWED', `Use ${allow.join(', ')}.`) : notFound('Unknown endpoint.');
     for (const k of ['storeId', 'targetId', 'id']) if (params[k] !== undefined && !UUID.test(params[k])) throw notFound();
-    let role = admin.user.platformRole || 'user';
+    let role = admin.user.platformRole || 'user', memberRole = null;
     if (params.storeId) {
       const membership = admin.stores.find((s) => s.id === params.storeId);
+      memberRole = membership?.role ?? null;
       role = membership?.role && allowed(route.can, membership.role) ? membership.role : admin.user.platformRole || membership?.role;
       if (!role) throw notFound('Store not found.');   // outsiders cannot tell an existing store from a missing one
       if (membership?.status === 'suspended' && mutation) throw forbidden('STORE_SUSPENDED', 'This store is suspended.');
     }
     if (!allowed(route.can, role)) throw forbidden();
+    if (route.member && memberRole !== route.member) throw forbidden();   // a platform role alone does not open somebody else's store
+    if (route.confirm && !await services.auth.recentlyConfirmed(admin)) throw forbidden('PASSWORD_REQUIRED', 'Confirm your password first: POST auth/confirm {password}.');
     const raw = route.raw ? await readBody(req, route.raw) : undefined;
     const body = mutation && !route.raw ? await readJson(req, route.bodyLimit) : undefined;
     const actor = { id: admin.user.id, email: admin.user.email, name: admin.user.name || admin.user.email, platformRole: admin.user.platformRole, ip };

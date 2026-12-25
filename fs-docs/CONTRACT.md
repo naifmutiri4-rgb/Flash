@@ -133,7 +133,7 @@ Cart: `{id,currency,items:[{id,productId,slug,title,type,image,optionsLabel,unit
 Order: `{number,status:'pending_payment|paid|processing|shipped|delivered|completed|cancelled|refunded',createdAt,items,totals,contact,address,shipping,payment:{status:'pending|paid|failed|refund_pending|refund_failed|refunded',method},timeline:[{status,at,note}],deliverables:[{productTitle,kind:'code|link|booking',value}],trackingNumber,trackingUrl}`
 Subscription: `{id,productTitle,status:'active|expiring|expired|cancelled',startsAt,endsAt,price,autoRenew}`
 ### Admin `/api/admin/v1` (admin host only; every store route is `/stores/:storeId/...` with membership check)
-`POST auth/login {email,password}` · `POST auth/logout` · `GET session {csrf,user:{id,email,name,platformRole},stores:[{id,slug,name,role}]}`
+`POST auth/login {email,password}` · `POST auth/logout` · `POST auth/confirm {password}` (covers the next 10 minutes of this session) · `POST auth/password {current,password}` (at least 10 characters; ends every other session) · `GET session {csrf,user:{id,email,name,platformRole},stores:[{id,slug,name,role}]}`
 `GET|POST stores` · `GET|PATCH stores/:id/settings` `{name,slug,logo,favicon,description,locales,defaultLocale,currencies:[{code,rate}],baseCurrency,tax:{rateBps,included,number},policies,contact,social,seo,sandbox}`
 CRUD under `stores/:id/`: `products categories coupons shipping-methods members domains customers(read) pages booking-slots` · `products/:id/inventory` · `reviews` + `PATCH reviews/:id {status}`
 `orders`, `orders/:number`, `PATCH orders/:number {status,trackingNumber,trackingUrl,note}`, `POST orders/:number/refund` · `payments-settings` (secrets write-only; masked on read) · `stats?range=7|30|90` `{sales,orders,customers,averageOrder,series:[{date,sales,orders}],topProducts}` · `uploads` (raw body image, `X-File-Name`) · `audit-log`
@@ -217,8 +217,12 @@ Seed (`fs-server/scripts/seed.js`): stores `demo` (ar/SAR, every product type, t
 
 ## 23. Store code (added in 1.3.0)
 - Table `store_code_versions` (migration 012): every save is a row, the newest is live, the last 30 are kept. FORCE RLS. At most 128 KB each for CSS and JavaScript. It belongs to the store, not to a theme copy.
-- Admin: `GET|PUT /stores/:id/code {css, js, cssOn, jsOn, revision}` and `GET code/versions/:revision`; `code:read|write` = merchant only; a stale `revision` is 409; audited by hash, not by content.
+- Admin: `GET|PUT /stores/:id/code {css, js, cssOn, jsOn, revision}` and `GET code/versions/:revision`; `code:read` = merchant; `code:write` = the platform owner, only in a store they are the merchant of; a stale `revision` is 409; audited by hash, not by content.
 - CSS is served in layer `fs-store`: after the theme, never above `fs-core`. Refused on save: broken CSS, `!important`, at-rules a theme may not use, escapes, nesting, locked core classes, addresses outside the store, and anything that hides a price, option or purchase control, by name or through a selector whose last part names no class.
 - JavaScript is compiled but never run on the server, wrapped in its own strict function, and served as a file (`/assets/store/code-<hash>.js`). It loads on home, products, category, product, plans, offers, search, wishlist, blog, article and information pages only: never on cart, checkout, sign-in, order or account pages. The CSP is unchanged, so inline and third-party scripts stay blocked.
-- The script can still change what a browsing page shows: it is the merchant's own responsibility, like the texts they write.
+- The script can still change what a browsing page shows, and runs on the store's own address: on those pages it can call the store's API as the signed-in shopper. That is why only the platform owner may save it. Turning it off removes it at once.
 - `services.code` = `{ active, file, admin: { get, version, save } }`.
+
+## 24. Password before sensitive actions (added in 1.3.0)
+- `POST members`, `PATCH members/:id`, `PATCH|PUT payments-settings` and `PUT code` answer 403 `PASSWORD_REQUIRED` unless this session confirmed its password in the last 10 minutes. Signing in does not count. A wrong password is 400 `WRONG_PASSWORD`; at most 10 tries per account in 15 minutes.
+- A new route that hands over a store, its money or its customers sets `confirm: true` (migration 013).

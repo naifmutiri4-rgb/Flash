@@ -112,6 +112,7 @@
 .fs-admin-sidebar__store, .fs-admin-sidebar__me { flex: none; }
 .fs-admin-sidebar__me { display: flex; align-items: center; gap: 10px; margin-block-end: -12px; margin-inline: -12px; background: var(--fs-admin-surface); padding: 12px 18px 14px; border-block-start: 1px solid var(--fs-admin-line); font-size: 13.5px; }
 .fs-admin-sidebar__me .fs-admin-topbar__face { flex: none; }
+.fs-admin-sidebar__me .fs-admin-app__button { flex: none; margin-inline-start: auto; }
 
 /* A question before something happens: a round mark, the words, then two answers of the same size. */
 .fs-admin-modal__head--mark { position: relative; display: grid; justify-items: start; gap: 14px; padding: 24px 24px 0; }

@@ -55,6 +55,9 @@ await demoFetch('/api/admin/v1/auth/login', { method: 'POST', headers: { 'conten
 
 const note = document.createElement('p');
 note.className = 'fs-admin-app__demo';
-note.innerHTML = lang === 'en' ? 'This is a preview with sample data: nothing is saved or sent. <a href="../en.html">Home page</a>' : 'هذي معاينة ببيانات تجريبية: ما ينحفظ فيها شي ولا ينرسل. <a href="../index.html">الصفحة الرئيسية</a>';
+const root = document.documentElement;
+const say = () => { note.innerHTML = root.lang === 'en' ? 'This is a preview with sample data: nothing is saved or sent. <a href="../en.html">Home page</a>' : 'هذي معاينة ببيانات تجريبية: ما ينحفظ فيها شي ولا ينرسل. <a href="../index.html">الصفحة الرئيسية</a>'; };
+say();
+new MutationObserver(say).observe(root, { attributeFilter: ['lang'] });
 document.body.append(note);
 await import('./fs-admin/client/main.js');

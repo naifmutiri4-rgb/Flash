@@ -163,6 +163,8 @@
 .fs-slider { position: relative; display: flow-root; padding-block-end: 1rem; background: var(--fs-custom-color-surface); }
 .fs-slider__viewport { position: relative; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: inline mandatory; scrollbar-width: none; }
 .fs-slider__viewport::-webkit-scrollbar { display: none; }
+/* A whole picture may be taller than the screen, so the ring goes inside the edge, where its sides always show. */
+.fs-slider:has(> .fs-slider__viewport:focus-visible)::after { content: ""; position: absolute; z-index: 1; inset: 4px; border: 2px solid var(--fs-custom-color-text); box-shadow: 0 0 0 2px var(--fs-custom-color-background), inset 0 0 0 2px var(--fs-custom-color-background); pointer-events: none; }
 .fs-slider__slide { position: relative; flex: 0 0 100%; min-inline-size: 0; scroll-snap-align: start; display: flex; flex-direction: column; }
 .fs-slider__slide > .fs-product-image { inline-size: 100%; border-radius: 0; }
 .fs-slider__content { padding: 1.5rem 1rem; }

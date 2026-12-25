@@ -376,6 +376,8 @@
 
 /* ---------- Offer banner ---------- */
 .fs-banner.fs-banner--look { min-block-size: 0; }
+/* A template may stand on a dark or a coloured ground: the ring brings its own ground along. */
+.fs-banner--look :is(.fs-button-style, .fs-banner__code):focus-visible { box-shadow: 0 0 0 6px var(--fs-custom-color-background); }
 .fs-banner--look .fs-banner__title { color: inherit; font-size: calc(clamp(1.75rem, 4.4vw, 2.875rem) * var(--fs-custom-font-scale)); }
 /* Coupon: the store's colour, two bites and a stitched line inside. */
 .fs-banner.fs-banner--tpl-coupon { padding: 2.25rem 1.75rem; border: 0; border-radius: var(--fs-custom-radius-lg); background: var(--fs-custom-color-primary); box-shadow: none; color: var(--fs-custom-color-on-primary); -webkit-mask: radial-gradient(circle 16px at 0 50%, transparent 97%, var(--fs-custom-color-text)) 0 0 / 51% 100% no-repeat, radial-gradient(circle 16px at 100% 50%, transparent 97%, var(--fs-custom-color-text)) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle 16px at 0 50%, transparent 97%, var(--fs-custom-color-text)) 0 0 / 51% 100% no-repeat, radial-gradient(circle 16px at 100% 50%, transparent 97%, var(--fs-custom-color-text)) 100% 0 / 51% 100% no-repeat; }

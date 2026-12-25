@@ -2,6 +2,12 @@
 .fs-header { display: flow-root; pointer-events: none; padding-inline: max(12px, var(--fs-core-safe-inline)); }
 .fs-header > * { pointer-events: auto; }
 .fs-header--sticky { position: sticky; inset-block-start: 0; z-index: var(--fs-core-z-header); }
+/* The ground under a header that stays: the page passes behind it, never through the gaps round the bar and its strip. It fades out just below the bar. */
+.fs-header--sticky::before { content: ""; position: absolute; inset: 0 0 -14px; z-index: -1; background: linear-gradient(var(--fs-core-color-background) calc(100% - 14px), transparent); }
+@supports (animation-timeline: scroll()) {
+  .fs-header--sticky::before { animation: fs-core-ground linear both; animation-timeline: scroll(root); animation-range: 0 48px; }
+}
+@keyframes fs-core-ground { from { opacity: 0; } }
 .fs-header__announcement { display: flex; align-items: center; justify-content: center; min-block-size: 36px; margin-inline: calc(-1 * max(12px, var(--fs-core-safe-inline))); padding: 6px 16px; background: color-mix(in srgb, var(--fs-core-color-accent) 12%, var(--fs-core-color-surface)); color: var(--fs-core-color-text); text-align: center; font-size: 0.8125rem; font-weight: 600; }
 .fs-header__bar {
   position: relative; z-index: 0; display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(0, auto) minmax(min-content, 1fr); align-items: center; gap: 0 var(--fs-core-space-1);
@@ -162,6 +168,7 @@
 /* ---------- Ready templates of the header (navigation/templates.js) ---------- */
 /* Line, centered and brand run from edge to edge on solid ground. */
 :is(.fs-header--tpl-line, .fs-header--tpl-centered, .fs-header--tpl-brand) { padding-inline: 0; }
+.fs-header--sticky:is(.fs-header--tpl-line, .fs-header--tpl-centered, .fs-header--tpl-brand)::before { inset-block-end: 0; background: var(--fs-core-color-background); }
 :is(.fs-header--tpl-line, .fs-header--tpl-centered, .fs-header--tpl-brand) > :is(.fs-header__announcement, .fs-layout__slot):not(:empty) { margin-inline: 0; }
 :is(.fs-header--tpl-line, .fs-header--tpl-centered, .fs-header--tpl-brand) .fs-header__bar { box-sizing: border-box; max-inline-size: none; margin-block-start: 0; padding-inline: max(var(--fs-core-gutter), (100% - var(--fs-core-container-width)) / 2); }
 :is(.fs-header--tpl-line, .fs-header--tpl-centered) .fs-header__bar::before { border: 0; border-radius: 0; background: var(--fs-core-color-background); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
@@ -176,7 +183,7 @@
 /* Pill: the menu, the name and the tools float as three separate pills. */
 .fs-header--tpl-pill .fs-header__bar { padding-inline: 0; }
 .fs-header--tpl-pill .fs-header__bar::before { content: none; }
-.fs-header--tpl-pill :is(.fs-header__start, .fs-header__brand, .fs-header__tools) { box-sizing: border-box; min-block-size: 54px; padding-inline: 5px; border: 1px solid var(--fs-core-edge); border-radius: 999px; background: color-mix(in srgb, var(--fs-core-color-surface) 95%, transparent); box-shadow: var(--fs-core-lift); }
+.fs-header--tpl-pill :is(.fs-header__start, .fs-header__brand, .fs-header__tools) { box-sizing: border-box; min-block-size: 54px; padding-inline: 5px; border: 1px solid var(--fs-core-edge); border-radius: 999px; background: var(--fs-core-color-surface); box-shadow: var(--fs-core-lift); }
 .fs-header--tpl-pill .fs-header__start { justify-self: start; }
 .fs-header--tpl-pill .fs-header__tools { justify-self: end; }
 .fs-header--tpl-pill .fs-header__brand { padding-inline: 18px; }

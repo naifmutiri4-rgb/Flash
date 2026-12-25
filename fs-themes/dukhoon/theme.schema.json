@@ -59,11 +59,11 @@
       "fields": [
         {
           "id": "font_heading",
-          "default": "el-messiri"
+          "default": "thmanyahserifdisplay"
         },
         {
           "id": "font_body",
-          "default": "ibm-plex-sans-arabic"
+          "default": "thmanyahsans"
         }
       ]
     },

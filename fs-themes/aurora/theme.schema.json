@@ -59,11 +59,11 @@
       "fields": [
         {
           "id": "font_heading",
-          "default": "cairo"
+          "default": "thmanyahsans"
         },
         {
           "id": "font_body",
-          "default": "cairo"
+          "default": "thmanyahsans"
         }
       ]
     },

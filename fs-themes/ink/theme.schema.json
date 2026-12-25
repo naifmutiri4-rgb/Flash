@@ -69,11 +69,11 @@
       "fields": [
         {
           "id": "font_heading",
-          "default": "serif"
+          "default": "thmanyahserifdisplay"
         },
         {
           "id": "font_body",
-          "default": "geist"
+          "default": "thmanyahseriftext"
         }
       ]
     },

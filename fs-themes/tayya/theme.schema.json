@@ -59,11 +59,11 @@
       "fields": [
         {
           "id": "font_heading",
-          "default": "alexandria"
+          "default": "thmanyahserifdisplay"
         },
         {
           "id": "font_body",
-          "default": "alexandria"
+          "default": "thmanyahsans"
         }
       ]
     },

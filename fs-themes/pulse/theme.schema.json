@@ -69,11 +69,11 @@
       "fields": [
         {
           "id": "font_heading",
-          "default": "geist"
+          "default": "thmanyahsans"
         },
         {
           "id": "font_body",
-          "default": "geist"
+          "default": "thmanyahsans"
         }
       ]
     },

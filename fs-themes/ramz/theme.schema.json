@@ -59,11 +59,11 @@
       "fields": [
         {
           "id": "font_heading",
-          "default": "readex-pro"
+          "default": "thmanyahsans"
         },
         {
           "id": "font_body",
-          "default": "readex-pro"
+          "default": "thmanyahsans"
         }
       ]
     },

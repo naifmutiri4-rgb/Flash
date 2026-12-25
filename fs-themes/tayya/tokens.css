@@ -12,8 +12,9 @@
   --fs-custom-color-success: #1f714d;
   --fs-custom-color-danger: #be292f;
   --fs-custom-color-warning: #8f560a;
-  --fs-custom-font-heading: "Alexandria", system-ui, sans-serif;
-  --fs-custom-font-body: "Alexandria", system-ui, sans-serif;
+  --fs-custom-font-heading: "thmanyahserifdisplay", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-body: "thmanyahsans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-card: var(--fs-custom-font-body);
   --fs-custom-font-scale: 1;
   --fs-custom-radius-sm: 12px;
   --fs-custom-radius-md: 18px;

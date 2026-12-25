@@ -55,6 +55,19 @@
       ]
     },
     {
+      "id": "typography",
+      "fields": [
+        {
+          "id": "font_heading",
+          "default": "thmanyahserifdisplay"
+        },
+        {
+          "id": "font_body",
+          "default": "thmanyahsans"
+        }
+      ]
+    },
+    {
       "id": "shape",
       "fields": [
         {

@@ -13,8 +13,9 @@
   --fs-custom-color-danger: #c2362b;
   --fs-custom-color-warning: #8c5309;
   --fs-custom-color-light: #c9a227;
-  --fs-custom-font-heading: ui-serif, "New York", Georgia, "Alyamama", serif;
-  --fs-custom-font-body: "Geist", "Alyamama", system-ui, sans-serif;
+  --fs-custom-font-heading: "thmanyahserifdisplay", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-body: "thmanyahseriftext", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-card: var(--fs-custom-font-body);
   --fs-custom-heading-weight: 500;
   --fs-custom-heading-track: -0.015em;
   --fs-custom-heading-lead: 1.12;

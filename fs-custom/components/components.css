@@ -12,7 +12,7 @@
 @keyframes fs-custom-turn { to { --fs-custom-turn: 360deg; } }
 
 /* Every heading: tight and heavy in Latin; Arabic letters join, so they get no tracking and a little more line. */
-:is(.fs-hero__title, .fs-section-title__heading, .fs-slider__title, .fs-custom-section__title, .fs-banner__title, .fs-landing__title, .fs-features__title, .fs-features__value, .fs-plan-card__title, .fs-plan-card__amount, .fs-plan-comparison__price, .fs-category-card__title) { margin: 0; font-family: var(--fs-custom-font-heading); font-weight: 650; letter-spacing: -0.025em; line-height: 1.1; }
+:is(.fs-hero__title, .fs-section-title__heading, .fs-slider__title, .fs-custom-section__title, .fs-banner__title, .fs-landing__title, .fs-features__title, .fs-features__value, .fs-plan-card__title, .fs-plan-card__amount, .fs-plan-comparison__price, .fs-category-card__title) { margin: 0; font-family: var(--fs-custom-font-heading); font-weight: var(--fs-custom-heading-weight, 650); letter-spacing: -0.025em; line-height: 1.1; }
 :is(.fs-hero__title, .fs-section-title__heading, .fs-slider__title, .fs-custom-section__title, .fs-banner__title, .fs-landing__title, .fs-features__title, .fs-features__value, .fs-plan-card__title, .fs-plan-card__amount, .fs-plan-comparison__price, .fs-category-card__title):where(:dir(rtl)) { letter-spacing: 0; line-height: 1.26; }
 
 .fs-icon { display: inline-flex; flex: none; line-height: 0; }

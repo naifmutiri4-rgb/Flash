@@ -6,11 +6,9 @@ import { rating } from '../extensions/rating.js';
 import { wishlist } from '../extensions/wishlist.js';
 import { moneyParts } from '../client/money-parts.js';
 import { isColours } from './product-options.js';
-import { cardLook } from '../looks/looks.js';
+import { cardLook, isClassic } from '../looks/looks.js';
 
-/** Themes drawn before the library look: each places the button, the frame and its own lines on the card, so they keep the plain card. */
-const CLASSIC = new Set(['aurora', 'dukhoon', 'fihris', 'mono', 'oasis', 'ramz', 'sofra', 'tayya']);
-export const isClassic = (ctx) => CLASSIC.has(ctx.theme?.id);
+export { isClassic };
 
 /** The number large and its currency small, as the library writes a price. The text stays exactly what the formatter gave. */
 function bigMoney(value, ctx, block) {

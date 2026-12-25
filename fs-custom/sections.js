@@ -45,8 +45,10 @@ const action = (s, ctx, prefix = '') => {
 const here = (ctx) => ctx.section ?? {};
 /** The first section of the home page carries the page's h1 and its LCP image. */
 const isLead = (ctx) => here(ctx).index === 0 && here(ctx).slot === 'home.main';
+/** A row that opens the page: two pictures come first, the rest of a wide screen's row right behind them. */
+const firstRow = (i) => i < 2 || (i < 4 && 'soon');
 /** The section after the opening one often starts on the first screen: load its first pictures now, without outranking the opening picture. */
-const eagerAt = (ctx, i) => (isLead(ctx) ? i < 2 : here(ctx).index === 1 && here(ctx).slot === 'home.main' && i < 3 && 'soon');
+const eagerAt = (ctx, i) => (isLead(ctx) ? firstRow(i) : here(ctx).index === 1 && here(ctx).slot === 'home.main' && i < 3 && 'soon');
 const CONTAINED = new Set(['product.after-details', 'cart.before-items', 'cart.after-summary', 'checkout.before', 'order-confirmation.after', 'account.after', 'category.before-grid']);
 
 const titleOf = (s, ctx) => (s.shimmer ? shine(loc(s.title, ctx)) : loc(s.title, ctx));
@@ -93,13 +95,13 @@ const renderers = {
     slides: (s.slides ?? []).map((x) => ({ image: picture(x.image, ctx), title: loc(x.title, ctx), text: loc(x.text, ctx), ...(action(x, ctx) ?? {}) })),
   }, ctx)],
   banner: [banner, (s, _d, ctx) => (loc(s.title, ctx) || s.image?.url || ctx.preview
-    ? frame({ tone: 'plain' }, ctx, banner({ eyebrow: loc(s.eyebrow, ctx), title: loc(s.title, ctx), text: loc(s.text, ctx), code: s.code, image: picture(s.image, ctx), action: action(s, ctx), size: s.size, note: here(ctx).slot === 'product.after-details', level: isLead(ctx) ? 1 : 2 }, ctx)) : html``)],
+    ? frame({ tone: 'plain' }, ctx, banner({ eyebrow: loc(s.eyebrow, ctx), title: loc(s.title, ctx), text: loc(s.text, ctx), code: s.code, image: picture(s.image, ctx), action: action(s, ctx), size: s.size, note: here(ctx).slot === 'product.after-details', level: isLead(ctx) ? 1 : 2, eager: isLead(ctx) }, ctx)) : html``)],
   'promo-banner': [promoBanner, (s, _d, ctx) => promoBanner({ text: loc(s.text, ctx), more: (s.more ?? []).map((m) => loc(m.text, ctx)), code: s.code, action: action(s, ctx), tone: s.tone }, ctx)],
   'category-grid': [categoryGrid, (s, data, ctx) => withRows(rows(data, 'categories'), ctx, s,
-    (list) => categoryGrid({ categories: list.slice(0, s.limit), columns: s.columns, layout: s.layout, level: cardLevel(s, ctx) }, ctx), () => categoryGrid({ categories: [] }, ctx))],
+    (list) => categoryGrid({ categories: list.slice(0, s.limit), columns: s.columns, layout: s.layout, level: cardLevel(s, ctx), eagerAt: (i) => isLead(ctx) && firstRow(i) }, ctx), () => categoryGrid({ categories: [] }, ctx))],
   'product-grid': [productCard, (s, data, ctx) => withRows(rows(data, 'products'), ctx, s, (list) => productGrid(list, s, ctx), emptyProducts(ctx))],
   'product-carousel': [carousel, (s, data, ctx) => withRows(rows(data, 'products'), ctx, s,
-    (list) => carousel({ label: loc(s.title, ctx), items: list.map((product) => productCard({ product, level: cardLevel(s, ctx) }, ctx)) }, ctx), emptyProducts(ctx))],
+    (list) => carousel({ label: loc(s.title, ctx), items: list.map((product, i) => productCard({ product, level: cardLevel(s, ctx), eager: eagerAt(ctx, i) }, ctx)) }, ctx), emptyProducts(ctx))],
   plans: [planCard, (s, data, ctx) => withRows(rows(data, 'plans') ?? rows(data, 'products'), ctx, s,
     (list) => html`<ul class="fs-section__grid fs-section__grid--plans fs-section__grid--cols-${Math.min(4, Math.max(2, list.length))}">${list.map((plan) => html`<li class="fs-section__item">${planCard({ plan, highlighted: Boolean(s.highlight) && plan.id === s.highlight, highlightLabel: loc(s.highlight_label, ctx), level: cardLevel(s, ctx) }, ctx)}</li>`)}</ul>`,
     () => planCard({ state: 'empty' }, ctx))],
@@ -130,7 +132,7 @@ const renderers = {
     return text || ctx.preview ? frame(s, ctx, typography({ text, align: s.align }, ctx), { name: s.align === 'center' ? 'centered' : 'narrow' }) : html``;
   }],
   'custom-section': [customSection, (s, _d, ctx) => frame({ tone: s.tone }, ctx, customSection({
-    title: loc(s.title, ctx), body: loc(s.body, ctx), image: picture(s.image, ctx), mediaSide: s.media_side, action: action(s, ctx), level: isLead(ctx) ? 1 : 2,
+    title: loc(s.title, ctx), body: loc(s.body, ctx), image: picture(s.image, ctx), mediaSide: s.media_side, action: action(s, ctx), level: isLead(ctx) ? 1 : 2, eager: isLead(ctx),
   }, ctx), { name: named('', s) })],
   landing: [landing, (s, data, ctx) => frame({ tone: 'plain' }, ctx, landing({
     title: loc(s.title, ctx), text: loc(s.text, ctx), image: picture(s.image, ctx), points: (s.points ?? []).map((p) => loc(p.text, ctx)).filter(Boolean), action: action(s, ctx),
@@ -141,7 +143,7 @@ const renderers = {
     const phone = /^\+?[0-9 ()-]{5,24}$/.test(s.phone ?? '') ? s.phone : '';
     const hours = loc(s.hours, ctx);
     return frame({ tone: 'brand' }, ctx, html`${customSection({
-      title: loc(s.title, ctx), body: loc(s.text, ctx), image: picture(s.image, ctx), level: isLead(ctx) ? 1 : 2, action: action(s, ctx),
+      title: loc(s.title, ctx), body: loc(s.text, ctx), image: picture(s.image, ctx), level: isLead(ctx) ? 1 : 2, eager: isLead(ctx), action: action(s, ctx),
     }, ctx)}${hours || phone ? html`<ul class="fs-section__facts">${hours ? html`<li>${icon({ name: 'clock' }, ctx)}<span>${hours}</span></li>` : ''}${phone ? html`<li>${icon({ name: 'phone' }, ctx)}<a class="fs-section__fact-link" href="tel:${phone.replace(/[^+0-9]/g, '')}"><bdi dir="ltr">${phone}</bdi></a></li>` : ''}</ul>` : ''}`, { name: 'booking' });
   }],
   'big-quote': [bigQuote, (s, _d, ctx) => {

@@ -13,6 +13,7 @@ export { productLayout } from './products/product-layout.js';
 export { productDescription } from './products/product-description.js';
 export { productOptions } from './products/product-options.js';
 export { categoryCard } from './categories/category-card.js';
+export { pageSkeleton, shapeOf } from './loading/skeletons.js';
 export { categoryGrid } from './categories/category-grid.js';
 export { planCard } from './plans/plan-card.js';
 export { planComparison } from './plans/plan-comparison.js';

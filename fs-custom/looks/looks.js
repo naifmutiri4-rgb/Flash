@@ -42,6 +42,10 @@ export function cardLook(ctx) {
   return ['look', `tpl-${template}`, edge ? `edge-${edge}` : GROUND[template], `act-${BUTTON[template]}`];
 }
 
+/** Themes drawn before the library look: each places the button, the frame and its own lines on the card, so they keep the plain card. */
+const CLASSIC = new Set(['aurora', 'dukhoon', 'fihris', 'mono', 'oasis', 'ramz', 'sofra', 'tayya']);
+export const isClassic = (ctx) => CLASSIC.has(ctx.theme?.id);
+
 /** Modifiers of any other piece: ["look", "tpl-x"], or an empty list. */
 export function pieceLook(ctx, field) {
   const value = look(ctx, field);

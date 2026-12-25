@@ -11,6 +11,8 @@ export const customCss = {
     'fs-custom/marketing/marketing.css',
     'fs-custom/marketing/pieces.css',
     'fs-custom/extensions/extensions.css',
+    'fs-custom/looks/looks.css',
+    'fs-custom/loading/loading.css',
   ],
 };
 export const cssFiles = Object.entries(customCss).flatMap(([layer, files]) => files.map((file) => ({ layer, file })));

@@ -1,0 +1,39 @@
+/* Bars in place of words and pictures (skeletons.js). A bar is measured in the size of the words it stands for and takes their colour,
+   so it sits right in every theme. Light passes over it from the start side; reduced motion leaves it still. */
+.fs-animation__bone { position: relative; display: inline-block; box-sizing: border-box; inline-size: 100%; block-size: 0.72em; overflow: hidden; vertical-align: middle; border-radius: min(var(--fs-custom-radius-sm), 0.4em); background: color-mix(in srgb, currentColor 13%, transparent); }
+.fs-animation__bone--short { inline-size: 5em; }
+.fs-animation__bone--mid { inline-size: 58%; }
+.fs-animation__bone--long { inline-size: 86%; }
+/* As tall as the picture it stands for, also where a template sets the box's own shape. */
+.fs-animation__bone--fill { display: block; block-size: auto; min-block-size: 100%; aspect-ratio: 1; border-radius: inherit; background: color-mix(in srgb, currentColor 7%, transparent); }
+.fs-product-image--natural > .fs-animation__bone--fill { aspect-ratio: 4 / 3; }
+.fs-animation__cover > .fs-animation__bone--fill { aspect-ratio: 16 / 10; }
+.fs-animation__bone::after, .fs-product-image[data-fs-loading]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fs-custom-color-background) 48%, transparent) 50%, transparent); transform: translateX(-100%); animation: fs-custom-sweep 1.6s ease-in-out infinite; pointer-events: none; }
+[dir="rtl"] :is(.fs-animation__bone, .fs-product-image[data-fs-loading])::after { transform: translateX(100%); animation-name: fs-custom-sweep-rtl; }
+@keyframes fs-custom-sweep { to { transform: translateX(100%); } }
+@keyframes fs-custom-sweep-rtl { to { transform: translateX(-100%); } }
+
+/* Bars have no width of their own, so the words' place takes the whole line; the bar inside follows the text's alignment. */
+.fs-animation--skeleton :is(.fs-section-title__copy, .fs-section-title__heading, .fs-hero__title, .fs-hero__text, .fs-banner__content, .fs-banner__title, .fs-banner__text, .fs-category-card__title, .fs-product-card__title, .fs-product-card__price, .fs-product-card__price-now, .fs-product-layout__title, .fs-product-layout__price-row, .fs-product-layout__price, .fs-product-description__title, .fs-card__title) { box-sizing: border-box; inline-size: 100%; }
+.fs-animation--skeleton .fs-product-card__price-now { display: block; }
+.fs-animation--skeleton .fs-section-title__heading { margin: 0; }
+.fs-animation--skeleton .fs-category-card__body { min-inline-size: 5rem; }
+/* The button keeps its place and its colour, quietly: nothing here can be pressed. */
+.fs-animation--skeleton .fs-button-style { min-inline-size: 7rem; opacity: 0.32; pointer-events: none; }
+.fs-animation--skeleton .fs-product-card__actions .fs-button-style { min-inline-size: 0; }
+.fs-animation--skeleton :is(.fs-product-card, .fs-category-card, .fs-card--post) { pointer-events: none; }
+
+.fs-animation__lines { display: grid; gap: 0.35rem; min-inline-size: 0; inline-size: 100%; color: var(--fs-custom-color-muted); }
+.fs-animation__chips { display: flex; gap: 0.625rem; overflow: hidden; }
+.fs-animation__chip { flex: none; inline-size: 7rem; block-size: 2.75rem; border: 1px solid var(--fs-custom-color-border); border-radius: min(var(--fs-custom-radius-md), 22px); background: var(--fs-custom-color-surface); }
+.fs-animation__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem; }
+.fs-animation__cell { display: grid; justify-items: center; gap: 0.625rem; padding: 1.25rem 0.75rem; border: 1px solid var(--fs-custom-color-border); border-radius: min(var(--fs-custom-radius-lg), 28px); background: var(--fs-custom-color-surface); }
+.fs-animation__dot { display: block; flex: none; inline-size: 3rem; block-size: 3rem; border-radius: 50%; background: color-mix(in srgb, var(--fs-custom-color-primary) 16%, transparent); }
+.fs-animation__dot--box { inline-size: 4rem; block-size: 4rem; border-radius: var(--fs-custom-radius-sm); }
+.fs-animation__list { display: grid; gap: 0.75rem; }
+.fs-animation__item { display: flex; align-items: center; gap: 1rem; padding: 0.875rem; border: 1px solid var(--fs-custom-color-border); border-radius: min(var(--fs-custom-radius-md), 22px); background: var(--fs-custom-color-surface); }
+.fs-animation__cover { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: clamp(4px, var(--fs-custom-radius-lg) - 6px, 14px); }
+@media (min-width: 768px) {
+  .fs-animation__row { grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+}
+@media (forced-colors: active) { .fs-animation__bone, .fs-animation__dot { background: GrayText; } }

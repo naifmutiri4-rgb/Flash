@@ -19,6 +19,21 @@ test('imports, renames, re-exports, namespaces and cycles behave as separate mod
   assert.deepEqual(run(code), [1, 1, 'K,own,same,z', 1, 'k', 'end']);
 });
 
+test('comments on their own lines are left out, code and text beside or like them stay', async () => {
+  const code = await bundleModules('a.js', from({ 'a.js': "// secret one\n/**\n * secret two\n */\nconst url = 'https://x.test/*'; // kept\n  /* secret three */\nconst re = /\\/\\*a/;\n/* secret four */ out.push(url, re.source);\n" }));
+  assert.doesNotMatch(code, /secret (one|two|three)/);
+  assert.match(code, /secret four \*\/ out/); assert.match(code, /\/\/ kept/);
+  assert.deepEqual(run(code), ['https://x.test/*', '\\/\\*a']);
+});
+
+test('the browser gets only what it draws or wires itself, not the sections and forms of the dashboard', async () => {
+  const read = (f) => readFile(new URL(`../../${f}`, import.meta.url), 'utf8');
+  const code = await bundleModules('fs-storefront/client/main.js', read);
+  assert.match(code, /^\/\/ fs-custom\/loading\/skeletons\.js$/m);
+  assert.doesNotMatch(code, /^\/\/ fs-(?:custom\/(?:schema|home|marketing|plans|sections|index)|admin|server)/m);
+  assert.doesNotThrow(() => new vm.Script(code));
+});
+
 test('syntax it does not know is refused, never guessed', async () => {
   for (const src of ["export default 1;", "export * from './b.js';", "import x from './b.js';", "const m = import('./b.js');", "console.log(import.meta.url);", "import './b.js';"]) {
     await assert.rejects(bundleModules('a.js', from({ 'a.js': src, 'b.js': '' })), /cannot be bundled/, src);

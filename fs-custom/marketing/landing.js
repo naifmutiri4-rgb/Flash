@@ -13,7 +13,7 @@ export function landing(props = {}, ctx) {
     ready: () => html`<div class="fs-landing__intro"><div class="fs-landing__content">${heading(level, 'fs-landing__title', title)}${text ? html`<p class="fs-landing__text">${text}</p>` : ''}
 ${points.length ? html`<ul class="fs-landing__points">${points.map((p) => html`<li>${icon({ name: 'check', size: 'sm' }, ctx)}<span>${p}</span></li>`)}</ul>` : ''}
 ${action?.label && action?.url ? buttonStyle({ label: action.label, href: action.url, size: 'lg' }, ctx) : ''}${note ? html`<p class="fs-landing__note">${note}</p>` : ''}</div>
-${media ? html`<div class="fs-landing__media">${productImage({ image, ratio: 'natural', eager }, ctx)}</div>` : ''}</div>
+${media ? html`<div class="fs-landing__media">${productImage({ image, ratio: 'natural', eager, sizes: '(min-width: 768px) 45vw, 100vw' }, ctx)}</div>` : ''}</div>
 ${products.length ? html`<ul class="fs-landing__products">${products.map((product) => html`<li>${productCard({ product, level: level + 1 }, ctx)}</li>`)}</ul>` : ''}`,
   });
 }

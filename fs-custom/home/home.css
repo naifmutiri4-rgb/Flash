@@ -30,6 +30,8 @@
 .fs-section--brand .fs-product-card__media .fs-product-image { border-radius: 0; }
 .fs-section--brand .fs-product-card__body { padding-inline: 0.75rem; }
 .fs-section--brand .fs-product-card__actions { padding: 0 0.75rem 0.75rem; }
+.fs-section--brand .fs-product-card--classic > .fs-wishlist { inset-block-end: 0.75rem; inset-inline-end: 0.75rem; }
+.fs-section--brand .fs-product-card--classic .fs-product-card__badges { padding-inline: 0.75rem; }
 .fs-section--brand :is(.fs-section-title .fs-button-style--link, .fs-rating) { color: inherit; }
 @media (min-width: 768px) {
   .fs-section { padding-block: var(--fs-custom-space-section); }
@@ -45,11 +47,11 @@
   /* A short list fills the row: two wide cards or three, never a row with holes. */
   .fs-section__grid:not(.fs-section__grid--tiles, .fs-section__grid--plans, .fs-section__grid--cols-2):has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Two products lie down: picture beside text, so nothing is blown up or cropped to fill the row. Themes read --fs-custom-card-lying (1 here, unset elsewhere). */
-  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card { --fs-custom-card-lying: 1; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 2fr) minmax(0, 3fr); }
-  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card__media { grid-row: 1 / -1; }
-  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card__media .fs-product-image { inline-size: 100%; block-size: 100%; } /* both: height alone would set the width through aspect-ratio and push the photo over the text */
-  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card__body { padding-inline: 1.25rem 3.5rem; }
-  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card__actions { padding-inline-start: 1.25rem; }
+  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card:where(:not(.fs-product-card--look)) { --fs-custom-card-lying: 1; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 2fr) minmax(0, 3fr); }
+  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card:where(:not(.fs-product-card--look)) .fs-product-card__media { grid-row: 1 / -1; }
+  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card:where(:not(.fs-product-card--look)) .fs-product-card__media .fs-product-image:not(.fs-product-image--art) { inline-size: 100%; block-size: 100%; } /* both: height alone would set the width through aspect-ratio and push the photo over the text */
+  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card:where(:not(.fs-product-card--look)) .fs-product-card__body { padding-inline: 1.25rem; }
+  :is(.fs-section__grid, .fs-carousel__track):has(> :nth-child(2):last-child) .fs-product-card:where(:not(.fs-product-card--look)) .fs-product-card__actions { padding-inline-start: 1.25rem; }
   .fs-carousel__track:has(> :last-child:nth-child(-n + 3)):not(:has(> :only-child)) .fs-carousel__item { flex: 1 1 0; }
 }
 
@@ -113,9 +115,9 @@
 /* A hero may stand on a photo or on a dark ground: the ring brings its own ground along. */
 .fs-hero .fs-button-style:focus-visible { box-shadow: 0 0 0 6px var(--fs-custom-color-background); }
 .fs-hero__media { min-inline-size: 0; }
-/* The stage: a lit, rounded ground. A cut-out picture floats on its light; a photo fills it. */
-.fs-hero__media .fs-product-image { box-sizing: border-box; inline-size: 100%; aspect-ratio: 59 / 47; border: 1px solid var(--fs-core-edge); border-radius: calc(var(--fs-custom-radius-lg) + 8px); background: radial-gradient(52% 46% at 50% 42%, color-mix(in srgb, var(--fs-custom-light) 38%, transparent), transparent 75%), linear-gradient(180deg, color-mix(in srgb, var(--fs-custom-color-surface) 70%, transparent), color-mix(in srgb, var(--fs-custom-color-text) 6%, var(--fs-custom-color-background))); box-shadow: var(--fs-custom-lit), var(--fs-custom-shadow-md); }
-/* Centred: the largest title, a spotlight behind the middle, and the picture in a glass frame that fades into the page. */
+/* The stage: a lit, rounded ground that frames the whole picture. The frame is as deep as its corners need, so they never reach the picture. */
+.fs-hero__media .fs-product-image { box-sizing: border-box; inline-size: 100%; padding: calc((var(--fs-custom-radius-lg) + 8px) * 0.32); border: 1px solid var(--fs-core-edge); border-radius: calc(var(--fs-custom-radius-lg) + 8px); background: radial-gradient(52% 46% at 50% 42%, color-mix(in srgb, var(--fs-custom-light) 38%, transparent), transparent 75%), linear-gradient(180deg, color-mix(in srgb, var(--fs-custom-color-surface) 70%, transparent), color-mix(in srgb, var(--fs-custom-color-text) 6%, var(--fs-custom-color-background))); box-shadow: var(--fs-custom-lit), var(--fs-custom-shadow-md); }
+/* Centred: the largest title, a spotlight behind the middle, and the whole picture in a glass frame. */
 .fs-hero--center { background: radial-gradient(46% 38% at 50% 58%, color-mix(in srgb, var(--fs-custom-light) 26%, transparent), transparent 72%), var(--fs-core-backdrop); }
 .fs-hero--center .fs-hero__content { text-align: center; }
 .fs-hero--center :is(.fs-hero__title, .fs-hero__text, .fs-hero__eyebrow) { margin-inline: auto; }
@@ -123,17 +125,16 @@
 .fs-hero--center .fs-hero__title:where(:dir(rtl)) { letter-spacing: 0; line-height: 1.15; }
 .fs-hero--center .fs-hero__text { max-inline-size: 32em; margin-block-start: 1.375rem; }
 .fs-hero--center :is(.fs-hero__actions, .fs-hero__points) { justify-content: center; }
-.fs-hero--center.fs-hero--media .fs-hero__inner { gap: 2.5rem; padding-block-end: 0; }
-.fs-hero--center .fs-hero__media { box-sizing: border-box; inline-size: 100%; max-inline-size: 860px; margin-inline: auto; padding: 0.5rem 0.5rem 0; border: 1px solid var(--fs-core-edge); border-block-end: 0; border-radius: var(--fs-custom-radius-lg) var(--fs-custom-radius-lg) 0 0; background: var(--fs-core-glass); box-shadow: var(--fs-custom-lit), 0 -20px 60px -30px color-mix(in srgb, var(--fs-custom-color-text) 35%, transparent); -webkit-mask-image: linear-gradient(var(--fs-custom-color-text) 62%, transparent); mask-image: linear-gradient(var(--fs-custom-color-text) 62%, transparent); }
-.fs-hero--center .fs-hero__media .fs-product-image { aspect-ratio: 16 / 10; border: 0; border-radius: calc(var(--fs-custom-radius-lg) - 8px) calc(var(--fs-custom-radius-lg) - 8px) 0 0; box-shadow: none; }
+.fs-hero--center.fs-hero--media .fs-hero__inner { gap: 2.5rem; }
+.fs-hero--center .fs-hero__media { box-sizing: border-box; inline-size: 100%; max-inline-size: 860px; margin-inline: auto; padding: 0.75rem; border: 1px solid var(--fs-core-edge); border-radius: var(--fs-custom-radius-lg); background: var(--fs-core-glass); box-shadow: var(--fs-custom-lit), var(--fs-custom-shadow-md); }
+.fs-hero--center .fs-hero__media .fs-product-image { padding: 0; border: 0; border-radius: clamp(0px, var(--fs-custom-radius-lg) - 8px, 14px); box-shadow: none; }
 .fs-hero--full .fs-hero__inner { inline-size: 100%; padding-block: 0; gap: 0; }
 .fs-hero--full .fs-hero__media { grid-row: 1; }
-.fs-hero--full .fs-hero__media .fs-product-image { border: 0; border-radius: 0; box-shadow: none; aspect-ratio: 16 / 9; }
-/* Text always sits on a solid panel: no photo can break its contrast. */
+.fs-hero--full .fs-hero__media .fs-product-image { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+/* The words stand under the picture on their own ground: they never cover it, and no photo can break their contrast. */
 .fs-hero--full .fs-hero__content { background: var(--fs-custom-color-background); padding: 1.75rem 1rem; }
 @media (max-width: 767px) {
   .fs-hero__actions .fs-button-style { flex: 1 1 100%; }
-  .fs-hero--split .fs-hero__media .fs-product-image { aspect-ratio: 9 / 10; }
 }
 @media (min-width: 768px) {
   .fs-hero__inner { padding-block: 4.5rem; gap: 3rem; }
@@ -143,9 +144,7 @@
   .fs-hero--center .fs-hero__title { font-size: calc(clamp(2.5rem, 7.4vw, 5rem) * var(--fs-custom-font-scale)); }
   .fs-hero--center .fs-hero__text { font-size: calc(1.125rem * var(--fs-custom-font-scale)); }
   .fs-hero--center.fs-hero--media .fs-hero__inner { gap: 3.5rem; }
-  .fs-hero--full .fs-hero__inner { display: block; position: relative; }
-  .fs-hero--full .fs-hero__media .fs-product-image { aspect-ratio: 21 / 9; min-block-size: 30rem; }
-  .fs-hero--full .fs-hero__content { position: absolute; z-index: 1; inset-block-end: 2.5rem; inset-inline-start: max(1rem, (100% - var(--fs-custom-container-width)) / 2); max-inline-size: 34rem; padding: 2.25rem; border: 1px solid var(--fs-core-edge); border-radius: calc(var(--fs-custom-radius-lg) + 8px); box-shadow: var(--fs-custom-shadow-md); }
+  .fs-hero--full .fs-hero__content { box-sizing: border-box; inline-size: min(100%, var(--fs-custom-container-width) + 2rem); margin-inline: auto; padding: 2.5rem 1rem 3rem; }
 }
 /* Built to lead into numbers: a very large title, the words beside its last line. */
 .fs-hero--numbers .fs-hero__inner { padding-block-end: 2.5rem; }
@@ -161,17 +160,17 @@
   .fs-hero--numbers .fs-hero__actions { margin-block-start: 1.375rem; }
 }
 
-.fs-slider { position: relative; background: var(--fs-custom-color-surface); }
+.fs-slider { position: relative; display: flow-root; padding-block-end: 1rem; background: var(--fs-custom-color-surface); }
 .fs-slider__viewport { position: relative; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: inline mandatory; scrollbar-width: none; }
 .fs-slider__viewport::-webkit-scrollbar { display: none; }
 .fs-slider__slide { position: relative; flex: 0 0 100%; min-inline-size: 0; scroll-snap-align: start; display: flex; flex-direction: column; }
-.fs-slider__slide > .fs-product-image { inline-size: 100%; aspect-ratio: 16 / 9; border-radius: 0; }
-.fs-slider__content { padding: 1.5rem 1rem 4.75rem; }
+.fs-slider__slide > .fs-product-image { inline-size: 100%; border-radius: 0; }
+.fs-slider__content { padding: 1.5rem 1rem; }
 .fs-slider__title { font-size: calc(clamp(1.5rem, 1.1rem + 2vw, 2.5rem) * var(--fs-custom-font-scale)); text-wrap: balance; }
 .fs-slider__text { margin: 0.6rem 0 0; line-height: 1.7; color: var(--fs-custom-color-muted); }
 .fs-slider__content .fs-button-style { margin-block-start: 1.1rem; }
 .fs-slider__slide--text .fs-slider__content { margin-block: auto; padding-block-start: 3rem; }
-.fs-slider__controls { position: absolute; inset-block-end: 1rem; inset-inline-start: 1rem; display: flex; align-items: center; gap: 0.25rem; padding: 0.15rem; border-radius: var(--fs-core-radius-button); background: var(--fs-custom-color-background); color: var(--fs-custom-color-text); }
+.fs-slider__controls { display: flex; align-items: center; gap: 0.25rem; inline-size: fit-content; margin: 0.75rem 1rem 0; padding: 0.15rem; border-radius: var(--fs-core-radius-button); background: var(--fs-custom-color-background); color: var(--fs-custom-color-text); }
 .fs-slider__controls[hidden], .fs-carousel__controls[hidden], .fs-product-gallery__controls[hidden] { display: none; }
 .fs-slider__button { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: var(--fs-core-radius-button); background: transparent; color: inherit; cursor: pointer; }
 .fs-slider__button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
@@ -179,11 +178,10 @@
 .fs-slider__when-playing, .fs-slider[data-fs-playing="true"] .fs-slider__when-paused { display: none; }
 .fs-slider__when-paused, .fs-slider[data-fs-playing="true"] .fs-slider__when-playing { display: grid; }
 @media (min-width: 768px) {
-  .fs-slider__slide { min-block-size: 26rem; justify-content: end; }
-  .fs-slider__slide > .fs-product-image { position: absolute; inset: 0; aspect-ratio: auto; block-size: 100%; }
-  .fs-slider__content { position: relative; max-inline-size: 32rem; margin: 2rem; margin-block-end: 5rem; margin-inline-start: max(1rem, (100% - var(--fs-custom-container-width)) / 2); padding: 1.75rem; border-radius: var(--fs-custom-radius-lg); background: var(--fs-custom-color-background); border: 1px solid var(--fs-core-edge); box-shadow: var(--fs-custom-shadow-md); }
-  .fs-slider__slide--text .fs-slider__content { max-inline-size: 44rem; background: transparent; padding-inline: 0; border: 0; box-shadow: none; }
-  .fs-slider__controls { inset-inline-start: max(1rem, (100% - var(--fs-custom-container-width)) / 2); }
+  .fs-slider__content { box-sizing: border-box; inline-size: min(100% - 2rem, var(--fs-custom-container-width)); margin-inline: auto; padding: 1.75rem 0; }
+  .fs-slider__content :is(.fs-slider__title, .fs-slider__text) { max-inline-size: 32em; }
+  .fs-slider__slide--text .fs-slider__content { padding-block: 3.5rem 2rem; }
+  .fs-slider__controls { margin-inline-start: max(1rem, (100% - var(--fs-custom-container-width)) / 2); }
 }
 
 .fs-carousel { position: relative; }
@@ -199,7 +197,7 @@
 .fs-custom-section__title { font-size: calc(clamp(1.75rem, 4.4vw, 2.875rem) * var(--fs-custom-font-scale)); text-wrap: balance; }
 .fs-custom-section__title:not(:last-child) { margin-block-end: 1rem; }
 .fs-custom-section__content > .fs-button-style { margin-block-start: 1.5rem; }
-.fs-custom-section__media .fs-product-image { inline-size: 100%; aspect-ratio: 4 / 3; border-radius: var(--fs-custom-radius-lg); box-shadow: 0 0 0 1px var(--fs-core-edge); }
+.fs-custom-section__media .fs-product-image { inline-size: 100%; border-radius: min(var(--fs-custom-radius-lg), 18px); box-shadow: 0 0 0 1px var(--fs-core-edge); }
 @media (min-width: 768px) {
   .fs-custom-section--media { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 3.5rem; }
   .fs-custom-section--media-start .fs-custom-section__media { order: -1; }

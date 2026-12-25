@@ -59,11 +59,11 @@
       "fields": [
         {
           "id": "font_heading",
-          "default": "readex-pro"
+          "default": "thmanyahsans"
         },
         {
           "id": "font_body",
-          "default": "readex-pro"
+          "default": "thmanyahsans"
         }
       ]
     },
@@ -72,15 +72,15 @@
       "fields": [
         {
           "id": "radius_sm",
-          "default": 10
+          "default": 12
         },
         {
           "id": "radius_md",
-          "default": 18
+          "default": 20
         },
         {
           "id": "radius_lg",
-          "default": 24
+          "default": 28
         },
         {
           "id": "shadow",
@@ -102,6 +102,71 @@
         {
           "id": "card_ratio",
           "default": "landscape"
+        }
+      ]
+    },
+    {
+      "id": "templates",
+      "fields": [
+        {
+          "id": "card_shape",
+          "default": "soft"
+        },
+        {
+          "id": "card_template",
+          "default": "calm"
+        },
+        {
+          "id": "hero_template",
+          "default": "frame"
+        },
+        {
+          "id": "banner_template",
+          "default": "coupon"
+        },
+        {
+          "id": "note_template",
+          "default": "highlight"
+        },
+        {
+          "id": "description_template",
+          "default": "timeline"
+        },
+        {
+          "id": "header_template",
+          "default": "pill"
+        },
+        {
+          "id": "footer_template",
+          "default": "ticket"
+        },
+        {
+          "id": "promo_template",
+          "default": "stripes"
+        },
+        {
+          "id": "category_template",
+          "default": "tags"
+        },
+        {
+          "id": "trust_template",
+          "default": "circles"
+        },
+        {
+          "id": "reviews_template",
+          "default": "stars"
+        },
+        {
+          "id": "faq_template",
+          "default": "theme"
+        },
+        {
+          "id": "steps_template",
+          "default": "bars"
+        },
+        {
+          "id": "news_template",
+          "default": "ticket"
         }
       ]
     },
@@ -138,6 +203,18 @@
               },
               "css": "0px"
             }
+          ],
+          "conditions": [
+            {
+              "field": "card_template",
+              "op": "=",
+              "value": "theme"
+            },
+            {
+              "field": "card_shape",
+              "op": "=",
+              "value": "theme"
+            }
           ]
         },
         {
@@ -147,7 +224,7 @@
             "ar": "ملء وجه البطاقة",
             "en": "Card face image"
           },
-          "default": "cover",
+          "default": "contain",
           "cssVar": "--fs-custom-face-fit",
           "options": [
             {
@@ -199,6 +276,13 @@
                 "--fs-custom-hero-ink": "var(--fs-custom-color-text)"
               }
             }
+          ],
+          "conditions": [
+            {
+              "field": "hero_template",
+              "op": "=",
+              "value": "theme"
+            }
           ]
         }
       ]
@@ -237,7 +321,26 @@
     ],
     "default": [
       {
-        "id": "hero-1",
+        "id": "promo-banner-1",
+        "type": "promo-banner",
+        "slot": "header.start",
+        "settings": {
+          "text": {
+            "ar": "رمزك في صفحة الطلب بعد الدفع",
+            "en": "Your code is on the order page after payment"
+          },
+          "more": [
+            {
+              "text": {
+                "ar": "تأكد من الفئة والدولة قبل الشراء",
+                "en": "Check the value and country before you buy"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "hero-2",
         "type": "hero",
         "settings": {
           "layout": "split",
@@ -257,7 +360,7 @@
         }
       },
       {
-        "id": "category-grid-2",
+        "id": "category-grid-3",
         "type": "category-grid",
         "settings": {
           "title": {
@@ -269,7 +372,7 @@
         }
       },
       {
-        "id": "product-grid-3",
+        "id": "product-grid-4",
         "type": "product-grid",
         "settings": {
           "title": {
@@ -282,7 +385,7 @@
         }
       },
       {
-        "id": "steps-4",
+        "id": "steps-5",
         "type": "steps",
         "settings": {
           "title": {
@@ -325,7 +428,7 @@
         }
       },
       {
-        "id": "product-carousel-5",
+        "id": "product-carousel-6",
         "type": "product-carousel",
         "settings": {
           "title": {
@@ -336,9 +439,217 @@
         }
       },
       {
-        "id": "faq-6",
-        "type": "faq",
+        "id": "trust-bar-7",
+        "type": "trust-bar",
+        "settings": {
+          "items": [
+            {
+              "icon": "tag",
+              "title": {
+                "ar": "السعر واضح",
+                "en": "Clear prices"
+              },
+              "text": {
+                "ar": "تشوف السعر والخيارات قبل الدفع.",
+                "en": "You see the price and options before you pay."
+              }
+            },
+            {
+              "icon": "lock",
+              "title": {
+                "ar": "دفع آمن",
+                "en": "Secure payment"
+              },
+              "text": {
+                "ar": "اختر طريقة الدفع المناسبة لك.",
+                "en": "Choose the payment method that suits you."
+              }
+            },
+            {
+              "icon": "box",
+              "title": {
+                "ar": "تابع طلبك",
+                "en": "Follow your order"
+              },
+              "text": {
+                "ar": "حالة الطلب في صفحة طلباتك.",
+                "en": "Its status is on your orders page."
+              }
+            },
+            {
+              "icon": "headset",
+              "title": {
+                "ar": "دعم من فريقنا",
+                "en": "Support from our team"
+              },
+              "text": {
+                "ar": "اكتب لنا إذا احتجت مساعدة.",
+                "en": "Write to us if you need help."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "testimonials-8",
+        "type": "testimonials",
         "settings": {}
+      },
+      {
+        "id": "faq-9",
+        "type": "faq",
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أعرف البطاقة المناسبة؟",
+                "en": "How do I pick the right card?"
+              },
+              "answer": {
+                "ar": "شوف الفئة والدولة المكتوبة في صفحة البطاقة قبل الشراء.",
+                "en": "Check the value and the country on the card page before you buy."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين ألقى الرمز بعد الدفع؟",
+                "en": "Where is my code after payment?"
+              },
+              "answer": {
+                "ar": "في صفحة الطلب وفي حسابك.",
+                "en": "On the order page and in your account."
+              }
+            },
+            {
+              "question": {
+                "ar": "متى أعرف المبلغ النهائي؟",
+                "en": "When do I see the final amount?"
+              },
+              "answer": {
+                "ar": "يظهر لك المبلغ كامل قبل ما تأكد الدفع.",
+                "en": "The full amount is shown before you confirm payment."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "newsletter-band-10",
+        "type": "newsletter-band",
+        "settings": {}
+      },
+      {
+        "id": "banner-11",
+        "type": "banner",
+        "slot": "product.after-details",
+        "settings": {
+          "eyebrow": {
+            "ar": "قبل الشراء",
+            "en": "Before you buy"
+          },
+          "title": {
+            "ar": "تأكد من الفئة والدولة",
+            "en": "Check the value and the country"
+          },
+          "text": {
+            "ar": "بعد الدفع تلقى الرمز في صفحة طلبك وفي حسابك.",
+            "en": "After payment the code is on your order page and in your account."
+          },
+          "size": "md"
+        }
+      },
+      {
+        "id": "features-12",
+        "type": "features",
+        "slot": "product.after-details",
+        "settings": {
+          "columns": 4,
+          "items": [
+            {
+              "icon": "tag",
+              "title": {
+                "ar": "السعر واضح",
+                "en": "Clear prices"
+              },
+              "text": {
+                "ar": "تشوف السعر والخيارات قبل الدفع.",
+                "en": "You see the price and options before you pay."
+              }
+            },
+            {
+              "icon": "lock",
+              "title": {
+                "ar": "دفع آمن",
+                "en": "Secure payment"
+              },
+              "text": {
+                "ar": "اختر طريقة الدفع المناسبة لك.",
+                "en": "Choose the payment method that suits you."
+              }
+            },
+            {
+              "icon": "box",
+              "title": {
+                "ar": "تابع طلبك",
+                "en": "Follow your order"
+              },
+              "text": {
+                "ar": "حالة الطلب في صفحة طلباتك.",
+                "en": "Its status is on your orders page."
+              }
+            },
+            {
+              "icon": "headset",
+              "title": {
+                "ar": "دعم من فريقنا",
+                "en": "Support from our team"
+              },
+              "text": {
+                "ar": "اكتب لنا إذا احتجت مساعدة.",
+                "en": "Write to us if you need help."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "faq-13",
+        "type": "faq",
+        "slot": "product.after-details",
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أعرف البطاقة المناسبة؟",
+                "en": "How do I pick the right card?"
+              },
+              "answer": {
+                "ar": "شوف الفئة والدولة المكتوبة في صفحة البطاقة قبل الشراء.",
+                "en": "Check the value and the country on the card page before you buy."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين ألقى الرمز بعد الدفع؟",
+                "en": "Where is my code after payment?"
+              },
+              "answer": {
+                "ar": "في صفحة الطلب وفي حسابك.",
+                "en": "On the order page and in your account."
+              }
+            },
+            {
+              "question": {
+                "ar": "متى أعرف المبلغ النهائي؟",
+                "en": "When do I see the final amount?"
+              },
+              "answer": {
+                "ar": "يظهر لك المبلغ كامل قبل ما تأكد الدفع.",
+                "en": "The full amount is shown before you confirm payment."
+              }
+            }
+          ]
+        }
       }
     ]
   }

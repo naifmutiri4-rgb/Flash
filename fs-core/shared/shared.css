@@ -33,7 +33,7 @@ html:has(.fs-app) { scroll-padding-block: 84px calc(94px + env(safe-area-inset-b
 }
 .fs-app__icon { flex: none; }
 .fs-app__icon--flip:dir(rtl) { transform: scaleX(-1); }
-.fs-app__money { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fs-app__money { white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 
 /* Glass: a see-through fill, a blur behind it, a one-pixel edge, a lit upper line and a soft shadow. */
 .fs-app__card, .fs-app__empty, .fs-auth, .fs-error, .fs-notification__item, .fs-modal__panel, .fs-mobile-nav__panel, .fs-mobile-nav__tabs, .fs-layout__crumb-list {
@@ -256,6 +256,8 @@ html:has(.fs-app) { scroll-padding-block: 84px calc(94px + env(safe-area-inset-b
 /* The next page on its way (client/loading.js): laid over the old one, so nothing moves. */
 .fs-loading__page { position: fixed; inset: 0; z-index: calc(var(--fs-core-z-header) - 1); display: grid; align-content: center; padding: calc(var(--fs-core-header-height) + 24px) var(--fs-core-gutter) calc(var(--fs-core-tabbar-height) + 24px); overflow: hidden; background: var(--fs-core-light); animation: fs-core-fade 200ms ease-out; }
 .fs-loading__page:has(> .fs-loading__home) { align-content: start; }
+/* The page drawn by the theme brings its own side margins. */
+.fs-loading__page--shape { align-content: start; grid-template-columns: minmax(0, 1fr); padding-block-start: var(--fs-core-header-height); padding-inline: 0; }
 .fs-loading__home { display: grid; gap: var(--fs-core-space-6); inline-size: 100%; max-inline-size: var(--fs-core-container-width); margin-inline: auto; }
 .fs-loading__hero { display: grid; gap: var(--fs-core-space-5); align-items: center; }
 .fs-loading__hero > .fs-loading__bar { block-size: 220px; border-radius: var(--fs-core-radius-lg); }

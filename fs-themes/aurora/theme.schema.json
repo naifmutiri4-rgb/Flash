@@ -59,11 +59,11 @@
       "fields": [
         {
           "id": "font_heading",
-          "default": "cairo"
+          "default": "thmanyahsans"
         },
         {
           "id": "font_body",
-          "default": "cairo"
+          "default": "thmanyahsans"
         }
       ]
     },
@@ -72,15 +72,15 @@
       "fields": [
         {
           "id": "radius_sm",
-          "default": 8
+          "default": 12
         },
         {
           "id": "radius_md",
-          "default": 14
+          "default": 18
         },
         {
           "id": "radius_lg",
-          "default": 22
+          "default": 26
         },
         {
           "id": "shadow",
@@ -94,6 +94,71 @@
         {
           "id": "space_section",
           "default": 4.5
+        }
+      ]
+    },
+    {
+      "id": "templates",
+      "fields": [
+        {
+          "id": "card_shape",
+          "default": "soft"
+        },
+        {
+          "id": "card_template",
+          "default": "stub"
+        },
+        {
+          "id": "hero_template",
+          "default": "ticket"
+        },
+        {
+          "id": "banner_template",
+          "default": "coupon"
+        },
+        {
+          "id": "note_template",
+          "default": "reply"
+        },
+        {
+          "id": "description_template",
+          "default": "checks"
+        },
+        {
+          "id": "header_template",
+          "default": "capsule"
+        },
+        {
+          "id": "footer_template",
+          "default": "raised"
+        },
+        {
+          "id": "promo_template",
+          "default": "lamp"
+        },
+        {
+          "id": "category_template",
+          "default": "tags"
+        },
+        {
+          "id": "trust_template",
+          "default": "strip"
+        },
+        {
+          "id": "reviews_template",
+          "default": "bubble"
+        },
+        {
+          "id": "faq_template",
+          "default": "theme"
+        },
+        {
+          "id": "steps_template",
+          "default": "bars"
+        },
+        {
+          "id": "news_template",
+          "default": "ticket"
         }
       ]
     },
@@ -138,6 +203,13 @@
               },
               "css": "0"
             }
+          ],
+          "conditions": [
+            {
+              "field": "hero_template",
+              "op": "=",
+              "value": "theme"
+            }
           ]
         }
       ]
@@ -176,7 +248,26 @@
     ],
     "default": [
       {
-        "id": "hero-1",
+        "id": "promo-banner-1",
+        "type": "promo-banner",
+        "slot": "header.start",
+        "settings": {
+          "text": {
+            "ar": "اختر باقتك وتابعها من حسابك",
+            "en": "Choose a plan and follow it from your account"
+          },
+          "more": [
+            {
+              "text": {
+                "ar": "السعر واضح قبل الدفع",
+                "en": "Clear price before you pay"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "hero-2",
         "type": "hero",
         "settings": {
           "layout": "split",
@@ -201,7 +292,7 @@
         }
       },
       {
-        "id": "trust-bar-2",
+        "id": "trust-bar-3",
         "type": "trust-bar",
         "settings": {
           "items": [
@@ -230,12 +321,12 @@
         }
       },
       {
-        "id": "plans-3",
+        "id": "plans-4",
         "type": "plans",
         "settings": {}
       },
       {
-        "id": "product-carousel-4",
+        "id": "product-carousel-5",
         "type": "product-carousel",
         "settings": {
           "title": {
@@ -246,14 +337,14 @@
         }
       },
       {
-        "id": "plan-comparison-5",
+        "id": "plan-comparison-6",
         "type": "plan-comparison",
         "settings": {
           "tone": "surface"
         }
       },
       {
-        "id": "steps-6",
+        "id": "steps-7",
         "type": "steps",
         "settings": {
           "title": {
@@ -295,14 +386,165 @@
         }
       },
       {
-        "id": "testimonials-7",
+        "id": "testimonials-8",
         "type": "testimonials",
         "settings": {}
       },
       {
-        "id": "faq-8",
+        "id": "faq-9",
         "type": "faq",
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أطلب؟",
+                "en": "How do I order?"
+              },
+              "answer": {
+                "ar": "اختر المنتج وخياراته، أضفه للسلة، وأكمل الدفع.",
+                "en": "Choose the product and its options, add it to the cart and complete payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين أتابع اشتراكي؟",
+                "en": "Where do I follow my subscription?"
+              },
+              "answer": {
+                "ar": "في صفحة اشتراكاتك داخل حسابك.",
+                "en": "On your subscriptions page, in your account."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين ألقى الرمز بعد الدفع؟",
+                "en": "Where is my code after payment?"
+              },
+              "answer": {
+                "ar": "في صفحة الطلب وفي حسابك.",
+                "en": "On the order page and in your account."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "newsletter-band-10",
+        "type": "newsletter-band",
         "settings": {}
+      },
+      {
+        "id": "banner-11",
+        "type": "banner",
+        "slot": "product.after-details",
+        "settings": {
+          "eyebrow": {
+            "ar": "عن الاشتراك",
+            "en": "About the subscription"
+          },
+          "title": {
+            "ar": "كل شي في حسابك",
+            "en": "It all lives in your account"
+          },
+          "text": {
+            "ar": "مدة الاشتراك وحالته تلقاها في صفحة اشتراكاتك.",
+            "en": "Its length and status are on your subscriptions page."
+          },
+          "size": "md"
+        }
+      },
+      {
+        "id": "features-12",
+        "type": "features",
+        "slot": "product.after-details",
+        "settings": {
+          "columns": 4,
+          "items": [
+            {
+              "icon": "tag",
+              "title": {
+                "ar": "السعر واضح",
+                "en": "Clear prices"
+              },
+              "text": {
+                "ar": "تشوف السعر والخيارات قبل الدفع.",
+                "en": "You see the price and options before you pay."
+              }
+            },
+            {
+              "icon": "lock",
+              "title": {
+                "ar": "دفع آمن",
+                "en": "Secure payment"
+              },
+              "text": {
+                "ar": "اختر طريقة الدفع المناسبة لك.",
+                "en": "Choose the payment method that suits you."
+              }
+            },
+            {
+              "icon": "box",
+              "title": {
+                "ar": "تابع طلبك",
+                "en": "Follow your order"
+              },
+              "text": {
+                "ar": "حالة الطلب في صفحة طلباتك.",
+                "en": "Its status is on your orders page."
+              }
+            },
+            {
+              "icon": "headset",
+              "title": {
+                "ar": "دعم من فريقنا",
+                "en": "Support from our team"
+              },
+              "text": {
+                "ar": "اكتب لنا إذا احتجت مساعدة.",
+                "en": "Write to us if you need help."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "faq-13",
+        "type": "faq",
+        "slot": "product.after-details",
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أطلب؟",
+                "en": "How do I order?"
+              },
+              "answer": {
+                "ar": "اختر المنتج وخياراته، أضفه للسلة، وأكمل الدفع.",
+                "en": "Choose the product and its options, add it to the cart and complete payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين أتابع اشتراكي؟",
+                "en": "Where do I follow my subscription?"
+              },
+              "answer": {
+                "ar": "في صفحة اشتراكاتك داخل حسابك.",
+                "en": "On your subscriptions page, in your account."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين ألقى الرمز بعد الدفع؟",
+                "en": "Where is my code after payment?"
+              },
+              "answer": {
+                "ar": "في صفحة الطلب وفي حسابك.",
+                "en": "On the order page and in your account."
+              }
+            }
+          ]
+        }
       }
     ]
   }

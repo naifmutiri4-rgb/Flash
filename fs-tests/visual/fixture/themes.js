@@ -1,5 +1,5 @@
 // The real storefront with a built-in theme, exactly as a store gets it on its first day: default settings, default sections, the preview's sample goods. No database.
-// The host name picks the theme: http://<theme>.localhost:<port>/
+// The host name picks the theme: http://<theme>.localhost:<port>/ and the header x-fs-lazy turns on the merchant's lazy loading option.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -55,7 +55,7 @@ export async function createThemes(root) {
       return items ? { status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items }) } : null;
     }
     const at = errors.length;
-    const mine = { ...services, themes: { ...services.themes, getActive: async () => ({ publicationId: `pub-${id}`, themeId: id, version: p.manifest.version, hash: p.hash, settings: p.settings, sections: p.sections }) } };
+    const mine = { ...services, themes: { ...services.themes, getActive: async () => ({ publicationId: `pub-${id}`, themeId: id, version: p.manifest.version, hash: p.hash, settings: headers['x-fs-lazy'] ? { ...p.settings, lazy_loading: true } : p.settings, sections: p.sections }) } };
     const locale = pathname.startsWith('/en') ? 'en' : 'ar';
     const r = await handleStorefront({ url, method: 'GET', headers }, { services: mine, store: STORE, session: { customer: createFixtures({ locale }).customer, csrf: 'x', currency: 'SAR' } });
     // A section or page that failed to load is left out of the page quietly; here it has to be loud.

@@ -12,12 +12,13 @@
   --fs-custom-color-success: #3dd68c;
   --fs-custom-color-danger: #ff9592;
   --fs-custom-color-warning: #ffca16;
-  --fs-custom-font-heading: "El Messiri", system-ui, sans-serif;
-  --fs-custom-font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-heading: "thmanyahserifdisplay", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-body: "thmanyahsans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-card: var(--fs-custom-font-body);
   --fs-custom-font-scale: 1;
-  --fs-custom-radius-sm: 2px;
-  --fs-custom-radius-md: 2px;
-  --fs-custom-radius-lg: 4px;
+  --fs-custom-radius-sm: 12px;
+  --fs-custom-radius-md: 18px;
+  --fs-custom-radius-lg: 26px;
   --fs-custom-shadow-sm: none;
   --fs-custom-shadow-md: none;
   --fs-custom-container-width: 1120px;

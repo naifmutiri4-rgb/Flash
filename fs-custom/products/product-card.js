@@ -6,10 +6,9 @@ import { rating } from '../extensions/rating.js';
 import { wishlist } from '../extensions/wishlist.js';
 import { moneyParts } from '../client/money-parts.js';
 import { isColours } from './product-options.js';
+import { cardLook, isClassic } from '../looks/looks.js';
 
-/** Themes drawn before the library look: each places the button, the frame and its own lines on the card, so they keep the plain card. */
-const CLASSIC = new Set(['aurora', 'dukhoon', 'fihris', 'mono', 'oasis', 'ramz', 'sofra', 'tayya']);
-export const isClassic = (ctx) => CLASSIC.has(ctx.theme?.id);
+export { isClassic };
 
 /** The number large and its currency small, as the library writes a price. The text stays exactly what the formatter gave. */
 function bigMoney(value, ctx, block) {
@@ -54,18 +53,19 @@ export function buyButton(product, ctx, { block = true, variant = 'primary', siz
   }, ctx);
 }
 
-/** productCard({ product, eager?, level?, wished?, showWishlist?, compact?, open? }) — `open` drops the box round the words and lets the 4 by 5 picture stand alone. */
+/** productCard({ product, eager?, level?, wished?, showWishlist?, compact?, open? }) — `open` drops the box round the words. The picture always shows whole: badge, heart and button have their own places beside or under it. */
 export function productCard(props = {}, ctx) {
   const { product, eager, level = 3, wished = false, showWishlist = true, compact = false, open = false } = props;
-  const classic = isClassic(ctx);
+  const looks = cardLook(ctx);
+  const classic = !looks && isClassic(ctx);
   return view({
-    block: 'fs-product-card', tag: 'article', mods: [product?.type, compact && 'compact', classic ? 'classic' : open && 'open', product && !product.inStock && 'sold-out'],
+    block: 'fs-product-card', tag: 'article', mods: [product?.type, compact && 'compact', ...(looks ?? [classic ? 'classic' : open && 'open']), product && !product.inStock && 'sold-out'],
     state: resolveState(props, !product), props, ctx, skeleton: { variant: 'cards', count: 1 }, empty: { title: ctx.t('custom.product.empty') },
     attributes: { 'data-fs-product-id': product?.id },
     ready: () => {
       const saving = hasPriceRange(product) ? 0 : savingPercent(product.price, product.compareAt);
       return html`<div class="fs-product-card__media">
-  ${productImage({ image: product.images?.[0], alt: '', type: product.type, eager, sizes: '(min-width: 1280px) 280px, (min-width: 768px) 33vw, 50vw' }, ctx)}
+  ${productImage({ image: product.images?.[0], alt: '', type: product.type, eager, whole: true, sizes: '(min-width: 1280px) 280px, (min-width: 768px) 33vw, 50vw' }, ctx)}
   <span class="fs-product-card__badges">${product.badge ? badge({ label: product.badge }, ctx) : saving ? badge({ label: ctx.t('custom.price.save', { percent: saving }), tone: 'primary' }, ctx) : ''}</span>
 </div>
 <div class="fs-product-card__body">

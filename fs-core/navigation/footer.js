@@ -5,6 +5,7 @@ import { resolveState } from '../shared/state.js';
 import { loading } from '../shared/loading.js';
 import { localised } from '../shared/ui.js';
 import { navLink } from './navbar.js';
+import { templateClass } from './templates.js';
 
 const NETWORKS = { x: 'X', twitter: 'X', instagram: 'Instagram', snapchat: 'Snapchat', tiktok: 'TikTok', whatsapp: 'WhatsApp', facebook: 'Facebook', youtube: 'YouTube', telegram: 'Telegram', linkedin: 'LinkedIn' };
 const METHODS = { mada: 'mada', visa: 'Visa', mastercard: 'Mastercard', applepay: 'Apple Pay', stcpay: 'STC Pay', googlepay: 'Google Pay', amex: 'Amex', paypal: 'PayPal', tabby: 'Tabby', tamara: 'Tamara' };
@@ -15,7 +16,7 @@ export function footer(props = {}, ctx) {
   const { t } = ctx;
   const name = localised(ctx.store?.name, ctx);
   const whatsapp = String(contact.whatsapp ?? '').replace(/\D/g, '');
-  return html`${slot('footer.before', ctx)}<footer${attrs({ class: cx('fs-footer', state === 'ready' && !columns.length && !social.length && 'fs-footer--compact'), 'data-fs-state': state, 'aria-busy': state === 'loading' ? 'true' : null })}>
+  return html`${slot('footer.before', ctx)}<footer${attrs({ class: cx('fs-footer', state === 'ready' && !columns.length && !social.length && 'fs-footer--compact', templateClass(ctx, 'footer_template', 'fs-footer')), 'data-fs-state': state, 'aria-busy': state === 'loading' ? 'true' : null })}>
   <div class="fs-footer__inner">
     ${state === 'loading' ? loading({ variant: 'lines' }, ctx) : html`<div class="fs-footer__about">
       <p class="fs-footer__name">${name}</p>

@@ -5,6 +5,7 @@ import path from 'node:path';
 import * as core from '../fs-core/index.js';
 import { html, raw } from '../fs-core/shared/html.js';
 import * as custom from '../fs-custom/index.js';
+import { lazyOn } from '../fs-custom/loading/option.js';
 import { codeUrl, getBuild, serveAsset, storeCssUrl, themeCssUrl, themeSchema } from './assets.js';
 import { DICTIONARIES, createContext } from './client/context.js';
 import { localePath, safeRedirect, splitLocale } from './client/urls.js';
@@ -204,6 +205,11 @@ export async function handleStorefront(req, { services: live, store, session = {
 /** Pages on which the store's own script runs. Anything not listed runs without it. */
 const CODE_PAGES = new Set(['home', 'products', 'category', 'product', 'plans', 'offers', 'blog', 'article', 'page', 'search', 'wishlist']);
 
+
+/** The sections a shopper meets first on the home page, by shape only: the browser draws their outline while that page is on its way. */
+const homeOutline = (sections) => (sections ?? []).filter((s) => s.slot === 'home.main' && !s.hidden && !s.disabled).slice(0, 3)
+  .map(({ type, settings: s = {} }) => ({ type, layout: s?.layout, columns: s?.columns, image: Boolean(s?.image?.url) }));
+
 function render({ env, page, theme, look, build, matched, plans, infoLinks, hasBlog, code, token, pathname, base, indexable }) {
   const { ctx, view, categories, cart, origin, store } = env;
   const status = page.status ?? 200;
@@ -248,6 +254,7 @@ function render({ env, page, theme, look, build, matched, plans, infoLinks, hasB
       theme: ctx.theme && { ...ctx.theme, contract: theme.contract ?? `^${CONTRACT}` },
       store: view, customer: ctx.customer && { id: ctx.customer.id, name: ctx.customer.name, phone: ctx.customer.phone, email: ctx.customer.email },
       cart, wishlistIds: [...env.wishlistIds], route: { name, params: matched?.params ?? {}, status }, uiLocale: uiLocale(ctx.locale), previewToken: token ?? undefined, ...page.data,
+      outline: lazyOn(ctx) ? homeOutline(theme?.sections) : undefined,
     },
   });
   return reply(status, {

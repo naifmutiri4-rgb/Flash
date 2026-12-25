@@ -12,12 +12,13 @@
   --fs-custom-color-success: #207852;
   --fs-custom-color-danger: #c92b30;
   --fs-custom-color-warning: #995a07;
-  --fs-custom-font-heading: "Baloo Bhaijaan 2", system-ui, sans-serif;
-  --fs-custom-font-body: "Tajawal", system-ui, sans-serif;
+  --fs-custom-font-heading: "thmanyahserifdisplay", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-body: "thmanyahsans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-card: var(--fs-custom-font-body);
   --fs-custom-font-scale: 1;
-  --fs-custom-radius-sm: 12px;
-  --fs-custom-radius-md: 12px;
-  --fs-custom-radius-lg: 24px;
+  --fs-custom-radius-sm: 14px;
+  --fs-custom-radius-md: 18px;
+  --fs-custom-radius-lg: 28px;
   --fs-custom-shadow-sm: none;
   --fs-custom-shadow-md: none;
   --fs-custom-container-width: 1080px;

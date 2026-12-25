@@ -58,6 +58,47 @@ const TRADES = {
     products: [['كريم للجسم', 'Body cream', 'jar'], ['تدريب شخصي', 'Personal training', 'fitness', 'service'], ['شمعة معطّرة', 'Scented candle', 'candle'], ['بطاقة هدية', 'Gift card', 'gift'], ['عناية بالبشرة', 'Skin care session', 'jar', 'service'], ['حمّام زيوت', 'Oil bath', 'spa'], ['جلسة تدليك (45 دقيقة)', 'Massage session (45 minutes)', 'spa'],
       ['تدريب شهري', 'Monthly training', 'fitness'], ['تدريب 3 أشهر', 'Three months of training', 'fitness'], ['تدريب سنة', 'A year of training', 'fitness']],
   },
+  pulse: {
+    categories: [['الأحذية', 'Shoes', 'shoes'], ['السماعات', 'Audio', 'headphones'], ['الحقائب', 'Bags', 'backpack'], ['للخارج', 'Outdoors', 'bottle']],
+    option: option(SIZE, ['وسط', 'Medium'], ['كبير', 'Large']),
+    products: [['حذاء يومي خفيف', 'Light everyday shoes', 'shoes'], ['سماعة رأس لاسلكية', 'Wireless headphones', 'headphones'], ['حقيبة ظهر عملية', 'Everyday backpack', 'backpack'], ['بطاقة هدية', 'Gift card', 'gift'], ['دليل الجري للمبتدئ', 'Running guide for beginners', 'ebook'], ['تغليف الهدايا', 'Gift wrapping', 'gift'], ['استشارة مقاس (45 دقيقة)', 'Fitting session (45 minutes)', 'consult'],
+      ['تدريب شهري', 'Monthly training', 'fitness'], ['تدريب 3 أشهر', 'Three months of training', 'fitness'], ['تدريب سنة', 'A year of training', 'fitness']],
+  },
+  lapis: {
+    colour: ['لون الجهاز', 'Device colour'],
+    categories: [['الجوالات', 'Phones', 'phone'], ['السماعات', 'Audio', 'earbuds'], ['الشحن والطاقة', 'Power', 'powerbank'], ['الشاشات', 'Screens', 'media']],
+    option: option(['السعة', 'Storage'], ['128 جيجا', '128 GB'], ['256 جيجا', '256 GB']),
+    products: [['جوال بشاشة واسعة', 'Phone with a wide screen', 'phone'], ['سماعات أذن مع علبة شحن', 'Earbuds with charging case', 'earbuds'], ['بطارية متنقلة', 'Power bank', 'powerbank'], ['بطاقة هدية', 'Gift card', 'gift'], ['دليل إعداد البيت الذكي', 'Smart home setup guide', 'ebook'], ['تركيب وتجهيز', 'Setup at home', 'box'], ['استشارة تقنية (45 دقيقة)', 'Tech consultation (45 minutes)', 'consult'],
+      ['مكتبة أفلام شهريًا', 'Film library, monthly', 'media'], ['مكتبة أفلام 3 أشهر', 'Film library, three months', 'media'], ['مكتبة أفلام سنة', 'Film library, one year', 'media']],
+  },
+  metal: {
+    colour: ['لون الهيكل', 'Body colour'],
+    categories: [['التصوير', 'Cameras', 'camera'], ['الصوتيات', 'Audio', 'headphones'], ['الحقائب', 'Bags', 'backpack'], ['الملحقات', 'Accessories', 'powerbank']],
+    option: option(['الحزمة', 'Kit'], ['الجهاز فقط', 'Body only'], ['مع الملحقات', 'With accessories']),
+    products: [['كاميرا بهيكل معدني', 'Metal-body camera', 'camera'], ['سماعة رأس مغلقة', 'Closed-back headphones', 'headphones'], ['بطارية متنقلة بمنفذين', 'Power bank with two ports', 'powerbank'], ['بطاقة هدية', 'Gift card', 'gift'], ['دليل التصوير الليلي', 'Night photography guide', 'ebook'], ['تنظيف وصيانة', 'Cleaning and care', 'cleaning'], ['جلسة تصوير (45 دقيقة)', 'Photo session (45 minutes)', 'consult'],
+      ['فلاتر جديدة كل شهر', 'New filters every month', 'presets'], ['فلاتر 3 أشهر', 'Three months of filters', 'presets'], ['فلاتر سنة', 'A year of filters', 'presets']],
+  },
+  ink: {
+    colour: ['لون الغلاف', 'Cover colour'],
+    categories: [['الكتب', 'Books', 'ebook'], ['البطاقات', 'Cards', 'cards'], ['القرطاسية', 'Stationery', 'design'], ['الهدايا', 'Gifts', 'gift']],
+    option: option(['الغلاف', 'Cover'], ['ورقي', 'Paperback'], ['مقوّى', 'Hardcover']),
+    products: [['كتاب بغلاف قماش', 'Clothbound book', 'ebook'], ['بطاقات اقتباسات', 'Quote cards', 'cards'], ['طقم أدوات كتابة', 'Writing set', 'design'], ['بطاقة هدية', 'Gift card', 'gift'], ['كتاب رقمي', 'Digital book', 'ebook'], ['تغليف الهدايا', 'Gift wrapping', 'gift'], ['جلسة تحرير نص (45 دقيقة)', 'Editing session (45 minutes)', 'consult'],
+      ['كتاب كل شهر', 'A book every month', 'ebook'], ['صندوق قراءة كل 3 أشهر', 'A reading box every three months', 'box'], ['رف السنة', 'Shelf of the year', 'ebook']],
+  },
+  souq: {
+    colour: ['لون القطعة', 'Piece colour'],
+    categories: [['الفخار', 'Pottery', 'vase'], ['التمور', 'Dates', 'dates'], ['المباخر', 'Burners', 'mabkhara'], ['المنسوجات', 'Textiles', 'scarf']],
+    option: option(VOLUME, ['صغير', 'Small'], ['كبير', 'Large']),
+    products: [['مزهرية فخار', 'Clay vase', 'vase'], ['علبة تمر سكري', 'Box of sukkari dates', 'dates'], ['مبخرة نحاسية', 'Brass burner', 'mabkhara'], ['بطاقة هدية', 'Gift card', 'gift'], ['دليل الضيافة', 'Hosting guide', 'ebook'], ['تغليف الهدايا', 'Gift wrapping', 'gift'], ['ورشة فخار (45 دقيقة)', 'Pottery workshop (45 minutes)', 'vase'],
+      ['تمر كل شهر', 'Dates every month', 'dates'], ['صندوق ضيافة كل 3 أشهر', 'A hosting box every three months', 'box'], ['بخور السنة', 'A year of incense', 'mabkhara']],
+  },
+  cloud: {
+    colour: ['لون القطعة', 'Piece colour'],
+    categories: [['الإضاءة', 'Lighting', 'lamp'], ['الهدايا', 'Gifts', 'gift'], ['العناية', 'Care', 'jar'], ['المشروبات', 'Drinks', 'juice']],
+    option: option(VOLUME, ['صغير', 'Small'], ['كبير', 'Large']),
+    products: [['مصباح طاولة هادئ', 'Gentle table lamp', 'lamp'], ['شمعة معطّرة', 'Scented candle', 'candle'], ['كوب خزف', 'Ceramic mug', 'mug'], ['بطاقة هدية', 'Gift card', 'gift'], ['دليل ترتيب الغرفة', 'Guide to a tidy room', 'ebook'], ['تغليف الهدايا', 'Gift wrapping', 'gift'], ['جلسة استرخاء (45 دقيقة)', 'Relaxation session (45 minutes)', 'spa'],
+      ['صندوق لطيف كل شهر', 'A gentle box every month', 'box'], ['شمعة كل 3 أشهر', 'A candle every three months', 'candle'], ['هدايا السنة', 'A year of gifts', 'gift']],
+  },
 };
 
 /** The base catalogue in the words and pictures of one theme's trade. An unknown theme keeps the base. */

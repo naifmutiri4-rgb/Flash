@@ -66,6 +66,9 @@
     "text": "Pick your trade to see the theme made for it.",
     "theme": "{name} theme",
     "alt": "A product for: {name}",
+    "whole": "The whole store page",
+    "open": "Open it on its own",
+    "frame": "Preview of a store in the {name} theme",
     "drawing": "Layout drawing of the theme",
     "list": {
       "pulse": [

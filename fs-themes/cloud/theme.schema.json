@@ -69,11 +69,11 @@
       "fields": [
         {
           "id": "font_heading",
-          "default": "instrument-sans"
+          "default": "thmanyahsans"
         },
         {
           "id": "font_body",
-          "default": "geist"
+          "default": "thmanyahsans"
         }
       ]
     },
@@ -153,6 +153,71 @@
           "default": "square"
         }
       ]
+    },
+    {
+      "id": "templates",
+      "fields": [
+        {
+          "id": "card_shape",
+          "default": "soft"
+        },
+        {
+          "id": "card_template",
+          "default": "panel"
+        },
+        {
+          "id": "hero_template",
+          "default": "deck"
+        },
+        {
+          "id": "banner_template",
+          "default": "float"
+        },
+        {
+          "id": "note_template",
+          "default": "wave"
+        },
+        {
+          "id": "description_template",
+          "default": "tiles"
+        },
+        {
+          "id": "header_template",
+          "default": "pill"
+        },
+        {
+          "id": "footer_template",
+          "default": "centered"
+        },
+        {
+          "id": "promo_template",
+          "default": "capsule"
+        },
+        {
+          "id": "category_template",
+          "default": "circles"
+        },
+        {
+          "id": "trust_template",
+          "default": "circles"
+        },
+        {
+          "id": "reviews_template",
+          "default": "bubble"
+        },
+        {
+          "id": "faq_template",
+          "default": "theme"
+        },
+        {
+          "id": "steps_template",
+          "default": "path"
+        },
+        {
+          "id": "news_template",
+          "default": "split"
+        }
+      ]
     }
   ],
   "sections": {
@@ -188,17 +253,36 @@
     ],
     "default": [
       {
-        "id": "hero-1",
+        "id": "promo-banner-1",
+        "type": "promo-banner",
+        "slot": "header.start",
+        "settings": {
+          "text": {
+            "ar": "وصلتنا أشياء جديدة",
+            "en": "New things have arrived"
+          },
+          "more": [
+            {
+              "text": {
+                "ar": "السعر والخيارات واضحة قدامك",
+                "en": "Prices and options in plain sight"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "hero-2",
         "type": "hero",
         "settings": {
           "layout": "split",
           "title": {
-            "ar": "اختيارات حلوة تلقاها هنا",
-            "en": "Good things, picked for you"
+            "ar": "أشياء لطيفة ليومك",
+            "en": "Gentle things for your day"
           },
           "text": {
-            "ar": "تصفّح المنتجات واطلب بخطوات بسيطة.",
-            "en": "Browse the shop and order in a few simple steps."
+            "ar": "اختر على مهلك، والسعر والخيارات واضحة قدامك.",
+            "en": "Take your time. Prices and options are in plain sight."
           },
           "primary_label": {
             "ar": "تصفّح المنتجات",
@@ -220,13 +304,13 @@
             }
           ],
           "eyebrow": {
-            "ar": "أهلًا فيك",
-            "en": "Welcome"
+            "ar": "يا هلا",
+            "en": "Hello there"
           }
         }
       },
       {
-        "id": "category-grid-2",
+        "id": "category-grid-3",
         "type": "category-grid",
         "settings": {
           "title": {
@@ -238,7 +322,7 @@
         }
       },
       {
-        "id": "features-3",
+        "id": "features-4",
         "type": "features",
         "settings": {
           "title": {
@@ -284,7 +368,7 @@
         }
       },
       {
-        "id": "product-grid-4",
+        "id": "product-grid-5",
         "type": "product-grid",
         "settings": {
           "eyebrow": {
@@ -301,17 +385,113 @@
         }
       },
       {
-        "id": "testimonials-5",
+        "id": "testimonials-6",
         "type": "testimonials",
         "settings": {}
       },
       {
-        "id": "faq-6",
+        "id": "steps-7",
+        "type": "steps",
+        "settings": {
+          "items": [
+            {
+              "title": {
+                "ar": "اختر اللي يناسبك",
+                "en": "Choose what suits you"
+              },
+              "text": {
+                "ar": "شوف الصور والوصف والخيارات",
+                "en": "See the pictures, description and options"
+              }
+            },
+            {
+              "title": {
+                "ar": "أكمل الدفع",
+                "en": "Complete payment"
+              },
+              "text": {
+                "ar": "المبلغ كامل قدامك قبل التأكيد",
+                "en": "The full amount is shown before you confirm"
+              }
+            },
+            {
+              "title": {
+                "ar": "تابع طلبك",
+                "en": "Follow your order"
+              },
+              "text": {
+                "ar": "من صفحة طلباتك في حسابك",
+                "en": "From the orders page in your account"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "faq-8",
         "type": "faq",
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أطلب؟",
+                "en": "How do I order?"
+              },
+              "answer": {
+                "ar": "اختر المنتج وخياراته، أضفه للسلة، وأكمل الدفع.",
+                "en": "Choose the product and its options, add it to the cart and complete payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "متى أعرف المبلغ النهائي؟",
+                "en": "When do I see the final amount?"
+              },
+              "answer": {
+                "ar": "يظهر لك المبلغ كامل قبل ما تأكد الدفع.",
+                "en": "The full amount is shown before you confirm payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين أشوف طلبي؟",
+                "en": "Where do I see my order?"
+              },
+              "answer": {
+                "ar": "في صفحة طلباتك داخل حسابك.",
+                "en": "On your orders page, in your account."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "newsletter-band-9",
+        "type": "newsletter-band",
         "settings": {}
       },
       {
-        "id": "features-7",
+        "id": "banner-10",
+        "type": "banner",
+        "slot": "product.after-details",
+        "settings": {
+          "eyebrow": {
+            "ar": "همسة",
+            "en": "A small note"
+          },
+          "title": {
+            "ar": "ما عليك من العجلة",
+            "en": "There is no rush"
+          },
+          "text": {
+            "ar": "ضعها في السلة وكمّل تصفّح، والسعر واضح قبل الدفع.",
+            "en": "Put it in the cart and keep looking. The price is clear before you pay."
+          },
+          "size": "md"
+        }
+      },
+      {
+        "id": "features-11",
         "type": "features",
         "slot": "product.after-details",
         "settings": {
@@ -365,10 +545,43 @@
         }
       },
       {
-        "id": "faq-8",
+        "id": "faq-12",
         "type": "faq",
         "slot": "product.after-details",
-        "settings": {}
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أطلب؟",
+                "en": "How do I order?"
+              },
+              "answer": {
+                "ar": "اختر المنتج وخياراته، أضفه للسلة، وأكمل الدفع.",
+                "en": "Choose the product and its options, add it to the cart and complete payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "متى أعرف المبلغ النهائي؟",
+                "en": "When do I see the final amount?"
+              },
+              "answer": {
+                "ar": "يظهر لك المبلغ كامل قبل ما تأكد الدفع.",
+                "en": "The full amount is shown before you confirm payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين أشوف طلبي؟",
+                "en": "Where do I see my order?"
+              },
+              "answer": {
+                "ar": "في صفحة طلباتك داخل حسابك.",
+                "en": "On your orders page, in your account."
+              }
+            }
+          ]
+        }
       }
     ]
   }

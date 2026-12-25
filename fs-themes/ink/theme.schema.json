@@ -69,11 +69,11 @@
       "fields": [
         {
           "id": "font_heading",
-          "default": "serif"
+          "default": "thmanyahserifdisplay"
         },
         {
           "id": "font_body",
-          "default": "geist"
+          "default": "thmanyahseriftext"
         }
       ]
     },
@@ -82,15 +82,15 @@
       "fields": [
         {
           "id": "radius_sm",
-          "default": 4
+          "default": 12
         },
         {
           "id": "radius_md",
-          "default": 6
+          "default": 16
         },
         {
           "id": "radius_lg",
-          "default": 8
+          "default": 24
         },
         {
           "id": "radius_button",
@@ -153,6 +153,71 @@
           "default": "square"
         }
       ]
+    },
+    {
+      "id": "templates",
+      "fields": [
+        {
+          "id": "card_shape",
+          "default": "leaf"
+        },
+        {
+          "id": "card_template",
+          "default": "magazine"
+        },
+        {
+          "id": "hero_template",
+          "default": "poster"
+        },
+        {
+          "id": "banner_template",
+          "default": "split"
+        },
+        {
+          "id": "note_template",
+          "default": "quote"
+        },
+        {
+          "id": "description_template",
+          "default": "marker"
+        },
+        {
+          "id": "header_template",
+          "default": "line"
+        },
+        {
+          "id": "footer_template",
+          "default": "name"
+        },
+        {
+          "id": "promo_template",
+          "default": "plain"
+        },
+        {
+          "id": "category_template",
+          "default": "tags"
+        },
+        {
+          "id": "trust_template",
+          "default": "line"
+        },
+        {
+          "id": "reviews_template",
+          "default": "quote"
+        },
+        {
+          "id": "faq_template",
+          "default": "lines"
+        },
+        {
+          "id": "steps_template",
+          "default": "large"
+        },
+        {
+          "id": "news_template",
+          "default": "line"
+        }
+      ]
     }
   ],
   "sections": {
@@ -188,17 +253,36 @@
     ],
     "default": [
       {
-        "id": "hero-1",
+        "id": "promo-banner-1",
+        "type": "promo-banner",
+        "slot": "header.start",
+        "settings": {
+          "text": {
+            "ar": "عناوين جديدة على الرف",
+            "en": "New titles on the shelf"
+          },
+          "more": [
+            {
+              "text": {
+                "ar": "اقرأ عن كل عنوان قبل ما تطلبه",
+                "en": "Read about each title before you order"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "hero-2",
         "type": "hero",
         "settings": {
           "layout": "split",
           "title": {
-            "ar": "اختيارات حلوة تلقاها هنا",
-            "en": "Good things, picked for you"
+            "ar": "اقرأ شي يستاهل وقتك",
+            "en": "Read something worth your time"
           },
           "text": {
-            "ar": "تصفّح المنتجات واطلب بخطوات بسيطة.",
-            "en": "Browse the shop and order in a few simple steps."
+            "ar": "تصفّح العناوين واقرأ عن كل واحد قبل ما تطلبه.",
+            "en": "Browse the titles and read about each one before you order."
           },
           "primary_label": {
             "ar": "تصفّح المنتجات",
@@ -220,13 +304,13 @@
             }
           ],
           "eyebrow": {
-            "ar": "أهلًا فيك",
-            "en": "Welcome"
+            "ar": "من الرف",
+            "en": "From the shelf"
           }
         }
       },
       {
-        "id": "product-grid-2",
+        "id": "product-grid-3",
         "type": "product-grid",
         "settings": {
           "eyebrow": {
@@ -243,20 +327,24 @@
         }
       },
       {
-        "id": "category-grid-3",
+        "id": "category-grid-4",
         "type": "category-grid",
         "settings": {
-          "layout": "chips",
+          "title": {
+            "ar": "الرفوف",
+            "en": "The shelves"
+          },
+          "columns": 4,
           "limit": 8
         }
       },
       {
-        "id": "testimonials-4",
+        "id": "testimonials-5",
         "type": "testimonials",
         "settings": {}
       },
       {
-        "id": "features-5",
+        "id": "features-6",
         "type": "features",
         "settings": {
           "columns": 4,
@@ -309,12 +397,70 @@
         }
       },
       {
-        "id": "faq-6",
+        "id": "faq-7",
         "type": "faq",
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أطلب؟",
+                "en": "How do I order?"
+              },
+              "answer": {
+                "ar": "اختر المنتج وخياراته، أضفه للسلة، وأكمل الدفع.",
+                "en": "Choose the product and its options, add it to the cart and complete payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "متى أعرف المبلغ النهائي؟",
+                "en": "When do I see the final amount?"
+              },
+              "answer": {
+                "ar": "يظهر لك المبلغ كامل قبل ما تأكد الدفع.",
+                "en": "The full amount is shown before you confirm payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين أشوف طلبي؟",
+                "en": "Where do I see my order?"
+              },
+              "answer": {
+                "ar": "في صفحة طلباتك داخل حسابك.",
+                "en": "On your orders page, in your account."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "newsletter-band-8",
+        "type": "newsletter-band",
         "settings": {}
       },
       {
-        "id": "features-7",
+        "id": "banner-9",
+        "type": "banner",
+        "slot": "product.after-details",
+        "settings": {
+          "eyebrow": {
+            "ar": "هامش",
+            "en": "In the margin"
+          },
+          "title": {
+            "ar": "اقرأ الوصف على مهلك",
+            "en": "Read the description slowly"
+          },
+          "text": {
+            "ar": "فيه اللي تحتاج تعرفه قبل ما يوصل الرف عندك.",
+            "en": "It holds what you need to know before it joins your shelf."
+          },
+          "size": "md"
+        }
+      },
+      {
+        "id": "features-10",
         "type": "features",
         "slot": "product.after-details",
         "settings": {
@@ -368,10 +514,43 @@
         }
       },
       {
-        "id": "faq-8",
+        "id": "faq-11",
         "type": "faq",
         "slot": "product.after-details",
-        "settings": {}
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أطلب؟",
+                "en": "How do I order?"
+              },
+              "answer": {
+                "ar": "اختر المنتج وخياراته، أضفه للسلة، وأكمل الدفع.",
+                "en": "Choose the product and its options, add it to the cart and complete payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "متى أعرف المبلغ النهائي؟",
+                "en": "When do I see the final amount?"
+              },
+              "answer": {
+                "ar": "يظهر لك المبلغ كامل قبل ما تأكد الدفع.",
+                "en": "The full amount is shown before you confirm payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين أشوف طلبي؟",
+                "en": "Where do I see my order?"
+              },
+              "answer": {
+                "ar": "في صفحة طلباتك داخل حسابك.",
+                "en": "On your orders page, in your account."
+              }
+            }
+          ]
+        }
       }
     ]
   }

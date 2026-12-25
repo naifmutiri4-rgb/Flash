@@ -12,19 +12,19 @@
   --fs-custom-color-success: #207852;
   --fs-custom-color-danger: #c92b30;
   --fs-custom-color-warning: #995a07;
-  --fs-custom-font-heading: "Readex Pro", system-ui, sans-serif;
-  --fs-custom-font-body: "Readex Pro", system-ui, sans-serif;
+  --fs-custom-font-heading: "thmanyahsans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-body: "thmanyahsans", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --fs-custom-font-scale: 1;
-  --fs-custom-radius-sm: 10px;
-  --fs-custom-radius-md: 18px;
-  --fs-custom-radius-lg: 24px;
+  --fs-custom-radius-sm: 12px;
+  --fs-custom-radius-md: 20px;
+  --fs-custom-radius-lg: 28px;
   --fs-custom-shadow-sm: none;
   --fs-custom-shadow-md: none;
   --fs-custom-container-width: 1200px;
   --fs-custom-space-section: 3.5rem;
   --fs-custom-card-ratio: 4 / 3;
   --fs-custom-scratch-size: 12px;
-  --fs-custom-face-fit: cover;
+  --fs-custom-face-fit: contain;
   --fs-custom-hero-ground: var(--fs-custom-color-primary);
   --fs-custom-hero-ink: var(--fs-custom-color-on-primary);
 }

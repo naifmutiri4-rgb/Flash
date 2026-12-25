@@ -9,6 +9,6 @@ body:has(> .fs-app) { margin: 0; }
 .fs-app :where(button, input, select, textarea) { font: inherit; color: inherit; letter-spacing: inherit; }
 .fs-app button { background: none; border: 0; padding: 0; cursor: pointer; }
 .fs-app a { color: inherit; }
-.fs-app :where(h1, h2, h3, h4) { font-family: var(--fs-custom-font-heading, inherit); font-weight: 650; letter-spacing: var(--fs-core-heading-tracking); line-height: var(--fs-core-heading-leading); text-wrap: balance; }
+.fs-app :where(h1, h2, h3, h4) { font-family: var(--fs-custom-font-heading, inherit); font-weight: var(--fs-custom-heading-weight, 650); letter-spacing: var(--fs-core-heading-tracking); line-height: var(--fs-core-heading-leading); text-wrap: balance; }
 .fs-app:dir(rtl) :where(h1, h2, h3, h4) { letter-spacing: 0; line-height: 1.26; }
 .fs-app table { border-collapse: collapse; }

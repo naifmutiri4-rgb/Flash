@@ -78,15 +78,18 @@ function drawNav(area, path) {
   const link = (href, label, ic, on) => h('a', { class: 'fs-admin-sidebar__link', href, 'aria-current': on ? 'page' : null }, icon(ic), h('span', null, label));
   const inStore = Boolean(app.store) && path.startsWith('/s/');
   const who = app.session.user.name || app.session.user.email || ''; const initial = who.trim().slice(0, 1).toUpperCase(); const role = tOr(`role.${inStore ? app.store.role : app.session.user.platformRole}`, '');
-  replace(sidebar,
-    h('a', { class: 'fs-admin-sidebar__store', href: '/stores', title: t('stores.switch') }, h('span', { class: 'fs-admin-sidebar__mark', 'aria-hidden': 'true' }, (inStore ? app.store.name : 'FS').slice(0, 1).toUpperCase()),
-      h('span', { class: 'fs-admin-sidebar__store-text' }, h('strong', null, inStore ? app.store.name : t('app.name')), h('span', null, t('stores.switch'))), icon('swap')),
+  const scrolled = sidebar.querySelector('.fs-admin-sidebar__links')?.scrollTop ?? 0;
+  const links = h('div', { class: 'fs-admin-sidebar__links' },
     inStore && NAV.map(([group, areas]) => {
       const show = areas.filter((a) => can(app.store, a));
       return show.length > 0 && h('div', { class: 'fs-admin-sidebar__group' }, group && h('p', { class: 'fs-admin-sidebar__title' }, t(`nav.${group}`)), show.map((a) => link(storeUrl(a === 'dashboard' ? '' : a), t(`nav.${a}`), a, a === area)));
     }),
     isPlatform(app.session) && h('div', { class: 'fs-admin-sidebar__group' }, h('p', { class: 'fs-admin-sidebar__title' }, t('nav.platform')),
-      link('/stores', t('nav.stores'), 'store', path === '/stores'), link('/platform/reviews', t('nav.themeReviews'), 'review', path === '/platform/reviews'), link('/platform/guard-log', t('nav.guardLog'), 'guard', path === '/platform/guard-log')),
+      link('/stores', t('nav.stores'), 'store', path === '/stores'), link('/platform/reviews', t('nav.themeReviews'), 'review', path === '/platform/reviews'), link('/platform/guard-log', t('nav.guardLog'), 'guard', path === '/platform/guard-log')));
+  replace(sidebar,
+    h('a', { class: 'fs-admin-sidebar__store', href: '/stores', title: t('stores.switch') }, h('span', { class: 'fs-admin-sidebar__mark', 'aria-hidden': 'true' }, (inStore ? app.store.name : 'FS').slice(0, 1).toUpperCase()),
+      h('span', { class: 'fs-admin-sidebar__store-text' }, h('strong', null, inStore ? app.store.name : t('app.name')), h('span', null, t('stores.switch'))), icon('swap')),
+    links,
     // The top bar has no room for the name on a phone, so the menu carries it there.
     h('p', { class: 'fs-admin-sidebar__me' }, h('span', { class: 'fs-admin-topbar__face', 'aria-hidden': 'true' }, initial), h('span', { class: 'fs-admin-sidebar__store-text' }, h('strong', null, who), h('span', null, role))));
   const other = getLang() === 'ar' ? 'en' : 'ar';
@@ -95,8 +98,9 @@ function drawNav(area, path) {
     button(other === 'ar' ? 'العربية' : 'English', { kind: 'quiet', lang: other, onClick: () => switchLang(other) }), schemeSwitch(),
     h('span', { class: 'fs-admin-topbar__user' }, h('span', { class: 'fs-admin-topbar__face', 'aria-hidden': 'true' }, initial), h('span', { class: 'fs-admin-topbar__name' }, who), h('span', { class: 'fs-admin-topbar__role' }, role)),
     button(t('auth.logout'), { icon: 'logout', iconOnly: true, kind: 'quiet', onClick: () => logout() })));
-  // A long menu scrolls inside itself; the open screen's link is never left under the name at its foot.
-  requestAnimationFrame(() => { const on = sidebar?.querySelector('[aria-current]'); if (on) sidebar.scrollTop = Math.max(sidebar.scrollTop, on.offsetTop + on.offsetHeight + 84 - sidebar.clientHeight); });
+  // The links scroll on their own between the store and the name; the open screen's link starts in view.
+  links.scrollTop = scrolled;
+  requestAnimationFrame(() => { const on = links.querySelector('[aria-current]'); if (on) links.scrollTop = Math.max(links.scrollTop, on.offsetTop + on.offsetHeight + 8 - links.clientHeight); });
 }
 /** admin.<root>:port -> <slug>.<root>:port, keeping scheme and port. */
 export function storefrontUrl(path = '/') { return `${location.protocol}//${app.store.slug}.${location.host.replace(/^admin\./, '')}${path}`; }

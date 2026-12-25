@@ -12,7 +12,7 @@
 .fs-admin-toolbar__tab { flex: none; min-block-size: 56px; padding: 6px 18px; border: 0; background: none; color: var(--fs-admin-muted); font-size: 15px; font-weight: 500; transition: color .2s ease; }
 .fs-admin-toolbar__tab:hover { color: var(--fs-admin-ink); }
 .fs-admin-toolbar__tab[aria-selected="true"] { color: var(--fs-admin-ink); font-weight: 600; }
-.fs-admin-toolbar__panel:focus-visible { box-shadow: none; outline: 2px solid var(--fs-admin-accent); outline-offset: 4px; }
+.fs-admin-toolbar__panel:focus-visible { outline-offset: 4px; }
 .fs-admin-toolbar__more { position: relative; }
 .fs-admin-toolbar__menu { position: absolute; z-index: 6; inset-block-start: calc(100% + 8px); inset-inline-start: 0; inline-size: max-content; min-inline-size: 220px; max-inline-size: min(300px, calc(100vw - 32px)); margin: 0; padding: 6px; list-style: none; border: 1px solid var(--fs-admin-edge); border-radius: var(--fs-admin-radius-lg); background: var(--fs-admin-glass); -webkit-backdrop-filter: var(--fs-admin-blur); backdrop-filter: var(--fs-admin-blur); box-shadow: var(--fs-admin-shine), 0 24px 48px -20px color-mix(in srgb, var(--fs-admin-ink) 40%, transparent), var(--fs-admin-lift); animation: fs-admin-drop .16s ease-out; }
 @keyframes fs-admin-drop { from { opacity: 0; transform: translateY(-4px); } }
@@ -63,7 +63,7 @@
 .fs-admin-table__table { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-size: 14.5px; }
 .fs-admin-table__cell { text-align: start; font-weight: 400; vertical-align: middle; }
 .fs-admin-table__cell--num { font-variant-numeric: tabular-nums; }
-.fs-admin-table__cell a:not(.fs-admin-app__button), .fs-admin-table__link { display: inline-flex; align-items: center; min-block-size: var(--fs-admin-target); font-weight: 600; color: var(--fs-admin-accent); }
+.fs-admin-table__cell a:not(.fs-admin-app__button), .fs-admin-table__link { display: inline-flex; align-items: center; min-block-size: var(--fs-admin-target); min-inline-size: var(--fs-admin-target); font-weight: 600; color: var(--fs-admin-accent); }
 /* One strong column to scan: the name of the row, in ink. */
 .fs-admin-table__cell--primary a:not(.fs-admin-app__button), .fs-admin-table__cell--primary .fs-admin-table__link { color: var(--fs-admin-ink); text-decoration: none; }
 .fs-admin-table__cell--primary a:not(.fs-admin-app__button):hover, .fs-admin-table__cell--primary .fs-admin-table__link:hover { text-decoration: underline; }
@@ -205,7 +205,7 @@
 .fs-admin-products .fs-admin-products__quick { white-space: nowrap; }
 @media (max-width: 359px) {
   /* The price takes the width it needs; the stock beside it turns to a new line first. */
-  .fs-admin-products .fs-admin-table__row { column-gap: 8px; grid-template-columns: auto minmax(0, 1fr); }
+  .fs-admin-products .fs-admin-table__row:not(.fs-admin-products__variants *) { column-gap: 8px; grid-template-columns: auto minmax(0, 1fr); }
   .fs-admin-products .fs-admin-products__quick { gap: 4px; }
   .fs-admin-products .fs-admin-table__cell--inline[data-label] { flex-wrap: wrap; gap: 0 8px; }
   .fs-admin-products .fs-admin-products__cell { align-items: flex-start; }
@@ -239,7 +239,7 @@
 .fs-admin-filters--picked .fs-admin-field__input { color: var(--fs-admin-ink); }
 .fs-admin-table__cell--pick { position: relative; }
 .fs-admin-table__row--on .fs-admin-table__cell--pick::before { content: ""; position: absolute; inset-block: 10px; inset-inline-start: 0; inline-size: 3px; border-start-end-radius: 3px; border-end-end-radius: 3px; background: var(--fs-admin-accent); box-shadow: 0 0 10px 1px color-mix(in srgb, var(--fs-admin-accent) 55%, transparent); }
-.fs-admin-status-badge:is(.fs-admin-status-badge--good, .fs-admin-status-badge--warn, .fs-admin-status-badge--bad, .fs-admin-status-badge--info) { border: 1px solid color-mix(in srgb, var(--fs-admin-tone) 28%, transparent); background: color-mix(in srgb, var(--fs-admin-tone) 12%, transparent); }
+.fs-admin-status-badge:is(.fs-admin-status-badge--good, .fs-admin-status-badge--warn, .fs-admin-status-badge--bad, .fs-admin-status-badge--info) { border: 1px solid color-mix(in srgb, var(--fs-admin-tone) 28%, transparent); background: color-mix(in srgb, var(--fs-admin-tone) 12%, var(--fs-admin-surface)); }
 .fs-admin-status-badge:is(.fs-admin-status-badge--good, .fs-admin-status-badge--warn, .fs-admin-status-badge--bad, .fs-admin-status-badge--info)::before { background: currentcolor; box-shadow: none; }
 /* What waits for someone sends out a soft ring, like something live. */
 .fs-admin-status-badge:is(.fs-admin-status-badge--warn, .fs-admin-status-badge--bad)::before { animation: fs-admin-ring 2s ease-out infinite; }

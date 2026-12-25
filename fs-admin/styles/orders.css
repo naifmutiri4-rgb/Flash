@@ -48,7 +48,8 @@
 /* Done steps are filled, the step the order stands at is a ring, and what is still to come is empty. */
 .fs-admin-orders__dot { position: absolute; z-index: 1; inset-block-start: 0; inset-inline-start: 0; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border: 2px solid var(--fs-admin-accent); border-radius: 50%; background: var(--fs-admin-accent); color: var(--fs-admin-on-accent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fs-admin-on-accent) 28%, transparent); }
 .fs-admin-orders__dot .fs-admin-app__icon { inline-size: 16px; block-size: 16px; stroke-width: 2.5; }
-.fs-admin-orders__timeline:has(+ .fs-admin-app__sr) li:last-child .fs-admin-orders__dot { background: var(--fs-admin-surface); color: var(--fs-admin-accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--fs-admin-accent) 14%, transparent), 0 0 22px 3px color-mix(in srgb, var(--fs-admin-accent) 35%, transparent); animation: fs-admin-breathe 3s ease-in-out infinite; }
+.fs-admin-orders__timeline:has(+ .fs-admin-app__sr) li:last-child .fs-admin-orders__dot { background: var(--fs-admin-surface); color: var(--fs-admin-accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--fs-admin-accent) 14%, transparent), 0 0 22px 3px color-mix(in srgb, var(--fs-admin-accent) 35%, transparent); }
+@media (prefers-reduced-motion: no-preference) { .fs-admin-orders__timeline:has(+ .fs-admin-app__sr) li:last-child .fs-admin-orders__dot { animation: fs-admin-breathe 3s ease-in-out infinite; } }
 .fs-admin-orders__timeline:has(+ .fs-admin-app__sr) li:last-child { padding-block-end: 22px; }
 .fs-admin-orders__timeline:has(+ .fs-admin-app__sr) li:last-child::after { content: ""; position: absolute; inset-block: 32px -2px; inset-inline-start: 15px; inline-size: 2px; background: color-mix(in srgb, var(--fs-admin-ink) 14%, transparent); }
 .fs-admin-orders__timeline--ahead li { color: var(--fs-admin-muted); font-weight: 600; }

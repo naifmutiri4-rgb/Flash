@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { parseProblems } from '../client/theme/code.js';
 import assert from 'node:assert/strict';
 import { parseMajor, toMajor, parsePercent, toPercent, exponent } from '../client/core/money.js';
 import { createApi, normalizeFields } from '../client/core/api.js';
@@ -230,4 +231,17 @@ test('ready pages keep to the types the theme allows, get their own ids, touch o
   const more = ops.usePage(here, all); assert.deepEqual(more.slice(0, 2), before); assert.equal(more.length, 2 + all.sections.length); assert.equal(new Set(more.map((s) => s.id)).size, more.length);
   const swap = ops.usePage(here, all, true); assert.ok(swap.some((s) => s.id === 'x')); assert.equal(ops.inSlot(swap, all.slot).length, all.sections.length); assert.deepEqual(here, before);
   const full = Array.from({ length: ops.MAX_SECTIONS }, (_, i) => ({ id: `f${i}`, type: 'faq', slot: 'elsewhere', settings: {} })); assert.equal(ops.usePage(full, all), full);
+});
+
+test('a digital card starts as an account code and is saved as a digital product', () => {
+  const v = toForm({ type: 'card', price: 500 }); assert.deepEqual([v.digital.kind, v.digital.format], ['code', 'account']);
+  const b = toBody(v, { isNew: true }); assert.equal(b.type, 'digital'); assert.equal(b.digital.kind, 'code');
+  assert.deepEqual(b.digital.fields.map((f) => [f.id, f.secret]), [['username', false], ['password', true], ['server', false]]);
+  assert.deepEqual(parseCodes('u1 | p1 | s.com\nu2|p2|s.com', b.digital.fields).codes[1], { username: 'u2', password: 'p2', server: 's.com' });
+  assert.deepEqual(toBody({ ...v, digital: { ...v.digital, format: 'code' } }, { isNew: true }).digital.fields, []);
+  const back = toForm({ id: 'x', ...b }); assert.equal(back.digital.format, 'account'); assert.deepEqual(toBody(back, {}).digital, b.digital);
+  assert.equal(toForm({ type: 'digital', digital: { kind: 'code', fields: [{ id: 'pin', label: {} }] } }).digital.format, 'custom');
+});
+test('server findings about code are read back as line and code', () => {
+  assert.deepEqual(parseProblems('PURCHASE_HIDDEN:12: display: none hides it\nodd'), [{ code: 'PURCHASE_HIDDEN', line: 12, message: 'display: none hides it' }, { code: '', line: 0, message: 'odd' }]);
 });

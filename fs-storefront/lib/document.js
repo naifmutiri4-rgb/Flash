@@ -6,7 +6,7 @@ const OG_LOCALE = { ar: 'ar_SA', en: 'en_US', fr: 'fr_FR', tr: 'tr_TR', ur: 'ur_
 const ld = (data) => raw(jsonScript('x', data).toString().replace('type="application/json" id="x"', 'type="application/ld+json"'));
 
 /** Scripts and dictionaries are found early but wait behind the styles and the main picture: the page is complete without them. */
-export function document({ ctx, head, app, data, build, cssUrls, fonts = [], origin, dictionaries = [] }) {
+export function document({ ctx, head, app, data, build, cssUrls, scripts = [], fonts = [], origin, dictionaries = [] }) {
   const { title, description, canonical, alternates = [], noindex, image, type = 'website', jsonLd = [], themeColor, colorScheme, favicon, amount } = head;
   const meta = (a) => html`<meta${attrs(a)}>\n`;
   const img = image && abs(origin, image.url ?? image);
@@ -32,6 +32,6 @@ ${fonts.map((href) => html`<link${attrs({ rel: 'preload', as: 'font', type: 'fon
 ${app}
 ${jsonScript('fs-data', data)}
 <script${attrs({ type: 'module', src: build.main })}></script>
-</body>
+${scripts.map((src) => html`<script${attrs({ src, defer: true })}></script>\n`)}</body>
 </html>`}\n`;
 }

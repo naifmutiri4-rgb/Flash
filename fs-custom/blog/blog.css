@@ -40,7 +40,7 @@
 .fs-card__by b { min-inline-size: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .fs-card__by time { flex: none; color: var(--fs-custom-color-muted); }
 .fs-card__by b + time { margin-inline-start: auto; }
-.fs-card__avatar { display: grid; flex: none; place-items: center; inline-size: 32px; block-size: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--fs-custom-color-primary), color-mix(in srgb, var(--fs-custom-light) 25%, var(--fs-custom-color-primary))); color: var(--fs-custom-color-on-primary); font-size: 13px; font-weight: 700; }
+.fs-card__avatar { display: grid; flex: none; place-items: center; inline-size: 32px; block-size: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--fs-custom-color-primary), color-mix(in srgb, var(--fs-custom-light) 10%, var(--fs-custom-color-primary))); color: var(--fs-custom-color-on-primary); font-size: 13px; font-weight: 700; }
 
 .fs-section__article { display: grid; gap: 28px; margin-block: 20px 32px; }
 .fs-section__article-head { display: grid; justify-items: start; gap: 14px; }

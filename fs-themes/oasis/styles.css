@@ -5,7 +5,7 @@
 [data-fs-theme="oasis"] .fs-hero--plain .fs-hero__inner::after { content: ""; justify-self: center; inline-size: min(100%, 24rem); aspect-ratio: 5 / 6; border-radius: var(--fs-custom-radius-lg); border-start-start-radius: var(--fs-custom-arch); border-start-end-radius: var(--fs-custom-arch); background: url("assets/hero.webp") center 68% / cover no-repeat; }
 
 [data-fs-theme="oasis"] .fs-button-style { border-radius: 999px; }
-[data-fs-theme="oasis"] .fs-button-style--link { border-radius: 0; color: var(--fs-custom-color-primary); }
+[data-fs-theme="oasis"] .fs-button-style--link { border-radius: 0; color: color-mix(in srgb, var(--fs-custom-color-text) 40%, var(--fs-custom-color-primary)); }
 [data-fs-theme="oasis"] .fs-badge { border-radius: 999px; padding-inline: 0.8em; }
 [data-fs-theme="oasis"] .fs-wishlist--toggle { border-radius: 999px; }
 

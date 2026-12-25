@@ -4,7 +4,7 @@
 .fs-app:dir(rtl) .fs-order-confirmation__title { letter-spacing: 0; line-height: 1.26; }
 .fs-order-confirmation .fs-app__card, .fs-order-tracking { border: 1px solid var(--fs-core-edge); border-radius: var(--fs-core-radius-lg); background: var(--fs-core-glass); -webkit-backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); backdrop-filter: blur(var(--fs-core-blur)) saturate(160%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fs-core-color-surface) 70%, transparent), var(--fs-core-shadow-sm); }
 .fs-order-confirmation .fs-app__card { padding: 22px; }
-.fs-order-confirmation__meta { color: var(--fs-core-color-muted); }
+.fs-order-confirmation__meta { color: color-mix(in srgb, var(--fs-core-color-muted) 75%, var(--fs-core-color-text)); } /* on the page light, not on a card */
 .fs-order-confirmation > .fs-app__btn { justify-self: start; }
 .fs-order-confirmation__columns { display: grid; gap: var(--fs-core-space-4); align-items: start; }
 .fs-order-confirmation__main, .fs-order-confirmation__aside, .fs-order-confirmation__deliverables { display: grid; gap: var(--fs-core-space-4); min-inline-size: 0; }

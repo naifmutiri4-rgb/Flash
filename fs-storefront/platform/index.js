@@ -76,6 +76,7 @@ const PATHS = {
 /** Sizes and stroke widths are those of the library. */
 const icon = (name, size = 20, stroke = 2) => raw(`<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[name]}"/></svg>`);
 const mark = raw('<img src="/assets/fs-admin/styles/icon.svg" alt="" width="22" height="22">');
+const lateMark = raw(String(mark).replace("<img ", '<img loading="lazy" '));
 /** The sections of the page, in reading order. */
 const SECTIONS = ['works', 'themes', 'steps', 'questions'];
 const links = (t) => SECTIONS.map((id) => html`<li><a href="#${id}">${t.nav[id]}</a></li>`);
@@ -200,7 +201,7 @@ ${trades.length ? html`<section data-part="trades" id="themes" aria-labelledby="
 
 const footer = ({ t, lang, scheme }) => html`<footer data-part="end">
   <div data-part="end-bar">
-    <p data-part="end-brand">${mark}<b translate="no">${t.name}</b></p>
+    <p data-part="end-brand">${lateMark}<b translate="no">${t.name}</b></p>
     <nav aria-label="${t.footer.page}"><ul data-part="end-links">${links(t)}</ul></nav>
     ${schemeForm({ t, lang, scheme })}
   </div>

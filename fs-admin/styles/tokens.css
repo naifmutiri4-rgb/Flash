@@ -16,7 +16,6 @@
   --fs-admin-shadow: 0 12px 32px rgb(28 16 51 / 16%);
   --fs-admin-second: #57cc99; --fs-admin-good-deep: #17704a; --fs-admin-warn-deep: #8c5309; --fs-admin-tip: #301466; --fs-admin-on-tip: #f7f4fc; --fs-admin-glow: #ffffff;
   --fs-admin-lift: 0 1px 2px rgb(28 16 51 / 6%), 0 12px 30px -16px rgb(92 61 153 / 25%);
-  --fs-admin-focus: 0 0 0 2px var(--fs-admin-surface), 0 0 0 4px var(--fs-admin-accent);
 }
 
 @media screen and (prefers-color-scheme: dark) {

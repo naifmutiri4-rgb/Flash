@@ -21,8 +21,9 @@
 .fs-admin-field__hint { margin-block-start: 8px; padding-inline: 4px; color: var(--fs-admin-muted); font-size: 13.5px; line-height: 1.45; }
 .fs-admin-field__error { display: flex; align-items: flex-start; gap: 6px; margin-block-start: 8px; padding-inline: 4px; color: var(--fs-admin-bad); font-size: 13.5px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
 .fs-admin-field__input { display: block; inline-size: 100%; min-block-size: 48px; padding: 9px 14px; border: 1px solid var(--fs-admin-control); border-radius: var(--fs-admin-radius); background-color: var(--fs-admin-surface); font-size: 16px; transition: border-color .2s ease, box-shadow .2s ease; }
-.fs-admin-field__input:focus-visible { border-color: var(--fs-admin-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fs-admin-accent) 12%, transparent), 0 8px 24px -10px color-mix(in srgb, var(--fs-admin-second) 70%, transparent); }
+.fs-admin-field__input:focus-visible { outline-color: transparent; border-color: var(--fs-admin-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fs-admin-accent) 12%, transparent), 0 8px 24px -10px color-mix(in srgb, var(--fs-admin-second) 70%, transparent); }
 .fs-admin-field__input[aria-invalid="true"] { border-color: var(--fs-admin-bad); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fs-admin-bad) 14%, transparent); animation: fs-admin-shake .42s ease-in-out 1; }
+.fs-admin-field__input[aria-invalid="true"]:focus-visible { outline-color: var(--fs-admin-bad); }
 .fs-admin-field__input:read-only:not(select) { background: var(--fs-admin-sunken); color: var(--fs-admin-muted); }
 .fs-admin-field__input::placeholder { color: var(--fs-admin-muted); opacity: 1; }
 .fs-admin-field__input--area { resize: vertical; line-height: 1.6; }
@@ -102,7 +103,7 @@ select.fs-admin-field__input { appearance: none; padding-inline-end: 40px; text-
 .fs-admin-editor__tool[aria-pressed="true"] { background: var(--fs-admin-accent-soft); }
 .fs-admin-editor__link { display: flex; gap: 8px; padding: 8px; border-block-end: 1px solid var(--fs-admin-line); }
 .fs-admin-editor__area { display: block; inline-size: 100%; min-block-size: 140px; max-block-size: 420px; overflow-y: auto; padding: 10px 12px; border: 0; background: none; line-height: 1.7; font-size: 16px; overflow-wrap: anywhere; }
-.fs-admin-editor__area:focus-visible { box-shadow: none; }
+.fs-admin-editor__area:focus-visible { outline-color: transparent; }
 .fs-admin-editor__area--text { resize: vertical; }
 .fs-admin-editor__area :is(p, h2, h3, ul, ol, blockquote) { margin-block-end: 10px; }
 .fs-admin-editor__area h2 { font-size: 20px; } .fs-admin-editor__area h3 { font-size: var(--fs-admin-text-section); }
@@ -199,7 +200,7 @@ select.fs-admin-field__input { appearance: none; padding-inline-end: 40px; text-
 .fs-admin-field__card-text { grid-column: 1 / -1; grid-row: 2; min-inline-size: 0; font-size: 16px; font-weight: 600; line-height: 1.4; }
 .fs-admin-field__check[type="radio"] { appearance: none; inline-size: 22px; block-size: 22px; border: 2px solid var(--fs-admin-control); border-radius: 50%; background: var(--fs-admin-surface); }
 .fs-admin-field__check[type="radio"]:checked { border: 6px solid var(--fs-admin-accent); background: var(--fs-admin-on-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fs-admin-accent) 14%, transparent); }
-.fs-admin-field__check[type="radio"]:focus-visible { box-shadow: none; }
+.fs-admin-field__card :focus-visible { outline-color: transparent; }
 
 .fs-admin-field__slider { min-block-size: 48px; }
 
@@ -222,7 +223,7 @@ select.fs-admin-field__input { appearance: none; padding-inline-end: 40px; text-
 [dir="rtl"] .fs-admin-field__range::-webkit-slider-runnable-track { background: linear-gradient(270deg, var(--fs-admin-accent), var(--fs-admin-second)) 100% 0 / calc(13px + (100% - 26px) * var(--fs-admin-fill)) 100% no-repeat, color-mix(in srgb, var(--fs-admin-ink) 11%, transparent); }
 .fs-admin-field__range::-webkit-slider-thumb { appearance: none; inline-size: 26px; block-size: 26px; margin-block-start: -9px; border: 1px solid var(--fs-admin-edge); border-radius: 50%; background: radial-gradient(circle, var(--fs-admin-accent) 0 4px, transparent 4.5px), var(--fs-admin-surface); box-shadow: var(--fs-admin-shine), 0 0 0 5px color-mix(in srgb, var(--fs-admin-accent) 12%, transparent), 0 4px 12px -2px color-mix(in srgb, var(--fs-admin-ink) 40%, transparent); transition: scale .15s ease, box-shadow .2s ease; }
 .fs-admin-field__range:is(:hover, :active)::-webkit-slider-thumb { scale: 1.08; }
-.fs-admin-field__range:focus-visible { outline: none; box-shadow: none; }
+.fs-admin-field__range:focus-visible { outline-color: transparent; box-shadow: none; }
 .fs-admin-field__range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--fs-admin-bg), 0 0 0 5px var(--fs-admin-accent), 0 4px 12px -2px color-mix(in srgb, var(--fs-admin-ink) 40%, transparent); }
 .fs-admin-field__range::-moz-range-track { block-size: 8px; border-radius: 999px; background: color-mix(in srgb, var(--fs-admin-ink) 11%, transparent); }
 .fs-admin-field__range::-moz-range-progress { block-size: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--fs-admin-accent), var(--fs-admin-second)); }

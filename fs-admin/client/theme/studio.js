@@ -2,12 +2,13 @@ import { h, replace, setVar } from '../core/dom.js';
 import { t, tOr, loc, timeEl, ltr, fmtDate } from '../core/i18n.js';
 import { app, sp, seg, storeUrl } from '../core/app.js';
 import { page, tabs, asyncView, button, linkButton, moreMenu, badge, emptyState, alertBox } from '../core/ui.js';
-import { confirmDialog, toast, toastError } from '../core/overlay.js';
+import { confirmDialog, confirmLeave, toast, toastError } from '../core/overlay.js';
 import { can } from '../core/permissions.js';
 import { formModal } from '../components/form.js';
 import { asList } from '../components/table.js';
 import { dropZone } from '../components/uploader.js';
 import { guardResult, parseFindings } from '../components/guard.js';
+import { codePanel } from './code.js';
 import { publishCopy, scheduleCopy } from './publish.js';
 
 const themeName = (v) => loc(v.name) || v.themeId;
@@ -17,7 +18,9 @@ export function studioScreen(params, query) {
     { id: 'copies', label: t('studio.copies'), render: copies }, { id: 'market', label: t('studio.market'), render: market },
     { id: 'history', label: t('studio.history'), render: publications }, { id: 'packages', label: t('studio.packages'), render: packages }
   ];
-  return page({ title: t('nav.themes'), lead: t('studio.lead') }, tabs({ label: t('nav.themes'), items, active: query.tab, onChange: (tab) => app.router.setQuery({ tab: tab === 'copies' ? '' : tab }) }));
+  const code = codePanel();
+  if (code) app.router.setGuard({ dirty: code.dirty, confirm: confirmLeave });
+  return page({ title: t('nav.themes'), lead: t('studio.lead') }, tabs({ label: t('nav.themes'), items, active: query.tab, onChange: (tab) => app.router.setQuery({ tab: tab === 'copies' ? '' : tab }) }), code);
 }
 
 const copyPath = (id) => sp(`themes/copies/${seg(id)}`);

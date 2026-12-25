@@ -198,6 +198,9 @@
 :is(.fs-header--tpl-brand, .fs-header--tpl-capsule) :is(.fs-header__brand, .fs-header__name, .fs-header__tool, .fs-header__select, .fs-navbar__link, .fs-header__bar .fs-app__icon-btn) { color: inherit; }
 :is(.fs-header--tpl-brand, .fs-header--tpl-capsule) .fs-header__bar :focus-visible { outline-color: currentColor; }
 :is(.fs-header--tpl-brand, .fs-header--tpl-capsule) .fs-navbar__menu :focus-visible { outline-color: var(--fs-core-color-text); }
+/* The bag is a light round on the bar: its ring stands on the bar, so it takes the bar's own words' colour. */
+.fs-header--tpl-brand .fs-header__bar .fs-header__cart:focus-visible { outline-color: var(--fs-core-color-on-accent); }
+.fs-header--tpl-capsule .fs-header__bar .fs-header__cart:focus-visible { outline-color: var(--fs-core-color-background); }
 :is(.fs-header--tpl-brand, .fs-header--tpl-capsule) .fs-navbar__link[aria-current="page"]::after { background: currentColor; box-shadow: none; }
 :is(.fs-header--tpl-brand, .fs-header--tpl-capsule) .fs-navbar__list { border-color: transparent; background: none; }
 .fs-header--wide:is(.fs-header--tpl-brand, .fs-header--tpl-capsule) .fs-navbar__link[aria-current="page"] { background: color-mix(in srgb, currentColor 14%, transparent); box-shadow: none; }
@@ -217,6 +220,9 @@
   .fs-header--tpl-centered .fs-header__start { grid-area: 2 / 1 / 3 / -1; justify-content: center; padding-block: 5px; border-block-start: 1px solid var(--fs-core-color-border); }
   .fs-header--tpl-centered .fs-header__search { grid-area: 3 / 1 / 4 / -1; }
   .fs-header--tpl-centered .fs-navbar__list { flex-wrap: wrap; justify-content: center; border-color: transparent; background: none; }
+  /* Two rows: whatever sticks under the header, or is scrolled to, stops clear of both. */
+  .fs-app:has(.fs-header--sticky.fs-header--tpl-centered) { --fs-core-header-height: 132px; }
+  html:has(.fs-header--sticky.fs-header--tpl-centered) { scroll-padding-block-start: 144px; }
 }
 
 /* ---------- Ready templates of the footer ----------

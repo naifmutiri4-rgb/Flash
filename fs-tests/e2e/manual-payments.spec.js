@@ -88,7 +88,9 @@ for (const [name, shop] of Object.entries({ ar: SHOPS.ar, en: SHOPS.demoEn })) {
     await expect(s.paymentMethod(page, 'cod')).toContainText(shop.t('core.payment.not_in_area'));
     await s.fillAddress(page, { country: 'SA', city: 'Riyadh' });
     await expect(s.paymentMethod(page, 'cod').locator('input')).toBeEnabled();
+    const goods = await s.totalOf(page);
     await s.chooseMethod(page, 0);
+    await expect.poll(() => s.totalOf(page)).toBeGreaterThan(goods); // the delivery price is in the total before the fee is measured
     await s.choosePayment(page, 'sandbox');
     const before = await s.totalOf(page);
     await s.choosePayment(page, 'cod');

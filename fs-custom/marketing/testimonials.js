@@ -2,13 +2,14 @@ import { html, resolveState, view } from '../shared/kit.js';
 import { rating } from '../extensions/rating.js';
 import { carousel } from '../home/carousel.js';
 import { icon } from '../components/icon.js';
+import { pieceLook } from '../looks/looks.js';
 
 /** testimonials({ items:[{quote|body,name,role?,rating?,productTitle?}], label? }) — up to three stand side by side, more become one swipeable row. */
 export function testimonials(props = {}, ctx) {
   const { items = [] } = props;
   const quote = items.length === 1 && String(items[0].quote ?? items[0].body ?? '').length <= 160;
   return view({
-    block: 'fs-testimonials', tag: 'div', mods: [items.length === 1 && 'single', quote && 'quote'], state: resolveState(props, items.length === 0), props, ctx, skeleton: { variant: 'cards', count: 3 },
+    block: 'fs-testimonials', tag: 'div', mods: [...pieceLook(ctx, 'reviews_template'), items.length === 1 && 'single', quote && 'quote'], state: resolveState(props, items.length === 0), props, ctx, skeleton: { variant: 'cards', count: 3 },
     empty: { iconName: 'star', title: ctx.t('custom.reviews.empty') },
     ready: () => (items.length > 3
       ? carousel({ label: props.label || ctx.t('custom.reviews.title'), items: items.map((t) => html`<div class="fs-testimonials__item">${figure(t, ctx)}</div>`) }, ctx)

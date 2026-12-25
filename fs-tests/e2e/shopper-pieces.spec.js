@@ -89,8 +89,13 @@ test('price slider: a handle fills its field, the end of the rail empties it, an
   await expect(low).toHaveValue(wanted); // the slider stands where the address says
 });
 
-test('waiting: the home page comes as a skeleton, every other page as a spinner', async ({ page }) => {
+// Lazy loading is off until the merchant turns it on, so both ways are checked; the page's own data stands in for the saved choice.
+for (const lazy of [false, true]) test(`waiting: ${lazy ? 'with lazy loading on, a page comes in the shape its theme gives it' : 'the home page comes as a skeleton, every other page as a spinner'}`, async ({ page }) => {
   const shop = SHOPS.ar;
+  if (lazy) await page.addInitScript(() => {
+    const read = JSON.parse;
+    JSON.parse = (...a) => { const v = read(...a); if (v?.theme?.settings && v.config) v.theme.settings.lazy_loading = true; return v; };
+  });
   await s.visit(page, shop, '/products');
   // Every page after this one answers late, as on a slow connection.
   await page.route((u) => u.host === new URL(shop.origin).host && !/^\/(api|assets|uploads)\//.test(u.pathname), async (r) => {
@@ -107,7 +112,7 @@ test('waiting: the home page comes as a skeleton, every other page as a spinner'
         if (!layer || sessionStorage.getItem('waiting')) return;
         const seen = (selector) => [...layer.querySelectorAll(selector)].filter((n) => { const r = n.getBoundingClientRect(); return r.width > 8 && r.height > 8 && n.checkVisibility({ visibilityProperty: true }); }).length;
         requestAnimationFrame(() => sessionStorage.setItem('waiting', JSON.stringify({
-          spinners: seen('.fs-loading__spinner'), skeletons: seen('.fs-loading__home'), cards: seen('.fs-loading__card'), busy: root.getAttribute('aria-busy'),
+          spinners: seen('.fs-loading__spinner'), shapes: seen('.fs-loading__page--shape .fs-animation--skeleton'), old: seen('.fs-loading__home'), product: seen('.fs-product-layout'), busy: root.getAttribute('aria-busy'),
           onTop: layer.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2)), said: Boolean(layer.closest('[role="status"]') ?? layer.querySelector('[role="status"], [aria-busy="true"]')),
         })));
       }).observe(root, { childList: true });
@@ -119,10 +124,9 @@ test('waiting: the home page comes as a skeleton, every other page as a spinner'
     await expect(page.locator('.fs-loading__page')).toHaveCount(0);
     return JSON.parse(await page.evaluate(() => sessionStorage.getItem('waiting')));
   };
-  expect(await leave(page.locator('#fs-main .fs-product-card a[href*="/p/"]').first())).toEqual({ spinners: 1, skeletons: 0, cards: 0, busy: 'true', onTop: true, said: true });
+  expect(await leave(page.locator('#fs-main .fs-product-card a[href*="/p/"]').first())).toEqual({ spinners: lazy ? 0 : 1, shapes: lazy ? 1 : 0, old: 0, product: lazy ? 1 : 0, busy: 'true', onTop: true, said: true });
   await expect(page).toHaveURL(/\/p\//);
   const home = await leave(page.locator('.fs-header a[href="/"]').first());
-  expect(home).toEqual({ spinners: 0, skeletons: 1, cards: expect.any(Number), busy: 'true', onTop: true, said: true });
-  expect(home.cards).toBeGreaterThan(0);
+  expect(home).toEqual({ spinners: 0, shapes: lazy ? 1 : 0, old: lazy ? 0 : 1, product: 0, busy: 'true', onTop: true, said: true });
   await expect(page).toHaveURL(`${shop.origin}/`);
 });

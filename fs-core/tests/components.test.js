@@ -423,6 +423,9 @@ test('numbered pages: first, last and neighbours; the open page is not a link', 
 test('leaving a page: the home page is announced as a skeleton, others as a spinner', () => {
   assert.match(pageLoading(true, makeCtx('ar')).toString(), /role="status"[\s\S]*fs-loading__card/);
   assert.match(pageLoading(false, makeCtx('ar')).toString(), /role="status"[\s\S]*fs-loading__spinner/);
+  const drawn = pageLoading(false, makeCtx('ar'), html`<b class="x"></b>`).toString();
+  assert.match(drawn, /fs-loading__page--shape" role="status"><span class="fs-app__sr">[^<]+<\/span><div aria-hidden="true"><b class="x">/);
+  assert.doesNotMatch(drawn, /fs-loading__spinner|fs-loading__home/);
   const here = 'https://shop.test/products?page=2';
   const link = (href, more = {}, attributes = []) => ({ type: 'click', button: 0, target: { closest: () => ({ href, target: '', hasAttribute: (name) => attributes.includes(name) }) }, ...more });
   assert.equal(leavesTo(link('https://shop.test/cart'), here).pathname, '/cart');

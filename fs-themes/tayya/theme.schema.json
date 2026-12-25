@@ -59,11 +59,11 @@
       "fields": [
         {
           "id": "font_heading",
-          "default": "alexandria"
+          "default": "thmanyahserifdisplay"
         },
         {
           "id": "font_body",
-          "default": "alexandria"
+          "default": "thmanyahsans"
         }
       ]
     },
@@ -72,15 +72,15 @@
       "fields": [
         {
           "id": "radius_sm",
-          "default": 0
+          "default": 12
         },
         {
           "id": "radius_md",
-          "default": 0
+          "default": 18
         },
         {
           "id": "radius_lg",
-          "default": 0
+          "default": 28
         },
         {
           "id": "shadow",
@@ -102,6 +102,71 @@
         {
           "id": "card_ratio",
           "default": "portrait"
+        }
+      ]
+    },
+    {
+      "id": "templates",
+      "fields": [
+        {
+          "id": "card_shape",
+          "default": "leaf"
+        },
+        {
+          "id": "card_template",
+          "default": "poster"
+        },
+        {
+          "id": "hero_template",
+          "default": "diagonal"
+        },
+        {
+          "id": "banner_template",
+          "default": "split"
+        },
+        {
+          "id": "note_template",
+          "default": "edge"
+        },
+        {
+          "id": "description_template",
+          "default": "magazine"
+        },
+        {
+          "id": "header_template",
+          "default": "line"
+        },
+        {
+          "id": "footer_template",
+          "default": "bar"
+        },
+        {
+          "id": "promo_template",
+          "default": "plain"
+        },
+        {
+          "id": "category_template",
+          "default": "overlay"
+        },
+        {
+          "id": "trust_template",
+          "default": "line"
+        },
+        {
+          "id": "reviews_template",
+          "default": "pinned"
+        },
+        {
+          "id": "faq_template",
+          "default": "lines"
+        },
+        {
+          "id": "steps_template",
+          "default": "large"
+        },
+        {
+          "id": "news_template",
+          "default": "line"
         }
       ]
     },
@@ -240,7 +305,26 @@
     ],
     "default": [
       {
-        "id": "hero-1",
+        "id": "promo-banner-1",
+        "type": "promo-banner",
+        "slot": "header.start",
+        "settings": {
+          "text": {
+            "ar": "قطع جديدة على الجدار",
+            "en": "New pieces on the wall"
+          },
+          "more": [
+            {
+              "text": {
+                "ar": "شوف المقاسات في صفحة كل قطعة",
+                "en": "Sizes are on every product page"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "hero-2",
         "type": "hero",
         "settings": {
           "layout": "split",
@@ -260,7 +344,7 @@
         }
       },
       {
-        "id": "category-grid-2",
+        "id": "category-grid-3",
         "type": "category-grid",
         "settings": {
           "title": {
@@ -272,7 +356,7 @@
         }
       },
       {
-        "id": "product-grid-3",
+        "id": "product-grid-4",
         "type": "product-grid",
         "settings": {
           "title": {
@@ -285,7 +369,7 @@
         }
       },
       {
-        "id": "banner-4",
+        "id": "banner-5",
         "type": "banner",
         "settings": {
           "title": {
@@ -301,7 +385,7 @@
         }
       },
       {
-        "id": "product-carousel-5",
+        "id": "product-carousel-6",
         "type": "product-carousel",
         "settings": {
           "title": {
@@ -316,6 +400,167 @@
         "id": "trust-bar-7",
         "type": "trust-bar",
         "settings": {}
+      },
+      {
+        "id": "testimonials-8",
+        "type": "testimonials",
+        "settings": {}
+      },
+      {
+        "id": "faq-9",
+        "type": "faq",
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أطلب؟",
+                "en": "How do I order?"
+              },
+              "answer": {
+                "ar": "اختر المنتج وخياراته، أضفه للسلة، وأكمل الدفع.",
+                "en": "Choose the product and its options, add it to the cart and complete payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين ألقى المقاسات؟",
+                "en": "Where are the sizes?"
+              },
+              "answer": {
+                "ar": "في صفحة كل قطعة، ضمن الخيارات والوصف.",
+                "en": "On the page of each piece, in its options and description."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين أشوف طلبي؟",
+                "en": "Where do I see my order?"
+              },
+              "answer": {
+                "ar": "في صفحة طلباتك داخل حسابك.",
+                "en": "On your orders page, in your account."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "newsletter-band-10",
+        "type": "newsletter-band",
+        "settings": {}
+      },
+      {
+        "id": "banner-11",
+        "type": "banner",
+        "slot": "product.after-details",
+        "settings": {
+          "eyebrow": {
+            "ar": "عن المقاس",
+            "en": "About the size"
+          },
+          "title": {
+            "ar": "شيّك على مقاسك",
+            "en": "Check your size"
+          },
+          "text": {
+            "ar": "المقاسات المتوفرة قدامك، وتفاصيل القطعة في الوصف.",
+            "en": "The sizes in stock are shown, and the details are in the description."
+          },
+          "size": "md"
+        }
+      },
+      {
+        "id": "features-12",
+        "type": "features",
+        "slot": "product.after-details",
+        "settings": {
+          "columns": 4,
+          "items": [
+            {
+              "icon": "tag",
+              "title": {
+                "ar": "السعر واضح",
+                "en": "Clear prices"
+              },
+              "text": {
+                "ar": "تشوف السعر والخيارات قبل الدفع.",
+                "en": "You see the price and options before you pay."
+              }
+            },
+            {
+              "icon": "lock",
+              "title": {
+                "ar": "دفع آمن",
+                "en": "Secure payment"
+              },
+              "text": {
+                "ar": "اختر طريقة الدفع المناسبة لك.",
+                "en": "Choose the payment method that suits you."
+              }
+            },
+            {
+              "icon": "box",
+              "title": {
+                "ar": "تابع طلبك",
+                "en": "Follow your order"
+              },
+              "text": {
+                "ar": "حالة الطلب في صفحة طلباتك.",
+                "en": "Its status is on your orders page."
+              }
+            },
+            {
+              "icon": "headset",
+              "title": {
+                "ar": "دعم من فريقنا",
+                "en": "Support from our team"
+              },
+              "text": {
+                "ar": "اكتب لنا إذا احتجت مساعدة.",
+                "en": "Write to us if you need help."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "faq-13",
+        "type": "faq",
+        "slot": "product.after-details",
+        "settings": {
+          "items": [
+            {
+              "question": {
+                "ar": "كيف أطلب؟",
+                "en": "How do I order?"
+              },
+              "answer": {
+                "ar": "اختر المنتج وخياراته، أضفه للسلة، وأكمل الدفع.",
+                "en": "Choose the product and its options, add it to the cart and complete payment."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين ألقى المقاسات؟",
+                "en": "Where are the sizes?"
+              },
+              "answer": {
+                "ar": "في صفحة كل قطعة، ضمن الخيارات والوصف.",
+                "en": "On the page of each piece, in its options and description."
+              }
+            },
+            {
+              "question": {
+                "ar": "وين أشوف طلبي؟",
+                "en": "Where do I see my order?"
+              },
+              "answer": {
+                "ar": "في صفحة طلباتك داخل حسابك.",
+                "en": "On your orders page, in your account."
+              }
+            }
+          ]
+        }
       }
     ]
   }

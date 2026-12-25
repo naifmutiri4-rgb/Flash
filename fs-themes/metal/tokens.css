@@ -13,8 +13,9 @@
   --fs-custom-color-danger: #ff8a7a;
   --fs-custom-color-warning: #f0b458;
   --fs-custom-color-light: #7d8696;
-  --fs-custom-font-heading: "Geist", "Alyamama", system-ui, sans-serif;
-  --fs-custom-font-body: "Geist", "Alyamama", system-ui, sans-serif;
+  --fs-custom-font-heading: "thmanyahserifdisplay", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-body: "thmanyahsans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --fs-custom-font-card: var(--fs-custom-font-body);
   --fs-custom-heading-weight: 600;
   --fs-custom-heading-track: -0.035em;
   --fs-custom-heading-lead: 1.05;
@@ -23,9 +24,9 @@
   --fs-custom-blur: 14px;
   --fs-custom-backdrop: radial-gradient(80% 60% at 50% -10%, color-mix(in srgb, var(--fs-custom-color-text) 12%, transparent), transparent 65%), var(--fs-custom-color-background);
   --fs-custom-font-scale: 1;
-  --fs-custom-radius-sm: 8px;
-  --fs-custom-radius-md: 12px;
-  --fs-custom-radius-lg: 18px;
+  --fs-custom-radius-sm: 12px;
+  --fs-custom-radius-md: 18px;
+  --fs-custom-radius-lg: 26px;
   --fs-custom-radius-button: 999px;
   --fs-custom-shadow-sm: inset 0 1px 0 #ffffff12, 0 0 0 1px #ffffff0a, 0 22px 50px -22px #000000e6;
   --fs-custom-shadow-md: inset 0 1px 0 #ffffff12, 0 0 0 1px #ffffff0a, 0 22px 50px -22px #000000e6;

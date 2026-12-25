@@ -60,6 +60,14 @@ export function parseCodes(text, defs = []) {
 /** How each type can be delivered. A subscription cannot hand out a link: it would outlive the subscription. */
 export const DELIVERY = { digital: ['code', 'link', 'manual'], subscription: ['none', 'code'] };
 export const TYPES = ['physical', 'digital', 'service', 'booking', 'subscription'];
+/** What a new product can start as. `card` is a digital product that opens ready for codes; the server knows it as `digital`. */
+export const NEW_TYPES = ['physical', 'card', 'digital', 'service', 'booking', 'subscription'];
+/** An account code: three values in the order people paste them. Ids are what the stored codes are read by. */
+export const ACCOUNT = [{ id: 'username', label: { ar: 'اسم المستخدم', en: 'User name' }, secret: false }, { id: 'password', label: { ar: 'كلمة المرور', en: 'Password' }, secret: true }, { id: 'server', label: { ar: 'السيرفر', en: 'Server' }, secret: false }];
+export const FORMATS = ['code', 'account', 'custom'];
+const formatOf = (fields) => (!fields.length ? 'code' : fields.map((f) => f.id).join() === ACCOUNT.map((f) => f.id).join() ? 'account' : 'custom');
+/** The values of one code as the form has them now. Labels a merchant renamed are kept. */
+export const codeFields = (d = {}) => (d.format === 'code' ? [] : d.format === 'account' && formatOf(d.fields || []) !== 'account' ? ACCOUNT : d.fields || []);
 const blank = (x) => !x || !Object.values(x).some((s) => String(s || '').trim());
 
 function deliveryKind(p) {
@@ -68,10 +76,11 @@ function deliveryKind(p) {
 }
 /** null = no automatic delivery. PATCH replaces the whole object, so everything that should stay is sent. */
 function digitalBody(v) {
-  const used = new Set((v.digital.fields || []).map((f) => f.id).filter(Boolean));
+  const fields = codeFields(v.digital);
+  const used = new Set(fields.map((f) => f.id).filter(Boolean));
   if (v.digital.kind === 'link' && v.type === 'digital') return { kind: 'link', url: v.digital.url };
   if (v.digital.kind !== 'code' || !DELIVERY[v.type]) return null;
-  return { kind: 'code', fields: (v.digital.fields || []).map((f) => ({ id: f.id || newValueId(used, 'value'), label: f.label, secret: f.secret === true })), ...(v.type === 'subscription' ? { renewal: v.digital.renewal } : {}) };
+  return { kind: 'code', fields: fields.map((f) => ({ id: f.id || newValueId(used, 'value'), label: f.label, secret: f.secret === true })), ...(v.type === 'subscription' ? { renewal: v.digital.renewal } : {}) };
 }
 
 /** Admin product -> what the form edits. */
@@ -84,7 +93,7 @@ export function toForm(p = {}) {
     sku: p.sku || '', stock: p.stock ?? null,
     images: p.images || [], options, variants,
     plan: { interval: p.plan?.interval || 'month', intervalCount: p.plan?.intervalCount ?? 1, platform: p.plan?.platform || '', features: (p.plan?.features || []).map((text) => ({ text })) },
-    digital: { kind: deliveryKind(p), url: p.digital?.url || '', fields: p.digital?.fields || [], renewal: p.digital?.renewal || 'extend' },
+    digital: { kind: p.type === 'card' ? 'code' : deliveryKind(p), url: p.digital?.url || '', format: p.digital?.format || (p.type === 'card' && !p.digital?.fields?.length ? 'account' : formatOf(p.digital?.fields || [])), fields: p.digital?.fields || [], renewal: p.digital?.renewal || 'extend' },
     stockPolicy: p.stockPolicy || 'deny', deliveryEstimate: p.deliveryEstimate || {},
     fields: p.fields || [], categoryIds: p.categoryIds || [], featured: p.featured === true, badge: p.badge || {}, status: p.status || 'active', seo: p.seo || {}
   };
@@ -93,9 +102,9 @@ export function toForm(p = {}) {
 /** Form values -> request body. Sections that do not belong to the type are sent as null so nothing stale survives. */
 export function toBody(v, { isNew }) {
   const used = new Set(v.fields.map((f) => f.id).filter(Boolean));
-  const digital = digitalBody(v);
+  const digital = digitalBody(v.type === 'card' ? { ...v, type: 'digital', digital: { ...v.digital, kind: 'code' } } : v);
   return {
-    ...(isNew ? { type: v.type } : {}), title: v.title, ...(v.slug ? { slug: v.slug } : {}), description: v.description, price: v.price, compareAt: v.compareAt,
+    ...(isNew ? { type: v.type === 'card' ? 'digital' : v.type } : {}), title: v.title, ...(v.slug ? { slug: v.slug } : {}), description: v.description, price: v.price, compareAt: v.compareAt,
     ...(v.options.length ? {} : { sku: v.sku || '', stock: v.type === 'booking' ? null : v.stock }),
     images: v.images.map(({ url, alt, width, height }) => ({ url, alt: alt || {}, width: width ?? null, height: height ?? null })),
     options: v.options,

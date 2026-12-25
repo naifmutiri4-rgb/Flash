@@ -11,6 +11,7 @@ const AREAS = {
   'members.read': ['members:read'], 'members.invite': ['members:invite'], 'members.write': ['members:write'],
   'subscribers.write': ['newsletter:write'], 'messages.write': ['messages:write'],
   'settings.write': ['settings:write'], 'orders.write': ['orders:write'], 'orders.refund': ['orders:refund'], 'orders.payment': ['orders:payment'], 'customers.credit': ['customers:credit'],
+  code: ['code:read'], 'code.write': ['code:write'],
   'themes.write': ['themes:write'], 'themes.publish': ['themes:publish']
 };
 export function can(store, area) { return (AREAS[area] || []).some((p) => store?.permissions?.includes(p)); }

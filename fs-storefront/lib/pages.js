@@ -183,7 +183,7 @@ async function cart(env) {
   const more = items(list).filter((p) => !inCart.has(String(p.id))).slice(0, 4);
   return {
     title: ctx.t('page.cart.title'), noindex: true, current: 'cart',
-    main: wrap(html`${noscript(ctx)}${core.cart({ cart: env.cart }, ctx)}${more.length ? custom.section({ id: 'fs-more', contained: true, title: ctx.t('page.related.title'), children: productGrid(more, env, { level: 3, eager: 0, soon: inCart.size < 3 ? 4 : 0 }) }, ctx) : ''}`, ctx),
+    main: wrap(html`${noscript(ctx)}${core.cart({ cart: env.cart }, ctx)}${more.length ? custom.section({ id: 'fs-more', contained: true, title: ctx.t('page.related.title'), children: productGrid(more, env, { level: 3, eager: 0, soon: inCart.size < 3 ? 2 : 0 }) }, ctx) : ''}`, ctx),
   };
 }
 
@@ -325,7 +325,7 @@ async function article(env) {
   const main = postArticle({ post, body: post.body ? custom.typography({ children: raw(post.body) }, ctx) : '' }, ctx);
   return {
     title: post.title, description: post.summary || plainText(post.body, 160) || post.title, image: post.cover ?? undefined, type: 'article', canonical, crumbs,
-    main: html`${wrap(core.layout({ breadcrumbs: crumbs, main }, ctx), ctx, 'narrow')}${items(more).length ? postList({ posts: items(more), title: ctx.t('page.blog.more'), all: true, eager: post.cover ? 0 : 1 }, ctx) : ''}${blogClose(ctx)}`,
+    main: html`${wrap(core.layout({ breadcrumbs: crumbs, main }, ctx), ctx, 'narrow')}${items(more).length ? postList({ posts: items(more), title: ctx.t('page.blog.more'), all: true, eager: post.cover ? 0 : 2 }, ctx) : ''}${blogClose(ctx)}`,
     jsonLd: [articleLd(post, { origin, url: new URL(ctx.url(canonical), origin).href, store: view })],
   };
 }

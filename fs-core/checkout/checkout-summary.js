@@ -20,7 +20,7 @@ export function checkoutSummary(props = {}, ctx) {
     ready: () => html`<div class="fs-checkout-summary__card">
     <div class="fs-checkout-summary__head"><h2 class="fs-app__card-title">${t('core.checkout.summary')}</h2><a class="fs-app__link" href="${safeUrl(ctx.url('/cart'))}">${t('core.checkout.edit_cart')}</a></div>
     <details class="fs-checkout-summary__box"${open || cart.items.some((item) => item.available === false) ? html` open` : ''}>
-      <summary class="fs-checkout-summary__peek"><span class="fs-checkout-summary__stack" aria-hidden="true">${cart.items.slice(0, 3).map((item) => picture(typeof item.image === 'object' ? { ...item.image, alt: '' } : item.image, { className: 'fs-checkout-summary__image', width: 46, height: 46, eager: true }))}</span>
+      <summary class="fs-checkout-summary__peek"><span class="fs-checkout-summary__stack" aria-hidden="true">${cart.items.slice(0, 3).map((item) => picture(typeof item.image === 'object' ? { ...item.image, alt: '' } : item.image, { className: 'fs-checkout-summary__image', width: 46, height: 46 }))}</span>
         <span class="fs-checkout-summary__what"><span class="fs-checkout-summary__count">${t('core.cart.items', { count: cart.itemCount })}</span><span class="fs-checkout-summary__names">${cart.items.map((item) => item.title).join(ctx.dir === 'rtl' ? '، ' : ', ')}</span></span>${icon('down', { size: 18 })}</summary>
       <ul class="fs-checkout-summary__items" role="list" tabindex="0" aria-label="${t('core.cart.items', { count: cart.itemCount })}">${cart.items.map((item) => html`<li>${cartItem({ item, compact: true }, ctx)}</li>`)}</ul>
     </details>

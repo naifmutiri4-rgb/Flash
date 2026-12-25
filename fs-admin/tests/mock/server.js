@@ -78,6 +78,7 @@ export async function createMock() {
   const payments = [{ id: 'sandbox', label: L('دفع تجريبي', 'Test payment'), available: true, enabled: true, configured: true, publicConfig: {}, secretFields: [], webhookPath: '/webhooks/payments/sandbox' }, { id: 'gateway', label: L('بوابة بطاقات', 'Card gateway'), available: true, enabled: false, configured: false, publicConfig: { publicKey: '' }, secretFields: [{ id: 'apiKey', set: false, masked: null }, { id: 'webhookSecret', set: false, masked: null }], webhookPath: '/webhooks/payments/gateway' }];
   const manualMethods = [{ id: 'bank_transfer', label: L('تحويل بنكي', 'Bank transfer'), enabled: false, configured: false, config: { accounts: [], instructions: {}, expiryHours: 48 } }, { id: 'cod', label: L('الدفع عند الاستلام', 'Cash on delivery'), enabled: true, configured: true, config: { fee: 1500, countries: ['SA'], cities: [], instructions: {}, expiryHours: 336 } }];
   const guardLog = [{ id: 1, storeId: st.id, subject: 'desert-rose@1.0.0', ok: true, hash: versions[0].hash, errors: [], warnings: [], at: ago(3) }, { id: 2, storeId: st.id, subject: 'bad-theme.zip', ok: false, hash: null, errors: [{ code: 'PROTECTED_CLASS', file: 'styles.css', line: 12, message: '.fs-cart is protected' }], warnings: [], at: ago(1) }];
+  const code = [{ revision: 1, css: '.fs-hero__title {\n  letter-spacing: 0;\n}\n', js: "console.info('store');\n", cssOn: true, jsOn: true, savedAt: ago(1) }];
   const log = [];
   const AREA = { designer: /^(themes|uploads|pages|articles|products$|categories$|settings$)/, support: /^(orders|customers|messages)/ };
 
@@ -129,6 +130,16 @@ export async function createMock() {
     if (kind === 'stats') { const n = Number(url.searchParams.get('range')) || 30; const series = Array.from({ length: n }, (_, i) => ({ date: ago(n - 1 - i).slice(0, 10), sales: Math.round(30000 + 20000 * Math.sin(i / 3) + (i % 7 === 5 ? 26000 : 0)), orders: 3 + (i % 5) })); return { data: { currency: 'SAR', sales: series.reduce((a, s) => a + s.sales, 0), orders: series.reduce((a, s) => a + s.orders, 0), customers: 41, averageOrder: 14250, ordersAwaitingStock: 2, paymentsToConfirm: 1, series, topProducts: products.slice(0, 3).map((x, i) => ({ id: x.id, title: x.title, quantity: 40 - i * 9, sales: 276000 - i * 70000 })) } }; }
     if (kind === 'payments-settings') { if (M === 'PATCH' && body.manualMethods) { for (const x of body.manualMethods) { const y = manualMethods.find((z) => z.id === x.id); if (x.enabled && x.id === 'bank_transfer' && !x.config.accounts.length) throw new Fail(400, 'VALIDATION', { accounts: 'add a bank account before enabling this method' }); if (x.config.accounts?.some((a) => a.iban === 'SA00')) throw new Fail(400, 'VALIDATION', { 'accounts.0.iban': 'this IBAN is not valid' }); Object.assign(y, x); } } else if (M === 'PATCH') { const x = payments.find((y) => y.id === body.id); for (const s of x.secretFields) if (body.secrets?.[s.id]) Object.assign(s, { set: true, masked: '••••••••' }); if (body.enabled && x.secretFields.some((s) => !s.set)) throw new Fail(400, 'VALIDATION', { secrets: 'enter every key before enabling this method' }); x.enabled = body.enabled; x.publicConfig = body.publicConfig; } return { data: { providers: payments, manualMethods } }; }
     if (kind === 'uploads') { const name = `${id()}.png`; uploads.set(name, { raw, type: req.headers['content-type'] }); return { data: { url: `/uploads/${st.id}/${name}`, width: 100, height: 100 }, status: 201 }; }
+    if (kind === 'code') {
+      const shown = (c) => ({ ...c, maxBytes: 131072, versions: code.map((x) => ({ revision: x.revision, savedAt: x.savedAt, savedBy: 'Demo Merchant', cssBytes: x.css.length, jsBytes: x.js.length })) });
+      if (key === 'versions') return { data: code.find((x) => String(x.revision) === sub) };
+      if (M === 'PUT') {
+        if (body.revision !== code[0].revision) throw new Fail(409, 'STALE_REVISION');
+        if (/display:\s*none/.test(body.css)) throw new Fail(400, 'VALIDATION', { css: 'PURCHASE_HIDDEN:2: display none: hides it' });
+        code.unshift({ ...body, revision: body.revision + 1, savedAt: new Date().toISOString() });
+      }
+      return { data: shown(code[0]) };
+    }
     if (kind === 'themes') return theme(M, key, p.slice(4), body, url, list, u);
     if (kind === 'products' && sub === 'inventory') { const x = products.find((y) => y.id === key); const fresh = M === 'PATCH' ? new Set(body.codes.map((c) => JSON.stringify(c))).size : 0; x.codesAvailable = (x.codesAvailable || 0) + fresh; return { data: { productId: x.id, stock: x.stock, variants: [], codes: { available: x.codesAvailable }, ...(M === 'PATCH' ? { addedCodes: fresh, fulfilledOrders: x.digital?.fields ? 1 : 0, skippedCodes: body.codes.length - fresh } : {}) } }; }
     if (kind === 'domains' && sub === 'verify') throw new Fail(409, 'DOMAIN_NOT_VERIFIED');

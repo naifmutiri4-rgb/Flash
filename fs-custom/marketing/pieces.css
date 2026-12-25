@@ -194,7 +194,7 @@ textarea.fs-section__input { resize: vertical; line-height: 1.55; }
 .fs-section__cookies-top { display: flex; align-items: center; gap: 10px; }
 .fs-section__cookies-icon { display: grid; flex: none; place-items: center; inline-size: 34px; block-size: 34px; border-radius: 50%; background: var(--fs-custom-tint); box-shadow: inset 0 0 0 1px var(--fs-core-edge); }
 .fs-section__cookies-title { margin: 0; font-family: var(--fs-custom-font-heading); font-size: calc(0.96875rem * var(--fs-custom-font-scale)); font-weight: 650; line-height: 1.4; }
-.fs-section__cookies > p { margin: 0; color: var(--fs-custom-color-muted); font-size: calc(0.84375rem * var(--fs-custom-font-scale)); line-height: 1.55; }
+.fs-section__cookies > p { margin: 0; color: color-mix(in srgb, var(--fs-custom-color-text) 28%, var(--fs-custom-color-muted)); font-size: calc(0.84375rem * var(--fs-custom-font-scale)); line-height: 1.55; }
 .fs-section__cookies-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-block-start: 4px; }
 .fs-section__cookies .fs-section__send { padding-inline: 12px; font-size: calc(0.875rem * var(--fs-custom-font-scale)); }
 @media (min-width: 768px) {

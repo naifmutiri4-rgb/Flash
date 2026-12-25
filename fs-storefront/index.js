@@ -6,7 +6,7 @@ import * as core from '../fs-core/index.js';
 import { html, raw } from '../fs-core/shared/html.js';
 import * as custom from '../fs-custom/index.js';
 import { lazyOn } from '../fs-custom/loading/option.js';
-import { getBuild, serveAsset, storeCssUrl, themeCssUrl, themeSchema } from './assets.js';
+import { codeUrl, getBuild, serveAsset, storeCssUrl, themeCssUrl, themeSchema } from './assets.js';
 import { DICTIONARIES, createContext } from './client/context.js';
 import { localePath, safeRedirect, splitLocale } from './client/urls.js';
 import { document } from './lib/document.js';
@@ -163,13 +163,15 @@ export async function handleStorefront(req, { services: live, store, session = {
     const opts = { locale, currency };
     const soft = (promise, fallbackValue, part) => Promise.resolve(promise).catch((e) => { onError(e, { part }); return fallbackValue; });
     const shopper = token ? { customer, currency, locale } : session;
-    const [categories, cart, wishlist, plans, infoLinks, hasBlog] = await Promise.all([
+    const [categories, cart, wishlist, plans, infoLinks, hasBlog, code] = await Promise.all([
       soft(services.catalog.listCategories(store.id, opts).then((r) => r.items ?? r), [], 'categories'),
       soft(services.cart.get(store.id, shopper, opts), null, 'cart'),
       customer ? soft(services.engagement.wishlist(store.id, customer.id, opts).then((r) => r.items ?? r), null, 'wishlist') : [],
       soft(services.catalog.listProducts(store.id, { type: 'subscription', pageSize: 1 }, opts), { total: 0 }, 'plans'),
       soft(informationLinks(services, store, opts, ctx), [], 'pages'),
       soft(services.blog?.any(store.id), false, 'blog'),
+      // Read from the store itself, also in a preview: the owner has to see the page as it will be.
+      soft(live.code?.active(store.id), null, 'code'),
     ]);
     const env = {
       ctx, services, store, view, session: shopper, opts, query, params: matched?.params ?? {}, origin, categories, cart, wishlist, onError, storeId: store.id,
@@ -191,7 +193,7 @@ export async function handleStorefront(req, { services: live, store, session = {
     }
     if (page?.redirect) return redirect(page.redirect);
     page ??= notFoundPage(ctx);
-    return finish(render({ env, page, theme, look, build, matched, plans, infoLinks, hasBlog, token, pathname, base, indexable }));
+    return finish(render({ env, page, theme, look, build, matched, plans, infoLinks, hasBlog, code, token, pathname, base, indexable }));
   } catch (error) {
     const ref = randomUUID().slice(0, 8);
     onError(error, { ref });
@@ -200,11 +202,15 @@ export async function handleStorefront(req, { services: live, store, session = {
   }
 }
 
+/** Pages on which the store's own script runs. Anything not listed runs without it. */
+const CODE_PAGES = new Set(['home', 'products', 'category', 'product', 'plans', 'offers', 'blog', 'article', 'page', 'search', 'wishlist']);
+
+
 /** The sections a shopper meets first on the home page, by shape only: the browser draws their outline while that page is on its way. */
 const homeOutline = (sections) => (sections ?? []).filter((s) => s.slot === 'home.main' && !s.hidden && !s.disabled).slice(0, 3)
   .map(({ type, settings: s = {} }) => ({ type, layout: s?.layout, columns: s?.columns, image: Boolean(s?.image?.url) }));
 
-function render({ env, page, theme, look, build, matched, plans, infoLinks, hasBlog, token, pathname, base, indexable }) {
+function render({ env, page, theme, look, build, matched, plans, infoLinks, hasBlog, code, token, pathname, base, indexable }) {
   const { ctx, view, categories, cart, origin, store } = env;
   const status = page.status ?? 200;
   const name = page.name ?? matched.route.name;
@@ -240,7 +246,9 @@ function render({ env, page, theme, look, build, matched, plans, infoLinks, hasB
       themeColor: look?.background, colorScheme: look?.scheme, favicon: view.favicon,
     },
     fonts: fontFiles(theme?.settings, ctx.locale),
-    cssUrls: [build.bundle.url, ...(theme ? [themeCssUrl(theme), storeCssUrl(theme)] : [])],
+    cssUrls: [build.bundle.url, ...(theme ? [themeCssUrl(theme), storeCssUrl(theme)] : []), ...(code?.css ? [codeUrl('css', code.css)] : [])],
+    // Never where someone types a password, a code or an address, or pays: a mistake there costs an account or a sale.
+    scripts: code?.js && CODE_PAGES.has(name) ? [codeUrl('js', code.js)] : [],
     data: {
       config: { apiBase: '/api/v1', csrf: ctx.csrf, locale: ctx.locale, currency: ctx.currency, preview: ctx.preview, storeId: String(store.id), assetBase: build.scriptBase },
       theme: ctx.theme && { ...ctx.theme, contract: theme.contract ?? `^${CONTRACT}` },

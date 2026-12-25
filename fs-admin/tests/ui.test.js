@@ -653,3 +653,31 @@ ui('login and invitations say only what is true: no unsaved changes, a dead link
   await p.goto('about:blank'); await p.goto(`${base}/invite#later`); await p.getByRole('button', { name: 'Try again' }).waitFor(); await p.getByText('Something went wrong on our side. Try again.').waitFor(); assert.equal(await p.getByText('nothing was saved').count(), 0);
   const m = await open(); await m.goto(`${m.store}/nothing-here`); await m.getByRole('heading', { name: 'Page not found' }).waitFor(); assert.equal(await m.getByText('Page not found').count(), 1);
 });
+
+ui('a digital card is created together with its codes, and a short line is refused before anything is saved', async () => {
+  const p = await open(); await p.goto(`${p.store}/products/new?type=card`);
+  await p.locator('[data-field="title"] input').first().fill('IPTV'); await p.locator('[data-field="price"] input').fill('50');
+  const box = p.locator('[data-field="codes"] textarea'); const before = server.db.products.length;
+  await box.fill('u1 | p1 | s.com\nu2 | p2'); await p.click('button[type=submit]');
+  assert.match(await p.locator('[data-field="codes"] .fs-admin-field__error').innerText(), /3 values.*: 2$/); assert.equal(server.db.products.length, before);
+  await box.fill('u1 | p1 | s.com\nu2 | p2 | s.com'); assert.match(await p.locator('.fs-admin-main__facts').innerText(), /u1[\s\S]*p1[\s\S]*s\.com/);
+  await p.click('button[type=submit]'); await p.waitForURL(/products\/(?!new)/);
+  assert.deepEqual(last('PATCH', /inventory$/).body.codes, [{ username: 'u1', password: 'p1', server: 's.com' }, { username: 'u2', password: 'p2', server: 's.com' }]);
+  assert.equal(last('POST', /products$/).body.type, 'digital');
+  await p.goto(`${p.store}/products/new?type=card`); await p.locator('[data-field="digital.format"] select').selectOption('code');
+  await p.locator('[data-field="title"] input').first().fill('Gift'); await p.locator('[data-field="price"] input').fill('5'); await box.fill('AAA\nBBB'); await p.click('button[type=submit]'); await p.waitForURL(/products\/(?!new)/);
+  assert.deepEqual(last('PATCH', /inventory$/).body.codes, ['AAA', 'BBB']); assert.deepEqual(p.problems, []);
+});
+ui('store code: found below the designs, two editors, a refused line can be reached, and an old version opens', async () => {
+  const p = await open(); await p.goto(`${p.store}/themes`); assert.equal(await p.locator('[data-code]').count(), 0); await p.click('[data-codes] > summary'); await p.waitForSelector('[data-code="js"]');
+  assert.equal(await p.locator('[data-code]').count(), 2);
+  const css = p.locator('[data-code="css"] textarea'); assert.equal(await css.isVisible(), false); await p.click('[data-code="css"] > summary'); assert.equal(await css.isVisible(), true);
+  await css.fill('.a{}\n.fs-product-card__price{display: none}'); await p.click('button:has-text("Save and publish")');
+  await p.click('[data-code="css"] button:has-text("Line 2")'); assert.match(await css.evaluate((e) => e.value.slice(e.selectionStart, e.selectionEnd)), /^\.fs-product-card__price/);
+  await css.fill('.a{color:red}'); await css.press('Tab'); assert.match(await css.inputValue(), /  $/); await css.press('Escape'); await css.press('Tab'); assert.notEqual(await p.evaluate(() => document.activeElement.tagName), 'TEXTAREA');
+  await p.click('[data-code="js"] > summary'); await p.click('[data-code="js"] .fs-admin-field__switch'); await p.click('button:has-text("Save and publish")'); await p.waitForSelector('summary:has-text("Earlier versions")');
+  assert.equal(last('PUT', /code$/).body.jsOn, false);
+  await p.click('summary:has-text("Earlier versions")'); await p.click('button:has-text("Open in the editor")'); await p.waitForFunction(() => /fs-hero__title/.test(document.querySelector('[data-code="css"] textarea').value)); assert.deepEqual(p.problems, []);
+  await p.click('.fs-admin-sidebar__link[href$="/orders"]'); await p.waitForSelector('.fs-admin-modal'); await p.keyboard.press('Escape'); assert.match(p.url(), /themes$/, 'unsaved code asks first');
+  const d = await open('designer@demo.test'); await d.goto(`${d.store}/themes`); await d.waitForSelector('.fs-admin-theme-customizer__copy'); assert.equal(await d.locator('[data-codes]').count(), 0);
+});

@@ -16,7 +16,7 @@ export async function createMock() {
   const base = await json('fs-themes/theme.schema.json').catch(() => json('fs-custom/theme.schema.json'));
   const schema = mergeSchema(base);
   const users = [
-    { id: id(), email: 'owner@fs.test', name: 'مالك المنصة', role: 'merchant', platformRole: 'platform_owner' }, { id: id(), email: 'merchant@demo.test', name: 'Demo Merchant', role: 'merchant' },
+    { id: id(), email: 'owner@fs.test', name: 'حساب المعاينة', role: 'merchant', platformRole: 'platform_owner' }, { id: id(), email: 'merchant@demo.test', name: 'Demo Merchant', role: 'merchant' },
     { id: id(), email: 'designer@demo.test', name: 'Demo Designer', role: 'designer' }, { id: id(), email: 'support@demo.test', name: 'Demo Support', role: 'support' }
   ];
   const sessions = new Map();
@@ -31,10 +31,11 @@ export async function createMock() {
     product('digital', L('دليل التحضير', 'Brewing guide'), 2500, { digital: { kind: 'code' }, codesAvailable: 12 }), product('service', L('صيانة ماكينة', 'Machine service'), 15000, { stock: null, available: null }),
     product('booking', L('جلسة تذوق', 'Tasting session'), 9900, { stock: null, available: null }), product('subscription', L('اشتراك شهري', 'Monthly plan'), 4900, { plan: { interval: 'month', intervalCount: 1, features: [L('شحن مجاني', 'Free shipping')] }, status: 'draft' })
   ];
+  const STORES = [[1, 18, st.name, st.slug, -9, 29, 12, 9, 4.3], [0.64, -7, 'متجر العطور', 'perfume', -12, 5, 7, 6, 3.6], [0.31, 42, 'متجر القهوة', 'coffee', 33, 7, 9, 3, 5.1]];
   const m = (amount) => ({ amount, currency: 'SAR', formatted: '' });
   const order = (number, status, pay, total, days) => ({ id: id(), number, status, currency: 'SAR', createdAt: ago(days), items: [{ id: id(), title: 'بن إثيوبي', optionsLabel: '250 جم', type: 'physical', unitPrice: m(6900), quantity: 2, lineTotal: m(13800), fields: [] }], totals: { subtotal: m(13800), discount: m(0), shipping: m(total - 13800), tax: m(1800), total: m(total) }, taxIncluded: true, contact: { name: 'عميل تجريبي', phone: '+966500000001', email: '' }, address: { name: 'عميل تجريبي', city: 'الرياض', country: 'SA', street: 'شارع العليا' }, shipping: { name: 'توصيل سريع' }, payment: { status: pay, method: 'sandbox' }, timeline: [{ status: 'pending_payment', at: ago(days), note: '' }, ...(pay === 'paid' ? [{ status: 'paid', at: ago(days), note: '' }] : [])], deliverables: [], trackingNumber: null, trackingUrl: null, refunds: [] });
   const themes = [];
-  for (const t of ["pulse","aurora","cloud","dukhoon","fihris","ink","lapis","metal","mono","oasis","ramz","sofra","souq","tayya"]) { const f = await json(`fs-themes/${t}/manifest.json`).catch(() => null); if (f) themes.push({ id: id(), themeId: f.id, version: f.version, name: f.name, description: f.description, author: f.author, isGlobal: true, hash: hex(), preview: null }); }
+  for (const t of ["pulse","aurora","cloud","dukhoon","fihris","ink","lapis","metal","mono","oasis","ramz","sofra","souq","tayya"]) { const f = await json(`fs-themes/${t}/manifest.json`).catch(() => null); if (f) themes.push({ id: id(), themeId: f.id, version: f.version, name: f.name, description: f.description, author: f.author, isGlobal: true, hash: hex(), preview: `${FSB}fs-themes/${t}/assets/preview.svg` }); }
   if (!themes.length) themes.push({ id: id(), themeId: 'aurora', version: '1.0.0', name: 'Aurora', description: '', author: 'FS', isGlobal: true, hash: 'a'.repeat(64), preview: null });
   const section = (type, slot, s = {}) => ({ id: `s_${type}`, type, slot, hidden: false, settings: s });
   const copy = (name, published) => ({ id: id(), name, themeId: themes[0].themeId, version: themes[0].version, settings: defaults(schema), sections: [], revision: 1, createdAt: ago(9), updatedAt: ago(1), schedule: null, published, ...(published ? { publishedRevision: 1 } : {}) });
@@ -107,7 +108,7 @@ export async function createMock() {
     if (p[0] === 'platform') {
       if (!u.platformRole) throw new Fail(403, 'FORBIDDEN');
       if (M === 'PATCH') { const [s] = platformPay.secretFields; if (body.secrets?.apiKey) Object.assign(s, { set: true, masked: '••••••••' }); if (!s.set) throw new Fail(400, 'VALIDATION', { secrets: 'enter every key before enabling this method' }); Object.assign(platformPay, { enabled: body.enabled, configured: true, active: body.enabled }); }
-      return { data: { providers: [{ ...platformPay, stores: [{ id: st.id, slug: st.slug, name: st.name, uses: null }] }] } };
+      return { data: { providers: [{ ...platformPay, stores: STORES.map(([, , name, slug]) => ({ id: slug === st.slug ? st.id : slug, slug, name, uses: null })) }] } };
     }
     if (p[0] === 'guard-log') return list(guardLog);
     if (p[0] === 'theme-reviews') {
@@ -122,7 +123,7 @@ export async function createMock() {
     if (p[0] === 'performance') {
       const n = Number(url.searchParams.get('range')) || 30, series = Array.from({ length: n }, (_, i) => Math.round(30000 + 20000 * Math.sin(i / 3))), sum = series.reduce((a, b) => a + b, 0), sees = permissionsOf(u.role).includes('stats:read');
       const figures = sees ? { currency: 'SAR', sales: m(sum), orders: 64, averageOrder: m(Math.round(sum / 64)), customers: 12, buyers: 40, returning: 9, visits: 1480, conversion: 4.3, before: { sales: m(Math.round(sum / 1.18)), orders: 70 }, change: { sales: 18, orders: -9, averageOrder: 29, customers: 0, visits: null }, series, lastOrderAt: ago(0), waiting: { payments: 2, codes: 0, prepare: 5 }, setup: { products: true, themes: true, payments: false, shipping: true, domains: false } } : null;
-      return { data: { range: n, items: [[1, 18, st.name, st.slug], [0.64, -7, 'متجر العطور', 'perfume'], [0.31, 42, 'متجر القهوة', 'coffee']].map(([k, change, name, slug]) => ({ id: slug === st.slug ? st.id : slug, slug, name, status: 'active', figures: figures.sales && { ...figures, orders: Math.round(figures.orders * k), sales: m(Math.round(sum * k)), averageOrder: m(Math.round(sum * k / Math.round(64 * k))), before: { ...figures.before, sales: m(Math.round(sum * k / (1 + change / 100))) }, change: { ...figures.change, sales: change }, series: series.map((x) => Math.round(x * k)), visits: Math.round(1480 * k) } })), totals: sees ? [{ currency: 'SAR', stores: 3, sales: m(Math.round(sum * 1.95)), orders: 125, change: 11 }] : [] } };
+      return { data: { range: n, items: STORES.map(([k, change, name, slug, orders, average, customers, returning, conversion]) => ({ id: slug === st.slug ? st.id : slug, slug, name, status: 'active', figures: figures.sales && { ...figures, orders: Math.round(figures.orders * k), sales: m(Math.round(sum * k)), averageOrder: m(Math.round(sum * k / Math.round(64 * k))), before: { ...figures.before, sales: m(Math.round(sum * k / (1 + change / 100))) }, customers, returning, buyers: Math.round(40 * k), conversion, change: { ...figures.change, sales: change, orders, averageOrder: average }, series: series.map((x) => Math.round(x * k)), visits: Math.round(1480 * k) } })), totals: sees ? [{ currency: 'SAR', stores: 3, sales: m(Math.round(sum * 1.95)), orders: 125, change: 11 }] : [] } };
     }
     if (p.length === 1) { if (M === 'GET') return list([{ ...st, role: u.role || null, permissions: permissionsOf(u.role, u.platformRole) }]); if (body.slug === 'admin') throw new Fail(400, 'VALIDATION', { slug: 'reserved' }); return { data: { id: st.id, slug: body.slug, name: body.name, invite: body.merchantEmail ? { token: 'mock-invite-token-000000', expiresIn: 1 } : undefined }, status: 201 }; }
     if (p[1] !== st.id) throw new Fail(404, 'NOT_FOUND');

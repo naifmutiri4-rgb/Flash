@@ -99,6 +99,7 @@
 .fs-admin-shipping .fs-admin-table__cell:not(.fs-admin-table__cell--primary), .fs-admin-customers .fs-admin-table__cell { overflow-wrap: anywhere; }
 .fs-admin-payments__head { display: flex; align-items: center; gap: 10px; margin-block-end: 10px; }
 .fs-admin-payments__head .fs-admin-main__panel-title { margin: 0; }
+.fs-admin-payments form + .fs-admin-main__muted { margin-block-start: 14px; }
 @media (max-width: 767px) {
   .fs-admin-table__table thead { position: absolute; clip-path: inset(50%); block-size: 1px; overflow: hidden; }
   /* Selecting every row stays on screen; the other column names are written in the rows themselves. */

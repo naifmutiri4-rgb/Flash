@@ -15,7 +15,7 @@
   --fs-plat-glass: color-mix(in srgb, var(--fs-plat-surface) 72%, transparent);
   --fs-plat-edge: color-mix(in srgb, var(--fs-plat-ink) 10%, transparent);
   --fs-plat-blur: 16px;
-  --fs-plat-backdrop: radial-gradient(50% 60% at 50% -15%, color-mix(in srgb, var(--fs-plat-brand) 22%, transparent), transparent 70%), var(--fs-plat-page);
+  --fs-plat-backdrop: linear-gradient(var(--fs-plat-page), transparent 160px), radial-gradient(50% 60% at 50% -15%, color-mix(in srgb, var(--fs-plat-brand) 22%, transparent), transparent 70%), var(--fs-plat-page);
   --fs-plat-band: radial-gradient(50% 60% at 50% -15%, color-mix(in srgb, var(--fs-plat-brand) 14%, transparent), transparent 70%), var(--fs-plat-soft); /* 60 - 30 - 10: the lavender 30, on the figures, the steps and the foot */
 }
 /* The two dark blocks must stay identical. */

@@ -27,3 +27,7 @@
 [data-fs-theme="souq"] .fs-product-card__price-now:where(:not(.fs-product-card--look .fs-product-card__price-now)) { font-size: calc(1.5rem * var(--fs-custom-font-scale)); font-weight: 700; }
 /* The theme's own picture, where a hero template has no picture from the store yet. */
 [data-fs-theme="souq"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }
+
+/* 60-30-10: The second colour carries every third section and the footer. */
+[data-fs-theme="souq"] { --fs-custom-foot: color-mix(in srgb, var(--fs-custom-color-primary) 14%, var(--fs-custom-color-background)); }
+[data-fs-theme="souq"] .fs-section--plain:not(.fs-section--contained):nth-child(3n) { background: color-mix(in srgb, var(--fs-custom-color-primary) 14%, var(--fs-custom-color-background)); }

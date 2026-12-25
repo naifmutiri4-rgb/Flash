@@ -83,3 +83,6 @@
 [data-fs-theme="sofra"] .fs-product-card:where(:not(.fs-product-card--look)) { --fs-custom-heart-room: 0px; }
 /* The theme's own picture, where a hero template has no picture from the store yet. */
 [data-fs-theme="sofra"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }
+
+/* 60-30-10: The first colour closes the page. */
+[data-fs-theme="sofra"] { --fs-custom-strip: var(--fs-custom-color-primary); --fs-custom-on-strip: var(--fs-custom-color-on-primary); }

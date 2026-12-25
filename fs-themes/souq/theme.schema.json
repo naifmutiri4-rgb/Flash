@@ -221,7 +221,7 @@
         },
         {
           "id": "footer_template",
-          "default": "brand"
+          "default": "ticket"
         },
         {
           "id": "promo_template",

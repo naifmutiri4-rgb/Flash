@@ -395,7 +395,7 @@
             "en": "Our picks"
           },
           "source": "featured",
-          "columns": 2,
+          "columns": 4,
           "limit": 12
         }
       },
@@ -408,7 +408,7 @@
             "en": "New on the menu"
           },
           "source": "latest",
-          "columns": 2,
+          "columns": 4,
           "limit": 12
         }
       },

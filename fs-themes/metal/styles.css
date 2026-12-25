@@ -30,3 +30,7 @@
 [data-fs-theme="metal"] { --fs-custom-lit: inset 0 1px 0 #ffffff12; }
 /* The theme's own picture, where a hero template has no picture from the store yet. */
 [data-fs-theme="metal"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }
+
+/* 60-30-10: The second colour carries every third section and the footer. */
+[data-fs-theme="metal"] { --fs-custom-foot: var(--fs-custom-color-secondary); }
+[data-fs-theme="metal"] .fs-section--plain:not(.fs-section--contained):nth-child(3n) { background: var(--fs-custom-color-secondary); }

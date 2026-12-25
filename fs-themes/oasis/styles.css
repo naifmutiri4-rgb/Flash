@@ -80,3 +80,7 @@
 @keyframes oasis-rise { from { transform: translateY(60%); } }
 /* The theme's own picture, where a hero template has no picture from the store yet. */
 [data-fs-theme="oasis"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }
+
+/* 60-30-10: The second colour carries every third section and the footer. The first colour closes the page. */
+[data-fs-theme="oasis"] { --fs-custom-foot: color-mix(in srgb, var(--fs-custom-color-secondary) 12%, var(--fs-custom-color-background)); --fs-custom-strip: var(--fs-custom-color-primary); --fs-custom-on-strip: var(--fs-custom-color-on-primary); }
+[data-fs-theme="oasis"] .fs-section--plain:not(.fs-section--contained):nth-child(3n) { background: color-mix(in srgb, var(--fs-custom-color-secondary) 12%, var(--fs-custom-color-background)); }

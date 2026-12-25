@@ -30,14 +30,14 @@ const current = (page) => page.evaluate(async () => {
   // A link laid over its card with ::after shows its ring around the card.
   const over = getComputedStyle(el, '::after'); const card = !onLabel && over.content !== 'none' && over.position === 'absolute' && getComputedStyle(el).position === 'static' ? el.offsetParent?.getBoundingClientRect() : null;
   const ring = card ?? box;
-  let seen = 0; let tried = 0;
+  let seen = 0; let tried = 0; const cover = new Set();
   for (const fx of [0.1, 0.5, 0.9]) for (const fy of [0.1, 0.5, 0.9]) {
     const x = box.left + box.width * fx; const y = box.top + box.height * fy; tried += 1;
     if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
     const top = document.elementFromPoint(x, y);
-    if (top && (target.contains(top) || top.contains(target) && !['HTML', 'BODY'].includes(top.tagName) || el.closest('label')?.contains(top))) seen += 1;
+    if (top && (target.contains(top) || top.contains(target) && !['HTML', 'BODY'].includes(top.tagName) || el.closest('label')?.contains(top))) seen += 1; else if (top) cover.add(label(top));
   }
-  return { stop: el.dataset.qaStop ?? null, label: label(el), look: [el.localName, el.type, el.className, el.parentElement?.className, el.closest('[class*="--brand"],[class*="--contrast"],header,footer,[class*="hero"],[class*="slider"],[class*="banner"]')?.className].join('|'), box: { x: ring.left, y: ring.top, width: ring.width, height: ring.height }, need: small ? box.width + box.height : own.width + own.height, seen, tried, tag: el.localName };
+  return { stop: el.dataset.qaStop ?? null, label: label(el), look: [el.localName, el.type, el.className, el.parentElement?.className, el.closest('[class*="--brand"],[class*="--contrast"],header,footer,[class*="hero"],[class*="slider"],[class*="banner"]')?.className].join('|'), box: { x: ring.left, y: ring.top, width: ring.width, height: ring.height }, need: small ? box.width + box.height : own.width + own.height, seen, cover: [...cover].slice(0, 2).join(', '), tried, tag: el.localName };
 });
 
 /** Is there a colour with 3:1 against this pixel at most 4px away, the width of the widest ring and one more? */
@@ -57,7 +57,7 @@ export async function walk(page, { limit = 160, pixels = true } = {}) {
     if (order.length > 1 && at.stop !== null && order[0].stop === at.stop) { ended = true; break; }
     order.push(at);
     if (at.tag === 'iframe') { problems.push(`iframe in the way: ${at.label}`); break; }
-    if (!at.seen) problems.push(`focus hidden (behind a bar or off screen): ${at.label} at ${Math.round(at.box.x)},${Math.round(at.box.y)}`);
+    if (!at.seen) problems.push(`focus hidden (behind a bar or off screen): ${at.label} at ${Math.round(at.box.x)},${Math.round(at.box.y)}${at.cover && `, under ${at.cover}`}`);
     if (!pixels || looks.has(at.look) || !at.seen) continue;
     const pad = 8; const x = Math.max(0, Math.floor(at.box.x) - pad); const y = Math.max(0, Math.floor(at.box.y) - pad);
     const clip = { x, y, width: Math.min(view.width - x, Math.ceil(at.box.width) + pad * 2), height: Math.min(view.height - y, Math.ceil(at.box.height) + pad * 2) };

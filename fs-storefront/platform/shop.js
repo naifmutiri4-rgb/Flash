@@ -65,7 +65,7 @@ export async function handleThemeShop(pathname, headers = {}) {
   if (!body) {
     const r = await handleStorefront({ url: rest || '/', method: 'GET', headers: { host: headers.host ?? '' } }, { services: one.services, store: shop(one), session: { customer: null, csrf: '', currency: 'SAR' } });
     if (r.status !== 200) return { status: 302, headers: { location: base }, body: '' };
-    body = under(String(r.body).replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<noscript\b[\s\S]*?<\/noscript>/g, '').replace(/<link rel="(?:modulepreload|canonical|alternate|manifest)"[^>]*>/g, ''), base);
+    body = under(String(r.body).replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<noscript\b[\s\S]*?<\/noscript>/g, '').replace(/<link rel="(?:modulepreload|canonical|alternate|manifest)"[^>]*>/g, '').replace(/<link rel="preload" as="fetch"[^>]*>/g, ''), base);
     if (pages.size >= KEEP) pages.clear();
     pages.set(key, body);
   }

@@ -24,6 +24,8 @@
 .fs-animation--skeleton :is(.fs-product-card, .fs-category-card, .fs-card--post) { pointer-events: none; }
 
 .fs-animation__lines { display: grid; gap: 0.35rem; min-inline-size: 0; inline-size: 100%; color: var(--fs-custom-color-muted); }
+.fs-animation__page { display: grid; gap: 1rem; inline-size: min(100% - 2rem, var(--fs-custom-container-width)); margin-inline: auto; padding-block: 1.5rem; }
+.fs-animation__name { margin: 0; font-size: calc(2rem * var(--fs-custom-font-scale)); line-height: 1.3; }
 .fs-animation__chips { display: flex; gap: 0.625rem; overflow: hidden; }
 .fs-animation__chip { flex: none; inline-size: 7rem; block-size: 2.75rem; border: 1px solid var(--fs-custom-color-border); border-radius: min(var(--fs-custom-radius-md), 22px); background: var(--fs-custom-color-surface); }
 .fs-animation__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem; }

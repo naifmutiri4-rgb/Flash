@@ -15,8 +15,8 @@ const block = (name, mods, body) => html`<div class="${cx(name, ...mods.filter(B
 /** `body` stands in a band of the page; without a title the bars start at once. */
 const band = (body, { title = true, mods = [] } = {}) => block('fs-section', ['plain', ...mods], html`<div class="fs-section__inner">${title ? html`<div class="fs-section-title"><div class="fs-section-title__copy"><p class="fs-section-title__heading">${bone('mid')}</p></div></div>` : ''}<div class="fs-section__body">${body}</div></div>`);
 
-const card = (ctx) => block('fs-product-card', cardLook(ctx) ?? [isClassic(ctx) ? 'classic' : 'open'], html`<div class="fs-product-card__media">${pic()}</div>
-<div class="fs-product-card__body"><p class="fs-product-card__type">${bone('short')}</p><p class="fs-product-card__title">${bone('long')}</p><p class="fs-product-card__price"><span class="fs-product-card__price-now">${bone('mid')}</span></p></div>
+const card = (ctx) => block('fs-product-card', cardLook(ctx) ?? [isClassic(ctx) ? 'classic' : 'open'], html`<div class="fs-product-card__media">${pic()}<span class="fs-product-card__badges"><span class="fs-badge">${bone('short')}</span></span></div>
+<div class="fs-product-card__body"><p class="fs-product-card__type">${bone('short')}</p><p class="fs-product-card__title">${bone('long')}${bone('mid')}</p><p class="fs-product-card__price"><span class="fs-product-card__price-now">${bone('mid')}</span></p></div>
 <div class="fs-product-card__actions">${button()}</div>`);
 const cards = (ctx, count = 4, columns = 4) => html`<div class="fs-section__grid fs-section__grid--cols-${columns}">${times(count, () => html`<div class="fs-section__item">${card(ctx)}</div>`)}</div>`;
 const tiles = (ctx, { layout, columns = 3 } = {}) => {
@@ -57,7 +57,10 @@ ${block('fs-product-description', pieceLook(ctx, 'description_template'), html`<
 const article = () => band(html`<div class="fs-section__article"><div class="fs-section__article-head"><p class="fs-section__article-title">${bone('long')}${bone('mid')}</p></div>${lines(6)}</div>`, { title: false, mods: ['narrow'] });
 const posts = () => band(html`<div class="fs-section__posts">${times(3, () => html`<div class="fs-card fs-card--post"><span class="fs-animation__cover">${bone('fill')}</span><p class="fs-card__title">${bone('long')}</p>${lines(2)}</div>`)}</div>`);
 
-const SHAPES = { home, list: (ctx) => band(cards(ctx, 8)), product, article, posts, rows: () => band(rows()) };
+/** The listing stands in the page's own column, under its path, its name and the filters' bar. */
+const list = (ctx) => html`<div class="fs-animation__page"><span class="fs-animation__chip"></span><p class="fs-animation__name">${bone('mid')}</p><div class="fs-animation__chips">${times(3, () => html`<span class="fs-animation__chip"></span>`)}</div>${cards(ctx, 8)}</div>`;
+
+const SHAPES = { home, list, product, article, posts, rows: () => band(rows()) };
 /** Address without its language, to shape. Forms (sign in, checkout) have none: they keep the spinner. */
 const PATHS = [
   [/^\/?$/, 'home'], [/^\/(products|search|wishlist)$|^\/c\/[^/]+$/, 'list'], [/^\/p\/[^/]+$/, 'product'], [/^\/blog$/, 'posts'], [/^\/(blog|pages)\/[^/]+$/, 'article'],

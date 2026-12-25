@@ -214,3 +214,11 @@ Seed (`fs-server/scripts/seed.js`): stores `demo` (ar/SAR, every product type, t
 - Pages `/blog?page=` (9 per page; empty is 200 + noindex) and `/blog/:slug` (draft or unknown is 404). Menu, footer and sitemap links appear only once an article is published; theme previews show no blog.
 - Public API, published only: `GET /articles`, `GET /articles/:slug`. Admin: `/stores/:storeId/articles[/:id]` GET, POST, PATCH, DELETE; `blog:read|write` = merchant, designer; audited; body limit 1 MB.
 - `services.blog` = `{ any, list, get, addresses, admin }`.
+
+## 23. Store code (added in 1.3.0)
+- Table `store_code_versions` (migration 012): every save is a row, the newest is live, the last 30 are kept. FORCE RLS. At most 128 KB each for CSS and JavaScript. It belongs to the store, not to a theme copy.
+- Admin: `GET|PUT /stores/:id/code {css, js, cssOn, jsOn, revision}` and `GET code/versions/:revision`; `code:read|write` = merchant only; a stale `revision` is 409; audited by hash, not by content.
+- CSS is served in layer `fs-store`: after the theme, never above `fs-core`. Refused on save: broken CSS, `!important`, at-rules a theme may not use, escapes, nesting, locked core classes, addresses outside the store, and anything that hides a price, option or purchase control, by name or through a selector whose last part names no class.
+- JavaScript is compiled but never run on the server, wrapped in its own strict function, and served as a file (`/assets/store/code-<hash>.js`). It loads on home, products, category, product, plans, offers, search, wishlist, blog, article and information pages only: never on cart, checkout, sign-in, order or account pages. The CSP is unchanged, so inline and third-party scripts stay blocked.
+- The script can still change what a browsing page shows: it is the merchant's own responsibility, like the texts they write.
+- `services.code` = `{ active, file, admin: { get, version, save } }`.

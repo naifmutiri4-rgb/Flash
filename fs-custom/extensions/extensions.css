@@ -107,6 +107,8 @@
 .fs-filters__label { font-size: calc(0.875rem * var(--fs-custom-font-scale)); color: var(--fs-custom-color-muted); }
 .fs-filters__control { inline-size: 100%; min-block-size: 44px; padding: 0.45rem 0.8rem; border: 1px solid var(--fs-custom-color-muted); border-radius: var(--fs-custom-radius-md); background: var(--fs-custom-color-background); color: var(--fs-custom-color-text); font: inherit; }
 .fs-filters__panel { min-inline-size: 0; }
+/* Closed means gone for every tool that reads the page, not only for the eye. */
+.fs-filters__panel:not([open]) > .fs-filters__fields { visibility: hidden; }
 /* One choice of a few: a sunken track, and the chosen one raised on it. It wraps, so long names never squeeze. */
 .fs-filters__group { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .fs-filters__legend { padding: 0; margin-block-end: 0.5rem; font-weight: 700; }

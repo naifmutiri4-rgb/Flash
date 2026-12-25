@@ -45,8 +45,9 @@ const action = (s, ctx, prefix = '') => {
 const here = (ctx) => ctx.section ?? {};
 /** The first section of the home page carries the page's h1 and its LCP image. */
 const isLead = (ctx) => here(ctx).index === 0 && here(ctx).slot === 'home.main';
+const isSecond = (ctx) => here(ctx).index === 1 && here(ctx).slot === 'home.main';
 /** The section after the opening one often starts on the first screen: load its first pictures now, without outranking the opening picture. */
-const eagerAt = (ctx, i) => (isLead(ctx) ? i < 2 : here(ctx).index === 1 && here(ctx).slot === 'home.main' && i < 3 && 'soon');
+const eagerAt = (ctx, i) => (isLead(ctx) ? i < 2 : isSecond(ctx) && i < 2 && 'soon');
 const CONTAINED = new Set(['product.after-details', 'cart.before-items', 'cart.after-summary', 'checkout.before', 'order-confirmation.after', 'account.after', 'category.before-grid']);
 
 const titleOf = (s, ctx) => (s.shimmer ? shine(loc(s.title, ctx)) : loc(s.title, ctx));
@@ -89,14 +90,14 @@ const renderers = {
     points: (s.points ?? []).map((p) => loc(p.text, ctx)).filter(Boolean), level: isLead(ctx) ? 1 : 2, eager: isLead(ctx),
   }, ctx)],
   slider: [slider, (s, _d, ctx) => slider({
-    label: loc(s.title, ctx), autoplay: s.autoplay, interval: s.interval, level: isLead(ctx) ? 1 : 2, eager: isLead(ctx),
+    label: loc(s.title, ctx), autoplay: s.autoplay, interval: s.interval, level: isLead(ctx) ? 1 : 2, eager: isLead(ctx) || (isSecond(ctx) && 'soon'),
     slides: (s.slides ?? []).map((x) => ({ image: picture(x.image, ctx), title: loc(x.title, ctx), text: loc(x.text, ctx), ...(action(x, ctx) ?? {}) })),
   }, ctx)],
   banner: [banner, (s, _d, ctx) => (loc(s.title, ctx) || s.image?.url || ctx.preview
     ? frame({ tone: 'plain' }, ctx, banner({ eyebrow: loc(s.eyebrow, ctx), title: loc(s.title, ctx), text: loc(s.text, ctx), code: s.code, image: picture(s.image, ctx), action: action(s, ctx), size: s.size, level: isLead(ctx) ? 1 : 2 }, ctx)) : html``)],
   'promo-banner': [promoBanner, (s, _d, ctx) => promoBanner({ text: loc(s.text, ctx), more: (s.more ?? []).map((m) => loc(m.text, ctx)), code: s.code, action: action(s, ctx), tone: s.tone }, ctx)],
   'category-grid': [categoryGrid, (s, data, ctx) => withRows(rows(data, 'categories'), ctx, s,
-    (list) => categoryGrid({ categories: list.slice(0, s.limit), columns: s.columns, layout: s.layout, level: cardLevel(s, ctx) }, ctx), () => categoryGrid({ categories: [] }, ctx))],
+    (list) => categoryGrid({ categories: list.slice(0, s.limit), columns: s.columns, layout: s.layout, level: cardLevel(s, ctx), eager: isLead(ctx) ? 6 : 0 }, ctx), () => categoryGrid({ categories: [] }, ctx))],
   'product-grid': [productCard, (s, data, ctx) => withRows(rows(data, 'products'), ctx, s, (list) => productGrid(list, s, ctx), emptyProducts(ctx))],
   'product-carousel': [carousel, (s, data, ctx) => withRows(rows(data, 'products'), ctx, s,
     (list) => carousel({ label: loc(s.title, ctx), items: list.map((product) => productCard({ product, level: cardLevel(s, ctx) }, ctx)) }, ctx), emptyProducts(ctx))],

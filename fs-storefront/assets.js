@@ -198,6 +198,9 @@ const UPLOAD = /^\/uploads\/([A-Za-z0-9_-]{1,64})\/([A-Za-z0-9][A-Za-z0-9._-]{0,
 
 export const themeCssUrl = (t) => `/assets/theme/${t.themeId}/${t.version}/${t.hash.slice(0, 12)}.css`;
 export const themeFileBase = (t) => `/assets/theme/${t.themeId}/${t.version}/files/`;
+const CODE_FILE = /^\/assets\/store\/code-([0-9a-f]{16})\.(css|js)$/;
+/** The owner's own code. The style joins the store layer: it wins over the theme and never over the core. */
+export const codeUrl = (kind, hash) => `/assets/store/code-${hash}.${kind}`;
 export const storeCssUrl = (t) => `/assets/store/${t.publicationId}.css`;
 
 const themeCssCache = new Map();
@@ -304,6 +307,7 @@ export async function serveAsset(pathname, { services, store = null, host = 'sto
       return p === bundle.url ? respond(bundle.css, '.css', IMMUTABLE, reqHeaders) : null;
     }
     if ((m = THEME_CSS.exec(p))) return themeCss(m, services, reqHeaders);
+    if ((m = CODE_FILE.exec(p))) { const text = store ? await services.code?.file(store.id, m[2], m[1]) : null; return text == null ? null : respond(m[2] === 'css' ? wrapInLayer('fs-store', text) : text, `.${m[2]}`, IMMUTABLE, reqHeaders); }
     if ((m = STORE_CSS.exec(p))) return store ? storeCss(m, services, store, reqHeaders) : null;
   }
   let rel = p.slice('/assets/'.length);

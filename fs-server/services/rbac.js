@@ -22,6 +22,8 @@ export const PERMISSIONS = {
   'messages:read': ['merchant', 'support'], 'messages:write': ['merchant', 'support'],
   'uploads:write': ['merchant', 'designer'], 'uploads:read': ['merchant', 'designer'],
   'themes:read': ['merchant', 'designer', 'platform_owner'], 'themes:write': ['merchant', 'designer'], 'themes:publish': ['merchant', 'designer'], 'themes:upload': ['merchant', 'designer'],
+  // The store's own script runs in every shopper's browser: only the one who runs the store may touch it.
+  'code:read': ['merchant'], 'code:write': ['merchant'],
   // platform permissions
   'platform:stores': ['platform_owner'], 'platform:reviews': ['platform_owner'],
   // any signed-in user; the service narrows further (own stores, own packages)

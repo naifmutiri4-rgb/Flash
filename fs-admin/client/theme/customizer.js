@@ -9,6 +9,7 @@ import { openModal, confirmLeave, toast, toastError, announce } from '../core/ov
 import { can } from '../core/permissions.js';
 import { createFieldset, schemaField } from '../components/fields.js';
 import { fieldEnv } from '../components/env.js';
+import { codePanel } from './code.js';
 import { createHistory } from './history.js';
 import { createAutosave } from './autosave.js';
 import * as ops from './sections.js';
@@ -57,7 +58,8 @@ function build({ base, cid, copy, schema }) {
       if (s === 'error' && info?.fields && Object.keys(info.fields).length) serverProblems(info.fields);
     }
   });
-  app.router.setGuard({ dirty: () => saver.pending, confirm: async () => (await saver.flush()) || confirmLeave() });
+  const code = codePanel();
+  app.router.setGuard({ dirty: () => saver.pending || code?.dirty(), confirm: async () => ((!saver.pending || (await saver.flush())) && !code?.dirty()) || confirmLeave() });
   onLeave(() => saver.stop());
 
   function commit(change, key) {
@@ -105,7 +107,7 @@ function build({ base, cid, copy, schema }) {
   h('span', { class: 'fs-admin-theme-customizer__preset-name' }, loc(p.label)))]) : []);
   const presetsId = uid('presets');
   const ownColours = h('p', { class: 'fs-admin-field__hint' }, t('palettes.own'));
-  const palettes = h('div', { class: 'fs-admin-theme-customizer__presets', role: 'group', 'aria-labelledby': presetsId }, h('h3', { class: 'fs-admin-field__label', id: presetsId }, t('palettes.title')), h('div', { class: 'fs-admin-theme-customizer__preset-list' }, [...chips.values()]), ownColours);
+  const palettes = h('div', { class: 'fs-admin-theme-customizer__presets', role: 'group', 'aria-labelledby': presetsId }, h('h2', { class: 'fs-admin-field__label', id: presetsId }, t('palettes.title')), h('div', { class: 'fs-admin-theme-customizer__preset-list' }, [...chips.values()]), ownColours);
   function markPalette() {
     const now = colours && activePalette(schema, history.value.settings);
     for (const [id, el] of chips) el.setAttribute('aria-pressed', String(id === now));
@@ -295,7 +297,7 @@ function build({ base, cid, copy, schema }) {
       h('div', { class: 'fs-admin-theme-customizer__actions' }, undo, redo, viewBtn,
         canPublish && button(t('publish.schedule'), { icon: 'clock', onClick: async () => { if (await ready()) scheduleCopy({ base, copy: { ...copy, id: cid }, failing: failing() }); } }),
         canPublish && button(t('publish.now'), { kind: 'primary', onClick: async () => { if (await ready()) publishCopy({ base, name, failing: failing(), onDone: () => app.router.go(storeUrl('themes?tab=history')) }); } }))),
-    h('div', { class: 'fs-admin-theme-customizer__panel' }, tabs({ label: t('studio.tabs'), items: [{ id: 'sections', label: t('studio.sections'), render: () => builder }, { id: 'design', label: t('studio.design'), render: () => design }] })),
+    h('div', { class: 'fs-admin-theme-customizer__panel' }, tabs({ label: t('studio.tabs'), items: [{ id: 'sections', label: t('studio.sections'), render: () => builder }, { id: 'design', label: t('studio.design'), render: () => design }] }), code),
     preview.el);
   redraw();
   document.title = `${name} — ${app.store.name}`;

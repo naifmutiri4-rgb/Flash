@@ -15,7 +15,7 @@ export function slider(props = {}, ctx) {
     attributes: { 'aria-roledescription': ctx.t('custom.slider.role'), 'aria-label': label || ctx.t('custom.slider.label'), 'data-fs-slider': many, 'data-fs-autoplay': many && autoplay ? String(Math.max(4, Number(interval) || 7)) : null },
     ready: () => html`<div class="fs-slider__viewport" data-fs-viewport${many ? html` tabindex="0" role="group" aria-label="${ctx.t('custom.slider.scroll')}"` : ''}>
 ${slides.map((s, i) => html`<div class="fs-slider__slide${s.image?.url ? '' : ' fs-slider__slide--text'}" data-fs-slide role="group" aria-roledescription="${ctx.t('custom.slider.slide')}" aria-label="${ctx.t('custom.slider.position', { n: i + 1, total: slides.length })}">
-  ${s.image?.url ? productImage({ image: { ...s.image, width: s.image.width || 1600, height: s.image.height || 700 }, ratio: 'natural', eager: eager && i === 0, sizes: '100vw' }, ctx) : ''}
+  ${s.image?.url ? productImage({ image: { ...s.image, width: s.image.width || 1600, height: s.image.height || 700 }, ratio: 'natural', eager: i === 0 && eager, sizes: '100vw' }, ctx) : ''}
   ${s.title || s.text || s.label ? html`<div class="fs-slider__content">${s.title ? heading(i === 0 ? level : Math.max(2, level), 'fs-slider__title', s.title) : ''}${s.text ? html`<p class="fs-slider__text">${s.text}</p>` : ''}${s.label && s.url ? buttonStyle({ label: s.label, href: s.url }, ctx) : ''}</div>` : ''}
 </div>`)}</div>
 ${many ? html`<div class="fs-slider__controls" data-fs-controls hidden>

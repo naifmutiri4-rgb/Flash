@@ -33,7 +33,7 @@ html:has(.fs-app) { scroll-padding-block: 84px calc(94px + env(safe-area-inset-b
 }
 .fs-app__icon { flex: none; }
 .fs-app__icon--flip:dir(rtl) { transform: scaleX(-1); }
-.fs-app__money { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fs-app__money { white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 
 /* Glass: a see-through fill, a blur behind it, a one-pixel edge, a lit upper line and a soft shadow. */
 .fs-app__card, .fs-app__empty, .fs-auth, .fs-error, .fs-notification__item, .fs-modal__panel, .fs-mobile-nav__panel, .fs-mobile-nav__tabs, .fs-layout__crumb-list {

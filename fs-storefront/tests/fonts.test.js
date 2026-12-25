@@ -19,6 +19,10 @@ test('a device font is never asked for: only its Arabic companion is', () => {
   assert.deepEqual(fontFiles({ font_heading: 'serif' }, 'ar').map((f) => f.split('/').pop()), ['alyamama-arabic-wght-normal.woff2']);
   assert.deepEqual(fontFiles({ font_heading: 'serif' }, 'en'), []);
 });
+test('a licensed font has no file here, so nothing is asked for', () => {
+  for (const id of ['thmanyahsans', 'thmanyahseriftext', 'thmanyahserifdisplay']) assert.deepEqual(fontFiles({ font_heading: id, font_body: id }, 'ar'), []);
+  assert.deepEqual(fontFiles({ font_heading: 'thmanyahserifdisplay', font_body: 'tajawal' }, 'en').map((f) => f.split('/').pop()), ['tajawal-latin-400.woff2', 'tajawal-latin-700.woff2']);
+});
 test('an unknown or missing font asks for nothing', () => {
   assert.deepEqual(fontFiles({ font_body: '../../etc/passwd', font_heading: 'constructor' }, 'ar'), []);
   assert.deepEqual(fontFiles(null, 'ar'), []);

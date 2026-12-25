@@ -18,9 +18,9 @@ export function normalizeFields(fields) {
 }
 export const newKey = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''));
 
-export function createApi({ fetchImpl = (...a) => fetch(...a), base = '/api/admin/v1', onUnauthorized = () => {} } = {}) {
+export function createApi({ fetchImpl = (...a) => fetch(...a), base = '/api/admin/v1', onUnauthorized = () => {}, onPasswordRequired = async () => false } = {}) {
   let csrf = '';
-  async function send(method, path, { query, body, raw, headers = {}, key, signal } = {}, retried = false) {
+  async function send(method, path, { query, body, raw, headers = {}, key, signal } = {}, retried = false, confirmed = false) {
     const qs = new URLSearchParams(Object.entries(query || {}).filter(([, v]) => v !== '' && v != null));
     const init = { method, credentials: 'same-origin', signal, headers: { accept: 'application/json', ...headers } };
     if (method !== 'GET') init.headers['x-fs-csrf'] = csrf;
@@ -40,8 +40,10 @@ export function createApi({ fetchImpl = (...a) => fetch(...a), base = '/api/admi
     // The token rotates at login; refresh it once instead of failing the merchant's save.
     if (res.status === 403 && /CSRF/.test(err.code || '') && !retried) {
       const s = await send('GET', 'session').catch(() => null);
-      if (s?.csrf) { csrf = s.csrf; return send(method, path, { query, body, raw, headers, key, signal }, true); }
+      if (s?.csrf) { csrf = s.csrf; return send(method, path, { query, body, raw, headers, key, signal }, true, confirmed); }
     }
+    // A few actions ask for the password again. Once it is typed, the same request goes out a second time; cancelling leaves the error.
+    if (err.code === 'PASSWORD_REQUIRED' && !confirmed && await onPasswordRequired()) return send(method, path, { query, body, raw, headers, key, signal }, retried, true);
     if (res.status === 401 && !path.startsWith('auth/') && path !== 'session') onUnauthorized();
     throw new ApiError(res.status, err.code || `HTTP_${res.status}`, err.message, err.fields, data);
   }

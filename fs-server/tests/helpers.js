@@ -48,7 +48,9 @@ export class Client {
     this.csrf = b.body.csrf; this.customer = b.body.customer; this.phone = number;
     return this;
   }
-  async signIn(email) { const r = await this.post('/auth/login', { email, password: PASSWORD }); if (r.status !== 200) throw new Error(`login ${r.status} ${r.text}`); this.csrf = r.body.csrf; this.user = r.body.user; this.stores = r.body.stores; this.session = r.body; return this; }
+  /** Types the password again as the dashboard does before sensitive actions; `confirm: false` leaves that out. */
+  async signIn(email, { confirm = true } = {}) { const r = await this.post('/auth/login', { email, password: PASSWORD }); if (r.status !== 200) throw new Error(`login ${r.status} ${r.text}`); this.csrf = r.body.csrf; this.user = r.body.user; this.stores = r.body.stores; this.session = r.body; if (confirm) await this.confirm(); return this; }
+  async confirm(password = PASSWORD) { const r = await this.post('/auth/confirm', { password }); if (r.status !== 200) throw new Error(`confirm ${r.status} ${r.text}`); return this; }
 }
 
 export async function boot({ rateMultiplier = 1000, orders = false, env = {}, ...deps } = {}) {

@@ -52,9 +52,10 @@ test('the server refuses what a role may not do', async () => {
   const [{ id: pid }] = await sql('SELECT id FROM products WHERE store_id = $1 LIMIT 1', [sid]);
   const k = () => ({ 'idempotency-key': `role-${Math.random().toString(36).slice(2)}-key` });
   const never = {
-    designer: [['GET', 'orders'], ['GET', 'customers'], ['GET', 'stats'], ['PATCH', `products/${pid}`, { status: 'draft' }], ['PATCH', 'settings', { name: 'x' }], ['PATCH', `orders/${number}`, { status: 'shipped' }], ['POST', `orders/${number}/refund`, {}], ['GET', 'payments-settings'], ['GET', 'members'], ['GET', 'newsletter'], ['GET', 'messages']],
+    designer: [['GET', 'orders'], ['GET', 'customers'], ['GET', 'stats'], ['PATCH', `products/${pid}`, { status: 'draft' }], ['PATCH', 'settings', { name: 'x' }], ['PATCH', `orders/${number}`, { status: 'shipped' }], ['POST', `orders/${number}/refund`, {}], ['GET', 'payments-settings'], ['GET', 'members'], ['GET', 'newsletter'], ['GET', 'messages'], ['GET', 'code'], ['PUT', 'code', { css: '', js: '' }]],
+    merchant: [['PUT', 'code', { css: '', js: '', cssOn: true, jsOn: true, revision: 0 }]],
     support: [['POST', `orders/${number}/refund`, {}], ['GET', 'themes/copies'], ['GET', 'products'], ['PATCH', 'settings', { name: 'x' }], ['GET', 'reviews'], ['GET', 'coupons'], ['GET', 'payments-settings'], ['GET', 'members'], ['GET', 'audit-log'], ['GET', 'newsletter'], ['GET', 'articles'], ['POST', 'articles', { title: { ar: 'x' } }]],
-    owner: [['GET', 'orders'], ['GET', 'customers'], ['POST', `orders/${number}/refund`, {}], ['PATCH', 'settings', { name: 'x' }], ['GET', 'payments-settings'], ['GET', 'newsletter'], ['GET', 'messages'], ['POST', 'articles', { title: { ar: 'x' } }]],
+    owner: [['GET', 'orders'], ['GET', 'customers'], ['POST', `orders/${number}/refund`, {}], ['PATCH', 'settings', { name: 'x' }], ['GET', 'payments-settings'], ['GET', 'newsletter'], ['GET', 'messages'], ['POST', 'articles', { title: { ar: 'x' } }], ['GET', 'code'], ['PUT', 'code', { css: '', js: '' }]],
   };
   for (const [role, calls] of Object.entries(never)) {
     const c = await staff(ROLES[role].email);

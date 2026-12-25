@@ -9,6 +9,7 @@ import { can, homeFor, isPlatform, mayOpen } from './core/permissions.js';
 import { schemeSwitch } from './components/scheme-switch.js';
 import { closeAllModals, confirmLeave } from './core/overlay.js';
 import { hints } from './core/hint.js';
+import { askPassword, changePassword } from './components/password.js';
 import { routes } from './routes.js';
 
 const NAV = [
@@ -91,7 +92,8 @@ function drawNav(area, path) {
       h('span', { class: 'fs-admin-sidebar__store-text' }, h('strong', null, inStore ? app.store.name : t('app.name')), h('span', null, t('stores.switch'))), icon('swap')),
     links,
     // The top bar has no room for the name on a phone, so the menu carries it there.
-    h('p', { class: 'fs-admin-sidebar__me' }, h('span', { class: 'fs-admin-topbar__face', 'aria-hidden': 'true' }, initial), h('span', { class: 'fs-admin-sidebar__store-text' }, h('strong', null, who), h('span', null, role))));
+    h('p', { class: 'fs-admin-sidebar__me' }, h('span', { class: 'fs-admin-topbar__face', 'aria-hidden': 'true' }, initial), h('span', { class: 'fs-admin-sidebar__store-text' }, h('strong', null, who), h('span', null, role)),
+      button(t('password.change'), { icon: 'key', iconOnly: true, kind: 'quiet', onClick: () => { changePassword(); } })));
   const other = getLang() === 'ar' ? 'en' : 'ar';
   const shop = inStore && app.store.slug && h('a', { class: 'fs-admin-app__button fs-admin-app__button--quiet fs-admin-topbar__shop', href: storefrontUrl(), target: '_blank', rel: 'noopener' }, icon('external'), h('span', null, t('nav.viewStore')));
   replace(topbar, menuBtn, h('span', { class: 'fs-admin-topbar__where' }, inStore ? app.store.name : t('app.name')), h('div', { class: 'fs-admin-topbar__actions' }, shop,
@@ -181,7 +183,7 @@ const message = (kind) => page({ title: t(`state.${kind}Title`) }, h('div', { cl
 
 async function start() {
   await loadLang(document.documentElement.lang === 'en' ? 'en' : 'ar');
-  app.api = createApi({ onUnauthorized: () => { if (!app.session) return; app.session = null; sidebar = null; app.router.setGuard(null); app.router.go(`/login?next=${encodeURIComponent(location.pathname + location.search)}&expired=1`); } });
+  app.api = createApi({ onPasswordRequired: askPassword, onUnauthorized: () => { if (!app.session) return; app.session = null; sidebar = null; app.router.setGuard(null); app.router.go(`/login?next=${encodeURIComponent(location.pathname + location.search)}&expired=1`); } });
   app.router = createRouter({ routes, onRoute });
   await loadSession();
   hints(root);

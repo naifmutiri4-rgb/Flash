@@ -26,6 +26,16 @@ export async function more(card, key) {
 /** A field by its label; required fields carry a star. */
 export const field = (scope, key) => scope.getByLabel(new RegExp(`^${a(key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\*?$`));
 export const dialog = (page) => page.locator('.fs-admin-modal').last();
+/** Runs a sensitive action. The server refuses it once per ten minutes until the password is typed again; then the same request goes through. */
+export async function confirmPassword(page, act) {
+  watchOf(page).allow('*', /\/(members|payments-settings|code)(\/|$)/, 403);
+  const answer = page.waitForResponse((r) => /\/(members|payments-settings|code)$/.test(new URL(r.url()).pathname) && r.request().method() !== 'GET');
+  await act();
+  if ((await answer).status() !== 403) return;
+  const ask = page.locator('.fs-admin-modal').filter({ hasText: a('password.confirmTitle') });
+  await field(ask, 'password.current').fill(PASSWORD);
+  await btn(ask, 'password.confirm').click();
+}
 export const toast = (page, key, vars) => expect(page.locator('.fs-admin-app__toast', { hasText: a(key, vars) })).toBeVisible();
 export const loaded = (page) => expect(page.locator('.fs-admin-main__data').first()).toHaveAttribute('data-fs-state', /ready|empty/);
 

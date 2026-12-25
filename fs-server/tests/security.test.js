@@ -17,7 +17,7 @@ const PW = 'a-long-password';
 const invite = (who, store, email, role = 'support') => who.post(`/stores/${store}/members`, { email, name: 'N', role });
 const accept = (who, token, password) => who.post('/auth/accept-invite', { token, ...(password ? { password } : {}) });
 const view = (who, token) => who.post('/auth/invite', { token });
-const login = async (email, password = PW) => { const c = t.admin(), r = await c.post('/auth/login', { email, password }); c.csrf = r.body.csrf; c.stores = r.body.stores; c.status = r.status; c.session = r.body; return c; };
+const login = async (email, password = PW) => { const c = t.admin(), r = await c.post('/auth/login', { email, password }); c.csrf = r.body.csrf; c.stores = r.body.stores; c.status = r.status; c.session = r.body; if (r.status === 200) await c.confirm(password); return c; };
 const linkToken = (link) => decodeURIComponent(link.split('#')[1]);
 const stores = async (email) => (await t.q('SELECT s.slug FROM store_members x JOIN users u ON u.id = x.user_id JOIN stores s ON s.id = x.store_id WHERE u.email = $1 ORDER BY 1', [email])).map((r) => r.slug);
 const fill = (c) => c.post('/cart/items', { productId: P['gift-card'].id, quantity: 1 });
@@ -119,6 +119,20 @@ test('strangers cannot lock out a known admin, a known customer or a store', asy
   for (let i = 0; i < 505; i++) await sv.limit.over('otp-store', demo, 500, 3600);
   for (const n of ['0555000100', '0555000101', '0555000102']) assert.ok((await otp(n, '192.0.2.50')).challengeId, 'a flooded store stays open'); assert.equal(await otp('0555000103', '192.0.2.50'), 429, 'but each network gets little');
   assert.equal(ipKey('2001:db8:1:2:3:4:5:6'), ipKey('2001:db8:1:2::9')); assert.notEqual(ipKey('2001:db8:1:3::1'), ipKey('2001:db8:1:2::1')); assert.equal(ipKey('::ffff:192.0.2.1'), '192.0.2.1'); await t.q('DELETE FROM rate_limits');
+});
+test('coupon, transfer and guest limits count an IPv6 network once', async () => {
+  const { rateMultiplier, trustProxy } = t.config; await t.q('DELETE FROM rate_limits');
+  const c = await t.shop().login(), from = (ip) => ({ headers: { 'x-forwarded-for': ip } });
+  Object.assign(t.config, { rateMultiplier: 1, trustProxy: true });
+  try {
+    const v6 = (i) => `2001:db8:1:2::${(i + 1).toString(16)}`;
+    const coupon = async (ip) => (await c.post('/cart/coupon', { code: 'NOPE' }, from(ip))).status;
+    for (let i = 0; i < 60; i++) assert.notEqual(await coupon(v6(i)), 429); assert.equal(await coupon(v6(60)), 429, 'a new address of the same network'); assert.notEqual(await coupon('2001:db8:1:3::1'), 429, 'the neighbour is free');
+    const transfer = async (ip) => (await c.post('/orders/1/transfer', { reference: 'x' }, from(ip))).status;
+    for (let i = 0; i < 30; i++) assert.notEqual(await transfer(v6(i)), 429); assert.equal(await transfer(v6(30)), 429); assert.notEqual(await transfer('2001:db8:1:3::1'), 429);
+    const guest = async (ip) => Boolean((await t.shop().raw('GET', '/api/v1/session', from(ip))).headers['set-cookie']);
+    assert.equal(await guest(v6(0)), true); await t.q("UPDATE rate_limits SET hits = 600 WHERE bucket LIKE 'guest:%'"); assert.equal(await guest(v6(1)), false); assert.equal(await guest('2001:db8:1:3::1'), true);
+  } finally { Object.assign(t.config, { rateMultiplier, trustProxy }); await t.q('DELETE FROM rate_limits'); }
 });
 test('invalid text is the client\'s mistake, never a 500', async () => {
   const c = await t.shop().start();

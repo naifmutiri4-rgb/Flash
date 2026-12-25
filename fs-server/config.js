@@ -5,6 +5,9 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const withDb = (url, db) => { const u = new URL(url); u.pathname = `/${db}`; return u.toString(); };
+/** Passwords printed in .env.example and the README. Anyone can read them, so production refuses them. */
+const SAMPLE_PASSWORDS = ['fs_app_dev', 'fs_dev'];
+const passwordOf = (url) => { try { return decodeURIComponent(new URL(url).password); } catch { return ''; } };
 const flag = (v, d) => (v === undefined || v === '' ? d : /^(1|true|yes|on)$/i.test(v));
 const int = (v, d) => { const n = Number(v); return v !== undefined && v !== '' && Number.isInteger(n) ? n : d; };
 
@@ -26,6 +29,7 @@ export function loadConfig(env = process.env, overrides = {}) {
   const appUrl = need('DATABASE_APP_URL', 'postgres://fs_app:fs_app_dev@127.0.0.1:5432/postgres');
   const secret = need('FS_SECRET', 'fs-development-secret-do-not-use-in-production');
   if (production && secret && (secret.length < 32 || secret.startsWith('fs-development-secret'))) problems.push('FS_SECRET must be a random value of at least 32 characters');
+  if (production) for (const [name, url] of [['DATABASE_APP_URL', appUrl], ['DATABASE_ADMIN_URL', adminUrl]]) if (SAMPLE_PASSWORDS.includes(passwordOf(url))) problems.push(`${name} still has the sample password from .env.example. Choose a new random one`);
   const rootDomain = (env.FS_ROOT_DOMAIN || 'localhost').toLowerCase();
   if (production && rootDomain === 'localhost') problems.push('FS_ROOT_DOMAIN is required in production');
   // Lets tests and local development receive webhooks on this machine. In production it would open the server's own network to merchants.

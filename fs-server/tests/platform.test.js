@@ -59,7 +59,7 @@ test('create-owner: one-time link, repeatable, one owner in private mode', async
   await assert.rejects(createOwner(c, { email: 'merchant@demo.test', reset: true, force: true }), /existing owner/);
 });
 test('demo data is refused in production', async () => {
-  const c = loadConfig({ FS_ENV: 'production', FS_SECRET: 'x'.repeat(48), FS_ROOT_DOMAIN: 'shop.example', DATABASE_APP_URL: t.config.appDbUrl, DATABASE_ADMIN_URL: t.config.adminUrl });
+  const c = loadConfig({ FS_ENV: 'production', FS_SECRET: 'x'.repeat(48), FS_ROOT_DOMAIN: 'shop.example', DATABASE_APP_URL: t.config.appDbUrl.replace(t.config.appPassword, 'a-random-one'), DATABASE_ADMIN_URL: 'postgres://fs_admin:another-random-one@127.0.0.1:5432/postgres' });
   const n = async () => (await t.q('SELECT count(*)::int AS n FROM stores'))[0].n, before_ = await n(); await assert.rejects(seed(c, { reset: true }), /production/); assert.equal(await n(), before_);
 });
 test('open mode: self-approval stays impossible, no automatic merchant; a mode mismatch stops the server', async () => {

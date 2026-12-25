@@ -37,6 +37,8 @@ async function open(user = 'merchant@demo.test', { lang = 'en', width = 1280, co
 }
 const ui = (name, fn) => test(name, async (t) => { if (why) return t.skip(why); await fn(t); for (const c of contexts.splice(0)) await c.close(); return undefined; });
 const ids = (p) => p.$$eval('[data-section]', (x) => x.map((e) => e.dataset.section));
+/** The password dialog in front of a sensitive action. */
+const confirmPassword = async (p, password = 'fs-dev-password') => { await p.waitForSelector('.fs-admin-modal input[autocomplete="current-password"]'); await p.fill('.fs-admin-modal input[autocomplete="current-password"]', password); await p.click('.fs-admin-modal button:has-text("Confirm")'); };
 const saved = (p) => p.waitForFunction(() => document.querySelector('.fs-admin-theme-customizer__status')?.dataset.state === 'saved');
 const customizer = async (p, n = 0) => { await p.goto(`${p.store}/themes/${server.copies[n].id}`); await p.waitForSelector('[data-section]'); };
 /** The last such request; the counters of the order tabs ask for one row each and do not count. */
@@ -287,7 +289,7 @@ ui('bank transfer settings: enabling needs an account, IBAN errors land on the f
   const p = await open(); await p.goto(`${p.store}/payments`);
   const bank = p.locator('.fs-admin-main__panel:has(h2:text-is("Bank transfer"))'); const cod = p.locator('.fs-admin-main__panel:has(h2:text-is("Cash on delivery"))');
   await cod.locator('[data-field="fee"] input').fill('20');
-  await bank.locator('[data-field="enabled"] input').check({ force: true }); await bank.locator('button[type=submit]').click();
+  await bank.locator('[data-field="enabled"] input').check({ force: true }); await bank.locator('button[type=submit]').click(); await confirmPassword(p);
   await bank.locator('text=Add a bank account before enabling').first().waitFor();
   await bank.locator('button:has-text("Add item")').click();
   await bank.locator('[data-field="bankName"] input').fill('Test Bank'); await bank.locator('[data-field="accountName"] input').fill('Shop'); await bank.locator('[data-field="iban"] input').fill('SA00');
@@ -484,7 +486,7 @@ ui('colour scheme: chosen by keyboard, kept after a reload from the first paint,
 ui('an invited person is listed as pending, gets a new link, and joins only by accepting', async () => {
   const p = await open(); await p.goto(`${p.store}/members`); await p.waitForSelector('text=No pending invitations');
   const members = server.db.members.length;
-  await p.click('.fs-admin-main__actions button'); await p.fill('[data-field=email] input', 'new@demo.test'); await p.fill('[data-field=name] input', 'New Person'); await p.click('.fs-admin-modal button[type=submit]');
+  await p.click('.fs-admin-main__actions button'); await p.fill('[data-field=email] input', 'new@demo.test'); await p.fill('[data-field=name] input', 'New Person'); await p.click('.fs-admin-modal button[type=submit]'); await confirmPassword(p);
   const link = () => p.locator('.fs-admin-modal .fs-admin-main__code bdi').innerText(); await p.waitForSelector('.fs-admin-modal .fs-admin-main__code'); const first = await link(); assert.match(first, /\/invite#mock-invite-/);
   await p.keyboard.press('Escape'); await p.click('button[aria-label^="New link"]'); await p.waitForSelector('.fs-admin-modal .fs-admin-main__code'); const second = await link(); assert.notEqual(second, first);
   assert.equal(server.db.invites.length, 1); assert.equal(server.db.members.length, members);
@@ -669,10 +671,10 @@ ui('a digital card is created together with its codes, and a short line is refus
   assert.deepEqual(last('PATCH', /inventory$/).body.codes, ['AAA', 'BBB']); assert.deepEqual(p.problems, []);
 });
 ui('store code: found below the designs, two editors, a refused line can be reached, and an old version opens', async () => {
-  const p = await open(); await p.goto(`${p.store}/themes`); assert.equal(await p.locator('[data-code]').count(), 0); await p.click('[data-codes] > summary'); await p.waitForSelector('[data-code="js"]');
+  const p = await open('me@demo.test'); await p.goto(`${p.store}/themes`); assert.equal(await p.locator('[data-code]').count(), 0); await p.click('[data-codes] > summary'); await p.waitForSelector('[data-code="js"]');
   assert.equal(await p.locator('[data-code]').count(), 2);
   const css = p.locator('[data-code="css"] textarea'); assert.equal(await css.isVisible(), false); await p.click('[data-code="css"] > summary'); assert.equal(await css.isVisible(), true);
-  await css.fill('.a{}\n.fs-product-card__price{display: none}'); await p.click('button:has-text("Save and publish")');
+  await css.fill('.a{}\n.fs-product-card__price{display: none}'); await p.click('button:has-text("Save and publish")'); await confirmPassword(p);
   await p.click('[data-code="css"] button:has-text("Line 2")'); assert.match(await css.evaluate((e) => e.value.slice(e.selectionStart, e.selectionEnd)), /^\.fs-product-card__price/);
   await css.fill('.a{color:red}'); await css.press('Tab'); assert.match(await css.inputValue(), /  $/); await css.press('Escape'); await css.press('Tab'); assert.notEqual(await p.evaluate(() => document.activeElement.tagName), 'TEXTAREA');
   await p.click('[data-code="js"] > summary'); await p.click('[data-code="js"] .fs-admin-field__switch'); await p.click('button:has-text("Save and publish")'); await p.waitForSelector('summary:has-text("Earlier versions")');
@@ -680,4 +682,21 @@ ui('store code: found below the designs, two editors, a refused line can be reac
   await p.click('summary:has-text("Earlier versions")'); await p.click('button:has-text("Open in the editor")'); await p.waitForFunction(() => /fs-hero__title/.test(document.querySelector('[data-code="css"] textarea').value)); assert.deepEqual(p.problems, []);
   await p.click('.fs-admin-sidebar__link[href$="/orders"]'); await p.waitForSelector('.fs-admin-modal'); await p.keyboard.press('Escape'); assert.match(p.url(), /themes$/, 'unsaved code asks first');
   const d = await open('designer@demo.test'); await d.goto(`${d.store}/themes`); await d.waitForSelector('.fs-admin-theme-customizer__copy'); assert.equal(await d.locator('[data-codes]').count(), 0);
+  const m = await open(); await m.goto(`${m.store}/themes`); await m.click('[data-codes] > summary'); await m.waitForSelector('text=Only the platform owner can save it'); assert.equal(await m.locator('button:has-text("Save and publish")').isDisabled(), true);
+});
+ui('a sensitive change asks for the password: cancel changes nothing, a wrong one is explained, the right one finishes the same request', async () => {
+  const p = await open(); await p.goto(`${p.store}/members`); const sent = () => server.log.filter((x) => x.method === 'POST' && /members$/.test(x.path)).length;
+  await p.click('.fs-admin-main__actions button'); await p.fill('[data-field=email] input', 'guarded@demo.test'); await p.click('.fs-admin-modal button[type=submit]'); await p.waitForSelector('text=Confirm your password');
+  await p.keyboard.press('Escape'); await p.waitForSelector('text=Nothing was changed'); assert.equal(await p.inputValue('[data-field=email] input'), 'guarded@demo.test'); assert.ok(!server.db.invites.some((x) => x.email === 'guarded@demo.test'));
+  const before = sent(); await p.click('.fs-admin-modal button[type=submit]'); await confirmPassword(p, 'nope'); await p.waitForSelector('text=Your current password is not correct'); await confirmPassword(p); await p.waitForSelector('.fs-admin-modal .fs-admin-main__code');
+  assert.equal(sent(), before + 2); assert.equal(server.db.invites.filter((x) => x.email === 'guarded@demo.test').length, 1); server.db.invites.splice(0);
+  assert.deepEqual(p.problems, []);
+});
+for (const [lang, width] of [['en', 1280], ['ar', 390]]) ui(`change password from the menu, ${lang} ${width}`, async () => {
+  const p = await open('support@demo.test', { lang, width }); const word = (await import(`../i18n/${lang}.json`, { with: { type: 'json' } })).default; const NEW = 'a-new-long-password';
+  if (width < 1100) await p.click('.fs-admin-topbar__menu'); const b = p.locator(`.fs-admin-sidebar button[aria-label="${word['password.change']}"]`); await p.waitForSelector('.fs-admin-main__title'); await p.waitForLoadState('networkidle'); const box = await b.boundingBox(); assert.ok(box.width >= 44 && box.height >= 44, JSON.stringify(box)); await b.click();
+  const [now, next] = [p.locator('.fs-admin-modal [data-field=current] input'), p.locator('.fs-admin-modal [data-field=password] input')], go = p.locator('.fs-admin-modal button[type=submit]');
+  await now.fill('wrong-one'); await next.fill('short'); await go.click(); await p.waitForSelector(`text=${word['invite.short']}`); await next.fill('something-long-enough'); await go.click(); await p.waitForSelector(`text=${word['error.WRONG_PASSWORD']}`);
+  await now.fill('fs-dev-password'); await next.fill(NEW); await go.click(); await p.waitForSelector(`text=${word['password.changed']}`); assert.equal(await p.locator('.fs-admin-modal').count(), 0); assert.equal(last('POST', /auth\/password$/).body.password, NEW);
+  server.passwords.clear(); assert.deepEqual(p.problems, []);
 });

@@ -13,7 +13,8 @@ const crudRoutes = (name, key, read, write) => [
 ];
 const C = `${S}/themes/copies`;
 
-/** ctx = { sv, sid, admin, actor, role, params, query, body, raw, key, headers } */
+/** `confirm`: the person must have typed their password in the last minutes. `member`: only with this role in the store itself.
+ * ctx = { sv, sid, admin, actor, role, params, query, body, raw, key, headers } */
 export const adminRoutes = [
   { method: 'GET', path: '/stores', can: 'any', run: async ({ sv, admin, actor }) => list(admin.user.platformRole === 'platform_owner'
     ? (await sv.db.call('SELECT * FROM fs_platform_stores($1)', [actor.id])).map((s) => ({ id: s.id, slug: s.slug, name: s.name, status: s.status, createdAt: s.created_at, ...withRole(admin.stores.find((m) => m.id === s.id)?.role ?? null) })) : admin.stores.map((s) => ({ ...s, permissions: permissionsOf(s.role) }))) },
@@ -33,10 +34,10 @@ export const adminRoutes = [
   } },
 
   { method: 'GET', path: `${S}/members`, can: 'members:read', run: async ({ sv, sid }) => list(await sv.auth.members.list(sid)) },
-  { method: 'POST', path: `${S}/members`, can: 'members:invite', status: 201, run: ({ sv, sid, body, actor }) => sv.db.withStore(sid, (c) => sv.auth.members.invite(c, sid, body, actor), { userId: actor.id }) },
+  { method: 'POST', path: `${S}/members`, can: 'members:invite', confirm: true, status: 201, run: ({ sv, sid, body, actor }) => sv.db.withStore(sid, (c) => sv.auth.members.invite(c, sid, body, actor), { userId: actor.id }) },
   { method: 'GET', path: `${S}/invites`, can: 'members:invite', run: async ({ sv, sid, actor }) => list(await sv.auth.members.invites(sid, actor)) },
   { method: 'DELETE', path: `${S}/invites/:id`, can: 'members:invite', status: 204, run: ({ sv, sid, params, actor }) => sv.auth.members.cancelInvite(sid, params.id, actor) },
-  { method: 'PATCH', path: `${S}/members/:id`, can: 'members:write', run: ({ sv, sid, params, body, actor }) => sv.auth.members.update(sid, params.id, body, actor) },
+  { method: 'PATCH', path: `${S}/members/:id`, can: 'members:write', confirm: true, run: ({ sv, sid, params, body, actor }) => sv.auth.members.update(sid, params.id, body, actor) },
   { method: 'DELETE', path: `${S}/members/:id`, can: 'members:write', status: 204, run: ({ sv, sid, params, actor }) => sv.auth.members.remove(sid, params.id, actor) },
   { method: 'GET', path: `${S}/domains`, can: 'domains:read', run: async ({ sv, sid }) => list(await sv.store.domains.list(sid)) },
   { method: 'POST', path: `${S}/domains`, can: 'domains:write', status: 201, run: ({ sv, sid, body, actor }) => sv.store.domains.add(sid, body, actor) },
@@ -51,7 +52,7 @@ export const adminRoutes = [
   { method: 'PATCH', path: `${S}/messages/:id`, can: 'messages:write', run: ({ sv, sid, params, body }) => sv.messages.admin.update(sid, params.id, body) },
   { method: 'DELETE', path: `${S}/messages/:id`, can: 'messages:write', status: 204, run: ({ sv, sid, params, actor }) => sv.messages.admin.remove(sid, params.id, actor) },
   { method: 'GET', path: `${S}/code`, can: 'code:read', run: ({ sv, sid }) => sv.code.admin.get(sid) },
-  { method: 'PUT', path: `${S}/code`, can: 'code:write', bodyLimit: 1024 * 1024, run: ({ sv, sid, body, actor }) => sv.code.admin.save(sid, body, actor) },
+  { method: 'PUT', path: `${S}/code`, can: 'code:write', member: 'merchant', confirm: true, bodyLimit: 1024 * 1024, run: ({ sv, sid, body, actor }) => sv.code.admin.save(sid, body, actor) },
   { method: 'GET', path: `${S}/code/versions/:revision`, can: 'code:read', run: ({ sv, sid, params }) => sv.code.admin.version(sid, params.revision) },
   { method: 'GET', path: `${S}/articles`, can: 'blog:read', run: ({ sv, sid, query }) => sv.blog.admin.list(sid, query) },
   { method: 'POST', path: `${S}/articles`, can: 'blog:write', status: 201, bodyLimit: 1024 * 1024, run: ({ sv, sid, body, actor }) => sv.blog.admin.create(sid, body, actor) },
@@ -68,7 +69,7 @@ export const adminRoutes = [
   { method: 'POST', path: `${S}/orders/:number/refunds/:id/retry`, can: 'orders:refund', run: ({ sv, sid, params, actor, opts }) => sv.orders.admin.retryRefund(sid, params.number, params.id, actor, opts) },
   { method: 'POST', path: `${S}/orders/:number/confirm-payment`, can: 'orders:payment', run: ({ sv, sid, params, body, actor, key, opts }) => sv.orders.admin.confirmPayment(sid, params.number, body, actor, key, opts) },
   { method: 'GET', path: `${S}/payments-settings`, can: 'payments:read', run: ({ sv, sid }) => sv.payments.settings.read(sid) },
-  ...['PATCH', 'PUT'].map((method) => ({ method, path: `${S}/payments-settings`, can: 'payments:write', run: ({ sv, sid, body, actor }) => sv.payments.settings.update(sid, body, actor) })),
+  ...['PATCH', 'PUT'].map((method) => ({ method, path: `${S}/payments-settings`, can: 'payments:write', confirm: true, run: ({ sv, sid, body, actor }) => sv.payments.settings.update(sid, body, actor) })),
   { method: 'GET', path: `${S}/stats`, can: 'stats:read', run: ({ sv, sid, query }) => sv.admin.stats(sid, query) },
   { method: 'GET', path: `${S}/uploads`, can: 'uploads:read', run: ({ sv, sid, query }) => sv.admin.uploads.list(sid, query) },
   { method: 'POST', path: `${S}/uploads`, can: 'uploads:write', status: 201, raw: 6 * 1024 * 1024, run: ({ sv, sid, raw, headers, actor }) => {

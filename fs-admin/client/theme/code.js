@@ -79,8 +79,9 @@ function editor(data, reload) {
       h('span', null, `${fmtDate(v.savedAt, true)}${v.savedBy ? ` · ${v.savedBy}` : ''}`), v.revision === revision ? h('span', { class: 'fs-admin-main__muted' }, t('code.current')) : button(t('code.load'), { kind: 'quiet', onClick: () => load(v) }))))));
   }
   drawVersions(data.versions);
+  const why = write ? alertBox('warning', h('p', null, t('code.risk'))) : alertBox('info', h('p', null, t('code.readOnly')));
   const el = h('div', { on: { keydown: (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.stopPropagation(); save.click(); } } } },
-    h('div', { class: 'fs-admin-theme-customizer__codes' }, KINDS.map((k) => fields[k].el)), h('div', { class: 'fs-admin-form__foot' }, save, note), versions);
+    h('div', { class: 'fs-admin-theme-customizer__codes' }, KINDS.map((k) => fields[k].el), why), h('div', { class: 'fs-admin-form__foot' }, save, note), versions);
   el.dirty = dirty;
   return el;
 }

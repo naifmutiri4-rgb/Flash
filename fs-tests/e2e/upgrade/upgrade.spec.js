@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import pg from 'pg';
 import { test, expect, SHOPS, adminText as a } from '../support/test.js';
-import { STAFF, adminLogin, btn, dialog, field, loaded, toast } from '../support/admin.js';
+import { STAFF, adminLogin, btn, confirmPassword, dialog, field, loaded, toast } from '../support/admin.js';
 import { DATA_DIR, DB_NAME, PORT, ROOT, serverEnv } from '../support/env.js';
 import * as s from '../support/shop.js';
 
@@ -159,6 +159,6 @@ test('staff keep their roles; the merchant confirms, retries and invites', async
   await btn(page, 'members.add').click();
   await field(dialog(page), 'auth.email').fill('pending@demo.test'); // the old link died with the upgrade; a new one replaces it
   await field(dialog(page), 'members.role').selectOption('support');
-  await btn(dialog(page), 'members.send').click();
+  await confirmPassword(page, () => btn(dialog(page), 'members.send').click());
   await expect(page.locator('.fs-admin-modal .fs-admin-main__code')).toContainText('/invite#');
 });

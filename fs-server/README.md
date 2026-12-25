@@ -66,10 +66,13 @@ There is no email provider, so an invitation is a one-time link that the inviter
 | `GET stores/:id/invites` · `DELETE stores/:id/invites/:id` | Open ones · 204. Both need `members:invite` |
 | `POST auth/invite` | `{ token }` → `{ email, role, storeName, action: 'set_password'\|'accept'\|'sign_in'\|'switch_account' }` |
 | `POST auth/accept-invite` | `{ token, password? }` → `{ ok, storeId }`. `INVITE_INVALID`, `INVITE_PASSWORD_REQUIRED`, `INVITE_SIGN_IN`, `INVITE_WRONG_ACCOUNT` |
+| `POST auth/confirm` | `{ password }` → `{ ok, minutes }`. Needed before inviting, changing a role, payment settings and store code; otherwise 403 `PASSWORD_REQUIRED` |
+| `POST auth/password` | `{ current, password }` → `{ ok }`. Ends every other session of that person. `WRONG_PASSWORD` |
 
 ## Limits
 
 - **Sign-in:** counted per account and network (an IPv6 /64 counts as one address), with a lower-rate total per account. A browser that signed in before has a signed cookie (`fs_admin_dev`, `fs_dev`) with its own allowance, so strangers cannot lock its owner out. The cookie does not replace the password or the code. A new browser can still be made to wait while an account is under attack from many networks.
+- **Password checks while signed in:** 10 per account in 15 minutes, whichever network they come from.
 - **Sign-in codes:** at most 20 a day to one number from unknown browsers. Past 500 an hour in one store, each network gets 3 an hour, and the log warns.
 - **Orders:** 60 an hour per network, 20 per customer, and at most `FS_MAX_OPEN_ORDERS` (5) unpaid orders open per customer.
 
@@ -171,7 +174,7 @@ To add an event, add it to `EVENTS` and call `emit` inside the transaction of th
 ## Production
 
 - Outside production the server refuses to start with a public `FS_ROOT_DOMAIN` or `FS_BIND`, or with `FS_TRUST_PROXY`.
-- Set `FS_ENV=production`, `FS_SECRET`, `DATABASE_APP_URL`, `FS_ROOT_DOMAIN` and an SMS provider. Run migrations with `DATABASE_ADMIN_URL`, then start the server without it.
+- Set `FS_ENV=production`, `FS_SECRET`, `DATABASE_APP_URL`, `FS_ROOT_DOMAIN` and an SMS provider. The sample database passwords of `.env.example` are refused. Run migrations with `DATABASE_ADMIN_URL`, then start the server without it.
 - `deploy/Caddyfile` provides TLS, including certificates on demand for verified custom domains. Set `FS_TRUST_PROXY=1` behind it.
 - Create the platform owner after migrating: `node fs-server/scripts/create-owner.js --email you@example.com --name "Your name"`. It prints a link that works once, for 7 days; you choose the password in the browser. Running it again before that gives a new link. Links from before migration 007 no longer work; run it again. `--reset` replaces a forgotten password and ends that owner's sessions.
 - `scripts/seed.js` is demo data and refuses to run in production.

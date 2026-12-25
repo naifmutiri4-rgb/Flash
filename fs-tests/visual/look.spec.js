@@ -3,7 +3,7 @@
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { faults, palette, shareOf } from './look.js';
+import { blocks, faults, palette, shareOf } from './look.js';
 
 const ROOT = path.resolve(process.env.FS_VISUAL_ROOT || path.join(import.meta.dirname, '../..'));
 const THEMES = readdirSync(path.join(ROOT, 'fs-themes'), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== 'tests').map((d) => d.name).sort();
@@ -42,9 +42,11 @@ for (const theme of THEMES) {
     say(theme, width, `faults ${name}`, { ...found, ...first });
     if (name !== 'cart') {
       const colours = await page.evaluate(palette);
+      const parts = await page.evaluate(blocks);
       const shot = await page.screenshot({ path: info.outputPath(`colours-${theme}-${name}.png`) });
       const blank = await context.newPage();
-      say(theme, width, `colours ${name}`, { vars: colours, top: await blank.evaluate(shareOf, shot.toString('base64')) });
+      say(theme, width, `colours ${name}`, { vars: colours, top: await blank.evaluate(shareOf, [shot.toString('base64')]) });
+      if (width === 1280) { const each = []; for (const [part, y, h] of parts) each.push([part, h, await blank.evaluate(shareOf, [shot.toString('base64'), y, h])]); say(theme, width, `blocks ${name}`, each); }
       await blank.close();
     }
     expect.soft(first.marked).toBe(0);
@@ -99,9 +101,9 @@ for (const theme of THEMES) {
     }
   });
 
-  test(`look ${theme} loading option on`, async ({ page, baseURL }, info) => {
+  test(`look ${theme} loading option on`, async ({ page, baseURL }) => {
     const { width } = page.viewportSize();
-    await page.addInitScript(() => { window.shifts = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.shifts += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+    await page.addInitScript(() => { window.shifts = 0; window.moved = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.shifts += e.value; for (const s of e.sources.slice(0, 3)) window.moved.push(`${Math.round(e.value * 1000) / 1000} ${String(s.node?.className ?? s.node?.nodeName).slice(0, 60)} ${Math.round(s.previousRect.top)}+${Math.round(s.previousRect.height)} to ${Math.round(s.currentRect.top)}+${Math.round(s.currentRect.height)}`); } }).observe({ type: 'layout-shift', buffered: true }); });
     let slow = false; let broken = 0;
     await page.route((u) => u.host.startsWith(`${theme}.localhost`), async (r) => {
       const type = r.request().resourceType();
@@ -113,14 +115,17 @@ for (const theme of THEMES) {
     const step = async (path_, sel) => {
       const y = await page.evaluate(() => { scrollTo(0, 0); return scrollY; }); slow = true; broken = 0;
       const arrive = page.waitForEvent('domcontentloaded');
-      await page.evaluate((to) => { const a = document.createElement('a'); a.href = to; a.textContent = 'x'; document.querySelector('#fs-app').append(a); a.click(); }, path_);
+      // The outline is read from inside the page while the next one is on its way: from outside, the page is already leaving.
+      await page.evaluate(([s, to]) => { sessionStorage.removeItem('outline'); setTimeout(() => {
+        const l = document.querySelector('.fs-loading__page--shape'); const place = (n) => { const q = n.getBoundingClientRect(); return [q.left, q.width, q.height].map(Math.round); };
+        sessionStorage.setItem('outline', JSON.stringify(l && { shape: true, wide: l.scrollWidth - l.clientWidth, boxes: [...l.querySelectorAll(s)].slice(0, 4).map(place) }));
+      }, 700); const a = document.createElement('a'); a.href = to; a.textContent = 'x'; document.querySelector('#fs-app').append(a); a.click(); }, [sel, path_]);
       await page.waitForTimeout(700);
-      const waiting = await page.evaluate((s) => { const l = document.querySelector('.fs-loading__page--shape'); return l && { shape: true, wide: l.scrollWidth - l.clientWidth, boxes: [...l.querySelectorAll(s)].slice(0, 4).map((n) => { const q = n.getBoundingClientRect(); return [q.left, q.width, q.height].map(Math.round); }) }; }, sel).catch((e) => String(e).slice(0, 100));
-      await page.screenshot({ path: info.outputPath(`waiting-${theme}-${path_.replace(/\W+/g, '_')}.png`) });
       await arrive; await expect(page.locator('html')).toHaveAttribute('data-fs-ready', 'true');
       const marked = await page.evaluate(() => document.querySelectorAll('[data-fs-loading]').length);
       await page.waitForTimeout(1600);
-      const after = await page.evaluate((s) => ({ boxes: [...document.querySelectorAll(`#fs-main ${s}`)].slice(0, 4).map((n) => { const q = n.getBoundingClientRect(); return [q.left, q.width, q.height].map(Math.round); }), left: [...document.querySelectorAll('[data-fs-loading] > img')].filter((i) => i.complete).length, failed: [...document.images].filter((i) => i.complete && !i.naturalWidth && i.src).length, shifts: Math.round(window.shifts * 1000) / 1000 }), sel);
+      const after = await page.evaluate((s) => ({ boxes: [...document.querySelectorAll(`#fs-main ${s}`)].slice(0, 4).map((n) => { const q = n.getBoundingClientRect(); return [q.left, q.width, q.height].map(Math.round); }), left: [...document.querySelectorAll('[data-fs-loading] > img')].filter((i) => i.complete).length, failed: [...document.images].filter((i) => i.complete && !i.naturalWidth && i.src).length, shifts: Math.round(window.shifts * 1000) / 1000, moved: window.moved.slice(0, 6) }), sel);
+      const waiting = await page.evaluate(() => JSON.parse(sessionStorage.getItem('outline') ?? 'null'));
       slow = false;
       return { y, waiting, marked, after };
     };

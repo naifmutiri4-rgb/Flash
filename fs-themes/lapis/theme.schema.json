@@ -187,7 +187,7 @@
         },
         {
           "id": "footer_template",
-          "default": "brand"
+          "default": "raised"
         },
         {
           "id": "promo_template",

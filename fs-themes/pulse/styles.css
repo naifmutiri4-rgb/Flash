@@ -27,3 +27,7 @@
 [data-fs-theme="pulse"] :is(.fs-product-card__price-now:where(:not(.fs-product-card--look .fs-product-card__price-now)), .fs-product-layout__price-now, .fs-features__value:where(:not(.fs-features--look .fs-features__value))) { font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
 /* The theme's own picture, where a hero template has no picture from the store yet. */
 [data-fs-theme="pulse"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }
+
+/* 60-30-10: The second colour carries every third section and the footer. The first colour closes the page. */
+[data-fs-theme="pulse"] { --fs-custom-foot: var(--fs-custom-color-secondary); --fs-custom-strip: var(--fs-custom-color-primary); --fs-custom-on-strip: var(--fs-custom-color-on-primary); }
+[data-fs-theme="pulse"] .fs-section--plain:not(.fs-section--contained):nth-child(3n) { background: var(--fs-custom-color-secondary); }

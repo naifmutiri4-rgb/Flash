@@ -75,7 +75,7 @@ test('duplicate, customise, warn, preview, publish; then return to the earlier d
   // Section order.
   const rows = page.locator('[data-section]');
   const ids = () => rows.evaluateAll((l) => l.map((n) => n.dataset.section));
-  await expect(rows).toHaveCount(before.order.length + 1); // one more than visitors see: the FAQ is empty or hidden
+  await expect(rows).toHaveCount(before.order.length); // the same sections visitors see: every theme ships its FAQ filled in
   const first = await ids();
   await rows.nth(3).locator('[data-act="up"]').click();
   const swapped = [...first]; [swapped[2], swapped[3]] = [swapped[3], swapped[2]];

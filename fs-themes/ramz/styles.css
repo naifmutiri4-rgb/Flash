@@ -117,3 +117,7 @@
 [data-fs-theme="ramz"] :is(.fs-section__grid, .fs-carousel__track):has(.fs-product-image--art) .fs-product-card__media:where(:not(.fs-product-card--look .fs-product-card__media)) .fs-product-image { aspect-ratio: 1; }
 /* The theme's own picture, where a hero template has no picture from the store yet. */
 [data-fs-theme="ramz"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }
+
+/* 60-30-10: The second colour carries every third section. The first colour closes the page. */
+[data-fs-theme="ramz"] { --fs-custom-strip: var(--fs-custom-color-primary); --fs-custom-on-strip: var(--fs-custom-color-on-primary); }
+[data-fs-theme="ramz"] .fs-section--plain:not(.fs-section--contained):nth-child(3n) { background: color-mix(in srgb, var(--fs-custom-color-secondary) 40%, var(--fs-custom-color-background)); }

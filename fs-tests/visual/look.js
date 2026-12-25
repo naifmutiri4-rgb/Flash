@@ -23,6 +23,8 @@ export function faults(within = 'body') {
     if (!said || !el || el.closest('script,style,noscript,template,.fs-app__sr,[aria-hidden="true"],option') || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     const range = document.createRange(); range.selectNodeContents(node); const box = range.getBoundingClientRect();
     if (box.width < 3 || box.height < 3) continue;
+    // Words kept for screen readers only: a dot-sized box that hides what does not fit.
+    if ([el, ...chain(el).slice(0, 2)].some((p) => { const q = getComputedStyle(p); return q.overflowX !== 'visible' && Math.min(p.clientWidth, p.clientHeight) <= 2; }) || el.closest('.fs-app__skip')) continue;
     const s = getComputedStyle(el); const size = parseFloat(s.fontSize);
     // The ink of a line, not the tall box a font asks for around it.
     const lines = [...range.getClientRects()].map((r) => { const mid = (r.top + r.bottom) / 2; return { left: r.left, right: r.right, top: mid - size * 0.42, bottom: mid + size * 0.42 }; });
@@ -50,8 +52,8 @@ export function faults(within = 'body') {
     const lost = s.objectFit === 'cover' ? 1 - Math.min(kind / own, own / kind) : 0;
     if (lost > 0.02) cutPictures.push(`${name(i.closest('[class*="fs-"]:not(img)') ?? i)} in ${name(i.closest('.fs-section, .fs-hero, .fs-banner, .fs-product-card, .fs-product-layout, article, section') ?? i)}: ${Math.round(lost * 100)}% cropped`);
     if (v.clip && !v.scrolls) cutPictures.push(`${name(i.parentElement)} clipped by ${name(v.clip)}`);
-    // The corners a little inside the picture must still show it: an arch or a leaf may not eat into it.
-    const corners = [[0.05, 0.05], [0.95, 0.05], [0.05, 0.95], [0.95, 0.95]].filter(([x, y]) => { const px = r.left + r.width * x; const py = r.top + r.height * y; return px > 0 && px < innerWidth && py > 0 && py < innerHeight && !document.elementsFromPoint(px, py).includes(i); }).length;
+    // The corners a little inside the picture (further in on a small one, whose corners are rounder) must still show it: an arch or a leaf may not eat into it.
+    const e = r.width < 120 ? 0.1 : 0.05; const corners = [[e, e], [1 - e, e], [e, 1 - e], [1 - e, 1 - e]].filter(([x, y]) => { const px = r.left + r.width * x; const py = r.top + r.height * y; return px > 0 && px < innerWidth && py > 0 && py < innerHeight && !document.elementsFromPoint(px, py).includes(i); }).length;
     if (corners && !v.scrolls && s.pointerEvents !== 'none') cutPictures.push(`${name(i.parentElement)} in ${name(i.closest('.fs-hero, .fs-banner, .fs-product-card, .fs-category-card, .fs-section') ?? i)}: ${corners} corners gone`);
   }
   const prices = [...root.querySelectorAll('.fs-product-card__price-now, .fs-product-layout__price')].map((n) => parseFloat(getComputedStyle(n).fontSize));
@@ -71,15 +73,21 @@ export function palette() {
   return Object.fromEntries(['primary', 'secondary', 'background', 'surface', 'text', 'border'].map((k) => [k, s.getPropertyValue(`--fs-custom-color-${k}`).trim()]));
 }
 
+/** The blocks of a page from top to bottom, with what each one holds. */
+export function blocks() {
+  const main = document.querySelector('#fs-main'); let kids = [...main.children]; if (kids.length === 1 && kids[0].children.length) kids = [...kids[0].children];
+  return [document.querySelector('.fs-header'), ...kids, document.querySelector('.fs-footer')].filter(Boolean).map((n) => { const r = n.getBoundingClientRect(); const name = (x) => String(x?.className ?? '').split(' ')[0].replace('fs-', ''); return [n.id.replace(/^s-/, '') || name(n), Math.round(r.top + scrollY), Math.round(r.height)]; }).filter((b) => b[2] > 8);
+}
+
 /** Shares of the colours in a picture, near ones together, the key colour left out. */
-export async function shareOf(base64) {
-  const i = new Image(); i.src = `data:image/png;base64,${base64}`; await i.decode();
-  const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0);
+export async function shareOf([base64, from = 0, tall = 0]) {
+  const i = new Image(); i.src = `data:image/png;base64,${base64}`; await i.decode(); const height = Math.min(tall || i.height, i.height - from); if (height < 1) return [];
+  const c = document.createElement('canvas'); c.width = i.width; c.height = height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, -from);
   const d = g.getImageData(0, 0, c.width, c.height).data; const bins = new Map(); let total = 0;
   for (let k = 0; k < d.length; k += 4) {
     const [r, gr, b] = [d[k], d[k + 1], d[k + 2]]; if (r > 240 && gr < 16 && b > 240) continue;
     total += 1; const key = ((r >> 3) << 10) | ((gr >> 3) << 5) | (b >> 3); const v = bins.get(key); if (v) { v[0] += 1; v[1] += r; v[2] += gr; v[3] += b; } else bins.set(key, [1, r, gr, b]);
   }
   const hex = (n) => Math.round(n).toString(16).padStart(2, '0');
-  return [...bins.values()].sort((a, b) => b[0] - a[0]).slice(0, 60).map(([n, r, gr, b]) => [`${hex(r / n)}${hex(gr / n)}${hex(b / n)}`, Math.round((n / total) * 10000) / 100]).filter((x) => x[1] >= 0.05);
+  return [...bins.values()].sort((a, b) => b[0] - a[0]).slice(0, 60).map(([n, r, gr, b]) => [`${hex(r / n)}${hex(gr / n)}${hex(b / n)}`, Math.round((n / total) * 10000) / 100]).filter((x) => x[1] >= (tall ? 1 : 0.05));
 }

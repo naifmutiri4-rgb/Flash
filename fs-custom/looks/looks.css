@@ -3,12 +3,13 @@
 
 /* ---------- Product card: the paper is a layer of its own, so an edge can be cut without cutting the picture, the button or the focus ring.
    The picture is always square and always whole. Badge, heart and button have places of their own, never on it. ---------- */
-.fs-product-card.fs-product-card--look { --fs-look-paper: var(--fs-custom-color-surface); --fs-look-r: min(var(--fs-custom-radius-lg), 28px); --fs-look-pic: clamp(0px, var(--fs-look-r) - 6px, 14px); --fs-look-cut: 4.5rem; isolation: isolate; grid-template-rows: auto 1fr auto; padding: 8px; overflow: visible; border: 0; border-radius: var(--fs-look-r); background: none; box-shadow: none; color: var(--fs-custom-color-text); filter: drop-shadow(0 0 0.7px color-mix(in srgb, var(--fs-custom-color-text) 45%, transparent)) drop-shadow(0 8px 12px color-mix(in srgb, var(--fs-custom-color-text) 12%, transparent)); }
+.fs-product-card.fs-product-card--look { --fs-look-paper: var(--fs-custom-paper, var(--fs-custom-color-surface)); --fs-look-r: min(var(--fs-custom-radius-lg), 28px); --fs-look-pic: clamp(0px, var(--fs-look-r) - 6px, 14px); --fs-look-cut: 4.5rem; isolation: isolate; grid-template-rows: auto 1fr auto; padding: 8px; overflow: visible; border: 0; border-radius: var(--fs-look-r); background: none; box-shadow: none; color: var(--fs-custom-color-text); filter: drop-shadow(0 0 0.7px color-mix(in srgb, var(--fs-custom-color-text) 45%, transparent)) drop-shadow(0 8px 12px color-mix(in srgb, var(--fs-custom-color-text) 12%, transparent)); }
 .fs-product-card.fs-product-card--look::before { content: ""; position: absolute; z-index: -2; inset: 0; border-radius: var(--fs-look-r); background: var(--fs-look-paper); }
 .fs-product-card--look .fs-product-card__media { z-index: -1; }
 .fs-product-card.fs-product-card--look .fs-product-card__media .fs-product-image { aspect-ratio: 1; border: 0; border-radius: var(--fs-look-pic); }
 .fs-product-card.fs-product-card--look .fs-product-card__body { padding: 12px 8px 8px; }
-.fs-product-card--look .fs-product-card__price { white-space: nowrap; }
+/* The amount, its period and the old price never break inside; between them the line may, so a narrow card keeps them all. */
+.fs-product-card--look :is(.fs-product-card__price-now, .fs-product-card__price-unit, .fs-product-card__price-from) { white-space: nowrap; }
 /* A template that needs no paper of its own, when no edge was chosen for it. */
 .fs-product-card.fs-product-card--look.fs-product-card--bare { padding: 0; filter: none; }
 .fs-product-card.fs-product-card--look.fs-product-card--bare::before { content: none; }
@@ -219,6 +220,10 @@
   .fs-product-card--look .fs-product-card__price-was { margin-inline-start: 0; font-size: calc(0.75rem * var(--fs-custom-font-scale)); }
   .fs-product-card.fs-product-card--tpl-offer .fs-product-card__price-now { font-size: calc(1.375rem * var(--fs-custom-font-scale)); }
   .fs-product-card.fs-product-card--act-round .fs-product-card__price-was { display: block; }
+  /* A button with words does not fit beside the price here: it takes a row of its own. */
+  .fs-product-card--look.fs-product-card--act-round .fs-product-card__actions:not(:has(.fs-icon)) { grid-area: 3 / 1; justify-self: stretch; padding: 0 4px 6px; }
+  .fs-product-card--look.fs-product-card--act-round .fs-product-card__actions:not(:has(.fs-icon)) .fs-button-style { justify-content: center; inline-size: 100%; }
+  .fs-product-card--look.fs-product-card--act-round:has(.fs-product-card__actions .fs-button-style:disabled) .fs-product-card__body > .fs-product-card__price { padding-inline-end: 0; }
   .fs-product-card.fs-product-card--act-round .fs-product-card__price-now { font-size: calc(1.0625rem * var(--fs-custom-font-scale)); }
 }
 
@@ -239,6 +244,7 @@
 .fs-hero.fs-hero--tpl-spotlight .fs-hero__inner { grid-template-columns: minmax(0, 1fr); }
 .fs-hero--tpl-spotlight .fs-hero__media { inline-size: min(86%, 30rem); margin: 1.5rem auto 2.5rem; }
 .fs-hero--tpl-spotlight .fs-hero__media .fs-product-image { border: 8px solid var(--fs-custom-color-surface); }
+@media (min-width: 768px) { .fs-hero--tpl-spotlight .fs-hero__media { inline-size: min(86%, 24rem); margin-block: 0.5rem 1.5rem; } }
 .fs-hero--tpl-spotlight .fs-hero__media::before { content: ""; position: absolute; z-index: -1; inset: -34%; border-radius: 50%; background: repeating-radial-gradient(circle closest-side, transparent 0 11%, color-mix(in srgb, var(--fs-custom-color-primary) 26%, transparent) 11% 11.5%), radial-gradient(circle closest-side, color-mix(in srgb, var(--fs-custom-light) 45%, transparent), transparent); -webkit-mask: radial-gradient(circle closest-side, var(--fs-custom-color-text) 55%, transparent); mask: radial-gradient(circle closest-side, var(--fs-custom-color-text) 55%, transparent); }
 /* Arch: a window with a dome. The picture stands whole under the dome, with a small sun over it. */
 .fs-hero--tpl-arch .fs-hero__media { box-sizing: border-box; inline-size: min(100%, 29rem); margin-inline: auto; padding: 10px; border: 1.5px solid color-mix(in srgb, var(--fs-custom-color-primary) 60%, transparent); border-radius: 50% 50% 26px 26px / 7rem 7rem 26px 26px; }
@@ -268,6 +274,9 @@
 @media (min-width: 768px) {
   .fs-hero.fs-hero--tpl-poster .fs-hero__inner { grid-template-columns: minmax(0, 1fr) auto; padding-block: 3rem; }
   .fs-hero--tpl-poster :is(.fs-hero__eyebrow, .fs-hero__title, .fs-hero__media, .fs-hero__points) { grid-column: 1 / -1; }
+  /* A square picture across the whole page would fill two screens: it stands whole on a wide ground instead. */
+  .fs-hero.fs-hero--tpl-poster .fs-hero__media .fs-product-image { aspect-ratio: auto; block-size: min(62vh, 34rem); background: color-mix(in srgb, var(--fs-custom-color-primary) 9%, var(--fs-custom-color-surface)); }
+  .fs-hero.fs-hero--tpl-poster .fs-hero__media .fs-product-image > img { inline-size: 100%; block-size: 100%; max-block-size: none; object-fit: contain; }
 }
 /* Frame: a mounted print with a block of colour behind it. */
 .fs-hero--tpl-frame .fs-hero__media { box-sizing: border-box; padding: clamp(14px, 3vw, 30px); border: 1px solid var(--fs-core-edge); border-radius: min(var(--fs-custom-radius-lg), 28px); background: var(--fs-custom-color-surface); box-shadow: var(--fs-custom-shadow-md); }

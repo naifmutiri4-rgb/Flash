@@ -183,6 +183,7 @@ test('choosing a theme shows its whole store page, and the page carries no scrip
   for (const { id } of await installedThemes()) {
     assert.ok(home.body.includes(`<iframe src="/themes/${id}"`), id);
     const shop = await get(`/themes/${id}`);
+    assert.doesNotMatch(shop.body, /as="fetch"/, `${id}: the page runs no script, so it asks for no texts of its own`);
     assert.equal(shop.status, 200, id);
     assert.match(shop.headers['content-security-policy'], /default-src 'none'.*form-action 'none'; frame-ancestors 'self'/);
     assert.ok(shop.body.includes(`data-fs-theme="${id}"`) && shop.body.includes('fs-footer'), id);

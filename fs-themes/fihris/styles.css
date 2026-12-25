@@ -110,5 +110,5 @@
 [data-fs-theme="fihris"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }
 
 /* 60-30-10: The second colour carries every third section and the footer. The first colour closes the page. */
-[data-fs-theme="fihris"] { --fs-custom-foot: color-mix(in srgb, var(--fs-custom-color-secondary) 13%, var(--fs-custom-color-background)); --fs-custom-strip: var(--fs-custom-color-primary); --fs-custom-on-strip: var(--fs-custom-color-on-primary); --fs-custom-paper: color-mix(in srgb, var(--fs-custom-color-secondary) 13%, var(--fs-custom-color-background)); }
-[data-fs-theme="fihris"] .fs-section--plain:not(.fs-section--contained):nth-child(3n) { background: color-mix(in srgb, var(--fs-custom-color-secondary) 13%, var(--fs-custom-color-background)); }
+[data-fs-theme="fihris"] { --fs-custom-foot: color-mix(in srgb, var(--fs-custom-color-secondary) 12%, var(--fs-custom-color-background)); --fs-custom-strip: var(--fs-custom-color-primary); --fs-custom-on-strip: var(--fs-custom-color-on-primary); }
+[data-fs-theme="fihris"] .fs-section--plain:not(.fs-section--contained):nth-child(3n) { background: color-mix(in srgb, var(--fs-custom-color-secondary) 12%, var(--fs-custom-color-background)); }

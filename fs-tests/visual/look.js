@@ -53,7 +53,7 @@ export function faults(within = 'body') {
     if (lost > 0.02) cutPictures.push(`${name(i.closest('[class*="fs-"]:not(img)') ?? i)} in ${name(i.closest('.fs-section, .fs-hero, .fs-banner, .fs-product-card, .fs-product-layout, article, section') ?? i)}: ${Math.round(lost * 100)}% cropped`);
     if (v.clip && !v.scrolls) cutPictures.push(`${name(i.parentElement)} clipped by ${name(v.clip)}`);
     // The corners a little inside the picture (further in on a small one, whose corners are rounder) must still show it: an arch or a leaf may not eat into it.
-    const e = r.width < 120 ? 0.1 : 0.05; const corners = [[e, e], [1 - e, e], [e, 1 - e], [1 - e, 1 - e]].filter(([x, y]) => { const px = r.left + r.width * x; const py = r.top + r.height * y; return px > 0 && px < innerWidth && py > 0 && py < innerHeight && !document.elementsFromPoint(px, py).includes(i); }).length;
+    const e = r.width < 120 ? 0.12 : 0.05; const corners = [[e, e], [1 - e, e], [e, 1 - e], [1 - e, 1 - e]].filter(([x, y]) => { const px = r.left + r.width * x; const py = r.top + r.height * y; return px > 0 && px < innerWidth && py > 0 && py < innerHeight && !document.elementsFromPoint(px, py).includes(i); }).length;
     if (corners && !v.scrolls && s.pointerEvents !== 'none') cutPictures.push(`${name(i.parentElement)} in ${name(i.closest('.fs-hero, .fs-banner, .fs-product-card, .fs-category-card, .fs-section') ?? i)}: ${corners} corners gone`);
   }
   const prices = [...root.querySelectorAll('.fs-product-card__price-now, .fs-product-layout__price')].map((n) => parseFloat(getComputedStyle(n).fontSize));

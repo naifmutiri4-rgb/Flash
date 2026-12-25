@@ -119,3 +119,6 @@
 @media (min-width: 768px) { [data-fs-theme="dukhoon"] .fs-product-card:where(:not(.fs-product-card--look)) > .fs-wishlist { inset-inline-end: calc(0.75rem * (1 - var(--fs-custom-card-lying, 0))); } }
 /* The theme's own picture, where a hero template has no picture from the store yet. */
 [data-fs-theme="dukhoon"] .fs-hero__stand { background: url("assets/hero.webp") center / contain no-repeat; }
+
+/* 60-30-10: The first colour closes the page. */
+[data-fs-theme="dukhoon"] { --fs-custom-strip: var(--fs-custom-color-primary); --fs-custom-on-strip: var(--fs-custom-color-on-primary); }

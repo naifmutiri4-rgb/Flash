@@ -5,8 +5,9 @@ import { toElement } from './dom.js';
 const WAIT = 250;       // a page that answers sooner needs no loading picture
 const GIVE_UP = 15000;  // the address led to a file, or the shopper stopped the load
 
-/** What the next page shows while it is on its way: the home page as a skeleton, every other page as a spinner. */
-export function pageLoading(isHome, ctx) {
+/** What the next page shows while it is on its way: `shape` (the page drawn in bars) when there is one, else the home page as a skeleton and every other page as a spinner. */
+export function pageLoading(isHome, ctx, shape = null) {
+  if (shape) return html`<div class="fs-loading__page fs-loading__page--shape" role="status"><span class="fs-app__sr">${ctx.t('core.loading.label')}</span><div aria-hidden="true">${shape}</div></div>`;
   if (!isHome) return html`<div class="fs-loading__page">${loading({ variant: 'spinner' }, ctx)}</div>`;
   return html`<div class="fs-loading__page" role="status"><span class="fs-app__sr">${ctx.t('core.loading.label')}</span>
   <div class="fs-loading__home" aria-hidden="true"><div class="fs-loading__hero"><span class="fs-loading__bar"></span><div class="fs-loading__copy"><span class="fs-loading__bar"></span><span class="fs-loading__line"></span><span class="fs-loading__line"></span></div></div>
@@ -35,6 +36,11 @@ export function leavesTo(event, here) {
   return to;
 }
 
+/** `components.pageSkeleton(path, ctx)` draws the next page in the theme's own shapes; `path` has no language prefix. It is decoration, so its failure only means the plain picture. */
+function shapeFor(path, ctx) {
+  try { return ctx.components?.pageSkeleton?.(path, ctx) ?? null; } catch { return null; }
+}
+
 /** Lays the loading picture over the old page, under the header. Without scripts the browser simply keeps the old page until the new one arrives. */
 export function pageLoadingBehaviour({ root, ctx }) {
   if (ctx.preview) return () => {};
@@ -46,8 +52,9 @@ export function pageLoadingBehaviour({ root, ctx }) {
     if (!to) return;
     clear();
     const path = (value) => value.replace(/\/+$/, '');
+    const home = path(ctx.url('/'));
     timer = setTimeout(() => {
-      layer = toElement(pageLoading(path(to.pathname) === path(ctx.url('/')), ctx));
+      layer = toElement(pageLoading(path(to.pathname) === home, ctx, shapeFor(path(to.pathname).slice(home.length) || '/', ctx)));
       root.append(layer);
       root.setAttribute('aria-busy', 'true');
       timer = setTimeout(clear, GIVE_UP);

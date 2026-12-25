@@ -12,6 +12,9 @@ const EXPORT_NAME = /^export\s+((?:async\s+)?function\s*\*?|class|const|let)\s+(
 /** What must not be left once the known forms are gone. */
 const LEFT = /^[ \t]*(?:import|export)\b(?!\s*[:=(])|\bimport\s*\(|\bimport\.meta\b|^await\b/m;
 
+/** Comments that have their lines to themselves are for whoever edits the modules, so shoppers do not download them. Any other text stays as it was written. */
+const NOTES = /^[ \t]*(?:\/\/.*|\/\*(?:(?!\*\/)[^])*\*\/[ \t]*)\n/gm;
+
 const names = (list) => list.split(',').map((s) => s.trim()).filter(Boolean).map((s) => {
   const m = /^([\w$]+)(?:\s+as\s+([\w$]+))?$/.exec(s);
   if (!m) throw new Error(`unknown name "${s}"`);
@@ -45,7 +48,7 @@ export async function bundleModules(entry, read) {
       else early.push(`const {${names(list).map(([name, local]) => (name === local ? name : `${name}:${local}`)).join(',')}}=M[${from}];`);
       return '';
     };
-    const src = sources.get(file)
+    const src = sources.get(file).replace(NOTES, '')
       .replace(IMPORT, (_, list, q, spec) => bind(list, spec))
       .replace(IMPORT_ALL, (_, local, q, spec) => { if (ref(spec) >= n) throw new Error(`${file}: a namespace import inside a cycle`); early.push(`const ${local}=M[${ref(spec)}];`); return ''; })
       .replace(REEXPORT, (_, list, q, spec) => { for (const [name, as] of names(list)) exported.push([as, `M[${ref(spec)}].${name}`]); return ''; })

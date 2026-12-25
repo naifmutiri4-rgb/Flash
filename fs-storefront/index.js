@@ -199,6 +199,10 @@ export async function handleStorefront(req, { services: live, store, session = {
   }
 }
 
+/** The sections a shopper meets first on the home page, by shape only: the browser draws their outline while that page is on its way. */
+const homeOutline = (sections) => (sections ?? []).filter((s) => s.slot === 'home.main' && !s.hidden && !s.disabled).slice(0, 3)
+  .map(({ type, settings: s = {} }) => ({ type, layout: s?.layout, columns: s?.columns, image: Boolean(s?.image?.url) }));
+
 function render({ env, page, theme, look, build, matched, plans, infoLinks, hasBlog, token, pathname, base, indexable }) {
   const { ctx, view, categories, cart, origin, store } = env;
   const status = page.status ?? 200;
@@ -241,6 +245,7 @@ function render({ env, page, theme, look, build, matched, plans, infoLinks, hasB
       theme: ctx.theme && { ...ctx.theme, contract: theme.contract ?? `^${CONTRACT}` },
       store: view, customer: ctx.customer && { id: ctx.customer.id, name: ctx.customer.name, phone: ctx.customer.phone, email: ctx.customer.email },
       cart, wishlistIds: [...env.wishlistIds], route: { name, params: matched?.params ?? {}, status }, uiLocale: uiLocale(ctx.locale), previewToken: token ?? undefined, ...page.data,
+      outline: homeOutline(theme?.sections),
     },
   });
   return reply(status, {

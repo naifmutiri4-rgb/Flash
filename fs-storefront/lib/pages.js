@@ -20,8 +20,8 @@ const categoryName = (c) => c.title ?? c.name;
 /** Shown only when scripting is off; every mutation goes through the JSON API. */
 const noscript = (ctx) => html`<noscript>${core.notification({ message: ctx.t('page.nojs'), type: 'warning' }, ctx)}</noscript>`;
 const wrap = (children, ctx, size) => core.container({ children, size }, ctx);
-/** Same product list markup as merchant sections, so a theme styles both at once. */
-const productGrid = (products, env, { level = 2, eager = 4, soon = eager, open = false } = {}) => html`<ul class="fs-section__grid fs-section__grid--cols-4">${products.map((product, i) => html`<li class="fs-section__item">${
+/** Same product list markup as merchant sections, so a theme styles both at once. The first `eager` pictures come before everything else, the ones up to `soon` right after them, the rest when the shopper gets near. */
+const productGrid = (products, env, { level = 2, eager = 2, soon = eager * 2, open = false } = {}) => html`<ul class="fs-section__grid fs-section__grid--cols-4">${products.map((product, i) => html`<li class="fs-section__item">${
   custom.productCard({ product, level, open, eager: i < eager || (i < soon && 'soon'), wished: env.wishlistIds.has(String(product.id)) }, env.ctx)}</li>`)}</ul>`;
 const stack = (...parts) => html`<div class="fs-layout">${parts.filter((p) => String(p ?? '')).map((p) => html`<div class="fs-layout__main">${p}</div>`)}</div>`;
 

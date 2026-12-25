@@ -1,7 +1,7 @@
 /** The only fonts a store can use: self-hosted in fs-assets/custom/fonts.
  *  `files` names one variable file per alphabet (every weight in it); without it a family has `<id>-<alphabet>-400|700`.
  *  Geist and Instrument Sans are Latin only: their Arabic is Alyamama, inside the same choice. `serif` takes the reader's own device serif for Latin.
- *  `reserved` families are licensed to the platform owner, not to everyone with a store here: only the stores the owner runs get them, any other shows the free font its theme had before.
+ *  `licensed` families (Thmanyah) belong to the platform owner, not to everyone with a store here: only the stores the owner runs get them, any other shows the free font its theme had before.
  *  Their files are not in this repository but in a private folder of the server (fs-storefront/lib/licensed-fonts.js); while they are missing, every store shows the free font.
  *  Their files hold both alphabets, one file per weight (`weights`), and stay as their maker sent them. */
 const thmanyah = (family) => ({ 400: `thmanyah/${family}-Regular`, 700: `thmanyah/${family}-Bold` });
@@ -18,19 +18,19 @@ export const FONTS = Object.freeze({
   geist: { label: { ar: 'جيست مع اليمامة', en: 'Geist with Alyamama' }, stack: '"Geist", "Alyamama", system-ui, sans-serif', files: { arabic: 'alyamama-arabic-wght-normal', latin: 'geist-latin-wght-normal' } },
   'instrument-sans': { label: { ar: 'إنسترومنت سانس مع اليمامة', en: 'Instrument Sans with Alyamama' }, stack: '"Instrument Sans", "Alyamama", system-ui, sans-serif', files: { arabic: 'alyamama-arabic-wght-normal', latin: 'instrument-sans-latin-wght-normal' } },
   serif: { label: { ar: 'خط بذيول مع اليمامة', en: 'Serif with Alyamama' }, stack: 'ui-serif, "New York", Georgia, "Alyamama", serif', files: { arabic: 'alyamama-arabic-wght-normal' } },
-  thmanyahsans: { label: { ar: 'ثمانية سانس', en: 'Thmanyah Sans' }, stack: '"thmanyahsans", system-ui, sans-serif', weights: thmanyah('thmanyahsans'), reserved: true },
-  thmanyahseriftext: { label: { ar: 'ثمانية سيرف للنصوص', en: 'Thmanyah Serif Text' }, stack: '"thmanyahseriftext", ui-serif, Georgia, serif', weights: thmanyah('thmanyahseriftext'), reserved: true },
-  thmanyahserifdisplay: { label: { ar: 'ثمانية سيرف للعناوين', en: 'Thmanyah Serif Display' }, stack: '"thmanyahserifdisplay", ui-serif, Georgia, serif', weights: thmanyah('thmanyahserifdisplay'), reserved: true },
+  thmanyahsans: { label: { ar: 'ثمانية', en: 'Thmanyah Sans' }, licensed: true, weights: thmanyah('thmanyahsans'), stack: '"thmanyahsans", "IBM Plex Sans Arabic", system-ui, sans-serif' },
+  thmanyahseriftext: { label: { ar: 'ثمانية للقراءة', en: 'Thmanyah Serif Text' }, licensed: true, weights: thmanyah('thmanyahseriftext'), stack: '"thmanyahseriftext", "IBM Plex Sans Arabic", system-ui, sans-serif' },
+  thmanyahserifdisplay: { label: { ar: 'ثمانية للعناوين', en: 'Thmanyah Serif Display' }, licensed: true, weights: thmanyah('thmanyahserifdisplay'), stack: '"thmanyahserifdisplay", "IBM Plex Sans Arabic", system-ui, sans-serif' },
 });
 
-/** The free pair (heading, body) that stands in for a reserved family, so the built-in themes stay different from each other in every store. Any other theme gets the base font. */
+/** The free pair (heading, body) that stands in for a licensed family, so the built-in themes stay different from each other in every store. Any other theme gets the base font. */
 const FREE = {
   aurora: ['cairo', 'cairo'], cloud: ['instrument-sans', 'geist'], dukhoon: ['el-messiri', 'ibm-plex-sans-arabic'], ink: ['serif', 'geist'], lapis: ['instrument-sans', 'geist'], metal: ['geist', 'geist'], oasis: ['readex-pro', 'tajawal'],
   pulse: ['geist', 'geist'], ramz: ['readex-pro', 'readex-pro'], sofra: ['baloo-bhaijaan-2', 'tajawal'], souq: ['instrument-sans', 'geist'], tayya: ['alexandria', 'alexandria'],
 };
 const BASE = ['ibm-plex-sans-arabic', 'ibm-plex-sans-arabic'];
 const CHOICES = ['font_heading', 'font_body'];
-const isReserved = (id) => typeof id === 'string' && Object.hasOwn(FONTS, id) && FONTS[id].reserved === true;
+const isReserved = (id) => typeof id === 'string' && Object.hasOwn(FONTS, id) && FONTS[id].licensed === true;
 export const usesReservedFont = (settings) => CHOICES.some((k) => isReserved(settings?.[k]));
 const freePair = (themeId) => (Object.hasOwn(FREE, themeId ?? '') ? FREE[themeId] : BASE);
 /** The settings as this store may show them. */
@@ -41,7 +41,7 @@ export function permittedFonts(settings, licensed, themeId) {
 }
 /** The same for a theme package: its stylesheets with the free pair in place of a licensed family. */
 export function freeFontCss(files, themeId) {
-  const pair = freePair(themeId), names = Object.values(FONTS).filter((f) => f.reserved).map((f) => f.stack.split(',')[0]);
+  const pair = freePair(themeId), names = Object.values(FONTS).filter((f) => f.licensed).map((f) => f.stack.split(',')[0]);
   return new Map([...files].map(([name, body]) => {
     const css = name.endsWith('.css') ? body.toString('utf8') : '';
     if (!names.some((n) => css.includes(n))) return [name, body];

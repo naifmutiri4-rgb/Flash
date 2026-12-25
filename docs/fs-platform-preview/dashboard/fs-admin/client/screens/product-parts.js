@@ -154,10 +154,17 @@ export function slotEditor(productId) {
   return h('div', null, h('div', { class: 'fs-admin-products__bar' }, button(t('product.slotAdd'), { icon: 'plus', onClick: () => { one(); } }), button(t('product.slotsGenerate'), { icon: 'plus', onClick: () => { many(); } })), view);
 }
 
+const namesOf = (defs) => defs.map((f) => loc(f.label) || f.id);
+export const badLines = (bad, defs) => t('product.codesBadLines', { lines: joined(bad.slice(0, 10)), n: defs.length });
+/** How the first line was read, so a column in the wrong place is seen before it reaches a customer. */
+export function codeSample(text, defs) {
+  const first = defs.length > 1 && parseCodes(text || '', defs).codes[0];
+  return first && [h('p', { class: 'fs-admin-main__muted' }, t('product.codesFirst')), facts(defs.map((f, i) => [namesOf(defs)[i], ltr(Object.values(first)[i])]))];
+}
 /** Stock of digital codes. Codes go one way: they are never read back. */
 export function codeEditor(product) {
   const defs = product.digital?.fields || [];
-  const names = defs.map((f) => loc(f.label) || f.id);
+  const names = namesOf(defs);
   const path = sp(`products/${seg(product.id)}/inventory`);
   const values = product.options.flatMap((o) => o.values);
   const variants = (product.variants || []).map((v) => ({ value: v.id, label: v.optionValueIds.map((id) => loc(values.find((x) => x.id === id)?.label)).join(' / ') }));
@@ -166,17 +173,13 @@ export function codeEditor(product) {
   app.api.get(path).then(show).catch(() => {});
   const set = createFieldset([...(variants.length ? [{ id: 'variantId', type: 'select', label: t('product.codesFor'), options: [{ value: '', label: t('product.codesAny') }, ...variants] }] : []),
     { id: 'codes', type: 'textarea', rows: 5, label: t('product.codes'), hint: defs.length > 1 ? t('product.codesFieldsHint', { fields: names.join(' | ') }) : t('product.codesHint') }], { variantId: '', codes: '' }, fieldEnv({ onChange: () => { check(); } }));
-  // Shows how the first line was read, so a column in the wrong place is seen before it reaches a customer.
   const sample = h('div', { role: 'status' });
-  const check = () => {
-    const first = defs.length > 1 && parseCodes(set.get().codes, defs).codes[0];
-    replace(sample, first && [h('p', { class: 'fs-admin-main__muted' }, t('product.codesFirst')), facts(defs.map((f, i) => [names[i], ltr(first[f.id])]))]);
-  };
+  const check = () => { replace(sample, codeSample(set.get().codes, defs)); };
   const add = button(t('product.codesAdd'), { icon: 'plus', onClick: async () => {
     const { codes: text, variantId } = set.get();
     const { codes, lines, bad } = parseCodes(text, defs);
     const fail = (message) => { set.setErrors({ codes: message }); set.field('codes').focus(); };
-    if (bad.length) { fail(t('product.codesBadLines', { lines: joined(bad.slice(0, 10)), n: defs.length })); return; }
+    if (bad.length) { fail(badLines(bad, defs)); return; }
     if (!codes.length) { fail(t('field.required')); return; }
     try {
       const r = await app.api.patch(path, { codes, ...(variantId ? { variantId } : {}) });

@@ -134,6 +134,7 @@ html:has(.fs-app) { scroll-padding-block: 84px calc(94px + env(safe-area-inset-b
 .fs-app__input:focus-visible { outline: 2px solid transparent; border-color: var(--fs-core-color-accent); box-shadow: inset 0 0 0 1px var(--fs-core-color-accent), 0 0 0 4px color-mix(in srgb, var(--fs-core-color-accent) 14%, transparent), 0 8px 28px -10px color-mix(in srgb, var(--fs-core-color-soft) 90%, transparent); }
 .fs-app__input[aria-invalid="true"] { border-color: var(--fs-core-color-danger-text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fs-core-color-danger) 14%, transparent); animation: fs-core-shake 420ms ease-in-out 1; }
 .fs-app__input[aria-invalid="true"]:focus-visible { box-shadow: inset 0 0 0 1px var(--fs-core-color-danger-text), 0 0 0 4px color-mix(in srgb, var(--fs-core-color-danger) 14%, transparent); }
+.fs-app__input::placeholder { color: var(--fs-core-color-muted); opacity: 1; }
 .fs-app__input:disabled { background: var(--fs-core-color-subtle); color: var(--fs-core-color-muted); }
 .fs-app__control { display: flex; gap: var(--fs-core-space-2); direction: ltr; }
 .fs-app__field--float .fs-app__input { min-block-size: 56px; padding: 22px 16px 6px; line-height: 1.4; }
@@ -395,6 +396,6 @@ a.fs-app__page:active { transform: scale(0.94); }
 }
 @media (prefers-reduced-motion: reduce) {
   .fs-app, .fs-app *, .fs-app *::before, .fs-app *::after {
-    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important;
   }
 }

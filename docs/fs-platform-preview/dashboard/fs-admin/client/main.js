@@ -9,6 +9,7 @@ import { can, homeFor, isPlatform, mayOpen } from './core/permissions.js';
 import { schemeSwitch } from './components/scheme-switch.js';
 import { closeAllModals, confirmLeave } from './core/overlay.js';
 import { hints } from './core/hint.js';
+import { askPassword, changePassword } from './components/password.js';
 import { routes } from './routes.js';
 
 const NAV = [
@@ -78,26 +79,31 @@ function drawNav(area, path) {
   const link = (href, label, ic, on) => h('a', { class: 'fs-admin-sidebar__link', href, 'aria-current': on ? 'page' : null }, icon(ic), h('span', null, label));
   const inStore = Boolean(app.store) && path.startsWith('/s/');
   const who = app.session.user.name || app.session.user.email || ''; const initial = who.trim().slice(0, 1).toUpperCase(); const role = tOr(`role.${inStore ? app.store.role : app.session.user.platformRole}`, '');
-  replace(sidebar,
-    h('a', { class: 'fs-admin-sidebar__store', href: '/stores', title: t('stores.switch') }, h('span', { class: 'fs-admin-sidebar__mark', 'aria-hidden': 'true' }, (inStore ? app.store.name : 'FS').slice(0, 1).toUpperCase()),
-      h('span', { class: 'fs-admin-sidebar__store-text' }, h('strong', null, inStore ? app.store.name : t('app.name')), h('span', null, t('stores.switch'))), icon('swap')),
+  const scrolled = sidebar.querySelector('.fs-admin-sidebar__links')?.scrollTop ?? 0;
+  const links = h('div', { class: 'fs-admin-sidebar__links' },
     inStore && NAV.map(([group, areas]) => {
       const show = areas.filter((a) => can(app.store, a));
       return show.length > 0 && h('div', { class: 'fs-admin-sidebar__group' }, group && h('p', { class: 'fs-admin-sidebar__title' }, t(`nav.${group}`)), show.map((a) => link(storeUrl(a === 'dashboard' ? '' : a), t(`nav.${a}`), a, a === area)));
     }),
     isPlatform(app.session) && h('div', { class: 'fs-admin-sidebar__group' }, h('p', { class: 'fs-admin-sidebar__title' }, t('nav.platform')),
-      link('/stores', t('nav.stores'), 'store', path === '/stores'), link('/performance', t('nav.performance'), 'trend', path === '/performance'), link('/platform/payments', t('nav.platformPayments'), 'payments', path === '/platform/payments'), link('/platform/reviews', t('nav.themeReviews'), 'review', path === '/platform/reviews'), link('/platform/guard-log', t('nav.guardLog'), 'guard', path === '/platform/guard-log')),
+      link('/stores', t('nav.stores'), 'store', path === '/stores'), link('/performance', t('nav.performance'), 'trend', path === '/performance'), link('/platform/payments', t('nav.platformPayments'), 'payments', path === '/platform/payments'), link('/platform/reviews', t('nav.themeReviews'), 'review', path === '/platform/reviews'), link('/platform/guard-log', t('nav.guardLog'), 'guard', path === '/platform/guard-log')));
+  replace(sidebar,
+    h('a', { class: 'fs-admin-sidebar__store', href: '/stores', title: t('stores.switch') }, h('span', { class: 'fs-admin-sidebar__mark', 'aria-hidden': 'true' }, (inStore ? app.store.name : 'FS').slice(0, 1).toUpperCase()),
+      h('span', { class: 'fs-admin-sidebar__store-text' }, h('strong', null, inStore ? app.store.name : t('app.name')), h('span', null, t('stores.switch'))), icon('swap')),
+    links,
     document.documentElement.dataset.fsFont === 'licensed' && h('p', { class: 'fs-admin-sidebar__credit' }, t('app.fontCredit')),
     // The top bar has no room for the name on a phone, so the menu carries it there.
-    h('p', { class: 'fs-admin-sidebar__me' }, h('span', { class: 'fs-admin-topbar__face', 'aria-hidden': 'true' }, initial), h('span', { class: 'fs-admin-sidebar__store-text' }, h('strong', null, who), h('span', null, role))));
+    h('p', { class: 'fs-admin-sidebar__me' }, h('span', { class: 'fs-admin-topbar__face', 'aria-hidden': 'true' }, initial), h('span', { class: 'fs-admin-sidebar__store-text' }, h('strong', null, who), h('span', null, role)),
+      button(t('password.change'), { icon: 'key', iconOnly: true, kind: 'quiet', onClick: () => { changePassword(); } })));
   const other = getLang() === 'ar' ? 'en' : 'ar';
   const shop = inStore && app.store.slug && h('a', { class: 'fs-admin-app__button fs-admin-app__button--quiet fs-admin-topbar__shop', href: storefrontUrl(), target: '_blank', rel: 'noopener' }, icon('external'), h('span', null, t('nav.viewStore')));
   replace(topbar, menuBtn, h('span', { class: 'fs-admin-topbar__where' }, inStore ? app.store.name : t('app.name')), h('div', { class: 'fs-admin-topbar__actions' }, shop,
     button(other === 'ar' ? 'العربية' : 'English', { kind: 'quiet', lang: other, onClick: () => switchLang(other) }), schemeSwitch(),
     h('span', { class: 'fs-admin-topbar__user' }, h('span', { class: 'fs-admin-topbar__face', 'aria-hidden': 'true' }, initial), h('span', { class: 'fs-admin-topbar__name' }, who), h('span', { class: 'fs-admin-topbar__role' }, role)),
     button(t('auth.logout'), { icon: 'logout', iconOnly: true, kind: 'quiet', onClick: () => logout() })));
-  // A long menu scrolls inside itself; the open screen's link is never left under the name at its foot.
-  requestAnimationFrame(() => { const on = sidebar?.querySelector('[aria-current]'); if (on) sidebar.scrollTop = Math.max(sidebar.scrollTop, on.offsetTop + on.offsetHeight + 84 - sidebar.clientHeight); });
+  // The links scroll on their own between the store and the name; the open screen's link starts in view.
+  links.scrollTop = scrolled;
+  requestAnimationFrame(() => { const on = links.querySelector('[aria-current]'); if (on) links.scrollTop = Math.max(links.scrollTop, on.offsetTop + on.offsetHeight + 8 - links.clientHeight); });
 }
 /** admin.<root>:port -> <slug>.<root>:port, keeping scheme and port. */
 export function storefrontUrl(path = '/') { return `${FSB}store.html`; return `${demoLocation.protocol}//${app.store.slug}.${demoLocation.host.replace(/^admin\./, '')}${path}`; }
@@ -178,7 +184,7 @@ const message = (kind) => page({ title: t(`state.${kind}Title`) }, h('div', { cl
 
 async function start() {
   await loadLang(document.documentElement.lang === 'en' ? 'en' : 'ar');
-  app.api = createApi({ fetchImpl: globalThis.demoFetch, onUnauthorized: () => { if (!app.session) return; app.session = null; sidebar = null; app.router.setGuard(null); app.router.go(`/login?next=${encodeURIComponent(demoLocation.pathname + demoLocation.search)}&expired=1`); } });
+  app.api = createApi({ fetchImpl: globalThis.demoFetch, onPasswordRequired: askPassword, onUnauthorized: () => { if (!app.session) return; app.session = null; sidebar = null; app.router.setGuard(null); app.router.go(`/login?next=${encodeURIComponent(demoLocation.pathname + demoLocation.search)}&expired=1`); } });
   app.router = createRouter({ routes, onRoute });
   await loadSession();
   hints(root);

@@ -95,7 +95,7 @@ const controls = {
       get: () => on()?.value ?? null, set: (v) => { for (const r of radios) r.checked = r.value === v; }, focus: () => (on() || radios[0])?.focus() };
   },
   font: (spec, value, emit, a11y) => {
-    const inner = controls.select({ ...spec, options: Object.entries(FONTS).filter(([id, f]) => !f.reserved || spec.reservedFonts || id === value).map(([id, f]) => ({ value: id, label: f.label })) }, value, () => { show(); emit(); }, a11y);
+    const inner = controls.select({ ...spec, options: Object.entries(FONTS).filter(([id, f]) => !f.licensed || spec.reservedFonts || id === value).map(([id, f]) => ({ value: id, label: f.label })) }, value, () => { show(); emit(); }, a11y);
     const sample = h('p', { class: 'fs-admin-field__font-sample', 'aria-hidden': 'true' }, t('field.fontSample'));
     const show = () => { setVar(sample, 'font-family', FONTS[inner.get()]?.stack || 'inherit'); };
     show();

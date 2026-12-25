@@ -27,7 +27,8 @@ button:disabled, input:disabled { cursor: not-allowed; }
 a { color: var(--fs-admin-accent); }
 img { max-inline-size: 100%; }
 bdi { unicode-bidi: isolate; }
-:focus-visible { outline: 3px solid transparent; box-shadow: var(--fs-admin-focus); border-radius: var(--fs-admin-radius); }
+/* A real outline: shadows belong to the looks of the controls. A control with its own focus design makes this one transparent; forced colours still draw it. */
+:focus-visible { outline: 2px solid var(--fs-admin-accent); outline-offset: 2px; border-radius: var(--fs-admin-radius); }
 html.fs-admin-app__locked { overflow: hidden; }
 
 .fs-admin-app { min-block-size: 100vh; min-block-size: 100dvh; }
@@ -92,14 +93,14 @@ html.fs-admin-app__locked { overflow: hidden; }
 .fs-admin-app__scheme-face { display: flex; align-items: center; gap: 8px; }
 .fs-admin-app__scheme--text { padding-inline: 14px; }
 .fs-admin-app__scheme:hover { background: color-mix(in srgb, var(--fs-admin-ink) 8%, transparent); }
-.fs-admin-app__scheme:has(:focus-visible) { box-shadow: var(--fs-admin-focus); }
+.fs-admin-app__scheme:has(:focus-visible) { outline: 2px solid var(--fs-admin-accent); outline-offset: 2px; }
 .fs-admin-app__scheme-select { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; font-size: 16px; }
 
 @media (prefers-reduced-motion: reduce) {
   /* Repeated :root outranks every class rule below it, so no !important is needed. */
   :root, :root:root:root:root *, :root:root:root:root *::before, :root:root:root:root *::after { animation-duration: .01ms; animation-iteration-count: 1; transition-duration: 0s; scroll-behavior: auto; }
 }
-@media (forced-colors: active) { :focus-visible { outline: 3px solid Highlight; } }
+@media (forced-colors: active) { :focus-visible { outline-color: Highlight; } }
 /* The height of the form a new member gets, so the row below it does not jump. */
 .fs-admin-app__login-box > [aria-busy="true"] { min-block-size: 309px; }
 

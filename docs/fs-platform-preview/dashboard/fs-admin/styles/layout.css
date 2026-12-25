@@ -2,7 +2,7 @@
 .fs-admin-sidebar { overscroll-behavior: contain; position: fixed; inset-block: 12px; inset-inline-start: 12px; z-index: 30; display: flex; flex-direction: column; inline-size: min(300px, calc(100vw - 72px)); padding: 12px; overflow-y: auto; scrollbar-width: none; border: 1px solid var(--fs-admin-edge); border-radius: var(--fs-admin-radius-lg); background: var(--fs-admin-accent-soft); -webkit-backdrop-filter: var(--fs-admin-blur); backdrop-filter: var(--fs-admin-blur); box-shadow: var(--fs-admin-shine), var(--fs-admin-lift); visibility: hidden; transform: translateX(calc(-100% - 24px)); transition: transform var(--fs-admin-duration-leave) var(--fs-admin-ease-in), visibility var(--fs-admin-duration-leave); }
 [dir="rtl"] .fs-admin-sidebar { transform: translateX(calc(100% + 24px)); }
 .fs-admin-sidebar.fs-admin-sidebar[data-open="true"] { visibility: visible; transform: none; box-shadow: 0 0 0 100vmax var(--fs-admin-scrim); transition: transform var(--fs-admin-duration-arrive) var(--fs-admin-ease-arrive), visibility 0s; }
-.fs-admin-sidebar__store { display: flex; align-items: center; gap: 10px; min-block-size: 52px; padding: 6px; margin-block-end: 12px; border-radius: var(--fs-admin-radius); color: inherit; text-decoration: none; transition: background-color .2s ease; }
+.fs-admin-sidebar__store { display: flex; align-items: center; gap: 10px; min-block-size: 52px; padding: 6px; margin-block-end: 8px; border-radius: var(--fs-admin-radius); color: inherit; text-decoration: none; transition: background-color .2s ease; }
 .fs-admin-sidebar__store:hover { background: color-mix(in srgb, var(--fs-admin-ink) 6%, transparent); }
 .fs-admin-sidebar__mark { display: grid; place-items: center; inline-size: 34px; block-size: 34px; flex: none; border-radius: var(--fs-admin-radius-s); background: var(--fs-admin-inverse); color: var(--fs-admin-on-inverse); font-weight: 600; }
 .fs-admin-sidebar__store-text { flex: 1; min-inline-size: 0; display: grid; line-height: 1.3; }
@@ -111,10 +111,13 @@
 
 .fs-admin-sidebar__store > .fs-admin-app__icon { color: var(--fs-admin-muted); }
 .fs-admin-sidebar__link[aria-current="page"]::before { content: ""; position: absolute; inset-block: 9px; inset-inline-start: -12px; inline-size: 3px; border-start-end-radius: 3px; border-end-end-radius: 3px; background: var(--fs-admin-accent); box-shadow: 0 0 10px 1px color-mix(in srgb, var(--fs-admin-accent) 60%, transparent), 0 0 22px 4px color-mix(in srgb, var(--fs-admin-accent) 22%, transparent); }
-.fs-admin-sidebar__credit { margin: auto 0 0; padding: 12px 10px 4px; color: var(--fs-admin-muted); font-size: 12px; }
-.fs-admin-sidebar__credit + .fs-admin-sidebar__me { margin-block-start: 0; }
-.fs-admin-sidebar__me { position: sticky; inset-block-end: -12px; z-index: 1; background: var(--fs-admin-accent-soft); display: flex; align-items: center; gap: 10px; margin-block-start: auto; margin-inline: -12px; padding: 12px 18px 14px; border-block-start: 1px solid var(--fs-admin-line); font-size: 13.5px; }
+.fs-admin-sidebar__credit { flex: none; margin: 0; padding: 10px 10px 8px; color: var(--fs-admin-muted); font-size: 12px; }
+/* The links scroll between the store and the name, so neither covers a link. Up to the edges, so the mark of the open screen and focus outlines are not cut. */
+.fs-admin-sidebar__links { position: relative; flex: 1 1 0; min-block-size: 160px; margin-inline: -12px; padding-block: 4px; padding-inline: 12px; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 6px; scrollbar-width: none; }
+.fs-admin-sidebar__store, .fs-admin-sidebar__me { flex: none; }
+.fs-admin-sidebar__me { display: flex; align-items: center; gap: 10px; margin-block-end: -12px; margin-inline: -12px; background: var(--fs-admin-accent-soft); padding: 12px 18px 14px; border-block-start: 1px solid var(--fs-admin-line); font-size: 13.5px; }
 .fs-admin-sidebar__me .fs-admin-topbar__face { flex: none; }
+.fs-admin-sidebar__me .fs-admin-app__button { flex: none; margin-inline-start: auto; }
 
 /* A question before something happens: a round mark, the words, then two answers of the same size. */
 .fs-admin-modal__head--mark { position: relative; display: grid; justify-items: start; gap: 14px; padding: 24px 24px 0; }

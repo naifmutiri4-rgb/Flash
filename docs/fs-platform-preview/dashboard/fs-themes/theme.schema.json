@@ -378,6 +378,1048 @@
       ]
     },
     {
+      "id": "templates",
+      "label": {
+        "ar": "قوالب القطع",
+        "en": "Templates"
+      },
+      "fields": [
+        {
+          "id": "card_shape",
+          "type": "select",
+          "label": {
+            "ar": "حواف كرت المنتج",
+            "en": "Product card edge"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "soft",
+              "label": {
+                "ar": "ناعمة",
+                "en": "Soft"
+              }
+            },
+            {
+              "value": "square",
+              "label": {
+                "ar": "مستقيمة",
+                "en": "Square"
+              }
+            },
+            {
+              "value": "ticket",
+              "label": {
+                "ar": "تذكرة",
+                "en": "Ticket"
+              }
+            },
+            {
+              "value": "scallop",
+              "label": {
+                "ar": "موج",
+                "en": "Scallop"
+              }
+            },
+            {
+              "value": "stamp",
+              "label": {
+                "ar": "طابع بريد",
+                "en": "Postage stamp"
+              }
+            },
+            {
+              "value": "cut",
+              "label": {
+                "ar": "زوايا مقصوصة",
+                "en": "Cut corners"
+              }
+            },
+            {
+              "value": "arch",
+              "label": {
+                "ar": "قوس",
+                "en": "Arch"
+              }
+            },
+            {
+              "value": "leaf",
+              "label": {
+                "ar": "ورقة شجر",
+                "en": "Leaf"
+              }
+            },
+            {
+              "value": "tab",
+              "label": {
+                "ar": "ملف بلسان",
+                "en": "Folder tab"
+              }
+            },
+            {
+              "value": "double",
+              "label": {
+                "ar": "إطار مزدوج",
+                "en": "Double frame"
+              }
+            },
+            {
+              "value": "zigzag",
+              "label": {
+                "ar": "أسنان الفاتورة",
+                "en": "Receipt teeth"
+              }
+            },
+            {
+              "value": "beam",
+              "label": {
+                "ar": "إطار ضوء يدور",
+                "en": "Travelling light"
+              }
+            },
+            {
+              "value": "metal",
+              "label": {
+                "ar": "إطار معدني",
+                "en": "Metal ring"
+              }
+            },
+            {
+              "value": "stack",
+              "label": {
+                "ar": "أوراق فوق بعض",
+                "en": "Stacked papers"
+              }
+            },
+            {
+              "value": "lamp",
+              "label": {
+                "ar": "لمبة فوق",
+                "en": "Lamp"
+              }
+            }
+          ]
+        },
+        {
+          "id": "card_template",
+          "type": "select",
+          "label": {
+            "ar": "قالب كرت المنتج",
+            "en": "Product card template"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "glass",
+              "label": {
+                "ar": "زجاجي",
+                "en": "Glass"
+              }
+            },
+            {
+              "value": "poster",
+              "label": {
+                "ar": "بوستر",
+                "en": "Poster"
+              }
+            },
+            {
+              "value": "side",
+              "label": {
+                "ar": "بالعرض",
+                "en": "Sideways"
+              }
+            },
+            {
+              "value": "tag",
+              "label": {
+                "ar": "بطاقة معلّقة",
+                "en": "Hanging tag"
+              }
+            },
+            {
+              "value": "shelf",
+              "label": {
+                "ar": "رف",
+                "en": "Shelf"
+              }
+            },
+            {
+              "value": "stub",
+              "label": {
+                "ar": "كعب تذكرة",
+                "en": "Ticket stub"
+              }
+            },
+            {
+              "value": "calm",
+              "label": {
+                "ar": "هادي",
+                "en": "Calm"
+              }
+            },
+            {
+              "value": "panel",
+              "label": {
+                "ar": "لوح ملوّن",
+                "en": "Colour panel"
+              }
+            },
+            {
+              "value": "offer",
+              "label": {
+                "ar": "عرض",
+                "en": "Offer"
+              }
+            },
+            {
+              "value": "magazine",
+              "label": {
+                "ar": "مجلة",
+                "en": "Magazine"
+              }
+            },
+            {
+              "value": "receipt",
+              "label": {
+                "ar": "فاتورة",
+                "en": "Receipt"
+              }
+            },
+            {
+              "value": "window",
+              "label": {
+                "ar": "نافذة",
+                "en": "Window"
+              }
+            },
+            {
+              "value": "number",
+              "label": {
+                "ar": "السعر أول",
+                "en": "Price first"
+              }
+            },
+            {
+              "value": "row",
+              "label": {
+                "ar": "سطر قائمة",
+                "en": "List row"
+              }
+            }
+          ]
+        },
+        {
+          "id": "hero_template",
+          "type": "select",
+          "label": {
+            "ar": "قالب البنر الرئيسي",
+            "en": "Main banner template"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "spotlight",
+              "label": {
+                "ar": "بقعة ضوء",
+                "en": "Spotlight"
+              }
+            },
+            {
+              "value": "arch",
+              "label": {
+                "ar": "قوس",
+                "en": "Arch"
+              }
+            },
+            {
+              "value": "bento",
+              "label": {
+                "ar": "مربعات",
+                "en": "Boxes"
+              }
+            },
+            {
+              "value": "poster",
+              "label": {
+                "ar": "بوستر",
+                "en": "Poster"
+              }
+            },
+            {
+              "value": "frame",
+              "label": {
+                "ar": "لوحة بإطار",
+                "en": "Framed print"
+              }
+            },
+            {
+              "value": "diagonal",
+              "label": {
+                "ar": "قص مائل",
+                "en": "Slanted cut"
+              }
+            },
+            {
+              "value": "ticket",
+              "label": {
+                "ar": "تذكرة",
+                "en": "Ticket"
+              }
+            },
+            {
+              "value": "stage",
+              "label": {
+                "ar": "مسرح",
+                "en": "Stage"
+              }
+            },
+            {
+              "value": "band",
+              "label": {
+                "ar": "شريط مزايا",
+                "en": "Band of promises"
+              }
+            },
+            {
+              "value": "phone",
+              "label": {
+                "ar": "جوال",
+                "en": "Phone"
+              }
+            },
+            {
+              "value": "window",
+              "label": {
+                "ar": "نافذة متصفح",
+                "en": "Browser window"
+              }
+            },
+            {
+              "value": "deck",
+              "label": {
+                "ar": "كومة صور",
+                "en": "Pile of prints"
+              }
+            }
+          ]
+        },
+        {
+          "id": "banner_template",
+          "type": "select",
+          "label": {
+            "ar": "قالب بنر العروض",
+            "en": "Offer banner template"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "coupon",
+              "label": {
+                "ar": "كوبون",
+                "en": "Coupon"
+              }
+            },
+            {
+              "value": "split",
+              "label": {
+                "ar": "نصفين",
+                "en": "Two halves"
+              }
+            },
+            {
+              "value": "ribbon",
+              "label": {
+                "ar": "شريط",
+                "en": "Ribbon"
+              }
+            },
+            {
+              "value": "poster",
+              "label": {
+                "ar": "بوستر",
+                "en": "Poster"
+              }
+            },
+            {
+              "value": "sticker",
+              "label": {
+                "ar": "ملصق",
+                "en": "Sticker"
+              }
+            },
+            {
+              "value": "double",
+              "label": {
+                "ar": "إطار مزدوج",
+                "en": "Double frame"
+              }
+            },
+            {
+              "value": "corner",
+              "label": {
+                "ar": "زاوية",
+                "en": "Corner"
+              }
+            },
+            {
+              "value": "glow",
+              "label": {
+                "ar": "نور من تحت",
+                "en": "Low glow"
+              }
+            },
+            {
+              "value": "float",
+              "label": {
+                "ar": "صورة طالعة",
+                "en": "Rising picture"
+              }
+            }
+          ]
+        },
+        {
+          "id": "note_template",
+          "type": "select",
+          "label": {
+            "ar": "قالب بنر الوصف (تحت تفاصيل المنتج)",
+            "en": "Description banner template (under product details)"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "overlap",
+              "label": {
+                "ar": "كرت فوق الصورة",
+                "en": "Card over picture"
+              }
+            },
+            {
+              "value": "side",
+              "label": {
+                "ar": "صورة وتعليق",
+                "en": "Picture and caption"
+              }
+            },
+            {
+              "value": "quote",
+              "label": {
+                "ar": "جملة كبيرة",
+                "en": "Large sentence"
+              }
+            },
+            {
+              "value": "plate",
+              "label": {
+                "ar": "لوحة معدنية",
+                "en": "Metal plate"
+              }
+            },
+            {
+              "value": "wave",
+              "label": {
+                "ar": "موج",
+                "en": "Wave"
+              }
+            },
+            {
+              "value": "edge",
+              "label": {
+                "ar": "شريط غامق",
+                "en": "Dark strip"
+              }
+            },
+            {
+              "value": "highlight",
+              "label": {
+                "ar": "قلم فسفوري",
+                "en": "Highlighter"
+              }
+            },
+            {
+              "value": "reply",
+              "label": {
+                "ar": "رسالة",
+                "en": "Message"
+              }
+            }
+          ]
+        },
+        {
+          "id": "description_template",
+          "type": "select",
+          "label": {
+            "ar": "قالب وصف المنتج",
+            "en": "Product description template"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "tiles",
+              "label": {
+                "ar": "مربعات",
+                "en": "Tiles"
+              }
+            },
+            {
+              "value": "columns",
+              "label": {
+                "ar": "عمودين",
+                "en": "Two columns"
+              }
+            },
+            {
+              "value": "timeline",
+              "label": {
+                "ar": "خطوات",
+                "en": "Steps"
+              }
+            },
+            {
+              "value": "sheet",
+              "label": {
+                "ar": "جدول مواصفات",
+                "en": "Spec sheet"
+              }
+            },
+            {
+              "value": "magazine",
+              "label": {
+                "ar": "مجلة",
+                "en": "Magazine"
+              }
+            },
+            {
+              "value": "note",
+              "label": {
+                "ar": "ورقة ملاحظة",
+                "en": "Paper note"
+              }
+            },
+            {
+              "value": "marker",
+              "label": {
+                "ar": "قلم تحديد",
+                "en": "Highlighter"
+              }
+            },
+            {
+              "value": "checks",
+              "label": {
+                "ar": "علامات صح",
+                "en": "Check marks"
+              }
+            },
+            {
+              "value": "bento",
+              "label": {
+                "ar": "شبكة بمقاسات",
+                "en": "Tiles of two sizes"
+              }
+            },
+            {
+              "value": "summary",
+              "label": {
+                "ar": "ملخص طلب",
+                "en": "Order summary"
+              }
+            }
+          ]
+        },
+        {
+          "id": "header_template",
+          "type": "select",
+          "label": {
+            "ar": "قالب الهيدر",
+            "en": "Header template"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "line",
+              "label": {
+                "ar": "خط واحد",
+                "en": "One line"
+              }
+            },
+            {
+              "value": "centered",
+              "label": {
+                "ar": "الشعار بالنص",
+                "en": "Logo in the middle"
+              }
+            },
+            {
+              "value": "pill",
+              "label": {
+                "ar": "كبسولة عائمة",
+                "en": "Floating pill"
+              }
+            },
+            {
+              "value": "brand",
+              "label": {
+                "ar": "بلون المتجر",
+                "en": "Store colour"
+              }
+            },
+            {
+              "value": "capsule",
+              "label": {
+                "ar": "كبسولات",
+                "en": "Capsules"
+              }
+            }
+          ]
+        },
+        {
+          "id": "footer_template",
+          "type": "select",
+          "label": {
+            "ar": "قالب الفوتر",
+            "en": "Footer template"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "name",
+              "label": {
+                "ar": "اسم كبير",
+                "en": "Large name"
+              }
+            },
+            {
+              "value": "brand",
+              "label": {
+                "ar": "بلون المتجر",
+                "en": "Store colour"
+              }
+            },
+            {
+              "value": "raised",
+              "label": {
+                "ar": "كرت مرفوع",
+                "en": "Raised card"
+              }
+            },
+            {
+              "value": "centered",
+              "label": {
+                "ar": "بالنص",
+                "en": "Centred"
+              }
+            },
+            {
+              "value": "ticket",
+              "label": {
+                "ar": "تذكرة",
+                "en": "Ticket"
+              }
+            },
+            {
+              "value": "bar",
+              "label": {
+                "ar": "سطر واحد",
+                "en": "One line"
+              }
+            }
+          ]
+        },
+        {
+          "id": "promo_template",
+          "type": "select",
+          "label": {
+            "ar": "قالب شريط الإعلان",
+            "en": "Announcement strip template"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "plain",
+              "label": {
+                "ar": "بسيط",
+                "en": "Plain"
+              }
+            },
+            {
+              "value": "chips",
+              "label": {
+                "ar": "رقاقة",
+                "en": "Chip"
+              }
+            },
+            {
+              "value": "capsule",
+              "label": {
+                "ar": "كبسولة",
+                "en": "Capsule"
+              }
+            },
+            {
+              "value": "stripes",
+              "label": {
+                "ar": "خطوط مائلة",
+                "en": "Slanted stripes"
+              }
+            },
+            {
+              "value": "lamp",
+              "label": {
+                "ar": "لمبة فوق",
+                "en": "Lamp"
+              }
+            }
+          ]
+        },
+        {
+          "id": "category_template",
+          "type": "select",
+          "label": {
+            "ar": "قالب الأقسام",
+            "en": "Categories template"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "circles",
+              "label": {
+                "ar": "دوائر",
+                "en": "Circles"
+              }
+            },
+            {
+              "value": "overlay",
+              "label": {
+                "ar": "الاسم على شريط",
+                "en": "Name on a band"
+              }
+            },
+            {
+              "value": "rows",
+              "label": {
+                "ar": "صفوف",
+                "en": "Rows"
+              }
+            },
+            {
+              "value": "tags",
+              "label": {
+                "ar": "وسوم",
+                "en": "Tags"
+              }
+            },
+            {
+              "value": "rail",
+              "label": {
+                "ar": "شريط يتحرك",
+                "en": "Rail"
+              }
+            },
+            {
+              "value": "strip",
+              "label": {
+                "ar": "شريط واحد",
+                "en": "One strip"
+              }
+            }
+          ]
+        },
+        {
+          "id": "trust_template",
+          "type": "select",
+          "label": {
+            "ar": "قالب شريط الثقة",
+            "en": "Trust line template"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "plates",
+              "label": {
+                "ar": "لوحات",
+                "en": "Plates"
+              }
+            },
+            {
+              "value": "line",
+              "label": {
+                "ar": "خطوط",
+                "en": "Lines"
+              }
+            },
+            {
+              "value": "circles",
+              "label": {
+                "ar": "حلقات",
+                "en": "Rings"
+              }
+            },
+            {
+              "value": "stamp",
+              "label": {
+                "ar": "أختام",
+                "en": "Seals"
+              }
+            },
+            {
+              "value": "strip",
+              "label": {
+                "ar": "شريط واحد",
+                "en": "One strip"
+              }
+            },
+            {
+              "value": "lamp",
+              "label": {
+                "ar": "لمبة فوق",
+                "en": "Lamp"
+              }
+            }
+          ]
+        },
+        {
+          "id": "reviews_template",
+          "type": "select",
+          "label": {
+            "ar": "قالب آراء العملاء",
+            "en": "Reviews template"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "bubble",
+              "label": {
+                "ar": "فقاعة كلام",
+                "en": "Speech bubble"
+              }
+            },
+            {
+              "value": "pinned",
+              "label": {
+                "ar": "ورق مثبّت",
+                "en": "Pinned slips"
+              }
+            },
+            {
+              "value": "quote",
+              "label": {
+                "ar": "اقتباس كبير",
+                "en": "Large quote"
+              }
+            },
+            {
+              "value": "stars",
+              "label": {
+                "ar": "النجوم أول",
+                "en": "Stars first"
+              }
+            }
+          ]
+        },
+        {
+          "id": "faq_template",
+          "type": "select",
+          "label": {
+            "ar": "قالب الأسئلة",
+            "en": "Questions template"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "panel",
+              "label": {
+                "ar": "لوح واحد",
+                "en": "One panel"
+              }
+            },
+            {
+              "value": "lines",
+              "label": {
+                "ar": "خطوط",
+                "en": "Lines"
+              }
+            }
+          ]
+        },
+        {
+          "id": "steps_template",
+          "type": "select",
+          "label": {
+            "ar": "قالب الخطوات",
+            "en": "Steps template"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "path",
+              "label": {
+                "ar": "طريق منقّط",
+                "en": "Dashed path"
+              }
+            },
+            {
+              "value": "bars",
+              "label": {
+                "ar": "أشرطة تقدّم",
+                "en": "Progress bars"
+              }
+            },
+            {
+              "value": "large",
+              "label": {
+                "ar": "أرقام كبيرة",
+                "en": "Large numbers"
+              }
+            }
+          ]
+        },
+        {
+          "id": "news_template",
+          "type": "select",
+          "label": {
+            "ar": "قالب النشرة",
+            "en": "Newsletter template"
+          },
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": {
+                "ar": "شكل الثيم",
+                "en": "The theme's own"
+              }
+            },
+            {
+              "value": "split",
+              "label": {
+                "ar": "نصين",
+                "en": "Two halves"
+              }
+            },
+            {
+              "value": "ticket",
+              "label": {
+                "ar": "تذكرة",
+                "en": "Ticket"
+              }
+            },
+            {
+              "value": "band",
+              "label": {
+                "ar": "قاعة مظلمة",
+                "en": "Dark hall"
+              }
+            },
+            {
+              "value": "line",
+              "label": {
+                "ar": "خطوط",
+                "en": "Lines"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "loading",
       "label": {
         "ar": "التحميل",
@@ -391,13 +1433,13 @@
             "ar": "التحميل الكسول وهيكل التحميل",
             "en": "Lazy loading and page outline"
           },
-          "badge": {
-            "ar": "Recommended",
-            "en": "Recommended"
-          },
           "hint": {
             "ar": "يطلع للزبون هيكل الصفحة وأماكن الصور لين تجهز. وإذا كان مقفول تتحمّل الصفحة بالطريقة العادية.",
             "en": "Shoppers see the outline of the page and of its pictures until they are ready. When it is off, pages load the usual way."
+          },
+          "badge": {
+            "ar": "Recommended",
+            "en": "Recommended"
           },
           "default": false
         }

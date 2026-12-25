@@ -51,7 +51,8 @@ globalThis.demoLook = async () => {
   const copy = mock.copies.toSorted((a, b) => b.revision - a.revision)[0];
   return copy.revision > 1 ? settingsToCss(schema, copy.settings, document.documentElement.dataset.none) : '';
 };
-await demoFetch('/api/admin/v1/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'owner@fs.test', password: 'fs-dev-password' }) });
+// The visitor plays the owner, who runs the platform and this store. The password is confirmed for them: nobody could know it.
+for (const [path, body] of [['login', { email: 'me@demo.test', password: 'fs-dev-password' }], ['confirm', { password: 'fs-dev-password' }]]) await demoFetch(`/api/admin/v1/auth/${path}`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-fs-csrf': 'mock-csrf' }, body: JSON.stringify(body) });
 
 const note = document.createElement('p');
 note.className = 'fs-admin-app__demo';

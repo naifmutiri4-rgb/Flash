@@ -1,3 +1,0 @@
-// node fs-tests/quality/run-shards.js [shards] [playwright arguments]: the same as node fs-tests/run-shards.js quality ...
-process.argv.splice(2, 0, 'quality');
-await import('../run-shards.js');

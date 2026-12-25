@@ -1,5 +1,0 @@
-مثال الاستماع (fs هو كائن المتجر الذي تنشئه createFs في fs-core/fs-sdk.js):
-
-fs.event.on('fs:cart:updated', ({ cart }) => {
-  console.log(cart);
-});

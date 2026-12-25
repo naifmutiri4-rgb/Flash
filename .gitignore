@@ -1,8 +1,0 @@
-node_modules/
-.env
-.env.*
-!.env.example
-.fs-data/
-test-results/
-playwright-report/
-*.log

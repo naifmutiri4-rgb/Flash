@@ -159,7 +159,7 @@
       "fields": [
         {
           "id": "card_shape",
-          "default": "scallop"
+          "default": "soft"
         },
         {
           "id": "card_template",
@@ -207,7 +207,7 @@
         },
         {
           "id": "faq_template",
-          "default": "cards"
+          "default": "theme"
         },
         {
           "id": "steps_template",

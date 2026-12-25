@@ -35,7 +35,7 @@
    Nothing lies over the picture: store art carries words up to its edges. The badge has a line under it, the heart stands beside the button. */
 .fs-product-card { position: relative; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; padding: 8px; border: 1px solid var(--fs-custom-color-border); border-radius: var(--fs-custom-radius-lg); background: var(--fs-custom-color-surface); box-shadow: var(--fs-custom-shadow-sm); color: var(--fs-custom-color-text); }
 .fs-product-card__media { position: relative; grid-area: 1 / 1; min-inline-size: 0; }
-.fs-product-card__media .fs-product-image { border-radius: clamp(0px, var(--fs-custom-radius-lg) - 6px, 10px); background: var(--fs-product-stage); }
+.fs-product-card__media .fs-product-image { border-radius: clamp(0px, var(--fs-custom-radius-lg) - 6px, 14px); background: var(--fs-product-stage); }
 .fs-product-card__badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-block-size: 28px; margin-block-start: 8px; }
 /* The line is kept for the whole row once one card in it has a badge, so names stay level; with no badge there is no line. */
 :is(.fs-section__grid, .fs-carousel__track):not(:has(.fs-badge)) .fs-product-card__badges, .fs-product-card:only-child:not(:has(.fs-badge)):not(:is(.fs-section__grid, .fs-carousel__track) *) .fs-product-card__badges { display: none; }
@@ -112,7 +112,7 @@
 
 /* On a brand band the card keeps its own frame. */
 .fs-section--brand .fs-product-card:not(.fs-product-card--classic, .fs-product-card--look) { overflow: visible; border-radius: var(--fs-custom-radius-lg); background: var(--fs-custom-color-surface); }
-.fs-section--brand .fs-product-card:not(.fs-product-card--classic, .fs-product-card--look) .fs-product-card__media .fs-product-image { border-radius: clamp(0px, var(--fs-custom-radius-lg) - 6px, 10px); }
+.fs-section--brand .fs-product-card:not(.fs-product-card--classic, .fs-product-card--look) .fs-product-card__media .fs-product-image { border-radius: clamp(0px, var(--fs-custom-radius-lg) - 6px, 14px); }
 .fs-section--brand .fs-product-card:not(.fs-product-card--classic, .fs-product-card--look) .fs-product-card__body { padding-inline: 8px; }
 .fs-section--brand .fs-product-card:not(.fs-product-card--classic, .fs-product-card--look) .fs-product-card__actions { padding: 0; }
 /* A row of only two lies down on wide screens: picture at the start, words beside it, and the bar under the words. */
@@ -147,7 +147,7 @@
 @media (max-width: 359px) { .fs-product-card__actions .fs-button-style { white-space: normal; } }
 
 .fs-product-gallery { display: grid; gap: 0.75rem; min-inline-size: 0; }
-.fs-product-gallery__viewport { position: relative; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: inline mandatory; scrollbar-width: none; border: 1px solid var(--fs-core-edge); border-radius: min(var(--fs-custom-radius-lg), 12px); background: var(--fs-product-stage, var(--fs-custom-color-surface)); box-shadow: var(--fs-custom-shadow-sm); }
+.fs-product-gallery__viewport { position: relative; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: inline mandatory; scrollbar-width: none; border: 1px solid var(--fs-core-edge); border-radius: min(var(--fs-custom-radius-lg), 20px); background: var(--fs-product-stage, var(--fs-custom-color-surface)); box-shadow: var(--fs-custom-shadow-sm); }
 .fs-product-gallery__viewport::-webkit-scrollbar { display: none; }
 .fs-product-gallery__item { flex: 0 0 100%; scroll-snap-align: start; }
 .fs-product-gallery__item .fs-product-image { aspect-ratio: 1; border-radius: 0; background: transparent; }

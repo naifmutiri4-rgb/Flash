@@ -82,15 +82,15 @@
       "fields": [
         {
           "id": "radius_sm",
-          "default": 8
-        },
-        {
-          "id": "radius_md",
           "default": 12
         },
         {
+          "id": "radius_md",
+          "default": 18
+        },
+        {
           "id": "radius_lg",
-          "default": 16
+          "default": 26
         },
         {
           "id": "radius_button",
@@ -126,7 +126,7 @@
                 "ar": "مدوّرة شوي",
                 "en": "Slightly round"
               },
-              "css": "10px"
+              "css": "14px"
             }
           ]
         },
@@ -193,7 +193,7 @@
       "fields": [
         {
           "id": "card_shape",
-          "default": "cut"
+          "default": "soft"
         },
         {
           "id": "card_template",
@@ -241,7 +241,7 @@
         },
         {
           "id": "faq_template",
-          "default": "cards"
+          "default": "theme"
         },
         {
           "id": "steps_template",

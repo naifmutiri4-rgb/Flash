@@ -82,15 +82,15 @@
       "fields": [
         {
           "id": "radius_sm",
-          "default": 8
-        },
-        {
-          "id": "radius_md",
           "default": 12
         },
         {
-          "id": "radius_lg",
+          "id": "radius_md",
           "default": 18
+        },
+        {
+          "id": "radius_lg",
+          "default": 26
         },
         {
           "id": "radius_button",

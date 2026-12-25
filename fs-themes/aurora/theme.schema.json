@@ -72,15 +72,15 @@
       "fields": [
         {
           "id": "radius_sm",
-          "default": 8
+          "default": 12
         },
         {
           "id": "radius_md",
-          "default": 14
+          "default": 18
         },
         {
           "id": "radius_lg",
-          "default": 22
+          "default": 26
         },
         {
           "id": "shadow",
@@ -102,7 +102,7 @@
       "fields": [
         {
           "id": "card_shape",
-          "default": "ticket"
+          "default": "soft"
         },
         {
           "id": "card_template",
@@ -150,7 +150,7 @@
         },
         {
           "id": "faq_template",
-          "default": "cards"
+          "default": "theme"
         },
         {
           "id": "steps_template",

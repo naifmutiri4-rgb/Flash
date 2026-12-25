@@ -3,7 +3,6 @@
 /* Type: Alexandria is wide, so headlines stay short in measure and open in leading. */
 [data-fs-theme="tayya"] .fs-hero__title:where(:not(.fs-hero--look .fs-hero__title)) { max-inline-size: 12ch; font-size: calc(clamp(2.25rem, 1.4rem + 3vw, 4.25rem) * var(--fs-custom-font-scale)); line-height: 1.35; }
 [data-fs-theme="tayya"] .fs-section-title__heading { font-size: calc(clamp(1.375rem, 1.1rem + 1.2vw, 2rem) * var(--fs-custom-font-scale)); }
-[data-fs-theme="tayya"] .fs-button-style { border-radius: 0; }
 
 /* Signature: 1px folds every 8px, only under the hero and above the last section. */
 [data-fs-theme="tayya"] .fs-hero:where(:not(.fs-hero--look))::after,
@@ -20,7 +19,6 @@
 /* Product wall */
 [data-fs-theme="tayya"] .fs-section__grid:where(:not(:has(.fs-product-card--look))) { gap: 1.25rem var(--fs-custom-wall-gap); }
 [data-fs-theme="tayya"] .fs-carousel__track:where(:not(:has(.fs-product-card--look))) { gap: var(--fs-custom-wall-gap); }
-[data-fs-theme="tayya"] .fs-product-image { border-radius: 0; }
 [data-fs-theme="tayya"] .fs-product-image__img { filter: var(--fs-custom-photo-filter); }
 [data-fs-theme="tayya"] .fs-product-card__body:where(:not(.fs-product-card--look .fs-product-card__body)) { display: flex; flex-flow: row wrap; align-content: start; align-items: baseline; justify-content: space-between; gap: 0.15rem 0.75rem; margin-inline: 0.75rem; padding-block: 0.75rem 0.25rem; }
 [data-fs-theme="tayya"] .fs-product-card__type:where(:not(.fs-product-card--look .fs-product-card__type)) { display: none; }
@@ -37,7 +35,7 @@
 
 /* Category tiles: the whole photo, and its label on a strip under it. Tiles without a photo are powder pink. */
 [data-fs-theme="tayya"] .fs-category-grid__list:where(:not(.fs-category-grid--look .fs-category-grid__list)) { gap: var(--fs-custom-wall-gap); }
-[data-fs-theme="tayya"] .fs-category-card:where(:not(.fs-category-card--look)) { display: grid; grid-template-rows: auto 1fr; border-radius: 0; box-shadow: none; }
+[data-fs-theme="tayya"] .fs-category-card:where(:not(.fs-category-card--look)) { display: grid; grid-template-rows: auto 1fr; box-shadow: none; }
 [data-fs-theme="tayya"] .fs-category-card--text:where(:not(.fs-category-card--look)) { background: var(--fs-custom-color-secondary); color: var(--fs-custom-color-on-secondary); }
 [data-fs-theme="tayya"] .fs-category-card:where(:not(.fs-category-card--look)) .fs-product-image { margin: 0; border-radius: 0; }
 [data-fs-theme="tayya"] .fs-category-card__body:where(:not(.fs-category-card--look .fs-category-card__body)) { margin: 0; padding: 0.625rem 0.875rem; }

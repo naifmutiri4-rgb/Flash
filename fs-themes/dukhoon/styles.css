@@ -94,7 +94,7 @@
 [data-fs-theme="dukhoon"] .fs-category-card--image:where(:not(.fs-category-card--look)) .fs-category-card__body::before { margin: 0 calc(-1rem - var(--dukhoon-gap) / 2) 1rem; }
 [data-fs-theme="dukhoon"] :is(.fs-section__item, .fs-carousel__item:where(:not(:has(.fs-product-card--look)))):has(> .fs-product-card:where(:not(.fs-product-card--look))) { grid-template-rows: minmax(0, 1fr) auto; }
 [data-fs-theme="dukhoon"] .fs-section__item:has(> .fs-product-card:where(:not(.fs-product-card--look)))::after { margin-inline: -0.4375rem; }
-[data-fs-theme="dukhoon"] .fs-carousel__item:where(:not(:has(.fs-product-card--look))):has(> .fs-product-card:where(:not(.fs-product-card--look)))::after { border-radius: 2px; }
+[data-fs-theme="dukhoon"] .fs-carousel__item:where(:not(:has(.fs-product-card--look))):has(> .fs-product-card:where(:not(.fs-product-card--look)))::after { border-radius: 6px; }
 @media (min-width: 768px) {
   [data-fs-theme="dukhoon"] .fs-category-grid__list:where(:not(.fs-category-grid--look .fs-category-grid__list)) { --dukhoon-gap: 1.5rem; }
   [data-fs-theme="dukhoon"] .fs-section__item:has(> .fs-product-card:where(:not(.fs-product-card--look)))::after { margin-inline: -0.75rem; }

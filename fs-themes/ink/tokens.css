@@ -23,9 +23,9 @@
   --fs-custom-blur: 0px;
   --fs-custom-backdrop: var(--fs-custom-color-background);
   --fs-custom-font-scale: 1;
-  --fs-custom-radius-sm: 4px;
-  --fs-custom-radius-md: 6px;
-  --fs-custom-radius-lg: 8px;
+  --fs-custom-radius-sm: 12px;
+  --fs-custom-radius-md: 16px;
+  --fs-custom-radius-lg: 24px;
   --fs-custom-radius-button: var(--fs-custom-radius-sm);
   --fs-custom-shadow-sm: 0 1px 0 #16140f14;
   --fs-custom-shadow-md: 0 1px 0 #16140f14;

@@ -15,9 +15,9 @@
   --fs-custom-font-heading: "Alexandria", system-ui, sans-serif;
   --fs-custom-font-body: "Alexandria", system-ui, sans-serif;
   --fs-custom-font-scale: 1;
-  --fs-custom-radius-sm: 0px;
-  --fs-custom-radius-md: 0px;
-  --fs-custom-radius-lg: 0px;
+  --fs-custom-radius-sm: 12px;
+  --fs-custom-radius-md: 18px;
+  --fs-custom-radius-lg: 28px;
   --fs-custom-shadow-sm: none;
   --fs-custom-shadow-md: none;
   --fs-custom-container-width: 1440px;

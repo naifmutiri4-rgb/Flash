@@ -219,9 +219,10 @@ textarea.fs-section__input { resize: vertical; line-height: 1.55; }
 .fs-promo-banner__list > :nth-child(3) { --fs-custom-nth: 2; }
 .fs-promo-banner__list > :nth-child(4) { --fs-custom-nth: 3; }
 .fs-promo-banner--turns:is(:hover, :focus-within, :has(.fs-promo-banner__pause :checked)) :is(.fs-promo-banner__list > *), .fs-promo-banner--turns:has(.fs-promo-banner__pause :checked)::after { animation-play-state: paused; }
-@keyframes fs-custom-turns-2 { 0% { opacity: 0; transform: translateY(60%); } 6%, 50% { opacity: 1; transform: none; } 56%, 100% { opacity: 0; transform: translateY(-60%); } }
-@keyframes fs-custom-turns-3 { 0% { opacity: 0; transform: translateY(60%); } 4%, 33.3% { opacity: 1; transform: none; } 37.3%, 100% { opacity: 0; transform: translateY(-60%); } }
-@keyframes fs-custom-turns-4 { 0% { opacity: 0; transform: translateY(60%); } 3%, 25% { opacity: 1; transform: none; } 28%, 100% { opacity: 0; transform: translateY(-60%); } }
+/* A message leaves before the next one comes, and moves less than its own padding, so no letter ever stands outside the strip. */
+@keyframes fs-custom-turns-2 { 0% { opacity: 0; transform: translateY(4px); } 5%, 45% { opacity: 1; transform: none; } 50%, 100% { opacity: 0; transform: translateY(-4px); } }
+@keyframes fs-custom-turns-3 { 0% { opacity: 0; transform: translateY(4px); } 4%, 30% { opacity: 1; transform: none; } 33.3%, 100% { opacity: 0; transform: translateY(-4px); } }
+@keyframes fs-custom-turns-4 { 0% { opacity: 0; transform: translateY(4px); } 3%, 22.5% { opacity: 1; transform: none; } 25%, 100% { opacity: 0; transform: translateY(-4px); } }
 .fs-promo-banner__pause { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: grid; place-items: center; inline-size: 44px; block-size: 44px; cursor: pointer; }
 .fs-promo-banner__pause input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .fs-promo-banner__pause:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: -6px; border-radius: var(--fs-custom-radius-md); }

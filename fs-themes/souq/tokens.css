@@ -23,9 +23,9 @@
   --fs-custom-blur: 12px;
   --fs-custom-backdrop: radial-gradient(70% 60% at 100% 0%, color-mix(in srgb, var(--fs-custom-color-primary) 16%, transparent), transparent 70%), var(--fs-custom-color-background);
   --fs-custom-font-scale: 1;
-  --fs-custom-radius-sm: 12px;
-  --fs-custom-radius-md: 18px;
-  --fs-custom-radius-lg: 26px;
+  --fs-custom-radius-sm: 14px;
+  --fs-custom-radius-md: 20px;
+  --fs-custom-radius-lg: 28px;
   --fs-custom-radius-button: 14px;
   --fs-custom-shadow-sm: 0 2px 0 #2a1d140f, 0 18px 40px -22px #783c1e59;
   --fs-custom-shadow-md: 0 2px 0 #2a1d140f, 0 18px 40px -22px #783c1e59;

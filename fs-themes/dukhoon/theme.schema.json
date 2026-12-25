@@ -72,15 +72,15 @@
       "fields": [
         {
           "id": "radius_sm",
-          "default": 2
+          "default": 12
         },
         {
           "id": "radius_md",
-          "default": 2
+          "default": 18
         },
         {
           "id": "radius_lg",
-          "default": 4
+          "default": 26
         },
         {
           "id": "shadow",
@@ -110,7 +110,7 @@
       "fields": [
         {
           "id": "card_shape",
-          "default": "double"
+          "default": "arch"
         },
         {
           "id": "card_template",

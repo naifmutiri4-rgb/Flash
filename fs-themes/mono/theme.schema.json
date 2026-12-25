@@ -59,15 +59,15 @@
       "fields": [
         {
           "id": "radius_sm",
-          "default": 0
+          "default": 12
         },
         {
           "id": "radius_md",
-          "default": 0
+          "default": 18
         },
         {
           "id": "radius_lg",
-          "default": 0
+          "default": 28
         },
         {
           "id": "shadow",

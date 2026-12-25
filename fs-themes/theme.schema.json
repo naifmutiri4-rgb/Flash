@@ -1317,13 +1317,6 @@
               }
             },
             {
-              "value": "cards",
-              "label": {
-                "ar": "كروت مرقّمة",
-                "en": "Numbered cards"
-              }
-            },
-            {
               "value": "panel",
               "label": {
                 "ar": "لوح واحد",

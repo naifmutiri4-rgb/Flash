@@ -16,7 +16,7 @@ export const LOOKS = Object.freeze({
   category_template: ['circles', 'overlay', 'rows', 'tags', 'rail', 'strip'],
   trust_template: ['plates', 'line', 'circles', 'stamp', 'strip', 'lamp'],
   reviews_template: ['bubble', 'pinned', 'quote', 'stars'],
-  faq_template: ['cards', 'panel', 'lines'],
+  faq_template: ['panel', 'lines'],
   steps_template: ['path', 'bars', 'large'],
   news_template: ['split', 'ticket', 'band', 'line'],
 });

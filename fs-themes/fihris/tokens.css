@@ -15,9 +15,9 @@
   --fs-custom-font-heading: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --fs-custom-font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --fs-custom-font-scale: 1;
-  --fs-custom-radius-sm: 4px;
-  --fs-custom-radius-md: 4px;
-  --fs-custom-radius-lg: 6px;
+  --fs-custom-radius-sm: 10px;
+  --fs-custom-radius-md: 16px;
+  --fs-custom-radius-lg: 22px;
   --fs-custom-shadow-sm: none;
   --fs-custom-shadow-md: none;
   --fs-custom-container-width: 1400px;

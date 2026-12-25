@@ -82,15 +82,15 @@
       "fields": [
         {
           "id": "radius_sm",
-          "default": 10
+          "default": 12
         },
         {
           "id": "radius_md",
-          "default": 14
+          "default": 18
         },
         {
           "id": "radius_lg",
-          "default": 22
+          "default": 28
         },
         {
           "id": "radius_button",
@@ -207,7 +207,7 @@
         },
         {
           "id": "faq_template",
-          "default": "cards"
+          "default": "theme"
         },
         {
           "id": "steps_template",

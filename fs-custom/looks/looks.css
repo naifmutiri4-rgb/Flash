@@ -93,6 +93,7 @@
 .fs-product-card.fs-product-card--tpl-poster.fs-product-card--act-bar .fs-product-card__actions .fs-button-style { background: var(--fs-custom-color-background); color: var(--fs-custom-color-text); }
 .fs-product-card.fs-product-card--tpl-poster > .fs-wishlist { margin-block-end: 13px; margin-inline-end: 10px; color: var(--fs-custom-color-text); }
 .fs-product-card.fs-product-card--tpl-poster > .fs-wishlist::before { background: var(--fs-custom-color-background); }
+.fs-product-card--tpl-poster :is(.fs-button-style, .fs-wishlist):focus-visible { outline-color: var(--fs-custom-color-background); }
 /* Side: a lying card, picture at the start. Its rows are one card wide on a phone and two on a wide screen. */
 .fs-section__grid.fs-section__grid:has(> .fs-section__item > .fs-product-card--tpl-side) { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .fs-carousel__item:has(> .fs-product-card--tpl-side) { flex-basis: min(88%, 25rem); }

@@ -68,7 +68,7 @@
 .fs-mobile-nav__head .fs-header__logo { block-size: 32px; }
 .fs-mobile-nav__body { flex: 1; overflow-y: auto; margin-inline: -12px; padding-inline: 12px; }
 .fs-mobile-nav__list, .fs-mobile-nav__sub { display: grid; gap: 2px; }
-.fs-mobile-nav__link, .fs-sidebar__link { position: relative; display: flex; align-items: center; gap: 10px; min-block-size: 44px; padding-inline: 10px 8px; border-radius: var(--fs-core-radius-sm); color: var(--fs-core-color-muted); font-size: calc(0.9375rem * var(--fs-core-font-scale)); font-weight: 500; text-decoration: none; overflow-wrap: anywhere; transition: background-color 200ms ease, color 200ms ease; }
+.fs-mobile-nav__link, .fs-sidebar__link { position: relative; display: flex; align-items: center; gap: 10px; min-block-size: 44px; padding-inline: 10px 8px; border-radius: var(--fs-core-radius-sm); color: color-mix(in srgb, var(--fs-core-color-text) 28%, var(--fs-core-color-muted)); font-size: calc(0.9375rem * var(--fs-core-font-scale)); font-weight: 500; text-decoration: none; overflow-wrap: anywhere; transition: background-color 200ms ease, color 200ms ease; }
 /* The open page: a raised plate, its icon in the store's colour and a short lamp on the start edge. */
 .fs-mobile-nav__link[aria-current="page"], .fs-sidebar__link[aria-current="page"] { background: var(--fs-core-color-surface); color: var(--fs-core-color-text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--fs-core-edge), 0 1px 3px color-mix(in srgb, var(--fs-core-color-text) 10%, transparent); }
 .fs-mobile-nav__link[aria-current="page"] > .fs-app__icon:first-child, .fs-sidebar__link[aria-current="page"] > .fs-app__icon:first-child { color: var(--fs-core-color-accent); }
@@ -259,9 +259,10 @@
 .fs-footer--tpl-centered .fs-footer__link { justify-content: center; }
 .fs-footer--tpl-centered .fs-footer__base { flex-direction: column; align-items: center; }
 .fs-footer--tpl-centered .fs-footer__payments { justify-content: center; }
-/* Ticket: a wavy upper edge and a line to tear along. */
-.fs-footer--tpl-ticket { position: relative; background: var(--fs-custom-foot, color-mix(in srgb, var(--fs-core-color-accent) 14%, var(--fs-core-color-surface))); }
-.fs-footer--tpl-ticket:not(.fs-footer--compact)::before { content: ""; position: absolute; inset-block-end: calc(100% - 1px); inset-inline: 0; block-size: 11px; background: radial-gradient(circle 11px at 50% 100%, var(--fs-custom-foot, color-mix(in srgb, var(--fs-core-color-accent) 14%, var(--fs-core-color-surface))) 96%, transparent) 0 0 / 22px 11px round; }
+/* Ticket: a wavy upper edge and a line to tear along. The edge stands in the flow: a positioned footer would lie over the cookie note and the chat button. */
+.fs-footer--tpl-ticket { background: var(--fs-custom-foot, color-mix(in srgb, var(--fs-core-color-accent) 14%, var(--fs-core-color-surface))); }
+.fs-footer--tpl-ticket:not(.fs-footer--compact) { display: flow-root; }
+.fs-footer--tpl-ticket:not(.fs-footer--compact)::before { content: ""; display: block; block-size: 11px; margin-block: -10px -1px; background: radial-gradient(circle 11px at 50% 100%, var(--fs-custom-foot, color-mix(in srgb, var(--fs-core-color-accent) 14%, var(--fs-core-color-surface))) 96%, transparent) 0 0 / 22px 11px round; }
 .fs-footer--tpl-ticket .fs-footer__base::before { block-size: 0; border-block-start: 2px dashed color-mix(in srgb, var(--fs-core-color-text) 34%, transparent); background: none; }
 /* Bar: one quiet line of links. */
 .fs-footer--tpl-bar { background: var(--fs-custom-foot, none); border-block-start: 1px solid var(--fs-core-color-border); }

@@ -1418,6 +1418,32 @@
           ]
         }
       ]
+    },
+    {
+      "id": "loading",
+      "label": {
+        "ar": "التحميل",
+        "en": "Loading"
+      },
+      "fields": [
+        {
+          "id": "lazy_loading",
+          "type": "switch",
+          "label": {
+            "ar": "التحميل الكسول وهيكل التحميل",
+            "en": "Lazy loading and page outline"
+          },
+          "hint": {
+            "ar": "يطلع للزبون هيكل الصفحة وأماكن الصور لين تجهز. وإذا كان مقفول تتحمّل الصفحة بالطريقة العادية.",
+            "en": "Shoppers see the outline of the page and of its pictures until they are ready. When it is off, pages load the usual way."
+          },
+          "badge": {
+            "ar": "Recommended",
+            "en": "Recommended"
+          },
+          "default": false
+        }
+      ]
     }
   ],
   "contrastPairs": [

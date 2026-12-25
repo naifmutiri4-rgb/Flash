@@ -4,6 +4,7 @@
  * Decoration only: the caller hides it from screen readers and says "loading" once.
  */
 import { html, cx } from '../shared/kit.js';
+import { lazyOn } from './option.js';
 import { cardLook, isClassic, pieceLook } from '../looks/looks.js';
 
 const bone = (size) => html`<span class="${cx('fs-animation__bone', size && `fs-animation__bone--${size}`)}"></span>`;
@@ -64,8 +65,8 @@ const PATHS = [
 ];
 export const shapeOf = (path) => PATHS.find(([at]) => at.test(path.length > 1 ? path.replace(/\/+$/, '') : path))?.[1] ?? null;
 
-/** pageSkeleton(path, ctx) — SafeHtml in the shape of that page, or null when none is known. */
+/** pageSkeleton(path, ctx) — SafeHtml in the shape of that page, or null when none is known or the merchant left lazy loading off: the caller then waits the usual way. */
 export function pageSkeleton(path, ctx) {
-  const shape = shapeOf(path);
+  const shape = lazyOn(ctx) ? shapeOf(path) : null;
   return shape && html`<div class="fs-animation fs-animation--skeleton">${SHAPES[shape](ctx)}</div>`;
 }

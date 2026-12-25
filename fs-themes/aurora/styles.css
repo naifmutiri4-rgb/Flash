@@ -59,10 +59,10 @@
   [data-fs-theme="aurora"] .fs-hero--full:where(:not(.fs-hero--look)) .fs-hero__inner { padding-block: 0; }
 }
 /* No picture of the store's own: the photo stands beside the text, or above it on a phone, always whole. */
-[data-fs-theme="aurora"] .fs-hero--plain:where(:not(.fs-hero--look))::before { inset-block-start: 1.5rem; block-size: 24rem; background: url("assets/hero.webp") center / contain no-repeat; }
-[data-fs-theme="aurora"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner { padding-block-start: 27.5rem; }
+[data-fs-theme="aurora"] .fs-hero--plain:where(:not(.fs-hero--look))::before { inset-block-start: 1.25rem; block-size: 22rem; background: url("assets/hero.webp") center / contain no-repeat; }
+[data-fs-theme="aurora"] .fs-hero--plain:where(:not(.fs-hero--look)) .fs-hero__inner { padding-block-start: 24.75rem; }
 @media (min-width: 768px) {
-  [data-fs-theme="aurora"] .fs-hero--plain:where(:not(.fs-hero--look)):not(.fs-hero--center)::before { inset-block: 3rem; inset-inline: auto max(1rem, (100% - var(--fs-custom-container-width)) / 2); inline-size: min(44%, 32rem); block-size: auto; }
+  [data-fs-theme="aurora"] .fs-hero--plain:where(:not(.fs-hero--look)):not(.fs-hero--center)::before { inset-block: 3rem; inset-inline: 50% 1rem; block-size: auto; }
   [data-fs-theme="aurora"] .fs-hero--plain:where(:not(.fs-hero--look)):not(.fs-hero--center) .fs-hero__inner { min-block-size: 42rem; padding-block: 5rem; }
   [data-fs-theme="aurora"] .fs-hero--plain:where(:not(.fs-hero--look)):not(.fs-hero--center) .fs-hero__content { max-inline-size: 50%; }
   [data-fs-theme="aurora"] .fs-hero--plain:where(:not(.fs-hero--look)):not(.fs-hero--center) .fs-hero__title { font-size: calc(clamp(2.25rem, 0.5rem + 3.9vw, 4.25rem) * var(--fs-custom-font-scale)); }

@@ -1,0 +1,35 @@
+{
+  "id": "souq",
+  "version": "1.1.0",
+  "name": {
+    "ar": "سوق",
+    "en": "Souq"
+  },
+  "description": {
+    "ar": "رملي دافي وطيني وزيتوني بزوايا كبيرة. يناسب الأكل والبيت والهدايا وشغل اليد",
+    "en": "Warm sand, clay and olive with big corners. Suits food, home, gifts and handmade things"
+  },
+  "author": "FS Platform",
+  "license": "Proprietary",
+  "contract": "^1.0.0",
+  "pages": [
+    "home",
+    "product",
+    "category",
+    "landing"
+  ],
+  "css": [
+    "tokens.css",
+    "styles.css"
+  ],
+  "schema": "theme.schema.json",
+  "assets": [
+    "assets/preview.svg",
+    "assets/product.svg"
+  ],
+  "preview": "assets/preview.svg",
+  "supports": {
+    "rtl": true,
+    "ltr": true
+  }
+}

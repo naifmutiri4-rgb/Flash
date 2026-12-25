@@ -1,0 +1,14 @@
+/* Bare elements, scoped to the app root. Lowest layer: everything else may override it. */
+body:has(> .fs-app) { margin: 0; }
+.fs-app, .fs-app *, .fs-app *::before, .fs-app *::after { box-sizing: border-box; }
+.fs-app :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote, fieldset, pre) { margin: 0; padding: 0; }
+.fs-app :where(ul, ol)[role="list"], .fs-app :where(ol) { list-style: none; }
+.fs-app fieldset { border: 0; min-inline-size: 0; }
+.fs-app :where(img, svg, video) { display: block; max-inline-size: 100%; }
+.fs-app :where(img, video) { block-size: auto; }
+.fs-app :where(button, input, select, textarea) { font: inherit; color: inherit; letter-spacing: inherit; }
+.fs-app button { background: none; border: 0; padding: 0; cursor: pointer; }
+.fs-app a { color: inherit; }
+.fs-app :where(h1, h2, h3, h4) { font-family: var(--fs-custom-font-heading, inherit); font-weight: 650; letter-spacing: var(--fs-core-heading-tracking); line-height: var(--fs-core-heading-leading); text-wrap: balance; }
+.fs-app:dir(rtl) :where(h1, h2, h3, h4) { letter-spacing: 0; line-height: 1.26; }
+.fs-app table { border-collapse: collapse; }

@@ -1,0 +1,35 @@
+{
+  "id": "sofra",
+  "version": "1.2.0",
+  "name": {
+    "ar": "سفرة",
+    "en": "Sofra"
+  },
+  "description": {
+    "ar": "صفحة رئيسية كقائمة الطعام للمطاعم والمقاهي والمخابز والتمور والحلويات",
+    "en": "A home page that reads like a menu, for restaurants, cafés, bakeries, dates and sweets"
+  },
+  "author": "FS Platform",
+  "license": "Proprietary",
+  "contract": "^1.0.0",
+  "pages": [
+    "home",
+    "product",
+    "category",
+    "landing"
+  ],
+  "css": [
+    "tokens.css",
+    "styles.css"
+  ],
+  "schema": "theme.schema.json",
+  "assets": [
+    "assets/hero.webp",
+    "assets/preview.svg"
+  ],
+  "preview": "assets/preview.svg",
+  "supports": {
+    "rtl": true,
+    "ltr": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "mono",
+  "version": "1.2.0",
+  "name": {
+    "ar": "مونو",
+    "en": "Mono"
+  },
+  "description": {
+    "ar": "ثيم تحريري هادئ للمنتجات المادية، يترك المساحة للصورة",
+    "en": "A quiet editorial theme for physical goods that leaves room for the photograph"
+  },
+  "author": "FS Platform",
+  "license": "Proprietary",
+  "contract": "^1.0.0",
+  "pages": [
+    "home",
+    "product",
+    "category",
+    "landing"
+  ],
+  "css": [
+    "tokens.css",
+    "styles.css"
+  ],
+  "schema": "theme.schema.json",
+  "assets": [
+    "assets/hero.webp",
+    "assets/preview.svg"
+  ],
+  "preview": "assets/preview.svg",
+  "supports": {
+    "rtl": true,
+    "ltr": true
+  }
+}

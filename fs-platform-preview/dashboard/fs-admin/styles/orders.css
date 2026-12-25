@@ -1,0 +1,65 @@
+.fs-admin-orders__number { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.fs-admin-orders__states { display: flex; flex-wrap: wrap; gap: 4px; }
+.fs-admin-orders__detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; }
+.fs-admin-orders__col { min-inline-size: 0; }
+.fs-admin-orders__col:not(.fs-admin-orders__col--side) .fs-admin-main__facts { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.fs-admin-orders__status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: -16px 16px; }
+.fs-admin-orders__item { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; gap: 4px 12px; padding-block: 12px; border-block-end: 1px solid var(--fs-admin-line); }
+.fs-admin-orders__item:first-child { padding-block-start: 0; }
+.fs-admin-orders__what { min-inline-size: 0; overflow-wrap: anywhere; line-height: 1.5; }
+.fs-admin-orders__what a { display: inline-flex; align-items: center; min-block-size: var(--fs-admin-target); }
+.fs-admin-orders__price { display: grid; justify-items: end; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.fs-admin-orders__totals { max-inline-size: 360px; margin-block-start: 12px; margin-inline-start: auto; }
+.fs-admin-orders__total { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 6px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.fs-admin-orders__total--sum { margin-block-start: 10px; padding-block-start: 16px; border-block-start: 1px solid var(--fs-admin-line); }
+.fs-admin-orders__who { font-weight: 600; }
+.fs-admin-orders__reach { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: var(--fs-admin-target); }
+.fs-admin-orders__reach a { display: inline-flex; align-items: center; min-block-size: var(--fs-admin-target); overflow-wrap: anywhere; }
+.fs-admin-orders__reach + .fs-admin-main__facts { margin-block-start: 8px; }
+.fs-admin-orders__timeline li { position: relative; min-block-size: 32px; padding-block: 4px 22px; padding-inline-start: 48px; font-size: 15px; }
+
+.fs-admin-orders__timeline li:not(:last-child)::after { content: ""; position: absolute; inset-block: 32px -2px; inset-inline-start: 15px; inline-size: 2px; border-radius: 2px; background: var(--fs-admin-accent); box-shadow: 0 0 8px color-mix(in srgb, var(--fs-admin-accent) 40%, transparent); }
+.fs-admin-orders__timeline li:last-child { padding-block-end: 0; }
+.fs-admin-orders__timeline strong { margin-inline-end: 8px; }
+.fs-admin-orders__deliverables li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding-block: 10px; overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  /* Number and total, then customer and status. */
+  .fs-admin-orders .fs-admin-table__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; padding: 6px 14px 10px; }
+  .fs-admin-orders .fs-admin-table__row::after { content: ""; order: 1; flex: 0 0 100%; }
+  .fs-admin-orders .fs-admin-table__cell--pick { margin-inline: -12px -8px; }
+  .fs-admin-orders .fs-admin-table__row .fs-admin-table__cell--primary { flex: 1 1 0; min-inline-size: 0; }
+  .fs-admin-orders .fs-admin-table__cell--end { padding: 0; }
+  .fs-admin-orders .fs-admin-table__cell--plain { order: 2; flex: 1 1 0; min-inline-size: 88px; }
+  .fs-admin-orders .fs-admin-table__cell--plain:has(.fs-admin-orders__states) { flex: none; max-inline-size: 72%; }
+  .fs-admin-orders__number time, .fs-admin-orders__number .fs-admin-main__muted { white-space: nowrap; }
+  .fs-admin-orders__number { gap: 0 8px; }
+  .fs-admin-orders__states { justify-content: end; }
+}
+@media (min-width: 1100px) {
+  .fs-admin-orders__detail { grid-template: auto auto 1fr / minmax(0, 1fr) 360px; }
+  .fs-admin-orders__status { grid-column: 1 / -1; }
+  .fs-admin-orders__col--side { grid-column: 2; grid-row: 2 / 4; }
+}
+.fs-admin-orders__step { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 768px) {
+  .fs-admin-orders__step { margin-inline-start: auto; }
+}
+
+/* Done steps are filled, the step the order stands at is a ring, and what is still to come is empty. */
+.fs-admin-orders__dot { position: absolute; z-index: 1; inset-block-start: 0; inset-inline-start: 0; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border: 2px solid var(--fs-admin-accent); border-radius: 50%; background: var(--fs-admin-accent); color: var(--fs-admin-on-accent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fs-admin-on-accent) 28%, transparent); }
+.fs-admin-orders__dot .fs-admin-app__icon { inline-size: 16px; block-size: 16px; stroke-width: 2.5; }
+.fs-admin-orders__timeline:has(+ .fs-admin-app__sr) li:last-child .fs-admin-orders__dot { background: var(--fs-admin-surface); color: var(--fs-admin-accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--fs-admin-accent) 14%, transparent), 0 0 22px 3px color-mix(in srgb, var(--fs-admin-accent) 35%, transparent); animation: fs-admin-breathe 3s ease-in-out infinite; }
+.fs-admin-orders__timeline:has(+ .fs-admin-app__sr) li:last-child { padding-block-end: 22px; }
+.fs-admin-orders__timeline:has(+ .fs-admin-app__sr) li:last-child::after { content: ""; position: absolute; inset-block: 32px -2px; inset-inline-start: 15px; inline-size: 2px; background: color-mix(in srgb, var(--fs-admin-ink) 14%, transparent); }
+.fs-admin-orders__timeline--ahead li { color: var(--fs-admin-muted); font-weight: 600; }
+.fs-admin-orders__timeline--ahead li:not(:last-child)::after { background: color-mix(in srgb, var(--fs-admin-ink) 14%, transparent); box-shadow: none; }
+.fs-admin-orders__timeline--ahead .fs-admin-orders__dot { border-color: color-mix(in srgb, var(--fs-admin-ink) 18%, transparent); background: var(--fs-admin-surface); box-shadow: none; }
+.fs-admin-orders__total dt { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; color: var(--fs-admin-muted); }
+.fs-admin-orders__total dd { flex: none; font-weight: 600; }
+.fs-admin-orders__total--sum dt { color: var(--fs-admin-ink); font-size: 17px; font-weight: 600; }
+.fs-admin-orders__total--sum dd { font-size: clamp(26px, 8vw, 34px); font-family: var(--fs-font-display); font-weight: var(--fs-font-weight); letter-spacing: var(--fs-track-display); line-height: 1.05; font-variant-numeric: tabular-nums; line-height: 1; }
+.fs-admin-orders__total--off dd { color: var(--fs-admin-good-deep); font-weight: 600; }
+.fs-admin-orders__code { padding: 3px 8px; border: 1px dashed color-mix(in srgb, var(--fs-admin-good-deep) 60%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--fs-admin-good-deep) 10%, transparent); color: var(--fs-admin-good-deep); font-size: 12.5px; font-weight: 600; letter-spacing: .04em; overflow-wrap: anywhere; }
+
+@keyframes fs-admin-breathe { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--fs-admin-accent) 7%, transparent), 0 0 30px 6px color-mix(in srgb, var(--fs-admin-accent) 22%, transparent); } }
+.fs-admin-orders__timeline:has(+ .fs-admin-app__sr) li:last-child strong { font-size: 16.5px; font-weight: 700; }

@@ -1,0 +1,4 @@
+/* The free pair of the dashboard and the platform's public page, while the owner's licensed font is not on this server (fs-storefront/lib/licensed-fonts.js):
+   Geist for Latin, Alyamama for Arabic, under the one name scale.css uses. */
+@font-face { font-family: "fs-ui"; font-weight: 100 900; font-display: swap; src: url("../../fs-assets/custom/fonts/geist-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F, U+20AC; }
+@font-face { font-family: "fs-ui"; font-weight: 300 900; font-display: swap; src: url("../../fs-assets/custom/fonts/alyamama-arabic-wght-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }

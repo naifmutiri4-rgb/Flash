@@ -5,6 +5,7 @@ import path from 'node:path';
 import * as core from '../fs-core/index.js';
 import { html, raw } from '../fs-core/shared/html.js';
 import * as custom from '../fs-custom/index.js';
+import { lazyOn } from '../fs-custom/loading/option.js';
 import { getBuild, serveAsset, storeCssUrl, themeCssUrl, themeSchema } from './assets.js';
 import { DICTIONARIES, createContext } from './client/context.js';
 import { localePath, safeRedirect, splitLocale } from './client/urls.js';
@@ -245,7 +246,7 @@ function render({ env, page, theme, look, build, matched, plans, infoLinks, hasB
       theme: ctx.theme && { ...ctx.theme, contract: theme.contract ?? `^${CONTRACT}` },
       store: view, customer: ctx.customer && { id: ctx.customer.id, name: ctx.customer.name, phone: ctx.customer.phone, email: ctx.customer.email },
       cart, wishlistIds: [...env.wishlistIds], route: { name, params: matched?.params ?? {}, status }, uiLocale: uiLocale(ctx.locale), previewToken: token ?? undefined, ...page.data,
-      outline: homeOutline(theme?.sections),
+      outline: lazyOn(ctx) ? homeOutline(theme?.sections) : undefined,
     },
   });
   return reply(status, {

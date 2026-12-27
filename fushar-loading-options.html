@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فشار: أشكال شاشة التحميل</title>
+<style>
+:root{--bg:#0C0A18;--sf:#16122A;--ink:#F8F7FF;--mute:#A9A4C9;--lime:#DAFF55;--vio:#9D7FFF;--line:#F8F7FF1f}
+*{box-sizing:border-box}body{margin:0;background:#06050d;color:var(--ink);font:400 16px/1.7 system-ui,"Segoe UI",Tahoma,sans-serif}
+h1{margin:28px 20px 6px;font-size:26px}.sub{margin:0 20px 20px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;padding:0 20px 40px}
+.opt{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--sf)}
+.opt h2{margin:0;padding:14px 18px 2px;font-size:18px}.opt p{margin:0;padding:0 18px 14px;color:var(--mute);font-size:14px}
+.stage{position:relative;height:420px;background:var(--bg);display:grid;place-items:center;overflow:hidden}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:30px}
+.logo b{font-size:15px;border:2px solid var(--lime);color:var(--lime);border-radius:8px;padding:0 6px;line-height:1.5}
+.corn{width:64px;height:64px}
+.cap{color:var(--mute);font-size:14px;margin-top:14px;text-align:center}
+
+/* 1: الشعار ينبض */
+.s1 .corn{animation:pulse 1.2s ease-in-out infinite}
+.s1 .bar{width:160px;height:4px;border-radius:9px;background:var(--line);margin:22px auto 0;overflow:hidden}
+.s1 .bar i{display:block;height:100%;width:40%;border-radius:9px;background:var(--lime);animation:slide 1.3s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+@keyframes slide{from{transform:translateX(160%)}to{transform:translateX(-260%)}}
+
+/* 2: حبات فشار تتفرقع */
+.s2 .pop{position:relative;width:120px;height:120px}
+.s2 .k{position:absolute;inset:0;margin:auto;width:22px;height:22px;border-radius:50%;background:var(--lime);animation:burst 1.6s ease-out infinite}
+.s2 .k:nth-child(2){animation-delay:.2s;background:var(--vio)}.s2 .k:nth-child(3){animation-delay:.4s}.s2 .k:nth-child(4){animation-delay:.6s;background:var(--vio)}.s2 .k:nth-child(5){animation-delay:.8s}.s2 .k:nth-child(6){animation-delay:1s;background:var(--ink)}
+.s2 .k:nth-child(1){--x:-46px;--y:-40px}.s2 .k:nth-child(2){--x:44px;--y:-36px}.s2 .k:nth-child(3){--x:-50px;--y:24px}.s2 .k:nth-child(4){--x:48px;--y:30px}.s2 .k:nth-child(5){--x:0;--y:-54px}.s2 .k:nth-child(6){--x:0;--y:50px}
+@keyframes burst{0%{transform:translate(0,0) scale(.2);opacity:0}30%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1);opacity:0}}
+
+/* 3: شاشة سينما وزر تشغيل */
+.s3 .tv{width:220px;height:130px;border:3px solid var(--ink);border-radius:16px;display:grid;place-items:center;position:relative;overflow:hidden}
+.s3 .tv::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#9D7FFF33 50%,transparent 70%);animation:shine 1.8s linear infinite}
+.s3 .play{width:0;height:0;border-block:20px solid transparent;border-inline-end:32px solid var(--lime);animation:pulse 1.2s ease-in-out infinite}
+.s3 .stand{width:90px;height:6px;border-radius:9px;background:var(--ink);margin:10px auto 0;opacity:.6}
+@keyframes shine{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+
+/* 4: حلقة تتعبى بالنسبة */
+.s4 .ring{position:relative;width:132px;height:132px}
+.s4 svg{width:100%;height:100%;transform:rotate(-90deg)}
+.s4 .track{fill:none;stroke:var(--line);stroke-width:8}
+.s4 .fill{fill:none;stroke:var(--lime);stroke-width:8;stroke-linecap:round;stroke-dasharray:377;stroke-dashoffset:377;animation:fill 2.4s ease-in-out infinite}
+.s4 .mid{position:absolute;inset:0;display:grid;place-items:center}
+.s4 .mid .corn{width:52px;height:52px}
+@keyframes fill{70%,100%{stroke-dashoffset:0}}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="corn" viewBox="0 0 48 48"><g fill="#DAFF55"><circle cx="13.8" cy="17.3" r="11.9"/><circle cx="30.6" cy="13.9" r="11.9"/><circle cx="34.1" cy="30.4" r="11.9"/><circle cx="17.3" cy="34.1" r="11.9"/><circle cx="24" cy="24" r="10"/></g><path d="M18.3 15.1L32.1 21.9L22.2 33.7Z" fill="#131124" stroke="#131124" stroke-width="2.4" stroke-linejoin="round"/></symbol></defs></svg>
+<h1>أشكال شاشة التحميل لفشار</h1>
+<p class="sub">أربعة خيارات بنفس هوية الموقع. اختر رقم واحد وأركّبه في الموقع.</p>
+<div class="grid">
+<section class="opt"><div class="stage s1"><div><div class="logo"><svg class="corn"><use href="#corn"/></svg>فشار <b>TV</b></div><div class="bar"><i></i></div><div class="cap">جاري التحميل…</div></div></div><h2>1. الشعار ينبض</h2><p>هادي وبسيط، الشعار يكبر ويصغر وتحته شريط يمشي.</p></section>
+<section class="opt"><div class="stage s2"><div><div class="pop"><span class="k"></span><span class="k"></span><span class="k"></span><span class="k"></span><span class="k"></span><span class="k"></span></div><div class="cap">نجهّز لك الفشار…</div></div></div><h2>2. حبات فشار تتفرقع</h2><p>حبات بألوان الموقع تطلع من النص زي الفشار. خفيف وفيه روح.</p></section>
+<section class="opt"><div class="stage s3"><div><div class="tv"><span class="play"></span></div><div class="stand"></div><div class="cap">العرض بيبدأ…</div></div></div><h2>3. شاشة وزر تشغيل</h2><p>تلفزيون صغير فيه زر تشغيل ولمعة تمر عليه. يناسب منصة مشاهدة.</p></section>
+<section class="opt"><div class="stage s4"><div><div class="ring"><svg viewBox="0 0 132 132"><circle class="track" cx="66" cy="66" r="60"/><circle class="fill" cx="66" cy="66" r="60"/></svg><div class="mid"><svg class="corn"><use href="#corn"/></svg></div></div><div class="cap">لحظة…</div></div></div><h2>4. حلقة حول الشعار</h2><p>حلقة ليمونية تتعبى حول الشعار. واضحة وتعطي إحساس بالتقدم.</p></section>
+</div>
+</body></html>

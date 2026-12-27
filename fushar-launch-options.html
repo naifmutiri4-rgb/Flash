@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فشار: ثلاث شاشات إطلاق</title>
+<style>
+:root{--bg:#0C0A18;--ink:#F8F7FF;--mute:#A9A4C9;--lime:#DAFF55;--card:#16132A}
+*{box-sizing:border-box}
+body{margin:0;background:#07060F;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
+header{max-width:1200px;margin:0 auto;padding:32px 20px 8px}
+h1{margin:0 0 4px;font-size:26px}
+header p{margin:0;color:var(--mute)}
+.grid{max-width:1200px;margin:0 auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.opt{display:grid;gap:12px;justify-items:center}
+.opt h2{margin:0;font-size:20px}
+.opt h2 span{display:inline-grid;place-items:center;inline-size:30px;block-size:30px;border-radius:50%;background:var(--lime);color:var(--bg);font-size:16px;margin-inline-end:8px}
+.opt p{margin:0;color:var(--mute);font-size:14.5px;text-align:center;max-width:320px}
+.phone{position:relative;inline-size:300px;block-size:600px;border-radius:34px;overflow:hidden;border:6px solid #23203A;background:url(fushar-preview/launch-bg.jpg) top/cover;box-shadow:0 20px 50px #0008}
+.replay{min-block-size:44px;padding:0 22px;border-radius:999px;border:1px solid #F8F7FF33;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.replay:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.L{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.mark{inline-size:84px;block-size:84px}
+.name{font-weight:900;font-size:26px;display:flex;gap:8px;align-items:center;justify-content:center}
+.name b{font-size:12px;color:var(--lime);border:2px solid var(--lime);border-radius:7px;padding:0 6px;line-height:1.6}
+.stack{display:grid;justify-items:center;gap:14px}
+
+/* 1 — the curtain: logo, a filling line, then the screen splits open like a cinema curtain */
+.c1 .half{position:absolute;inset-block:0;inline-size:50.5%;background:var(--bg)}
+.c1 .half.r{inset-inline-start:0}.c1 .half.l{inset-inline-end:0}
+.c1 .stack{position:relative;z-index:2}
+.c1 .mark{animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both}
+.c1 .name{animation:rise .4s .25s both}
+.c1 .bar{inline-size:120px;block-size:3px;border-radius:3px;background:#F8F7FF1f;overflow:hidden}
+.c1 .bar i{display:block;block-size:100%;background:var(--lime);transform-origin:right;animation:fill .8s .35s cubic-bezier(.6,0,.2,1) both}
+.c1.play .stack{animation:out .25s 1.2s both}
+.c1.play .half.r{animation:openR .55s 1.3s cubic-bezier(.7,0,.2,1) both}
+.c1.play .half.l{animation:openL .55s 1.3s cubic-bezier(.7,0,.2,1) both}
+@keyframes openR{to{transform:translateX(102%)}}
+@keyframes openL{to{transform:translateX(-102%)}}
+
+/* 2 — popcorn: kernels burst out of the centre, the logo lands, then everything lifts away */
+.c2{background:var(--bg)}
+.c2 .k{position:absolute;inset-block-start:50%;inset-inline-start:50%;inline-size:16px;block-size:14px;margin:-7px -8px;border-radius:50% 50% 45% 55%/60% 60% 40% 40%;background:#FFF6D8;box-shadow:inset -3px -3px 0 #F2D77A;opacity:0}
+.c2 .mark{animation:pop .45s .55s cubic-bezier(.2,.9,.3,1.4) both}
+.c2 .name{animation:rise .4s .75s both}
+.c2.play .k{animation:burst .75s cubic-bezier(.15,.8,.3,1) both}
+.c2.play{animation:lift .45s 1.45s cubic-bezier(.7,0,.3,1) both}
+@keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}15%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1) rotate(var(--r))}}
+@keyframes lift{to{transform:translateY(-100%);border-radius:0 0 40% 40%}}
+
+/* 3 — the screening: a projector ring counts 3 2 1, the logo appears, the screen fades into the store */
+.c3{background:radial-gradient(circle at 50% 46%,#1d1934 0,var(--bg) 60%)}
+.c3 .ring{position:relative;inline-size:120px;block-size:120px;border-radius:50%;display:grid;place-items:center}
+.c3 .ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--lime) var(--a,0deg),#F8F7FF14 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 4px),#000 0);mask:radial-gradient(farthest-side,#0000 calc(100% - 4px),#000 0)}
+.c3 .n{position:absolute;font-size:46px;font-weight:900;color:var(--ink);opacity:0}
+.c3 .mark{position:absolute;opacity:0}
+.c3 .name{opacity:0}
+.c3.play .ring::before{animation:sweep .9s linear both}
+.c3.play .n1{animation:num .3s 0s both}.c3.play .n2{animation:num .3s .3s both}.c3.play .n3{animation:num .3s .6s both}
+.c3.play .mark{animation:pop .4s .9s cubic-bezier(.2,.9,.3,1.4) both}
+.c3.play .name{animation:rise .35s 1s both}
+.c3.play{animation:fade .45s 1.5s both}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes sweep{to{--a:360deg}}
+@keyframes num{0%{opacity:0;transform:scale(1.4)}25%,75%{opacity:1;transform:none}100%{opacity:0;transform:scale(.8)}}
+@keyframes fade{to{opacity:0;transform:scale(1.06)}}
+
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes out{to{opacity:0;transform:scale(.94)}}
+.L:not(.play) *,.L:not(.play){animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.L,.L *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>شاشة الإطلاق: اختر وحدة</h1>
+<p>الثلاث مدتها أقل من ثانيتين، وفيها زر «تخطي» في الموقع الحقيقي. اضغط «شغّل مرة ثانية» تحت أي وحدة تبي تشوفها من جديد.</p>
+</header>
+<div class="grid">
+ <section class="opt">
+  <h2><span>1</span>الستارة</h2>
+  <div class="phone"><div class="L c1" id="o1"><div class="half r"></div><div class="half l"></div>
+   <div class="stack"><svg class="mark" viewBox="0 0 48 48"><g fill="#DAFF55"><circle cx="13.8" cy="17.3" r="11.9"/><circle cx="30.6" cy="13.9" r="11.9"/><circle cx="34.1" cy="30.4" r="11.9"/><circle cx="17.3" cy="34.1" r="11.9"/><circle cx="24" cy="24" r="10"/></g><path d="M18.3 15.1L32.1 21.9L22.2 33.7Z" fill="#0C0A18" stroke="#0C0A18" stroke-width="2.4" stroke-linejoin="round"/></svg>
+   <div class="name">فشار <b>TV</b></div><div class="bar"><i></i></div></div></div></div>
+  <p>الشعار يطلع وتحته خط ليموني يتعبى، بعدين الشاشة تنفتح من النص مثل ستارة السينما وتبان الصفحة.</p>
+  <button class="replay" data-o="o1">شغّل مرة ثانية</button>
+ </section>
+ <section class="opt">
+  <h2><span>2</span>حبات الفشار</h2>
+  <div class="phone"><div class="L c2" id="o2"><div class="stack"><svg class="mark" viewBox="0 0 48 48"><g fill="#DAFF55"><circle cx="13.8" cy="17.3" r="11.9"/><circle cx="30.6" cy="13.9" r="11.9"/><circle cx="34.1" cy="30.4" r="11.9"/><circle cx="17.3" cy="34.1" r="11.9"/><circle cx="24" cy="24" r="10"/></g><path d="M18.3 15.1L32.1 21.9L22.2 33.7Z" fill="#0C0A18" stroke="#0C0A18" stroke-width="2.4" stroke-linejoin="round"/></svg>
+   <div class="name">فشار <b>TV</b></div></div></div></div>
+  <p>حبات فشار تتفرقع من النص وتطير، الشعار ينزل مكانها، وبعدها الشاشة كلها ترتفع لفوق وتكشف الصفحة.</p>
+  <button class="replay" data-o="o2">شغّل مرة ثانية</button>
+ </section>
+ <section class="opt">
+  <h2><span>3</span>العرض يبدأ</h2>
+  <div class="phone"><div class="L c3" id="o3"><div class="stack"><div class="ring"><span class="n n1">3</span><span class="n n2">2</span><span class="n n3">1</span>
+   <svg class="mark" viewBox="0 0 48 48"><g fill="#DAFF55"><circle cx="13.8" cy="17.3" r="11.9"/><circle cx="30.6" cy="13.9" r="11.9"/><circle cx="34.1" cy="30.4" r="11.9"/><circle cx="17.3" cy="34.1" r="11.9"/><circle cx="24" cy="24" r="10"/></g><path d="M18.3 15.1L32.1 21.9L22.2 33.7Z" fill="#0C0A18" stroke="#0C0A18" stroke-width="2.4" stroke-linejoin="round"/></svg></div>
+   <div class="name">فشار <b>TV</b></div></div></div></div>
+  <p>عد تنازلي ٣ ٢ ١ مع دائرة ضوء مثل بداية الأفلام القديمة، بعدها الشعار، وتختفي الشاشة بهدوء.</p>
+  <button class="replay" data-o="o3">شغّل مرة ثانية</button>
+ </section>
+</div>
+<script>
+const K=document.getElementById('o2');
+for(let i=0;i<14;i++){const k=document.createElement('i');k.className='k';const a=i/14*Math.PI*2+(i%2?.2:-.1),d=90+(i*37%60);k.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${(i*53%180)-90}deg;animation-delay:${(i%5)*.05}s`;K.prepend(k)}
+function play(id){const el=document.getElementById(id);el.classList.remove('play');void el.offsetWidth;el.classList.add('play')}
+for(const b of document.querySelectorAll('.replay'))b.onclick=()=>play(b.dataset.o)
+setTimeout(()=>['o1','o2','o3'].forEach(play),400)
+</script>
+</body>
+</html>

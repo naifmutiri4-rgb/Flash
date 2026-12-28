@@ -376,7 +376,7 @@
         function lift() {
             var b = 16;
             if (innerWidth < 768) {
-                if ($(".fo-tab")) b = 86; else if (isProduct) {
+                if ($(".fo-tab")) b = $(".fo-tab").offsetHeight + 12; else if (isProduct) {
                     var s = $(".sticky-product-bar");
                     b = (s ? s.offsetHeight : 130) + 12;
                 }
